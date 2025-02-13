@@ -14,4 +14,4 @@ RUN apt-get update && apt-get install -y maven
 COPY --from=build /app/target/backend-0.0.1-SNAPSHOT.jar /app/backend-0.0.1-SNAPSHOT.jar
 
 EXPOSE 8080
-CMD ["java", "-jar", "backend-0.0.1-SNAPSHOT.jar"]
+CMD ["java", "-jar", "backend-0.0.1-SNAPSHOT.jar", "--spring.profiles.active=prod"]
