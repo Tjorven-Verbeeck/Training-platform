@@ -1,12 +1,12 @@
-image: docker:20.10.17
+image: docker:latest
 
 variables:
-  DOCKER_DRIVER: overlay2
   IMAGE_TAG: $CI_COMMIT_REF_NAME
   MAIN_BRANCH: "main"
 
 services:
-  - docker:20.10.17-dind
+  - name: docker:dind
+    alias: docker
 
 stages:
   - build
