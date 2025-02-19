@@ -16,6 +16,7 @@ services:
     build:
       context: ./frontend
       dockerfile: Dockerfile
+    image: $CI_REGISTRY_IMAGE/frontend:$IMAGE_TAG
     labels:
       - "traefik.enable=true"
       - "traefik.http.routers.frontend.rule=PathPrefix(`/`) && !PathPrefix(`/api`)"
@@ -30,6 +31,7 @@ services:
     build:
       context: ./backend
       dockerfile: Dockerfile
+    image: $CI_REGISTRY_IMAGE/backend:$IMAGE_TAG
     environment:
       - SPRING_DATASOURCE_URL=jdbc:mysql://mysql:3306/${MYSQL_DATABASE}
       - SPRING_DATASOURCE_USERNAME=${MYSQL_USER}
