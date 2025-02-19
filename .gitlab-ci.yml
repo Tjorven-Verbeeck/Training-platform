@@ -17,6 +17,7 @@ build:
     - export MYSQL_DATABASE=$MYSQL_DATABASE
     - export MYSQL_USER=$MYSQL_USER
     - export MYSQL_PASSWORD=$MYSQL_PASSWORD
+    - docker login -u "$CI_REGISTRY_USER" -p "$CI_REGISTRY_PASSWORD" "$CI_REGISTRY" --insecure
     - docker-compose -f docker-compose.yml build
     - docker-compose -f docker-compose.yml push
   only:
