@@ -13,6 +13,7 @@ stages:
 build:
   stage: build
   script:
+    - unset DOCKER_HOST
     - export MYSQL_DATABASE=$MYSQL_DATABASE
     - export MYSQL_USER=$MYSQL_USER
     - export MYSQL_PASSWORD=$MYSQL_PASSWORD
@@ -24,6 +25,7 @@ build:
 test:
   stage: test
   script:
+    - unset DOCKER_HOST
     - docker-compose -f docker-compose.yml run backend mvn test
   only:
     - branches
@@ -33,6 +35,7 @@ deploy:
   only:
     - main
   script:
+    - unset DOCKER_HOST
     - docker-compose -f docker-compose.yml pull
     - docker-compose -f docker-compose.yml up -d --force-recreate
   dependencies:
