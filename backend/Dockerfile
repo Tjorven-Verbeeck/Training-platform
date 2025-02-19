@@ -5,8 +5,7 @@ COPY . .
 
 RUN mvn dependency:go-offline -B
 
-RUN mvn test-compile
-RUN mvn test
+RUN mvn test -D spring.profiles.active=test
 
 RUN mvn clean package -DskipTests
 
