@@ -1,13 +1,8 @@
 image: docker:latest
 
-services:
-  - name: docker:dind
-    alias: dockerhost
-
 variables:
   IMAGE_TAG: $CI_COMMIT_REF_NAME
   MAIN_BRANCH: "main"
-  DOCKER_HOST: tcp://dockerhost:2375/
   DOCKER_DRIVER: overlay2
 
 stages:
