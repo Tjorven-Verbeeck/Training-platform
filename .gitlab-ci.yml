@@ -26,7 +26,7 @@ test:
   stage: test
   script:
     - unset DOCKER_HOST
-    - docker-compose -f docker-compose.yml run backend mvn test
+    - docker run --rm -v $(pwd)/backend:/app -w /app backend:$IMAGE_TAG mvn test
   only:
     - branches
 
