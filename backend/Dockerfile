@@ -7,10 +7,14 @@ RUN mvn dependency:go-offline -B
 COPY src ./src
 RUN mvn clean package -DskipTests
 
+FROM maven:3.9.6-eclipse-temurin-21 AS test
+WORKDIR /app
+
+COPY --from=build /app /app
+
 FROM eclipse-temurin:21-jre
 WORKDIR /app
 
-RUN apt-get update && apt-get install -y maven
 COPY --from=build /app/target/backend-0.0.1-SNAPSHOT.jar /app/backend-0.0.1-SNAPSHOT.jar
 
 EXPOSE 8080
