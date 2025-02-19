@@ -28,7 +28,7 @@ test:
   script:
     - unset DOCKER_HOST
     - docker login -u "$CI_REGISTRY_USER" -p "$CI_REGISTRY_PASSWORD" "$CI_REGISTRY"
-    - docker run --rm -v $(pwd)/backend:/app -w /app backend:$IMAGE_TAG mvn test
+    - docker run --rm -v $(pwd)/backend:/app -w /app $CI_REGISTRY_IMAGE/backend:$IMAGE_TAG mvn test
   only:
     - branches
 
