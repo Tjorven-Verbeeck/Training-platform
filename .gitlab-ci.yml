@@ -1,4 +1,4 @@
-image: docker:latest
+image: docker:20.10.17
 
 variables:
   DOCKER_DRIVER: overlay2
@@ -6,7 +6,7 @@ variables:
   MAIN_BRANCH: "main"
 
 services:
-  - docker:dind
+  - docker:20.10.17-dind
 
 stages:
   - build
@@ -16,6 +16,9 @@ stages:
 build:
   stage: build
   script:
+    - export MYSQL_DATABASE=$MYSQL_DATABASE
+    - export MYSQL_USER=$MYSQL_USER
+    - export MYSQL_PASSWORD=$MYSQL_PASSWORD
     - docker-compose -f docker-compose.yml build
     - docker-compose -f docker-compose.yml push
   only:
