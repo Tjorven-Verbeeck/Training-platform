@@ -12,6 +12,8 @@ stages:
 
 build:
   stage: build
+  only:
+    - main
   script:
     - unset DOCKER_HOST
     - export MYSQL_DATABASE=$MYSQL_DATABASE
@@ -21,8 +23,6 @@ build:
     - git pull origin $CI_COMMIT_REF_NAME
     - docker-compose -f docker-compose.yml build
     - docker-compose -f docker-compose.yml push
-  only:
-    - branches
 
 deploy:
   stage: deploy
