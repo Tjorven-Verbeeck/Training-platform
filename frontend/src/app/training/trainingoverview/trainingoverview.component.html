@@ -1,0 +1,12 @@
+<div class="bg-gray-100 h-screen">
+  <h1 class="font-bold p-2.5 text-2xl mb-3 ml-13 w-2xl">training</h1>
+
+  <div class="flex flex-wrap justify-center gap-x-5 gap-y-5">
+    @for (item of training; track $index) {
+    <div class="w-30/100 h-1/5 px-2 rounded shadow-md bg-white">
+      <h3 class="font-bold text-xl m-3">{{ item.name }}</h3>
+      <p class="m-3">{{ item.description }}</p>
+    </div>
+    }
+  </div>
+</div>
