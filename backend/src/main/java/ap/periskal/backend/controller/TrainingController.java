@@ -1,4 +1,4 @@
-package ap.periskal.backend.controllers;
+package ap.periskal.backend.controller;
 
 import java.util.List;
 
