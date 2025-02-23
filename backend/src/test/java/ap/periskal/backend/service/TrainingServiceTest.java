@@ -35,15 +35,15 @@ public class TrainingServiceTest {
     void setUp() {
         trainingRepository.deleteAll();
 
-        Training training1 = new Training("Training 1", "beschrijving van training 1 van Periscal Academy");
-        Training training2 = new Training("Training 2", "beschrijving van training 2 van Periscal Academy");
+        Training training1 = new Training("Training 1", "beschrijving van training 1 van Periskal Academy");
+        Training training2 = new Training("Training 2", "beschrijving van training 2 van Periskal Academy");
 
         trainingRepository.save(training1);
         trainingRepository.save(training2);
     }
 
     @Test
-    void testGetAllTraining() {
+    void testGetAllTrainingCheckSizeAndName() {
 
         List<Training> trainings = trainingService.getAllTraining();
 
@@ -54,7 +54,7 @@ public class TrainingServiceTest {
     }
 
     @Test
-    void testGetAllTrainingFail() {
+    void testGetAllTrainingWrongSizeAndName() {
 
         List<Training> trainings = trainingService.getAllTraining();
 
