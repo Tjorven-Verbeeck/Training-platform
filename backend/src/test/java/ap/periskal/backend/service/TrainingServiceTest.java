@@ -1,14 +1,12 @@
 package ap.periskal.backend.service;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.List;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.mockito.Mock;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.TestConstructor;
@@ -54,13 +52,12 @@ public class TrainingServiceTest {
     }
 
     @Test
-    void testGetAllTrainingWrongSizeAndName() {
+    void testGetAllTrainingEmptyDB() {
 
+        trainingRepository.deleteAll();
         List<Training> trainings = trainingService.getAllTraining();
 
-        assertNotEquals(trainings.size(), 1);
-        assertNotEquals(trainings.get(0).getName(), "Training 5");
-        assertNotEquals(trainings.get(1).getName(), "Training 7");
+        assertTrue(trainings.isEmpty());
 
     }
 }

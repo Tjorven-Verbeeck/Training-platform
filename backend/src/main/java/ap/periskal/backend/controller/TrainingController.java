@@ -4,6 +4,8 @@ import java.util.List;
 
 import ap.periskal.backend.model.Training;
 import ap.periskal.backend.service.TrainingService;
+
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
@@ -19,8 +21,10 @@ public class TrainingController {
     }
 
     @GetMapping()
-    public List<Training> getAllTraining() {
-        return trainingService.getAllTraining();
+    public ResponseEntity<List<Training>> getAllTraining() {
+        List<Training> result = trainingService.getAllTraining();
+        return ResponseEntity.ok(result);
+
     }
 
 }
