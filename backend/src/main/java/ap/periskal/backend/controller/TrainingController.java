@@ -34,7 +34,7 @@ public class TrainingController {
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deleteTraining(@PathVariable long id) {
         trainingService.deleteTraining(id);
-        return ResponseEntity.ok().build();
+        return ResponseEntity.noContent().build();
 
     }
 

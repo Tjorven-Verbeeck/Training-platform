@@ -1,9 +1,11 @@
 package ap.periskal.backend.service;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.List;
+import java.util.Optional;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -59,5 +61,32 @@ public class TrainingServiceTest {
 
         assertTrue(trainings.isEmpty());
 
+    }
+
+    @Test
+    void testDeleteOneTraining() {
+        List<Training> trainings = trainingRepository.findAll();
+        long id = trainings.get(0).getId();
+        trainingService.deleteTraining(id);
+        Optional<Training> deleted = trainingRepository.findById(id);
+        assertTrue(deleted.isEmpty());
+    }
+
+    @Test
+    void testDeleteOneTrainingWithNegativeId() {
+        long id = -1;
+        IllegalArgumentException ex = assertThrows(IllegalArgumentException.class, () -> {
+            trainingService.deleteTraining(id);
+        });
+        assertEquals("invalid trainingId: " + id, ex.getMessage());
+    }
+
+    @Test
+    void testDeleteOneTrainingWithNonExistId() {
+        long id = 7;
+        IllegalArgumentException ex = assertThrows(IllegalArgumentException.class, () -> {
+            trainingService.deleteTraining(id);
+        });
+        assertEquals("cannot find training with id: " + id, ex.getMessage());
     }
 }

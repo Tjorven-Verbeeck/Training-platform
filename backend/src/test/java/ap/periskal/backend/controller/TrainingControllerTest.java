@@ -2,6 +2,7 @@ package ap.periskal.backend.controller;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.Mockito.doNothing;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import java.util.Arrays;
@@ -51,6 +52,17 @@ public class TrainingControllerTest {
         assertTrue(result.getBody().isEmpty());
         assertEquals(HttpStatus.OK, result.getStatusCode());
         verify(trainingService).getAllTraining();
+    }
+
+    @Test
+    void testDeleteOneTraining() {
+        long id = 1;
+        doNothing().when(trainingService).deleteTraining(id);
+
+        ResponseEntity<Void> result = trainingController.deleteTraining(id);
+
+        assertEquals(HttpStatus.NO_CONTENT, result.getStatusCode());
+        verify(trainingService).deleteTraining(id);
     }
 
 }
