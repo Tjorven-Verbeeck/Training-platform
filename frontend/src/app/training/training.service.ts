@@ -16,4 +16,7 @@ private apiUrl = `${environment.apiUrl}`
   {
     return this.http.get<training[]>(this.apiUrl+"/training")
   }
+  deleteTraining(id: number|undefined): Observable<void>{
+   return this.http.delete<void>(this.apiUrl+"/training/"+id)
+  }
 }
