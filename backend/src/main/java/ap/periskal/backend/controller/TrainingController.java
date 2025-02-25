@@ -28,13 +28,14 @@ public class TrainingController {
     }
 
     @PostMapping("/{id}/uploadImage")
-    public String uploadImage(@PathVariable Long id, @RequestParam MultipartFile imageFile) {
+    public ResponseEntity<String> uploadImage(@PathVariable Long id, @RequestParam MultipartFile imageFile) {
         try {
             trainingService.saveImage(id, imageFile);
+            return ResponseEntity.ok("Banner added succesfully.");
         } catch (Exception e) {
             e.printStackTrace();
         }
-        return "home";
+        return ResponseEntity.badRequest().body("Failed to upload banner.");
     }
 
     @GetMapping()

@@ -1,18 +1,27 @@
 package ap.periskal.backend.service;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.Mockito.doThrow;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
 
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
 import java.util.List;
 import java.util.Optional;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.mockito.Mockito;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.TestConstructor;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.multipart.MultipartFile;
 
 import ap.periskal.backend.model.Training;
 import ap.periskal.backend.repository.TrainingRepository;
@@ -25,6 +34,8 @@ public class TrainingServiceTest {
 
     private TrainingRepository trainingRepository;
     private TrainingService trainingService;
+    private MultipartFile mockFile;
+    private final String UPLOAD_DIR = "uploads/";
 
     public TrainingServiceTest(TrainingRepository trainingRepository, TrainingService trainingService) {
         this.trainingRepository = trainingRepository;
@@ -40,6 +51,8 @@ public class TrainingServiceTest {
 
         trainingRepository.save(training1);
         trainingRepository.save(training2);
+
+        mockFile = Mockito.mock(MultipartFile.class);
     }
 
     @Test
@@ -89,4 +102,56 @@ public class TrainingServiceTest {
         });
         assertEquals("cannot find training with id: " + id, ex.getMessage());
     }
+
+    // Banner
+    @Test
+    void givenValidTrainingAndFile_whenSaveImage_thenImagePathIsSaved() throws Exception {
+        Training training = trainingRepository.findAll().get(0);
+        long trainingId = training.getId();
+
+        when(mockFile.getOriginalFilename()).thenReturn("test-image.jpg");
+        when(mockFile.getBytes()).thenReturn("dummy image content".getBytes());
+
+        trainingService.saveImage(trainingId, mockFile);
+
+        Training updatedTraining = trainingRepository.findById(trainingId).orElseThrow();
+
+        assertNotNull(updatedTraining.getBannerPath());
+        assertTrue(updatedTraining.getBannerPath().contains("test-image.jpg"));
+
+        String absolutePath = "C:/projectSoftwarePhotos/uploads/" + updatedTraining.getBannerPath().substring(7);
+        Path filePath = Paths.get(absolutePath);
+        Files.deleteIfExists(filePath);
+    }
+
+    @Test
+    void givenInvalidTrainingId_whenSaveImage_thenThrowException() throws Exception {
+
+        long trainingId = 99;
+
+        Exception exception = assertThrows(Exception.class, () -> {
+            trainingService.saveImage(trainingId, mockFile);
+        });
+
+        assertEquals("Training with id " + trainingId + " was not found.", exception.getMessage());
+    }
+
+    @Test
+    void givenInvalidFileType_whenSaveImage_thenThrowException() throws Exception {
+        // Retrieve a training from the DB
+        Training training = trainingRepository.findAll().get(0);
+        long trainingId = training.getId();
+
+        // Mock a file with an invalid extension
+        when(mockFile.getOriginalFilename()).thenReturn("test-document.pdf");
+
+        // Attempt to save the image and verify an exception is thrown
+        Exception exception = assertThrows(Exception.class, () -> {
+            trainingService.saveImage(trainingId, mockFile);
+        });
+
+        // Assert the exception message
+        assertEquals("Invalid file type. Only image files are allowed.", exception.getMessage());
+    }
+
 }

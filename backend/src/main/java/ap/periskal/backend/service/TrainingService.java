@@ -25,11 +25,18 @@ public class TrainingService {
 
     public void saveImage(Long id, MultipartFile imageFile) throws Exception {
 
-        String uploadDir = "C:/projectSoftwarePhotos/";
+        String uploadDir = "projectSoftwarePhotos/";
+
+        String[] allowedExtensions = { ".jpg", ".jpeg", ".png", ".gif" };
 
         Optional<Training> trainingOptional = trainingRepository.findById(id);
         if (trainingOptional.isEmpty()) {
-            throw new Exception("Training was not found.");
+            throw new Exception("Training with id " + id + " was not found.");
+        }
+
+        String fileName = imageFile.getOriginalFilename();
+        if (!isValidFileType(fileName, allowedExtensions)) {
+            throw new Exception("Invalid file type. Only image files are allowed.");
         }
 
         Training training = trainingOptional.get();
@@ -39,7 +46,7 @@ public class TrainingService {
             uploadFolder.mkdirs();
         }
 
-        String filePath = uploadDir + imageFile.getOriginalFilename();
+        String filePath = uploadDir + fileName;
         File dest = new File(filePath);
         imageFile.transferTo(dest);
 
@@ -47,6 +54,15 @@ public class TrainingService {
 
         training.setBannerPath(filePath);
         trainingRepository.save(training);
+    }
+
+    private boolean isValidFileType(String fileName, String[] allowedExtensions) {
+        for (String extension : allowedExtensions) {
+            if (fileName.toLowerCase().endsWith(extension)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     public void deleteTraining(Long id) {
