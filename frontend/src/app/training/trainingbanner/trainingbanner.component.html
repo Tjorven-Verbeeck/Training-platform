@@ -38,7 +38,6 @@
       />
     </div>
 
-    <!-- Submit Button -->
     <button
       type="submit"
       [disabled]="!selectedFile || !trainingId"
@@ -48,7 +47,6 @@
     </button>
   </form>
 
-  <!-- Upload Message -->
   <p *ngIf="uploadMessage" class="mt-4 text-center text-gray-700">
     {{ uploadMessage }}
   </p>

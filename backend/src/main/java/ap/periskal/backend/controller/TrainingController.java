@@ -19,8 +19,6 @@ public class TrainingController {
         this.trainingService = trainingService;
     }
 
-    // banner
-
     @PostMapping("/{id}/uploadImage")
     public String uploadImage(@PathVariable Long id, @RequestParam MultipartFile imageFile) {
         try {

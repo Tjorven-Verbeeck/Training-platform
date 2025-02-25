@@ -15,7 +15,7 @@ import { NgIf } from '@angular/common';
 export class TrainingbannerComponent {
 
   selectedFile?: File;
-  trainingId!: number; // Bind this in the UI
+  trainingId!: number;
   uploadMessage?: string;
 
   constructor(private trainingService: TrainingService) {}
@@ -27,7 +27,7 @@ export class TrainingbannerComponent {
   uploadImage(): void {
     if (this.selectedFile && this.trainingId) {
       this.trainingService.uploadTrainingImage(this.trainingId, this.selectedFile).subscribe(
-        (response) => this.uploadMessage = response,
+        (response) => this.uploadMessage = "Upload completed",
         (error) => this.uploadMessage = 'Upload failed'
       );
     }

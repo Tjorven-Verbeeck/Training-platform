@@ -25,10 +25,8 @@ public class TrainingService {
 
     public void saveImage(Long id, MultipartFile imageFile) throws Exception {
 
-        // Define the upload directory (change this path as needed)
         String uploadDir = "C:/projectSoftwarePhotos/";
 
-        // Check if the training exists
         Optional<Training> trainingOptional = trainingRepository.findById(id);
         if (trainingOptional.isEmpty()) {
             throw new Exception("Training was not found.");
@@ -36,20 +34,17 @@ public class TrainingService {
 
         Training training = trainingOptional.get();
 
-        // Create the upload directory if it does not exist
         File uploadFolder = new File(uploadDir);
         if (!uploadFolder.exists()) {
             uploadFolder.mkdirs();
         }
 
-        // Generate a unique filename
         String filePath = uploadDir + imageFile.getOriginalFilename();
         File dest = new File(filePath);
         imageFile.transferTo(dest);
 
         System.out.println(filePath);
 
-        // Update training entity with image path
         training.setBannerPath(filePath);
         trainingRepository.save(training);
     }
