@@ -12,8 +12,6 @@ import {FormsModule} from '@angular/forms';
 export class TestComponent implements OnInit {
   messages: any[] = [];
   newMessage: string = '';
-  // banner
-  newImage: string = '';
 
   constructor(private testService: TestService) {}
 
@@ -37,18 +35,6 @@ export class TestComponent implements OnInit {
         await this.loadMessages()
       } catch (error) {
         console.error('Error saving message', error)
-      }
-    }
-  }
-
-  // banner
-  async saveImage(): Promise<void> {
-    if (this.newImage.trim()) {
-      try {
-        await this.testService.saveImage(this.newImage)
-        this.newImage = ""
-      } catch (error) {
-        console.error('Error saving image', error)
       }
     }
   }

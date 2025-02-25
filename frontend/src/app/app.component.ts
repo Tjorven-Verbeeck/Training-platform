@@ -1,11 +1,12 @@
 import { Component } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
 import { TestComponent } from "./test/test.component";
+import { TrainingbannerComponent } from "./training/trainingbanner/trainingbanner.component";
 
 @Component({
   selector: 'app-root',
   standalone: true,
-  imports: [TestComponent],
+  imports: [TestComponent, TrainingbannerComponent],
   templateUrl: './app.component.html',
   styleUrl: './app.component.css'
 })

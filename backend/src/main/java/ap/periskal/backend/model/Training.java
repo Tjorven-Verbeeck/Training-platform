@@ -33,35 +33,35 @@ public class Training {
         this.bannerPath = bannerPath;
     }
 
-    long getId() {
+    public long getId() {
         return id;
     };
 
-    String getName() {
+    public String getName() {
         return name;
     };
 
-    String getDescription() {
+    public String getDescription() {
         return description;
     };
 
-    String getBannerPath() {
+    public String getBannerPath() {
         return bannerPath;
     };
 
-    void setId(long id) {
+    public void setId(long id) {
         this.id = id;
     };
 
-    void setName(String name) {
+    public void setName(String name) {
         this.name = name;
     };
 
-    void setDescription(String description) {
+    public void setDescription(String description) {
         this.description = description;
     };
 
-    void setImagePath(String bannerPath) {
+    public void setBannerPath(String bannerPath) {
         this.bannerPath = bannerPath;
     };
 

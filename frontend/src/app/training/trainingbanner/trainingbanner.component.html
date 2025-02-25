@@ -1,5 +1,24 @@
-<h2>Test image</h2>
-<form method="post" enctype="multipart/form-data" action="/uploadImage">
-  <input type="file" name="imageFile" />
-  <input type="submit" value="submit" />
+<form (ngSubmit)="uploadImage()" enctype="multipart/form-data">
+  <label for="trainingId">Training ID:</label>
+  <input
+    type="number"
+    id="trainingId"
+    [(ngModel)]="trainingId"
+    name="trainingId"
+    required
+  />
+
+  <label for="fileUpload">Select Image:</label>
+  <input
+    type="file"
+    id="fileUpload"
+    (change)="onFileSelected($event)"
+    required
+  />
+
+  <button type="submit" [disabled]="!selectedFile || !trainingId">
+    Upload
+  </button>
 </form>
+
+<p *ngIf="uploadMessage">{{ uploadMessage }}</p>

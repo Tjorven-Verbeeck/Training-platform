@@ -1,10 +1,16 @@
 import { Component } from '@angular/core';
 import { TrainingService } from '../training.service';
+import { FormsModule } from '@angular/forms';
+import { NgIf } from '@angular/common';
 
 @Component({
   selector: 'app-trainingbanner',
   templateUrl: './trainingbanner.component.html',
-  styleUrl: './trainingbanner.component.css'
+  styleUrl: './trainingbanner.component.css',
+  standalone: true,
+  imports: [FormsModule,
+    NgIf
+  ]
 })
 export class TrainingbannerComponent {
 

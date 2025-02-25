@@ -1,15 +1,10 @@
 package ap.periskal.backend.service;
 
 import java.io.File;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.nio.file.Paths;
 import java.util.List;
 import java.util.Optional;
 
-import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
-import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.multipart.MultipartFile;
 
 import ap.periskal.backend.model.Training;
@@ -29,14 +24,9 @@ public class TrainingService {
     }
 
     public void saveImage(Long id, MultipartFile imageFile) throws Exception {
-        // String folder = "/projectSoftwarePhotos/";
-        // byte[] bytes = imageFile.getBytes();
-        // Path path = Paths.get(folder + imageFile.getOriginalFilename());
-        // Files.write(path, bytes);
-        // throw new UnsupportedOperationException("Unimplemented method 'saveImage'");
 
         // Define the upload directory (change this path as needed)
-        String uploadDir = "${upload.dir:C:/projectSoftwarePhotos/}";
+        String uploadDir = "C:/projectSoftwarePhotos/";
 
         // Check if the training exists
         Optional<Training> trainingOptional = trainingRepository.findById(id);
@@ -56,6 +46,8 @@ public class TrainingService {
         String filePath = uploadDir + imageFile.getOriginalFilename();
         File dest = new File(filePath);
         imageFile.transferTo(dest);
+
+        System.out.println(filePath);
 
         // Update training entity with image path
         training.setBannerPath(filePath);
