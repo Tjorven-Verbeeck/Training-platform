@@ -24,9 +24,45 @@ public class Training {
     @Column
     private String description;
 
-    public Training(String name, String description) {
+    @Column
+    private String bannerPath;
+
+    public Training(String name, String description, String bannerPath) {
         this.name = name;
         this.description = description;
+        this.bannerPath = bannerPath;
     }
+
+    long getId() {
+        return id;
+    };
+
+    String getName() {
+        return name;
+    };
+
+    String getDescription() {
+        return description;
+    };
+
+    String getBannerPath() {
+        return bannerPath;
+    };
+
+    void setId(long id) {
+        this.id = id;
+    };
+
+    void setName(String name) {
+        this.name = name;
+    };
+
+    void setDescription(String description) {
+        this.description = description;
+    };
+
+    void setImagePath(String bannerPath) {
+        this.bannerPath = bannerPath;
+    };
 
 }

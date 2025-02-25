@@ -1,5 +1,6 @@
 package ap.periskal.backend.controller;
 
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
@@ -17,10 +18,11 @@ public class TrainingController {
     }
 
     // banner
+
     @PostMapping("/uploadImage")
-    public String uploadImage(@RequestParam MultipartFile imageFile) {
+    public String uploadImage(@PathVariable Long id, @RequestParam MultipartFile imageFile) {
         try {
-            trainingService.saveImage(imageFile);
+            trainingService.saveImage(id, imageFile);
         } catch (Exception e) {
             e.printStackTrace();
         }
