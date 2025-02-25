@@ -1,8 +1,9 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
-import { environment } from '../../environments/environment';
 import { Training } from '../types';
 import { lastValueFrom } from 'rxjs';
+import { Observable } from 'rxjs';
+import { environment } from '../../environments/environment.development';
 
 @Injectable({
   providedIn: 'root'
@@ -14,5 +15,13 @@ export class TrainingService {
 
   async saveTraining(content: Training): Promise<Training> {
       return lastValueFrom(this.http.post<Training>(this.apiUrl, content));
-    }
+  }
+
+  getAllTraining(): Observable<Training[]>
+  {
+    return this.http.get<Training[]>(this.apiUrl)
+  }
+  deleteTraining(id: number|undefined): Observable<void>{
+   return this.http.delete<void>(this.apiUrl+id)
+  }
 }

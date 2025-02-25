@@ -23,4 +23,14 @@ public class TrainingService {
     public Training saveTraining(Training training) {
         return trainingRepository.save(training);
     }
+    
+    public void deleteTraining(Long id) {
+        if (id < 0) {
+            throw new IllegalArgumentException("invalid trainingId: " + id);
+        } else if (trainingRepository.findById(id).isEmpty()) {
+            throw new IllegalArgumentException("cannot find training with id: " + id);
+        }
+        trainingRepository.deleteById(id);
+        ;
+    }
 }
