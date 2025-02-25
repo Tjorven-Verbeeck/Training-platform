@@ -9,6 +9,14 @@ import org.springframework.web.multipart.MultipartFile;
 
 import ap.periskal.backend.service.TrainingService;
 
+import java.util.List;
+
+import ap.periskal.backend.model.Training;
+
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
+
 @RestController
 @RequestMapping("/training")
 public class TrainingController {
@@ -28,4 +36,19 @@ public class TrainingController {
         }
         return "home";
     }
+
+    @GetMapping()
+    public ResponseEntity<List<Training>> getAllTraining() {
+        List<Training> result = trainingService.getAllTraining();
+        return ResponseEntity.ok(result);
+
+    }
+
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> deleteTraining(@PathVariable long id) {
+        trainingService.deleteTraining(id);
+        return ResponseEntity.noContent().build();
+
+    }
+
 }
