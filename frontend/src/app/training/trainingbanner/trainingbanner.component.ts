@@ -3,18 +3,27 @@ import { TrainingService } from '../training.service';
 
 @Component({
   selector: 'app-trainingbanner',
-  standalone: true,
-  imports: [],
   templateUrl: './trainingbanner.component.html',
   styleUrl: './trainingbanner.component.css'
 })
 export class TrainingbannerComponent {
 
-  file : byte[]|undefined;
+  selectedFile?: File;
+  trainingId!: number; // Bind this in the UI
+  uploadMessage?: string;
 
-  constructor(private service: TrainingService) {}
+  constructor(private trainingService: TrainingService) {}
 
-  saveImage(){
-    this.service.saveImage(this.file)
+  onFileSelected(event: any): void {
+    this.selectedFile = event.target.files[0];
+  }
+
+  uploadImage(): void {
+    if (this.selectedFile && this.trainingId) {
+      this.trainingService.uploadTrainingImage(this.trainingId, this.selectedFile).subscribe(
+        (response) => this.uploadMessage = response,
+        (error) => this.uploadMessage = 'Upload failed'
+      );
+    }
   }
 }
