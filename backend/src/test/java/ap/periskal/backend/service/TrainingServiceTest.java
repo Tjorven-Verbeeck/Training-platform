@@ -83,7 +83,7 @@ public class TrainingServiceTest {
 
     @Test
     void givenPopulatedDatabaseAndUnkownId_whenDeleteTraining_thenThrowIllegalArgumentException() {
-        long id = 7;
+        long id = 999;
         IllegalArgumentException ex = assertThrows(IllegalArgumentException.class, () -> {
             trainingService.deleteTraining(id);
         });
