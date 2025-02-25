@@ -3,6 +3,7 @@ package ap.periskal.backend.controller;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.doNothing;
+import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import java.util.Arrays;
@@ -27,7 +28,7 @@ public class TrainingControllerTest {
     }
 
     @Test
-    void testGetAllTraining() {
+    void givenTrainingList_whenGetAllTraining_thenReturnStatusOkAndTrainingList() {
 
         Training training1 = new Training("Training 1", "Bescrijving van Training 1 van Periskal Academy");
         Training training2 = new Training("Training 2", "Description van Training 2 van Periskal Academy");
@@ -43,7 +44,7 @@ public class TrainingControllerTest {
     }
 
     @Test
-    void testGetAllTrainingEmpty() {
+    void givenEpmtyTrainingList_whenGetAllTraining_thenReturnStatusOkAndEmptyList() {
 
         when(trainingService.getAllTraining()).thenReturn(Arrays.asList());
 
@@ -55,7 +56,7 @@ public class TrainingControllerTest {
     }
 
     @Test
-    void testDeleteOneTraining() {
+    void givenId_whenDeleteTraining_thenReturnStatusNoContent() {
         long id = 1;
         doNothing().when(trainingService).deleteTraining(id);
 

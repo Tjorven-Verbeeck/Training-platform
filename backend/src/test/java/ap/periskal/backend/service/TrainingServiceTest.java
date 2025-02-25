@@ -43,7 +43,7 @@ public class TrainingServiceTest {
     }
 
     @Test
-    void testGetAllTrainingCheckSizeAndName() {
+    void givenPopulatedDatabase_whenGetAllTraining_thenReturnCorrectSizeAndName() {
 
         List<Training> trainings = trainingService.getAllTraining();
 
@@ -54,7 +54,7 @@ public class TrainingServiceTest {
     }
 
     @Test
-    void testGetAllTrainingEmptyDB() {
+    void givenEmptyDatabase_whenGetAllTraining_thenReturnEmptyList() {
 
         trainingRepository.deleteAll();
         List<Training> trainings = trainingService.getAllTraining();
@@ -64,7 +64,7 @@ public class TrainingServiceTest {
     }
 
     @Test
-    void testDeleteOneTraining() {
+    void givenPopulatedDatabaseAndValidId_whenDeleteTraining_thenTrainingIsRemoved() {
         List<Training> trainings = trainingRepository.findAll();
         long id = trainings.get(0).getId();
         trainingService.deleteTraining(id);
@@ -73,7 +73,7 @@ public class TrainingServiceTest {
     }
 
     @Test
-    void testDeleteOneTrainingWithNegativeId() {
+    void givenPopulatedDatabaseAndNegativeId_whenDeleteTraining_thenThrowIllegalArgumentException() {
         long id = -1;
         IllegalArgumentException ex = assertThrows(IllegalArgumentException.class, () -> {
             trainingService.deleteTraining(id);
@@ -82,7 +82,7 @@ public class TrainingServiceTest {
     }
 
     @Test
-    void testDeleteOneTrainingWithNonExistId() {
+    void givenPopulatedDatabaseAndUnkownId_whenDeleteTraining_thenThrowIllegalArgumentException() {
         long id = 7;
         IllegalArgumentException ex = assertThrows(IllegalArgumentException.class, () -> {
             trainingService.deleteTraining(id);
