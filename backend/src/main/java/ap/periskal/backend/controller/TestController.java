@@ -1,4 +1,4 @@
-package ap.periskal.backend.controllers;
+package ap.periskal.backend.controller;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
