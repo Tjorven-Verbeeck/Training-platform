@@ -1,16 +1,20 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, numberAttribute, OnInit } from '@angular/core';
 import { TrainingService } from '../training.service';
-import { training } from '../../types';
+import { ConfirmResult, training } from '../../types';
+import { ConfirmdialogComponent } from "../../confirmdialog/confirmdialog.component";
 
 @Component({
   selector: 'app-trainingoverview',
   standalone: true,
-  imports: [],
+  imports: [ConfirmdialogComponent],
   templateUrl: './trainingoverview.component.html',
   styleUrl: './trainingoverview.component.css'
 })
 export class TrainingoverviewComponent implements OnInit {
   training: training[]|undefined
+  isConfirmOpen = false;
+  selectedItemId? :number;
+  selectedItemName? :string;
 
   constructor(private service: TrainingService){
     
@@ -19,6 +23,27 @@ export class TrainingoverviewComponent implements OnInit {
       this.service.getAllTraining().subscribe( p =>{
         this.training = p;
       });
+  }
+
+  deleteTraining(id: number|undefined, name: string){
+    this.selectedItemName = name;
+    this.selectedItemId = id;
+    this.isConfirmOpen = true;
+
+  }
+
+  handleConfirmation(result: ConfirmResult) {
+    if (result.confirmed) {
+    this.service.deleteTraining(result.id).subscribe(()=>{
+      location.reload()
+    },(error)=>{
+      console.log(error);
+    }); 
+    } else {
+      console.log('Deletion canceled.');
+    }
+    this.isConfirmOpen = false;
+    this.selectedItemId = undefined;
   }
 
 }

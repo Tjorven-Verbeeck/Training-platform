@@ -3,10 +3,37 @@
 
   <div class="grid grid-cols-3 gap-5 p-10 pt-5">
     @for (item of training; track $index) {
+    <!--card -->
     <div class="px-2 rounded shadow-md bg-white">
-      <h3 class="font-semibold text-lg m-3">{{ item.name }}</h3>
+      <div class="flex justify-between">
+        <h3 class="font-semibold text-lg m-3">{{ item.name }}</h3>
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          fill="none"
+          viewBox="0 0 24 24"
+          stroke-width="2"
+          stroke="currentColor"
+          class="w-6 h-6 text-gray-600 hover:text-red-500 m-3"
+          (click)="deleteTraining(item.id, item.name)"
+        >
+          <path
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            d="M6 18L6 9M10 18V9m4 9V9m4 9V9M4 6h16M14 6V4a2 2 0 00-2-2h-2a2 2 0 00-2 2v2M9 6h6"
+          />
+        </svg>
+      </div>
       <p class="m-3 pb-3">{{ item.description }}</p>
     </div>
     }
   </div>
 </div>
+<app-confirmdialog
+  [isOpen]="isConfirmOpen"
+  title="Delete {{ selectedItemName }}"
+  message="Are you sure you want to
+  delete {{ selectedItemName }}?"
+  [itemId]="selectedItemId"
+  (confirmed)="handleConfirmation($event)"
+>
+</app-confirmdialog>

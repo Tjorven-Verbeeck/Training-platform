@@ -1,9 +1,11 @@
 package ap.periskal.backend.service;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.List;
+import java.util.Optional;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -41,7 +43,7 @@ public class TrainingServiceTest {
     }
 
     @Test
-    void testGetAllTrainingCheckSizeAndName() {
+    void givenPopulatedDatabase_whenGetAllTraining_thenReturnCorrectSizeAndName() {
 
         List<Training> trainings = trainingService.getAllTraining();
 
@@ -52,12 +54,39 @@ public class TrainingServiceTest {
     }
 
     @Test
-    void testGetAllTrainingEmptyDB() {
+    void givenEmptyDatabase_whenGetAllTraining_thenReturnEmptyList() {
 
         trainingRepository.deleteAll();
         List<Training> trainings = trainingService.getAllTraining();
 
         assertTrue(trainings.isEmpty());
 
+    }
+
+    @Test
+    void givenPopulatedDatabaseAndValidId_whenDeleteTraining_thenTrainingIsRemoved() {
+        List<Training> trainings = trainingRepository.findAll();
+        long id = trainings.get(0).getId();
+        trainingService.deleteTraining(id);
+        Optional<Training> deleted = trainingRepository.findById(id);
+        assertTrue(deleted.isEmpty());
+    }
+
+    @Test
+    void givenPopulatedDatabaseAndNegativeId_whenDeleteTraining_thenThrowIllegalArgumentException() {
+        long id = -1;
+        IllegalArgumentException ex = assertThrows(IllegalArgumentException.class, () -> {
+            trainingService.deleteTraining(id);
+        });
+        assertEquals("invalid trainingId: " + id, ex.getMessage());
+    }
+
+    @Test
+    void givenPopulatedDatabaseAndUnkownId_whenDeleteTraining_thenThrowIllegalArgumentException() {
+        long id = 7;
+        IllegalArgumentException ex = assertThrows(IllegalArgumentException.class, () -> {
+            trainingService.deleteTraining(id);
+        });
+        assertEquals("cannot find training with id: " + id, ex.getMessage());
     }
 }
