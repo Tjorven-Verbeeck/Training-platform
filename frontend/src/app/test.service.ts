@@ -18,7 +18,6 @@ export class TestService {
   async saveMessage(content: string): Promise<TestMessage> {
     return lastValueFrom(this.http.post<TestMessage>(this.apiUrl, { content }));
   }
-
 }
 
 export interface TestMessage {

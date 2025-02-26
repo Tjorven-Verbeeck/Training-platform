@@ -1,9 +1,9 @@
-import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { Training } from '../types';
 import { lastValueFrom } from 'rxjs';
+import { environment } from '../../environments/environment';
+import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
-import { environment } from '../../environments/environment.development';
 
 @Injectable({
   providedIn: 'root'
@@ -11,7 +11,14 @@ import { environment } from '../../environments/environment.development';
 export class TrainingService {
   private apiUrl = `${environment.apiUrl}/training`;
 
-  constructor(private http: HttpClient) { }
+  constructor(private http: HttpClient) {}
+
+  uploadTrainingImage(trainingId: number, imageFile: File): Observable<string> {
+    const formData = new FormData();
+    formData.append('imageFile', imageFile);
+
+    return this.http.post(`${this.apiUrl}/${trainingId}/uploadImage`, formData, { responseType: 'text' });
+  }
 
   async saveTraining(content: Training): Promise<Training> {
     try {

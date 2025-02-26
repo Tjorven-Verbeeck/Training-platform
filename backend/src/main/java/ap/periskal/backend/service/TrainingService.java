@@ -1,8 +1,11 @@
 package ap.periskal.backend.service;
 
+import java.io.File;
 import java.util.List;
+import java.util.Optional;
 
 import org.springframework.stereotype.Service;
+import org.springframework.web.multipart.MultipartFile;
 
 import ap.periskal.backend.model.Training;
 import ap.periskal.backend.repository.TrainingRepository;
@@ -24,6 +27,48 @@ public class TrainingService {
         return trainingRepository.save(training);
     }
     
+    public void saveImage(Long id, MultipartFile imageFile) throws Exception {
+
+        String uploadDir = "c:/projectSoftwarePhotos/";
+
+        String[] allowedExtensions = { ".jpg", ".jpeg", ".png", ".gif" };
+
+        Optional<Training> trainingOptional = trainingRepository.findById(id);
+        if (trainingOptional.isEmpty()) {
+            throw new Exception("Training with id " + id + " was not found.");
+        }
+
+        String fileName = imageFile.getOriginalFilename();
+        if (!isValidFileType(fileName, allowedExtensions)) {
+            throw new Exception("Invalid file type. Only image files are allowed.");
+        }
+
+        Training training = trainingOptional.get();
+
+        File uploadFolder = new File(uploadDir);
+        if (!uploadFolder.exists()) {
+            uploadFolder.mkdirs();
+        }
+
+        String filePath = uploadDir + fileName;
+        File dest = new File(filePath);
+        imageFile.transferTo(dest);
+
+        System.out.println(filePath);
+
+        training.setBannerPath(filePath);
+        trainingRepository.save(training);
+    }
+
+    private boolean isValidFileType(String fileName, String[] allowedExtensions) {
+        for (String extension : allowedExtensions) {
+            if (fileName.toLowerCase().endsWith(extension)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     public void deleteTraining(Long id) {
         if (id < 0) {
             throw new IllegalArgumentException("invalid trainingId: " + id);
