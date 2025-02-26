@@ -11,6 +11,7 @@ import { FormsModule } from '@angular/forms';
   templateUrl: './trainingcreation.component.html',
   styleUrl: './trainingcreation.component.css'
 })
+
 export class TrainingcreationComponent {
   steps: string[] = ["Basic Setup", "Modules", "Exam", "Preview"]
   currentStep: number = 1
@@ -26,22 +27,29 @@ export class TrainingcreationComponent {
   }
 
   saveTraining(){
+    if (!this.training.name || !this.training.description) {
+      this.isSuccess = false;
+      this.saveMessage = "Title and description are required.";
+      setTimeout(() => (this.saveMessage = undefined), 3000);
+      return;
+    }
+
     this.loading = true
     this.saveMessage = undefined
 
     this.service.saveTraining(this.training)
-    .then(()=>{
-      this.training = {} as Training
-      this.isSuccess = true
-      this.saveMessage = "Training created successfully"
-    })
-    .catch(()=> {
-      this.isSuccess = false
-      this.saveMessage = "Failed to create Training"
-    })
-    .finally(()=>{
-      this.loading = false;
-      setTimeout(()=> this.saveMessage = undefined, 3000)
-    })
+      .then(()=>{
+        this.training = {} as Training
+        this.isSuccess = true
+        this.saveMessage = "Training created successfully"
+      })
+      .catch(()=> {
+        this.isSuccess = false
+        this.saveMessage = "Failed to create Training"
+      })
+      .finally(()=>{
+        this.loading = false;
+        setTimeout(()=> this.saveMessage = undefined, 3000)
+      })
   }
 }
