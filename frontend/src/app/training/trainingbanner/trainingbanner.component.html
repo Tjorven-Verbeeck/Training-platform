@@ -47,19 +47,9 @@
     </button>
   </form>
 
-  <p
-    @if
-    (uploadMessage
-    !="undefined"
-    &&
-    uploadMessage
-    !="null"
-    &&
-    uploadMessage
-    !=""
-    )
-    class="mt-4 text-center text-gray-700"
-  >
+  @if (uploadMessage) {
+  <p class="mt-4 text-center text-gray-700">
     {{ uploadMessage }}
   </p>
+  }
 </div>

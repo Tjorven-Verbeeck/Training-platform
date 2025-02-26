@@ -25,7 +25,7 @@ public class TrainingService {
 
     public void saveImage(Long id, MultipartFile imageFile) throws Exception {
 
-        String uploadDir = "projectSoftwarePhotos/";
+        String uploadDir = "c:/projectSoftwarePhotos/";
 
         String[] allowedExtensions = { ".jpg", ".jpeg", ".png", ".gif" };
 

@@ -1,7 +1,6 @@
 import { Component } from '@angular/core';
 import { TrainingService } from '../training.service';
 import { FormsModule } from '@angular/forms';
-import { NgIf } from '@angular/common';
 
 @Component({
   selector: 'app-trainingbanner',
