@@ -114,11 +114,37 @@
                 Next
             </button>
         } @else {
-            <button class="px-4 py-2 rounded cursor-pointer bg-yellow-500 text-white hover:bg-yellow-600" (click)="saveTraining()">
-                Save Training
-            </button>
-        }
+            <button 
+            class="px-4 py-2 rounded cursor-pointer text-white transition-all duration-200"
+            [ngClass]="{
+              'bg-yellow-500 hover:bg-yellow-600': !loading,
+              'bg-yellow-300 cursor-not-allowed': loading
+            }"
+            [disabled]="loading"
+            (click)="saveTraining()"
+            >
+            @if (!loading) {
+              <span>Save Training</span>
+            } @else {
+              <span class="flex items-center">
+                <svg class="animate-spin h-5 w-5 mr-2 text-white" viewBox="0 0 24 24">
+                  <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                  <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v4l4-4-4-4v4a8 8 0 00-8 8h4z"></path>
+                </svg>
+                Saving...
+              </span>
+            }
+          </button>
+          }
       </div>
+      <div class="relative w-full mt-4">
+        @if (saveMessage && currentStep == steps.length) {
+          <div [ngClass]="{'bg-green-500': isSuccess, 'bg-red-500': !isSuccess}" 
+          class="absolute left-0 mt-2 px-4 py-2 rounded text-white shadow-lg">
+          {{ saveMessage }}
+          </div>
+        }
+      </div>      
     </main>
   </div>
 </body>

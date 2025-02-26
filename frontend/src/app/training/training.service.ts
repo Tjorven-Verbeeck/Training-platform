@@ -24,7 +24,8 @@ export class TrainingService {
     try {
       return await lastValueFrom(this.http.post<Training>(this.apiUrl, content));
     } catch (error) {
-      throw error
+      console.error("Error saving training:", error)
+      throw new Error("Failed to save training")
     }
   }
 
