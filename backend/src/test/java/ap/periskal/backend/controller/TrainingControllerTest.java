@@ -95,4 +95,25 @@ public class TrainingControllerTest {
         verify(trainingService).saveImage(trainingId, mockFile);
     }
 
+    @Test
+    void givenValidTraining_whenSaveTraining_thenReturnStatusCreated() {
+        Training training = new Training("New Training", "Description of new training");
+        when(trainingService.saveTraining(training)).thenReturn(training);
+
+        ResponseEntity<Void> response = trainingController.saveTraining(training);
+
+        assertEquals(HttpStatus.CREATED, response.getStatusCode());
+        verify(trainingService).saveTraining(training);
+    }
+
+    @Test
+    void givenServiceFailure_whenSaveTraining_thenReturnStatusInternalServerError() {
+        Training training = new Training("New Training", "Description of new training");
+        doThrow(new RuntimeException("Database error")).when(trainingService).saveTraining(training);
+
+        ResponseEntity<Void> response = trainingController.saveTraining(training);
+
+        assertEquals(HttpStatus.INTERNAL_SERVER_ERROR, response.getStatusCode());
+        verify(trainingService).saveTraining(training);
+    }
 }

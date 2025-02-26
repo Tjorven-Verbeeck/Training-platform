@@ -33,7 +33,6 @@ public class TrainingServiceTest {
     private TrainingRepository trainingRepository;
     private TrainingService trainingService;
     private MultipartFile mockFile;
-    private final String UPLOAD_DIR = "uploads/";
 
     public TrainingServiceTest(TrainingRepository trainingRepository, TrainingService trainingService) {
         this.trainingRepository = trainingRepository;
@@ -149,4 +148,18 @@ public class TrainingServiceTest {
         assertEquals("Invalid file type. Only image files are allowed.", exception.getMessage());
     }
 
+    @Test
+    void givenValidTraining_whenSaveTraining_thenTrainingIsSaved() {
+        Training newTraining = new Training("New Training", "Description of new training");
+        
+        Training savedTraining = trainingService.saveTraining(newTraining);
+        
+        assertNotNull(savedTraining.getId());
+        assertEquals("New Training", savedTraining.getName());
+        assertEquals("Description of new training", savedTraining.getDescription());
+        
+        Optional<Training> foundTraining = trainingRepository.findById(savedTraining.getId());
+        assertTrue(foundTraining.isPresent());
+        assertEquals(newTraining.getName(), foundTraining.get().getName());
+    }
 }

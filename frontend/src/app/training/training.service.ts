@@ -34,6 +34,6 @@ export class TrainingService {
     return this.http.get<Training[]>(this.apiUrl)
   }
   deleteTraining(id: number|undefined): Observable<void>{
-   return this.http.delete<void>(this.apiUrl+id)
+   return this.http.delete<void>(this.apiUrl+"/"+id)
   }
 }
