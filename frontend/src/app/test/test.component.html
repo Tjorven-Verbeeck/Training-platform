@@ -1,26 +1,29 @@
 <div class="container">
-    <h2>Test Communication</h2>
-  
-    <div class="input-section">
-      <input
-        type="text"
-        [(ngModel)]="newMessage"
-        placeholder="Enter a message"
-        (keyup.enter)="saveMessage()"
-      />
-      <button class="bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded-full" (click)="saveMessage()">Save Message</button>
-    </div>
-  
-    <div class="messages-section">
-      <h3>Messages</h3>
-      @if (messages.length > 0) {
-        <ul>
-        @for (message of messages; track $index) {
-            <li>
-                {{ message.content }} (ID: {{ message.id }})
-            </li>
-        }
-        </ul>
-      } 
-    </div>
+  <h2>Test Communication</h2>
+
+  <div class="input-section">
+    <input
+      type="text"
+      [(ngModel)]="newMessage"
+      placeholder="Enter a message"
+      (keyup.enter)="saveMessage()"
+    />
+    <button
+      class="bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded-full"
+      (click)="saveMessage()"
+    >
+      Save Message
+    </button>
+  </div>
+
+  <div class="messages-section">
+    <h3>Messages</h3>
+    @if (messages.length > 0) {
+    <ul>
+      @for (message of messages; track $index) {
+      <li>{{ message.content }} (ID: {{ message.id }})</li>
+      }
+    </ul>
+    }
+  </div>
 </div>
