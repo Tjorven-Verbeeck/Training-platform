@@ -34,8 +34,8 @@ public class TrainingControllerTest {
     @Test
     void givenTrainingList_whenGetAllTraining_thenReturnStatusOkAndTrainingList() {
 
-        Training training1 = new Training("Training 1", "Bescrijving van Training 1 van Periskal Academy");
-        Training training2 = new Training("Training 2", "Description van Training 2 van Periskal Academy");
+        Training training1 = new Training(0, "Training 1", "Bescrijving van Training 1 van Periskal Academy", "");
+        Training training2 = new Training(0, "Training 2", "Description van Training 2 van Periskal Academy", "");
         List<Training> expectedTrainings = Arrays.asList(training1, training2);
 
         when(trainingService.getAllTraining()).thenReturn(expectedTrainings);

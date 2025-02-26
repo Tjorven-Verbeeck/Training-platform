@@ -52,4 +52,10 @@ public class TrainingController {
 
     }
 
+    @GetMapping("/{id}")
+    public ResponseEntity<Training> getMethodName(@PathVariable long id) {
+        Training result = trainingService.getTraining(id);
+        return ResponseEntity.ok(result);
+    }
+
 }
