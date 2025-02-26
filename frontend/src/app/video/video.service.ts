@@ -10,7 +10,6 @@ export class VideoService {
 
   constructor(private http: HttpClient) {}
 
-  // Upload video file
   uploadVideo(file: File): Observable<any> {
     const formData = new FormData();
     formData.append('video', file, file.name);
