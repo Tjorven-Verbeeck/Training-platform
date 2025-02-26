@@ -14,7 +14,11 @@ export class TrainingService {
   constructor(private http: HttpClient) { }
 
   async saveTraining(content: Training): Promise<Training> {
-      return lastValueFrom(this.http.post<Training>(this.apiUrl, content));
+    try {
+      return await lastValueFrom(this.http.post<Training>(this.apiUrl, content));
+    } catch (error) {
+      throw error
+    }
   }
 
   getAllTraining(): Observable<Training[]>

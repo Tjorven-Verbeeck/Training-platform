@@ -8,7 +8,7 @@ import { routes } from './app.routes';
 @Component({
   selector: 'app-root',
   standalone: true,
-  imports: [TrainingcreationComponent, RouterOutlet],
+  imports: [TrainingcreationComponent],
   templateUrl: './app.component.html',
   styleUrl: './app.component.css'
 })
