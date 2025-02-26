@@ -19,11 +19,16 @@ export class TrainingcreationComponent {
   saveMessage?: string
   isSuccess?: boolean
   loading: boolean = false;
+  selectedFile?: File;
 
   constructor(private service: TrainingService){}
 
   setStep(step: number){
     this.currentStep = step
+  }
+
+  onFileSelected(event: any): void {
+    this.selectedFile = event.target.files[0];
   }
 
   saveTraining(){
@@ -37,9 +42,16 @@ export class TrainingcreationComponent {
     this.loading = true
     this.saveMessage = undefined
 
-    this.service.saveTraining(this.training)
+    const formData = new FormData();
+    formData.append('training', new Blob([JSON.stringify(this.training)], {type: 'application/json'}))
+    if (this.selectedFile) {
+      formData.append('imageFile', this.selectedFile)
+    }
+
+    this.service.saveTraining(formData)
       .then(()=>{
         this.training = {} as Training
+        this.selectedFile = undefined;
         this.isSuccess = true
         this.saveMessage = "Training created successfully"
       })

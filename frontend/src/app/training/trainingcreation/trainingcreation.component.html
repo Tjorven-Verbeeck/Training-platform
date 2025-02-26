@@ -30,6 +30,10 @@
     <textarea [(ngModel)]="training.description" class="w-full border border-gray-300 p-2 rounded mb-4" rows="3"
       placeholder="Enter description"></textarea>
 
+    <label class="block text-gray-700 font-semibold mb-2">Training Banner (Optional)</label>
+    <input type="file" (change)="onFileSelected($event)" class="w-full border border-gray-300 p-2 rounded mb-4"
+      accept="image/*">
+
     <h3 class="text-lg font-semibold text-gray-700 mb-4">Training Settings</h3>
     <div class="flex items-center space-x-4 mb-4">
       <span>Training Status</span>

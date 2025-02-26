@@ -23,27 +23,24 @@ public class TrainingService {
         return trainingRepository.findAll();
     }
 
-    public Training saveTraining(Training training) {
+    public Training saveTraining(Training training, MultipartFile imageFile) throws Exception {
+        if (imageFile != null && !imageFile.isEmpty()) {
+            String banner = createBanner(imageFile);
+            training.setBannerPath(banner);
+        }
         return trainingRepository.save(training);
     }
-    
-    public void saveImage(Long id, MultipartFile imageFile) throws Exception {
+
+    public String createBanner(MultipartFile imageFile) throws Exception {
 
         String uploadDir = "c:/projectSoftwarePhotos/";
 
         String[] allowedExtensions = { ".jpg", ".jpeg", ".png", ".gif" };
 
-        Optional<Training> trainingOptional = trainingRepository.findById(id);
-        if (trainingOptional.isEmpty()) {
-            throw new Exception("Training with id " + id + " was not found.");
-        }
-
         String fileName = imageFile.getOriginalFilename();
         if (!isValidFileType(fileName, allowedExtensions)) {
             throw new Exception("Invalid file type. Only image files are allowed.");
         }
-
-        Training training = trainingOptional.get();
 
         File uploadFolder = new File(uploadDir);
         if (!uploadFolder.exists()) {
@@ -54,7 +51,18 @@ public class TrainingService {
         File dest = new File(filePath);
         imageFile.transferTo(dest);
 
-        System.out.println(filePath);
+        return filePath;
+    }
+    
+    public void saveImage(Long id, MultipartFile imageFile) throws Exception {
+
+        Optional<Training> trainingOptional = trainingRepository.findById(id);
+        if (trainingOptional.isEmpty()) {
+            throw new Exception("Training with id " + id + " was not found.");
+        }
+        Training training = trainingOptional.get();
+
+        String filePath = createBanner(imageFile);
 
         training.setBannerPath(filePath);
         trainingRepository.save(training);

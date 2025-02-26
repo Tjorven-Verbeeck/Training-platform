@@ -96,24 +96,40 @@ public class TrainingControllerTest {
     }
 
     @Test
-    void givenValidTraining_whenSaveTraining_thenReturnStatusCreated() {
+    void givenValidTrainingWithoutFile_whenSaveTraining_thenReturnStatusCreated() throws Exception {
         Training training = new Training("New Training", "Description of new training");
-        when(trainingService.saveTraining(training)).thenReturn(training);
+        when(trainingService.saveTraining(training, null)).thenReturn(training);
 
-        ResponseEntity<Void> response = trainingController.saveTraining(training);
+        ResponseEntity<Void> response = trainingController.saveTraining(training, null);
 
         assertEquals(HttpStatus.CREATED, response.getStatusCode());
-        verify(trainingService).saveTraining(training);
+        assertEquals(null, response.getBody());
+        verify(trainingService).saveTraining(training, null);
     }
 
     @Test
-    void givenServiceFailure_whenSaveTraining_thenReturnStatusInternalServerError() {
+    void givenValidTrainingWithFile_whenSaveTraining_thenReturnStatusCreated() throws Exception {
         Training training = new Training("New Training", "Description of new training");
-        doThrow(new RuntimeException("Database error")).when(trainingService).saveTraining(training);
+        when(mockFile.isEmpty()).thenReturn(false);
+        when(trainingService.saveTraining(training, mockFile)).thenReturn(training);
 
-        ResponseEntity<Void> response = trainingController.saveTraining(training);
+        ResponseEntity<Void> response = trainingController.saveTraining(training, mockFile);
+
+        assertEquals(HttpStatus.CREATED, response.getStatusCode());
+        assertEquals(null, response.getBody());
+        verify(trainingService).saveTraining(training, mockFile);
+    }
+
+    @Test
+    void givenServiceFailure_whenSaveTraining_thenReturnStatusInternalServerError() throws Exception {
+        Training training = new Training("New Training", "Description of new training");
+        when(mockFile.isEmpty()).thenReturn(false);
+        doThrow(new RuntimeException("Database error")).when(trainingService).saveTraining(training, mockFile);
+
+        ResponseEntity<Void> response = trainingController.saveTraining(training, mockFile);
 
         assertEquals(HttpStatus.INTERNAL_SERVER_ERROR, response.getStatusCode());
-        verify(trainingService).saveTraining(training);
+        assertEquals(null, response.getBody());
+        verify(trainingService).saveTraining(training, mockFile);
     }
 }

@@ -20,9 +20,9 @@ export class TrainingService {
     return this.http.post(`${this.apiUrl}/${trainingId}/uploadImage`, formData, { responseType: 'text' });
   }
 
-  async saveTraining(content: Training): Promise<Training> {
+  async saveTraining(formData: FormData): Promise<Training> {
     try {
-      return await lastValueFrom(this.http.post<Training>(this.apiUrl, content));
+      return await lastValueFrom(this.http.post<Training>(this.apiUrl, formData));
     } catch (error) {
       console.error("Error saving training:", error)
       throw new Error("Failed to save training")
