@@ -18,21 +18,9 @@ export class TestService {
   async saveMessage(content: string): Promise<TestMessage> {
     return lastValueFrom(this.http.post<TestMessage>(this.apiUrl, { content }));
   }
-
-  // banner
-  async saveImage(content: string): Promise<TestImage> {
-    return lastValueFrom(this.http.post<TestImage>(this.apiUrl, { content }));
-  }
-
 }
 
 export interface TestMessage {
-  id: number;
-  content: string;
-}
-
-// banner
-export interface TestImage {
   id: number;
   content: string;
 }

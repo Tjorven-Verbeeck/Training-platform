@@ -4,8 +4,6 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.mockito.Mockito.doThrow;
-import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import java.nio.file.Files;
@@ -138,19 +136,16 @@ public class TrainingServiceTest {
 
     @Test
     void givenInvalidFileType_whenSaveImage_thenThrowException() throws Exception {
-        // Retrieve a training from the DB
+
         Training training = trainingRepository.findAll().get(0);
         long trainingId = training.getId();
 
-        // Mock a file with an invalid extension
         when(mockFile.getOriginalFilename()).thenReturn("test-document.pdf");
 
-        // Attempt to save the image and verify an exception is thrown
         Exception exception = assertThrows(Exception.class, () -> {
             trainingService.saveImage(trainingId, mockFile);
         });
 
-        // Assert the exception message
         assertEquals("Invalid file type. Only image files are allowed.", exception.getMessage());
     }
 

@@ -8,9 +8,7 @@ import { NgIf } from '@angular/common';
   templateUrl: './trainingbanner.component.html',
   styleUrl: './trainingbanner.component.css',
   standalone: true,
-  imports: [FormsModule,
-    NgIf
-  ]
+  imports: [FormsModule]
 })
 export class TrainingbannerComponent {
 
