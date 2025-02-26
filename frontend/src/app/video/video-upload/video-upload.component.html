@@ -1,0 +1,19 @@
+<div class="upload-container">
+  <h2 class="title">Video uploaden</h2>
+  <div class="upload-box">
+    <input 
+      type="file" 
+      (change)="onFileSelected($event)" 
+      accept="video/*" 
+      class="file-input"
+    />
+    <button 
+      (click)="uploadVideo()" 
+      [disabled]="!selectedFile" 
+      class="upload-btn"
+    >
+      Upload
+    </button>
+
+  </div>
+</div>

@@ -1,0 +1,91 @@
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+  }
+  
+  body {
+    font-family: 'Arial', sans-serif;
+    background-color: #333333;
+    color: white;
+  }
+  
+  .upload-container {
+    width: 100%;
+    max-width: 600px;
+    margin: 50px auto;
+    padding: 40px;
+    background-color: #444444;
+    border-radius: 12px;
+    text-align: center;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+  }
+  
+  .title {
+    font-size: 2.1em;
+    color: #ffcc00; /* Yellowish color */
+    margin-bottom: 25px;
+    font-weight: bold;
+  }
+  
+  .upload-box {
+    background-color: #555555;
+    padding: 25px;
+    border-radius: 10px;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+  }
+  
+  /* input + button */
+  .file-input {
+    display: block;
+    margin: 25px auto;
+    padding: 12px;
+    background-color: #666666;
+    color: white;
+    border: 1px solid #ffcc00;
+    border-radius: 8px;
+    font-size: 16px;
+    transition: 0.3s;
+  }
+  
+  .file-input:hover {
+    border-color: #ffb300;
+  }
+  
+  .upload-btn {
+    background-color: #ffcc00;
+    color: #333;
+    padding: 15px 30px;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 18px;
+    transition: background-color 0.3s ease;
+  }
+  
+  .upload-btn:disabled {
+    background-color: #999;
+    cursor: not-allowed;
+  }
+  
+  .upload-btn:hover:not(:disabled) {
+    background-color: #ffb300;
+  }
+  
+  
+  /* success en error */
+  .success-message {
+    margin-top: 25px;
+    color: #28a745;
+    font-size: 1.2em;
+    font-weight: bold;
+  }
+  
+  .error-message {
+    margin-top: 25px;
+    color: #dc3545;
+    font-size: 1.2em;
+    font-weight: bold;
+  }
+  
