@@ -1,0 +1,55 @@
+package ap.periskal.backend.controller;
+
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.multipart.MultipartFile;
+
+import ap.periskal.backend.service.TrainingService;
+
+import java.util.List;
+
+import ap.periskal.backend.model.Training;
+
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
+
+@RestController
+@RequestMapping("/training")
+public class TrainingController {
+
+    private TrainingService trainingService;
+
+    public TrainingController(TrainingService trainingService) {
+        this.trainingService = trainingService;
+    }
+
+    @PostMapping("/{id}/uploadImage")
+    public ResponseEntity<String> uploadImage(@PathVariable Long id, @RequestParam MultipartFile imageFile) {
+        try {
+            trainingService.saveImage(id, imageFile);
+            return ResponseEntity.ok("Banner added succesfully.");
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+        return ResponseEntity.badRequest().body("Failed to upload banner.");
+    }
+
+    @GetMapping()
+    public ResponseEntity<List<Training>> getAllTraining() {
+        List<Training> result = trainingService.getAllTraining();
+        return ResponseEntity.ok(result);
+
+    }
+
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> deleteTraining(@PathVariable long id) {
+        trainingService.deleteTraining(id);
+        return ResponseEntity.noContent().build();
+
+    }
+
+}
