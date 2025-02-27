@@ -15,13 +15,11 @@
       Upload
     </button>
 
-    <div *ngIf="uploadSuccess" class="success-message">
+    @if(uploadSuccess) {
+    <div class="success-message">
       🎉 SUCCESS!
     </div>
-
-    <div *ngIf="uploadError" class="error-message">
-      🚨 ERROR!
-    </div>
-
+  }
+    
   </div>
 </div>
