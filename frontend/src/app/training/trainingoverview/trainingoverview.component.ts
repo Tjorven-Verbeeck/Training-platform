@@ -1,6 +1,6 @@
 import { Component, numberAttribute, OnInit } from '@angular/core';
 import { TrainingService } from '../training.service';
-import { ConfirmResult, training } from '../../types';
+import { ConfirmResult, Training } from '../../types';
 import { ConfirmdialogComponent } from "../../confirmdialog/confirmdialog.component";
 
 @Component({
@@ -11,7 +11,7 @@ import { ConfirmdialogComponent } from "../../confirmdialog/confirmdialog.compon
   styleUrl: './trainingoverview.component.css'
 })
 export class TrainingoverviewComponent implements OnInit {
-  training: training[]|undefined
+  training: Training[]|undefined
   isConfirmOpen = false;
   selectedItemId? :number;
   selectedItemName? :string;

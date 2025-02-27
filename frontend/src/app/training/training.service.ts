@@ -1,8 +1,9 @@
 import { Injectable } from '@angular/core';
+import { Training } from '../types';
+import { lastValueFrom } from 'rxjs';
 import { environment } from '../../environments/environment';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
-import { training } from '../types';
 
 @Injectable({
   providedIn: 'root'
@@ -19,11 +20,20 @@ export class TrainingService {
     return this.http.post(`${this.apiUrl}/${trainingId}/uploadImage`, formData, { responseType: 'text' });
   }
 
-  getAllTraining(): Observable<training[]>
+  async saveTraining(formData: FormData): Promise<Training> {
+    try {
+      return await lastValueFrom(this.http.post<Training>(this.apiUrl, formData));
+    } catch (error) {
+      console.error("Error saving training:", error)
+      throw new Error("Failed to save training")
+    }
+  }
+
+  getAllTraining(): Observable<Training[]>
   {
-    return this.http.get<training[]>(this.apiUrl)
+    return this.http.get<Training[]>(this.apiUrl)
   }
   deleteTraining(id: number|undefined): Observable<void>{
-   return this.http.delete<void>(this.apiUrl+id)
+   return this.http.delete<void>(this.apiUrl+"/"+id)
   }
 }
