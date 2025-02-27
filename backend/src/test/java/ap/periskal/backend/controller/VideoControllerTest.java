@@ -9,6 +9,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.web.multipart.MultipartFile;
 
+import java.io.IOException;
 import java.util.Collections;
 import java.util.List;
 
@@ -36,7 +37,7 @@ public class VideoControllerTest {
 
         ResponseEntity<List<String>> response = videoController.uploadVideos(fileList);
 
-        assertEquals(HttpStatus.CREATED, response.getStatusCode());
+        assertEquals(HttpStatus.OK, response.getStatusCode());
         assertEquals(uploadedFiles, response.getBody());
         verify(videoService, times(1)).uploadVideos(fileList);
     }
@@ -46,11 +47,11 @@ public class VideoControllerTest {
         MockMultipartFile file = new MockMultipartFile("video", "test.mp4", "video/mp4", "sample video content".getBytes());
         List<MultipartFile> fileList = Collections.singletonList(file);
 
-        doThrow(new RuntimeException("Upload failed")).when(videoService).uploadVideos(fileList);
+        doThrow(new IOException("Upload failed")).when(videoService).uploadVideos(fileList);
 
         ResponseEntity<List<String>> response = videoController.uploadVideos(fileList);
-
         assertEquals(HttpStatus.INTERNAL_SERVER_ERROR, response.getStatusCode());
+        assertEquals(Collections.singletonList("Upload failed: Upload failed"), response.getBody());
         verify(videoService, times(1)).uploadVideos(fileList);
     }
 }
