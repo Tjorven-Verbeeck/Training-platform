@@ -44,8 +44,10 @@ public class TrainingServiceTest {
     void setUp() {
         trainingRepository.deleteAll();
 
-        Training training1 = new Training(0, "Training 1", "beschrijving van training 1 van Periskal Academy", "");
-        Training training2 = new Training(0, "Training 2", "beschrijving van training 2 van Periskal Academy", "");
+        Training training1 = new Training(0, false, "Training 1", "beschrijving van training 1 van Periskal Academy",
+                "");
+        Training training2 = new Training(0, false, "Training 2", "beschrijving van training 2 van Periskal Academy",
+                "");
 
         trainingRepository.save(training1);
         trainingRepository.save(training2);
@@ -151,7 +153,7 @@ public class TrainingServiceTest {
 
     @Test
     void givenValidTrainingWithoutFile_whenSaveTraining_thenTrainingIsSaved() throws Exception {
-        Training newTraining = new Training(0, "New Training", "Description of new training", null);
+        Training newTraining = new Training(0, false, "New Training", "Description of new training", null);
 
         Training savedTraining = trainingService.saveTraining(newTraining, null);
 
@@ -166,7 +168,7 @@ public class TrainingServiceTest {
 
     @Test
     void givenValidTrainingWithFile_whenSaveTraining_thenTrainingAndBannerAreSaved() throws Exception {
-        Training newTraining = new Training(0, "New Training", "Description of new training", "");
+        Training newTraining = new Training(0, false, "New Training", "Description of new training", "");
 
         when(mockFile.getOriginalFilename()).thenReturn("test-image.jpg");
         when(mockFile.getBytes()).thenReturn("dummy image content".getBytes());
