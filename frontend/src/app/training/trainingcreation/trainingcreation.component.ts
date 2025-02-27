@@ -31,6 +31,10 @@ export class TrainingcreationComponent {
     this.selectedFile = event.target.files[0];
   }
 
+  toggleActive(event: any): void {
+    this.training.active = event.target.checked;
+  }
+
   saveTraining(){
     if (!this.training.name || !this.training.description) {
       this.isSuccess = false;
