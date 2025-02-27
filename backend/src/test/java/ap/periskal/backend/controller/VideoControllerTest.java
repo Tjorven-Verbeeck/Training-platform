@@ -7,53 +7,48 @@ import org.mockito.Mockito;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.mock.web.MockMultipartFile;
-import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
-import java.util.Collections;
-import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.Mockito.*;
 
 public class VideoControllerTest {
 
-    private VideoController videoController;
-    private ModuleService videoService;
+    private ModuleController moduleController;
+    private ModuleService moduleService;
 
     @BeforeEach
     public void setUp() {
-        videoService = Mockito.mock(ModuleService.class);
-        videoController = new VideoController(videoService);
+        moduleService = Mockito.mock(ModuleService.class);
+        moduleController = new ModuleController(moduleService);
     }
 
     @Test
     void givenValidFile_whenUploadVideo_thenReturnStatusCreatedAndFileList() throws Exception {
         MockMultipartFile file = new MockMultipartFile("video", "test.mp4", "video/mp4",
                 "sample video content".getBytes());
-        List<MultipartFile> fileList = Collections.singletonList(file);
-        List<String> uploadedFiles = Collections.singletonList("test.mp4");
+        String uploadedFile = "test.mp4";
 
-        when(videoService.uploadVideos(fileList)).thenReturn(uploadedFiles);
+        when(moduleService.uploadVideo(file)).thenReturn(uploadedFile);
 
-        ResponseEntity<List<String>> response = videoController.uploadVideos(fileList);
+        ResponseEntity<String> response = moduleController.uploadVideo(file);
 
         assertEquals(HttpStatus.OK, response.getStatusCode());
-        assertEquals(uploadedFiles, response.getBody());
-        verify(videoService, times(1)).uploadVideos(fileList);
+        assertEquals(uploadedFile, response.getBody());
+        verify(moduleService, times(1)).uploadVideo(file);
     }
 
     @Test
     void givenInvalidFile_whenUploadVideo_thenReturnStatusInternalServerError() throws Exception {
         MockMultipartFile file = new MockMultipartFile("video", "test.mp4", "video/mp4",
                 "sample video content".getBytes());
-        List<MultipartFile> fileList = Collections.singletonList(file);
 
-        doThrow(new IOException("Upload failed")).when(videoService).uploadVideos(fileList);
+        doThrow(new IOException("Upload failed")).when(moduleService).uploadVideo(file);
 
-        ResponseEntity<List<String>> response = videoController.uploadVideos(fileList);
+        ResponseEntity<String> response = moduleController.uploadVideo(file);
         assertEquals(HttpStatus.INTERNAL_SERVER_ERROR, response.getStatusCode());
-        assertEquals(Collections.singletonList("Upload failed: Upload failed"), response.getBody());
-        verify(videoService, times(1)).uploadVideos(fileList);
+        assertEquals("Upload failed: Upload failed", response.getBody());
+        verify(moduleService, times(1)).uploadVideo(file);
     }
 }
