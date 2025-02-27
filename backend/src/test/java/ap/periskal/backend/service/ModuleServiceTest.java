@@ -18,7 +18,6 @@ public class ModuleServiceTest {
 
     @BeforeEach
     void setUp() throws IOException {
-        moduleService = new ModuleService();
         uploadPath = Paths.get(System.getProperty("user.home") + "/uploads/");
 
         Files.createDirectories(uploadPath);

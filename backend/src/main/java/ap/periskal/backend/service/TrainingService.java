@@ -1,10 +1,8 @@
 package ap.periskal.backend.service;
 
-import java.io.File;
 import java.util.List;
 import java.util.Optional;
 
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -15,8 +13,11 @@ import ap.periskal.backend.repository.TrainingRepository;
 public class TrainingService {
 
     private TrainingRepository trainingRepository;
-    @Value("${upload.dir}")
-    private String uploadDir;
+
+    private static final String UPLOAD_DIR_BANNER = System.getProperty("user.home") + "/training/banners/";
+
+    // @Value("${upload.dir}")
+    // private String uploadDir;
 
     public TrainingService(TrainingRepository trainingRepository) {
         this.trainingRepository = trainingRepository;
@@ -28,33 +29,12 @@ public class TrainingService {
 
     public Training saveTraining(Training training, MultipartFile imageFile) throws Exception {
         if (imageFile != null && !imageFile.isEmpty()) {
-            String banner = createBanner(imageFile);
+            String banner = GlobalService.createImage(imageFile, UPLOAD_DIR_BANNER);
             training.setBannerPath(banner);
         }
         return trainingRepository.save(training);
     }
 
-    public String createBanner(MultipartFile imageFile) throws Exception {
-
-        String[] allowedExtensions = { ".jpg", ".jpeg", ".png", ".gif" };
-
-        String fileName = imageFile.getOriginalFilename();
-        if (!isValidFileType(fileName, allowedExtensions)) {
-            throw new Exception("Invalid file type. Only image files are allowed.");
-        }
-
-        File uploadFolder = new File(uploadDir);
-        if (!uploadFolder.exists()) {
-            uploadFolder.mkdirs();
-        }
-
-        String filePath = uploadDir + fileName;
-        File dest = new File(filePath);
-        imageFile.transferTo(dest);
-
-        return filePath;
-    }
-    
     public void saveImage(Long id, MultipartFile imageFile) throws Exception {
 
         Optional<Training> trainingOptional = trainingRepository.findById(id);
@@ -63,19 +43,10 @@ public class TrainingService {
         }
         Training training = trainingOptional.get();
 
-        String filePath = createBanner(imageFile);
+        String filePath = GlobalService.createImage(imageFile, UPLOAD_DIR_BANNER);
 
         training.setBannerPath(filePath);
         trainingRepository.save(training);
-    }
-
-    private boolean isValidFileType(String fileName, String[] allowedExtensions) {
-        for (String extension : allowedExtensions) {
-            if (fileName.toLowerCase().endsWith(extension)) {
-                return true;
-            }
-        }
-        return false;
     }
 
     public void deleteTraining(Long id) {
