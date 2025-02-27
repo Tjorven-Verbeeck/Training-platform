@@ -21,6 +21,9 @@ public class Training {
     private long id;
 
     @Column
+    private Boolean active = false;
+
+    @Column
     private String name;
 
     @Column
