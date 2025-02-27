@@ -72,3 +72,4 @@ networks:
 
 volumes:
   mysql-data:
+  project-photos:
