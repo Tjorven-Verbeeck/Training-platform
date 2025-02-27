@@ -4,6 +4,7 @@ import java.io.File;
 import java.util.List;
 import java.util.Optional;
 
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -14,6 +15,8 @@ import ap.periskal.backend.repository.TrainingRepository;
 public class TrainingService {
 
     private TrainingRepository trainingRepository;
+    @Value("${upload.dir}")
+    private String uploadDir;
 
     public TrainingService(TrainingRepository trainingRepository) {
         this.trainingRepository = trainingRepository;
@@ -32,8 +35,6 @@ public class TrainingService {
     }
 
     public String createBanner(MultipartFile imageFile) throws Exception {
-
-        String uploadDir = "c:/projectSoftwarePhotos/";
 
         String[] allowedExtensions = { ".jpg", ".jpeg", ".png", ".gif" };
 
