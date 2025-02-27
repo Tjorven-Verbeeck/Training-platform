@@ -33,5 +33,4 @@ public class Training {
         this.name = name;
         this.description = description;
     }
-
 }
