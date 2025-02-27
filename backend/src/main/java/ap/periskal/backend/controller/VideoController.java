@@ -1,6 +1,6 @@
 package ap.periskal.backend.controller;
 
-import ap.periskal.backend.service.VideoService;
+import ap.periskal.backend.service.ModuleService;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
@@ -12,9 +12,9 @@ import java.util.List;
 @RequestMapping("/videos")
 public class VideoController {
 
-    private final VideoService videoService;
+    private final ModuleService videoService;
 
-    public VideoController(VideoService videoService) {
+    public VideoController(ModuleService videoService) {
         this.videoService = videoService;
     }
 

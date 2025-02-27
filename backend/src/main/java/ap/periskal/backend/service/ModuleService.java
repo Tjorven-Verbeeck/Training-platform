@@ -9,7 +9,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 @Service
-public class VideoService {
+public class ModuleService {
 
     private static final String UPLOAD_DIR = System.getProperty("user.home") + "/uploads/";
 

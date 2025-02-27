@@ -1,6 +1,6 @@
 package ap.periskal.backend.controller;
 
-import ap.periskal.backend.service.VideoService;
+import ap.periskal.backend.service.ModuleService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
@@ -19,17 +19,18 @@ import static org.mockito.Mockito.*;
 public class VideoControllerTest {
 
     private VideoController videoController;
-    private VideoService videoService;
+    private ModuleService videoService;
 
     @BeforeEach
     public void setUp() {
-        videoService = Mockito.mock(VideoService.class);
+        videoService = Mockito.mock(ModuleService.class);
         videoController = new VideoController(videoService);
     }
 
     @Test
     void givenValidFile_whenUploadVideo_thenReturnStatusCreatedAndFileList() throws Exception {
-        MockMultipartFile file = new MockMultipartFile("video", "test.mp4", "video/mp4", "sample video content".getBytes());
+        MockMultipartFile file = new MockMultipartFile("video", "test.mp4", "video/mp4",
+                "sample video content".getBytes());
         List<MultipartFile> fileList = Collections.singletonList(file);
         List<String> uploadedFiles = Collections.singletonList("test.mp4");
 
@@ -44,7 +45,8 @@ public class VideoControllerTest {
 
     @Test
     void givenInvalidFile_whenUploadVideo_thenReturnStatusInternalServerError() throws Exception {
-        MockMultipartFile file = new MockMultipartFile("video", "test.mp4", "video/mp4", "sample video content".getBytes());
+        MockMultipartFile file = new MockMultipartFile("video", "test.mp4", "video/mp4",
+                "sample video content".getBytes());
         List<MultipartFile> fileList = Collections.singletonList(file);
 
         doThrow(new IOException("Upload failed")).when(videoService).uploadVideos(fileList);

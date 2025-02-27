@@ -17,12 +17,12 @@ import static org.mockito.Mockito.*;
 
 public class VideoServiceTest {
 
-    private VideoService videoService;
+    private ModuleService videoService;
     private Path uploadPath;
 
     @BeforeEach
     void setUp() throws IOException {
-        videoService = new VideoService();
+        videoService = new ModuleService();
         uploadPath = Paths.get(System.getProperty("user.home") + "/uploads/");
 
         Files.createDirectories(uploadPath);
