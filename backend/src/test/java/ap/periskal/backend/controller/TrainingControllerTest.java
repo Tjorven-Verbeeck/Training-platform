@@ -97,7 +97,7 @@ public class TrainingControllerTest {
 
     @Test
     void givenValidTrainingWithoutFile_whenSaveTraining_thenReturnStatusCreated() throws Exception {
-        Training training = new Training("New Training", "Description of new training");
+        Training training = new Training(0, "New Training", "Description of new training", "");
         when(trainingService.saveTraining(training, null)).thenReturn(training);
 
         ResponseEntity<Void> response = trainingController.saveTraining(training, null);
@@ -109,7 +109,7 @@ public class TrainingControllerTest {
 
     @Test
     void givenValidTrainingWithFile_whenSaveTraining_thenReturnStatusCreated() throws Exception {
-        Training training = new Training("New Training", "Description of new training");
+        Training training = new Training(0, "New Training", "Description of new training", "");
         when(mockFile.isEmpty()).thenReturn(false);
         when(trainingService.saveTraining(training, mockFile)).thenReturn(training);
 
@@ -122,7 +122,7 @@ public class TrainingControllerTest {
 
     @Test
     void givenServiceFailure_whenSaveTraining_thenReturnStatusInternalServerError() throws Exception {
-        Training training = new Training("New Training", "Description of new training");
+        Training training = new Training(0, "New Training", "Description of new training", "");
         when(mockFile.isEmpty()).thenReturn(false);
         doThrow(new RuntimeException("Database error")).when(trainingService).saveTraining(training, mockFile);
 

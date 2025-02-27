@@ -1,12 +1,20 @@
 <div class="bg-gray-100 h-screen">
-  <h1 class="font-bold text-2xl ml-10 w-2xl text-gray-700">Training Overview</h1>
+  <h1 class="font-bold text-2xl ml-10 w-2xl text-gray-700">
+    Training Overview
+  </h1>
 
   <div class="grid grid-cols-3 gap-5 p-10 pt-5">
     @for (item of training; track $index) {
     <!--card -->
-    <div class="px-2 rounded shadow-md bg-white">
+    <div
+      class="px-2 rounded shadow-md bg-white"
+      [routerLink]="['/admin/training-detail/', item.id]"
+      [routerLinkActive]="['is-active']"
+    >
       <div class="flex justify-between">
-        <h3 class="font-semibold text-lg m-3">{{ item.name }}</h3>
+        <h3 class="font-semibold text-lg m-3">
+          {{ item.name }}
+        </h3>
         <svg
           xmlns="http://www.w3.org/2000/svg"
           fill="none"
