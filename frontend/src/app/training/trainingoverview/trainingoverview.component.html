@@ -22,7 +22,7 @@
           stroke-width="2"
           stroke="currentColor"
           class="w-6 h-6 text-gray-600 hover:text-red-500 m-3"
-          (click)="deleteTraining(item.id, item.name)"
+          (click)="$event.stopPropagation(); deleteTraining(item.id, item.name)"
         >
           <path
             stroke-linecap="round"

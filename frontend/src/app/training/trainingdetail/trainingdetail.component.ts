@@ -1,11 +1,12 @@
 import { Component, Input, input, OnInit } from '@angular/core';
 import { Training } from '../../types';
 import { TrainingService } from '../training.service';
+import { RouterLink, RouterLinkActive } from '@angular/router';
 
 @Component({
   selector: 'app-trainingdetail',
   standalone: true,
-  imports: [],
+  imports: [RouterLink, RouterLinkActive],
   templateUrl: './trainingdetail.component.html',
   styleUrl: './trainingdetail.component.css'
 })
