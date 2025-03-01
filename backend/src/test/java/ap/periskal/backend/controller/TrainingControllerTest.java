@@ -1,6 +1,7 @@
 package ap.periskal.backend.controller;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.doNothing;
 import static org.mockito.Mockito.doThrow;
@@ -133,5 +134,19 @@ public class TrainingControllerTest {
         assertEquals(HttpStatus.INTERNAL_SERVER_ERROR, response.getStatusCode());
         assertEquals(null, response.getBody());
         verify(trainingService).saveTraining(training, mockFile);
+    }
+
+    @Test
+    void givenValidId_whenGetTraining_thenReturnTrainingAndStatusOk() {
+        long id = 1;
+        Training training = new Training(id, false, "Training 1", "Description", "");
+
+        when(trainingService.getTraining(id)).thenReturn(training);
+
+        ResponseEntity<Training> response = trainingController.getMethodName(id);
+
+        assertEquals(HttpStatus.OK, response.getStatusCode());
+        assertEquals(training, response.getBody());
+        verify(trainingService).getTraining(id);
     }
 }

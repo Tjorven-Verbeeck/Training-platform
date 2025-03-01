@@ -27,7 +27,6 @@ import ap.periskal.backend.repository.TrainingRepository;
 
 @SpringBootTest
 @ActiveProfiles("test")
-@Transactional // so the database is empty every different test
 @TestConstructor(autowireMode = TestConstructor.AutowireMode.ALL) // for constructor injection in tests
 public class TrainingServiceTest {
 
@@ -188,5 +187,31 @@ public class TrainingServiceTest {
         String absolutePath = savedTraining.getBannerPath();
         Path filePath = Paths.get(absolutePath);
         Files.deleteIfExists(filePath);
+    }
+
+    @Test
+    public void givenValidId_whenGetTraining_thenReturnTraining() {
+        long id = trainingRepository.findAll().get(0).getId();
+        Training result = trainingService.getTraining(id);
+        assertEquals("Training 1", result.getName());
+
+    }
+
+    @Test
+    void givenNegativeId_whenGetTraining_thenThrowIllegalArgumentException() {
+        long id = -1;
+        IllegalArgumentException ex = assertThrows(IllegalArgumentException.class, () -> {
+            trainingService.getTraining(id);
+        });
+        assertEquals("invalid trainingId: " + id, ex.getMessage());
+    }
+
+    @Test
+    void givenUnkownId_whenGetTraining_thenThrowIllegalArgumentException() {
+        long id = 999;
+        IllegalArgumentException ex = assertThrows(IllegalArgumentException.class, () -> {
+            trainingService.getTraining(id);
+        });
+        assertEquals("cannot find training with id: " + id, ex.getMessage());
     }
 }
