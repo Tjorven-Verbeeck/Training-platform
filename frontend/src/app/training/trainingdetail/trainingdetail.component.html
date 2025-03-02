@@ -1,8 +1,17 @@
 <div class="bg-gray-100 p-6">
   <div class="max-w-5xl mx-auto bg-white shadow-lg rounded-lg p-10">
-    <h2 class="text-xl font-bold flex items-center gap-2">
-      <span class="text-yellow-500">📖</span> {{ training?.name }}
-    </h2>
+    <div class="flex justify-between">
+      <h2 class="text-xl font-bold flex items-center gap-2">
+        <span class="text-yellow-500">📖</span> {{ training?.name }}
+      </h2>
+      <div>
+        @if (training?.active) {
+        <p class="text-green-500">Active</p>
+        }@else {
+        <p class="text-red-500">Inactive</p>
+        }
+      </div>
+    </div>
     <p class="text-gray-600 mt-2">
       {{ training?.description }}
     </p>
