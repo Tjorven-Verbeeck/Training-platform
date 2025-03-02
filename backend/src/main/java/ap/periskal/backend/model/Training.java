@@ -32,8 +32,4 @@ public class Training {
     @Column
     private String bannerPath = null;
 
-    public Training(String name, String description) {
-        this.name = name;
-        this.description = description;
-    }
 }

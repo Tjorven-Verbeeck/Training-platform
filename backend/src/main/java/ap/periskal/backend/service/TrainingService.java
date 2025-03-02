@@ -87,4 +87,14 @@ public class TrainingService {
         trainingRepository.deleteById(id);
         ;
     }
+
+    public Training getTraining(long id) {
+        if (id < 0) {
+            throw new IllegalArgumentException("invalid trainingId: " + id);
+        } else if (trainingRepository.findById(id).isEmpty()) {
+            throw new IllegalArgumentException("cannot find training with id: " + id);
+        }
+        return trainingRepository.findById(id).get();
+
+    }
 }
