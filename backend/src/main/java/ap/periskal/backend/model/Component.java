@@ -8,6 +8,7 @@ import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import lombok.AllArgsConstructor;
+import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
@@ -17,22 +18,23 @@ import lombok.Setter;
 @AllArgsConstructor
 @Getter
 @Setter
+@Builder
 public class Component {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private long id;
 
     @Column
-    private String introductionText = null;
-
-    @Column
+    @Builder.Default
     private String videoPath = null;
 
     @Column
+    @Builder.Default
     private String imagePath = null;
 
     @Column
-    private String extraExplenationText = null;
+    @Builder.Default
+    private String text = null;
 
     @ManyToOne
     @JoinColumn(name = "module_id")

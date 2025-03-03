@@ -3,6 +3,7 @@ package ap.periskal.backend.service;
 import java.util.List;
 import java.util.Optional;
 
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -14,10 +15,8 @@ public class TrainingService {
 
     private TrainingRepository trainingRepository;
 
-    private static final String UPLOAD_DIR_BANNER = System.getProperty("user.home") + "/training/banners/";
-
-    // @Value("${upload.dir}")
-    // private String uploadDir;
+    @Value("${upload.dir}/training/banner")
+    private String uploadDirBanner;
 
     public TrainingService(TrainingRepository trainingRepository) {
         this.trainingRepository = trainingRepository;
@@ -29,7 +28,7 @@ public class TrainingService {
 
     public Training saveTraining(Training training, MultipartFile imageFile) throws Exception {
         if (imageFile != null && !imageFile.isEmpty()) {
-            String banner = GlobalService.createImage(imageFile, UPLOAD_DIR_BANNER);
+            String banner = GlobalService.createImage(imageFile, uploadDirBanner);
             training.setBannerPath(banner);
         }
         return trainingRepository.save(training);
@@ -43,7 +42,7 @@ public class TrainingService {
         }
         Training training = trainingOptional.get();
 
-        String filePath = GlobalService.createImage(imageFile, UPLOAD_DIR_BANNER);
+        String filePath = GlobalService.createImage(imageFile, uploadDirBanner);
 
         training.setBannerPath(filePath);
         trainingRepository.save(training);
