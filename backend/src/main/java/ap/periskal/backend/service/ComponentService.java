@@ -8,7 +8,9 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
 import ap.periskal.backend.model.Component;
+import ap.periskal.backend.model.Module;
 import ap.periskal.backend.repository.ComponentRepository;
+import ap.periskal.backend.repository.ModuleRepository;
 import lombok.RequiredArgsConstructor;
 
 @Service
@@ -16,13 +18,19 @@ import lombok.RequiredArgsConstructor;
 public class ComponentService {
 
     private final ComponentRepository componentRepository;
+    private final ModuleRepository moduleRepository;
 
     @Value("${upload.dir}/component/video")
     private String uploadDirVideo;
     @Value("${upload.dir}/component/image")
     private String uploadDirImage;
 
-    public Component createComponent(String text, MultipartFile image, MultipartFile video) throws Exception {
+    public Component createComponent(long moduleId, String text, MultipartFile image, MultipartFile video)
+            throws Exception {
+
+        Module module = moduleRepository.findById(moduleId)
+                .orElseThrow(() -> new Exception("Module not found with ID: " + moduleId));
+
         Component.ComponentBuilder builder = Component.builder();
 
         if (text != null && !text.isBlank()) {
@@ -38,7 +46,7 @@ public class ComponentService {
             builder.videoPath(uploadVideo(video));
         }
 
-        Component component = builder.build();
+        Component component = builder.module(module).build();
         return componentRepository.save(component);
     }
 

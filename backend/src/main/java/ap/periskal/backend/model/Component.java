@@ -37,6 +37,6 @@ public class Component {
     private String text = null;
 
     @ManyToOne
-    @JoinColumn(name = "module_id")
+    @JoinColumn(name = "module_id", nullable = false)
     private Module module;
 }

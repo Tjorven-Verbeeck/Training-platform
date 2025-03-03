@@ -19,30 +19,33 @@ public class ComponentController {
         this.componentService = componentService;
     }
 
-    @PostMapping("/text")
-    public ResponseEntity<Component> createTextComponent(@RequestParam String text) throws Exception {
-        return ResponseEntity.ok(componentService.createComponent(text, null, null));
+    @PostMapping("/{id}/text")
+    public ResponseEntity<Component> createTextComponent(@RequestParam Long moduleId, @RequestParam String text)
+            throws Exception {
+        return ResponseEntity.ok(componentService.createComponent(moduleId, text, null, null));
     }
 
-    @PostMapping("/image")
-    public ResponseEntity<Component> createImageComponent(@RequestParam MultipartFile image) throws Exception {
-        return ResponseEntity.ok(componentService.createComponent(null, image, null));
-    }
-
-    @PostMapping("/video")
-    public ResponseEntity<Component> createVideoComponent(@RequestParam MultipartFile video) throws Exception {
-        return ResponseEntity.ok(componentService.createComponent(null, null, video));
-    }
-
-    @PostMapping("/text-video")
-    public ResponseEntity<Component> createTextAndVideoComponent(@RequestParam String text,
-            @RequestParam MultipartFile video) throws Exception {
-        return ResponseEntity.ok(componentService.createComponent(text, null, video));
-    }
-
-    @PostMapping("/text-image")
-    public ResponseEntity<Component> createTextAndImageComponent(@RequestParam String text,
+    @PostMapping("/{id}/image")
+    public ResponseEntity<Component> createImageComponent(@RequestParam Long moduleId,
             @RequestParam MultipartFile image) throws Exception {
-        return ResponseEntity.ok(componentService.createComponent(text, image, null));
+        return ResponseEntity.ok(componentService.createComponent(moduleId, null, image, null));
+    }
+
+    @PostMapping("/{id}/video")
+    public ResponseEntity<Component> createVideoComponent(@RequestParam Long moduleId,
+            @RequestParam MultipartFile video) throws Exception {
+        return ResponseEntity.ok(componentService.createComponent(moduleId, null, null, video));
+    }
+
+    @PostMapping("/{id}/text-video")
+    public ResponseEntity<Component> createTextAndVideoComponent(@RequestParam Long moduleId, @RequestParam String text,
+            @RequestParam MultipartFile video) throws Exception {
+        return ResponseEntity.ok(componentService.createComponent(moduleId, text, null, video));
+    }
+
+    @PostMapping("/{id}/text-image")
+    public ResponseEntity<Component> createTextAndImageComponent(@RequestParam Long moduleId, @RequestParam String text,
+            @RequestParam MultipartFile image) throws Exception {
+        return ResponseEntity.ok(componentService.createComponent(moduleId, text, image, null));
     }
 }
