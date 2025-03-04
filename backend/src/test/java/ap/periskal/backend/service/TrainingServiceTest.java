@@ -1,6 +1,7 @@
 package ap.periskal.backend.service;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -187,4 +188,24 @@ public class TrainingServiceTest {
         Path filePath = Paths.get(absolutePath);
         Files.deleteIfExists(filePath);
     }
+    
+    @Test
+    void givenValidId_whenGetTrainingById_thenReturnTraining() {
+        Training training = trainingRepository.findAll().get(0);
+        long id = training.getId();
+        Optional<Training> result = trainingService.getTrainingById(id);
+        assertTrue(result.isPresent());
+        assertEquals(training.getId(), result.get().getId());
+        assertEquals(training.getName(), result.get().getName());
+    
+    }
+    @Test
+    void givenInvalidId_whenGetTrainingById_thenReturnEmpty() {
+        long invalidId = 999;
+
+        Optional<Training> result = trainingService.getTrainingById(invalidId);
+
+        assertFalse(result.isPresent());
+    }
+
 }
