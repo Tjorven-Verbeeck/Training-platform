@@ -7,6 +7,12 @@
     <div class="px-2 rounded shadow-md bg-white">
       <div class="flex justify-between">
         <h3 class="font-semibold text-lg m-3">{{ item.name }}</h3>
+        <button
+            class="bg-blue-500 text-white px-3 py-1 rounded mr-2 hover:bg-blue-600"
+            (click)="navigateToEdit(item.id)"
+          >
+            Edit
+        </button>
         <svg
           xmlns="http://www.w3.org/2000/svg"
           fill="none"
