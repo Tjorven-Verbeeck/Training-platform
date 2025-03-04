@@ -104,22 +104,25 @@
       Next
     </button>
     } @else {
-    <button class="px-4 py-2 rounded cursor-pointer text-white transition-all duration-200" [ngClass]="{
-                'bg-periskal-primary hover:bg-periskal-hover': !loading,
-                'bg-yellow-700 cursor-not-allowed': loading
-              }" [disabled]="loading" (click)="saveTraining()">
-      @if (!loading) {
-      <span>Save Training</span>
-      } @else {
-      <span class="flex items-center">
-        <svg class="animate-spin h-5 w-5 mr-2 text-white" viewBox="0 0 24 24">
-          <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
-          <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v4l4-4-4-4v4a8 8 0 00-8 8h4z"></path>
-        </svg>
-        Saving...
-      </span>
-      }
-    </button>
+        <button class="px-4 py-2 rounded cursor-pointer text-white transition-all duration-200" 
+        [ngClass]="{
+          'bg-periskal-primary hover:bg-periskal-hover': !loading,
+          'bg-yellow-700 cursor-not-allowed': loading
+        }"
+        [disabled]="loading" (click)="saveTraining()">
+  
+  @if (!loading) {
+    <span>{{ isEditing ? 'Update Training' : 'Save Training' }}</span>
+  } @else {
+    <span class="flex items-center">
+      <svg class="animate-spin h-5 w-5 mr-2 text-white" viewBox="0 0 24 24">
+        <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+        <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v4l4-4-4-4v4a8 8 0 00-8 8h4z"></path>
+      </svg>
+      Saving...
+    </span>
+  }
+</button>
     }
   </div>
   

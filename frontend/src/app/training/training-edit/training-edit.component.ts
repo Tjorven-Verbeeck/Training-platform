@@ -21,6 +21,7 @@ export class TrainingEditComponent implements OnInit {
   isSuccess?: boolean;
   loading: boolean = false;
   selectedFile?: File;
+  isEditing: boolean = true;
 
   constructor(private service: TrainingService, private route: ActivatedRoute, private router: Router) {}
 
