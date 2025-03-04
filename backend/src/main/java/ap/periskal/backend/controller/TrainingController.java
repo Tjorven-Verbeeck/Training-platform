@@ -30,7 +30,8 @@ public class TrainingController {
     }
 
     @PostMapping(consumes = "multipart/form-data")
-    public ResponseEntity<Void> saveTraining(@RequestPart("training") Training training, @RequestPart(value = "imageFile", required = false) MultipartFile imageFile) {
+    public ResponseEntity<Void> saveTraining(@RequestPart("training") Training training,
+            @RequestPart(value = "imageFile", required = false) MultipartFile imageFile) {
         try {
             trainingService.saveTraining(training, imageFile);
             return ResponseEntity.status(HttpStatus.CREATED).build();
@@ -54,7 +55,6 @@ public class TrainingController {
     public ResponseEntity<List<Training>> getAllTraining() {
         List<Training> result = trainingService.getAllTraining();
         return ResponseEntity.ok(result);
-
     }
 
     @DeleteMapping("/{id}")
