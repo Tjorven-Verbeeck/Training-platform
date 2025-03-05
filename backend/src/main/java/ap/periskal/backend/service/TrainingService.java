@@ -7,6 +7,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
+import ap.periskal.backend.dto.TrainingDTO;
 import ap.periskal.backend.model.Training;
 import ap.periskal.backend.repository.TrainingRepository;
 
@@ -26,11 +27,20 @@ public class TrainingService {
         return trainingRepository.findAll();
     }
 
-    public Training saveTraining(Training training, MultipartFile imageFile) throws Exception {
+    public Training createTraining(TrainingDTO trainingDTO, MultipartFile imageFile) throws Exception {
         if (imageFile != null && !imageFile.isEmpty()) {
-            String banner = GlobalService.createImage(imageFile, uploadDirBanner);
-            training.setBannerPath(banner);
+            String bannerPath = GlobalService.createImage(imageFile, uploadDirBanner);
+            trainingDTO.setBannerPath(bannerPath);
         }
+
+        Training training = Training.builder()
+                .active(trainingDTO.isActive())
+                .name(trainingDTO.getName())
+                .description(trainingDTO.getDescription())
+                .bannerPath(trainingDTO.getBannerPath())
+                .modules(trainingDTO.getModules())
+                .build();
+
         return trainingRepository.save(training);
     }
 

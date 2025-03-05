@@ -7,10 +7,9 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
+import ap.periskal.backend.dto.ComponentDTO;
 import ap.periskal.backend.model.Component;
-import ap.periskal.backend.model.Module;
 import ap.periskal.backend.repository.ComponentRepository;
-import ap.periskal.backend.repository.ModuleRepository;
 import lombok.RequiredArgsConstructor;
 
 @Service
@@ -18,35 +17,35 @@ import lombok.RequiredArgsConstructor;
 public class ComponentService {
 
     private final ComponentRepository componentRepository;
-    private final ModuleRepository moduleRepository;
 
     @Value("${upload.dir}/component/video")
     private String uploadDirVideo;
     @Value("${upload.dir}/component/image")
     private String uploadDirImage;
 
-    public Component createComponent(long moduleId, String text, MultipartFile image, MultipartFile video)
+    public Component createComponent(ComponentDTO componentDTO, MultipartFile imageFile, MultipartFile videoFile)
             throws Exception {
 
-        Module module = moduleRepository.findById(moduleId)
-                .orElseThrow(() -> new Exception("Module not found with ID: " + moduleId));
-
-        Component.ComponentBuilder builder = Component.builder();
-
-        if (text != null && !text.isBlank()) {
-            builder.text(text);
+        if (imageFile != null && !imageFile.isEmpty()) {
+            String imagePath = GlobalService.createImage(imageFile, uploadDirImage);
+            componentDTO.setImagePath(imagePath);
         }
-        if (image != null && !image.isEmpty()) {
-            if (video != null && !video.isEmpty()) {
-                throw new Exception("You cannot have a video and image in the same component.");
-            }
-            builder.imagePath(uploadImage(image));
-        }
-        if (video != null && !video.isEmpty()) {
-            builder.videoPath(uploadVideo(video));
+        if (videoFile != null && !videoFile.isEmpty()) {
+            String videoPath = GlobalService.createImage(imageFile, uploadDirVideo);
+            componentDTO.setVideoPath(videoPath);
         }
 
-        Component component = builder.module(module).build();
+        if (componentDTO.getModule() == null) {
+            throw new Exception("Module cannot be null");
+        }
+
+        Component component = Component.builder()
+                .imagePath(componentDTO.getImagePath())
+                .videoPath(componentDTO.getVideoPath())
+                .text(componentDTO.getText())
+                .module(componentDTO.getModule())
+                .build();
+
         return componentRepository.save(component);
     }
 

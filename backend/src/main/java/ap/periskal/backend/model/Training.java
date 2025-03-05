@@ -26,6 +26,7 @@ public class Training {
     private long id;
 
     @Column
+    @Builder.Default
     private Boolean active = false;
 
     @Column
@@ -35,6 +36,7 @@ public class Training {
     private String description;
 
     @Column
+    @Builder.Default
     private String bannerPath = null;
 
     public Training(String name, String description) {

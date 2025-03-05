@@ -12,9 +12,9 @@ import ap.periskal.backend.service.TrainingService;
 
 import java.util.List;
 
+import ap.periskal.backend.dto.TrainingDTO;
 import ap.periskal.backend.model.Training;
 
-import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -30,13 +30,13 @@ public class TrainingController {
     }
 
     @PostMapping(consumes = "multipart/form-data")
-    public ResponseEntity<Void> saveTraining(@RequestPart("training") Training training,
+    public ResponseEntity<Training> createTraining(@RequestPart("training") TrainingDTO trainingdto,
             @RequestPart(value = "imageFile", required = false) MultipartFile imageFile) {
         try {
-            trainingService.saveTraining(training, imageFile);
-            return ResponseEntity.status(HttpStatus.CREATED).build();
+            Training newTraining = trainingService.createTraining(trainingdto, imageFile);
+            return ResponseEntity.ok(newTraining);
         } catch (Exception e) {
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
+            return ResponseEntity.badRequest().body(null);
         }
     }
 

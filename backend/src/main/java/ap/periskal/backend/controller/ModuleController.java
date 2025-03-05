@@ -1,7 +1,7 @@
 package ap.periskal.backend.controller;
 
 import ap.periskal.backend.service.ModuleService;
-
+import ap.periskal.backend.dto.ModuleDTO;
 import ap.periskal.backend.model.Module;
 
 import java.util.List;
@@ -20,17 +20,17 @@ public class ModuleController {
     }
 
     @PostMapping
-    public ResponseEntity<Module> createModule(@RequestParam String title, @RequestParam long trainingId) {
+    public ResponseEntity<Module> createModule(@RequestBody ModuleDTO moduleDTO) {
         try {
-            Module module = moduleService.createModule(title, trainingId);
-            return ResponseEntity.ok(module);
+            Module newModule = moduleService.createModule(moduleDTO);
+            return ResponseEntity.ok(newModule);
         } catch (Exception e) {
             return ResponseEntity.badRequest().body(null);
         }
     }
 
     @GetMapping()
-    public ResponseEntity<List<Module>> getAllTraining() {
+    public ResponseEntity<List<Module>> getAllModule() {
         List<Module> result = moduleService.getAllModule();
         return ResponseEntity.ok(result);
     }
