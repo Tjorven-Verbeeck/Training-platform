@@ -17,7 +17,11 @@ public class ModuleService {
     }
 
     public List<Module> getModulesForTraining(long id) {
-        return moduleRepository.findByTraining_id(id);
+        List<Module> modules = moduleRepository.findByTraining_id(id);
+        if (modules == null || modules.isEmpty()) {
+            throw new IllegalArgumentException("No modules found for training ID: " + id);
+        }
+        return modules;
     }
 
 }

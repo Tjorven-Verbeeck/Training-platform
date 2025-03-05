@@ -10,6 +10,7 @@ import ap.periskal.backend.service.ModuleService;
 
 import java.util.List;
 
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -24,8 +25,15 @@ public class ModuleController {
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<List<Module>> getAllModuleForTraining(@PathVariable Long id) {
-        return ResponseEntity.ok(moduleService.getModulesForTraining(id));
+    public ResponseEntity<?> getAllModuleForTraining(@PathVariable Long id) {
+        try {
+            List<Module> modules = moduleService.getModulesForTraining(id);
+            return ResponseEntity.ok(modules);
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(e.getMessage());
+        } catch (Exception e) {
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body("Error retrieving modules");
+        }
     }
 
 }

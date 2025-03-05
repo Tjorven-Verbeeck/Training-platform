@@ -30,7 +30,8 @@ public class TrainingController {
     }
 
     @PostMapping(consumes = "multipart/form-data")
-    public ResponseEntity<Void> saveTraining(@RequestPart("training") Training training, @RequestPart(value = "imageFile", required = false) MultipartFile imageFile) {
+    public ResponseEntity<Void> saveTraining(@RequestPart("training") Training training,
+            @RequestPart(value = "imageFile", required = false) MultipartFile imageFile) {
         try {
             trainingService.saveTraining(training, imageFile);
             return ResponseEntity.status(HttpStatus.CREATED).build();
@@ -52,22 +53,36 @@ public class TrainingController {
 
     @GetMapping()
     public ResponseEntity<List<Training>> getAllTraining() {
-        List<Training> result = trainingService.getAllTraining();
-        return ResponseEntity.ok(result);
-
+        try {
+            List<Training> result = trainingService.getAllTraining();
+            return ResponseEntity.ok(result);
+        } catch (Exception e) {
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
+        }
     }
 
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deleteTraining(@PathVariable long id) {
-        trainingService.deleteTraining(id);
-        return ResponseEntity.noContent().build();
-
+        try {
+            trainingService.deleteTraining(id);
+            return ResponseEntity.noContent().build();
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
+        } catch (Exception e) {
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
+        }
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<Training> getMethodName(@PathVariable long id) {
-        Training result = trainingService.getTraining(id);
-        return ResponseEntity.ok(result);
+    public ResponseEntity<Training> getTraining(@PathVariable long id) {
+        try {
+            Training result = trainingService.getTraining(id);
+            return ResponseEntity.ok(result);
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
+        } catch (Exception e) {
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
+        }
     }
 
 }
