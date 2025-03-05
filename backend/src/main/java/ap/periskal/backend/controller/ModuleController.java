@@ -25,14 +25,14 @@ public class ModuleController {
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<?> getAllModuleForTraining(@PathVariable Long id) {
+    public ResponseEntity<List<Module>> getAllModuleForTraining(@PathVariable Long id) {
         try {
             List<Module> modules = moduleService.getModulesForTraining(id);
             return ResponseEntity.ok(modules);
         } catch (IllegalArgumentException e) {
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(e.getMessage());
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
         } catch (Exception e) {
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body("Error retrieving modules");
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
         }
     }
 
