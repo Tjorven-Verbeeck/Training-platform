@@ -36,9 +36,9 @@ public class TrainingControllerTest {
     @Test
     void givenTrainingList_whenGetAllTraining_thenReturnStatusOkAndTrainingList() {
 
-        Training training1 = new Training(0, false, "Training 1", "Bescrijving van Training 1 van Periskal Academy",
+        Training training1 = new Training(0L, false, "Training 1", "Bescrijving van Training 1 van Periskal Academy",
                 "");
-        Training training2 = new Training(0, false, "Training 2", "Description van Training 2 van Periskal Academy",
+        Training training2 = new Training(0L, false, "Training 2", "Description van Training 2 van Periskal Academy",
                 "");
         List<Training> expectedTrainings = Arrays.asList(training1, training2);
 
@@ -160,7 +160,7 @@ public class TrainingControllerTest {
     // Training save
     @Test
     void givenValidTrainingWithoutFile_whenSaveTraining_thenReturnStatusCreated() throws Exception {
-        Training training = new Training(0, false, "New Training", "Description of new training", "");
+        Training training = new Training(0L, false, "New Training", "Description of new training", "");
         when(trainingService.saveTraining(training, null)).thenReturn(training);
 
         ResponseEntity<Void> response = trainingController.saveTraining(training, null);
@@ -172,7 +172,7 @@ public class TrainingControllerTest {
 
     @Test
     void givenValidTrainingWithFile_whenSaveTraining_thenReturnStatusCreated() throws Exception {
-        Training training = new Training(0, false, "New Training", "Description of new training", "");
+        Training training = new Training(0L, false, "New Training", "Description of new training", "");
         when(mockFile.isEmpty()).thenReturn(false);
         when(trainingService.saveTraining(training, mockFile)).thenReturn(training);
 
@@ -185,7 +185,7 @@ public class TrainingControllerTest {
 
     @Test
     void givenServiceFailure_whenSaveTraining_thenReturnStatusInternalServerError() throws Exception {
-        Training training = new Training(0, false, "New Training", "Description of new training", "");
+        Training training = new Training(0L, false, "New Training", "Description of new training", "");
         when(mockFile.isEmpty()).thenReturn(false);
         doThrow(new RuntimeException("Database error")).when(trainingService).saveTraining(training, mockFile);
 
@@ -199,7 +199,7 @@ public class TrainingControllerTest {
     @Test
     void givenEmptyFile_whenSaveTraining_thenReturnStatusBadRequest() throws Exception {
 
-        Training training = new Training(0, false, "New Training", "Description of new training", "");
+        Training training = new Training(0L, false, "New Training", "Description of new training", "");
         when(mockFile.isEmpty()).thenReturn(true);
         when(trainingService.saveTraining(training, mockFile)).thenReturn(training);
 

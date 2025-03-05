@@ -54,7 +54,7 @@ public class TrainingService {
 
         return filePath;
     }
-    
+
     public void saveImage(Long id, MultipartFile imageFile) throws Exception {
 
         Optional<Training> trainingOptional = trainingRepository.findById(id);
@@ -88,7 +88,7 @@ public class TrainingService {
         ;
     }
 
-    public Training getTraining(long id) {
+    public Training getTraining(Long id) {
         if (id < 0) {
             throw new IllegalArgumentException("invalid trainingId: " + id);
         } else if (trainingRepository.findById(id).isEmpty()) {

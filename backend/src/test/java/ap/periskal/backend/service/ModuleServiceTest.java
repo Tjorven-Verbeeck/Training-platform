@@ -39,15 +39,15 @@ public class ModuleServiceTest {
         moduleRepository.deleteAll();
         trainingRepository.deleteAll();
 
-        training1 = new Training(0, false, "Training 1", "Description for Training 1", "");
-        training2 = new Training(0, false, "Training 2", "Description for Training 2", "");
+        training1 = new Training(null, false, "Training 1", "Description for Training 1", "");
+        training2 = new Training(null, false, "Training 2", "Description for Training 2", "");
 
         trainingRepository.save(training1);
         trainingRepository.save(training2);
 
-        Module module1 = new Module(0, "Module 1", "Description of Module 1", training1);
-        Module module2 = new Module(0, "Module 2", "Description of Module 2", training1);
-        Module module3 = new Module(0, "Module 3", "Description of Module 3", training2);
+        Module module1 = new Module(null, "Module 1", "Description of Module 1", training1);
+        Module module2 = new Module(null, "Module 2", "Description of Module 2", training1);
+        Module module3 = new Module(null, "Module 3", "Description of Module 3", training2);
 
         moduleRepository.saveAll(Arrays.asList(module1, module2, module3));
     }

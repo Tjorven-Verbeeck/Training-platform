@@ -23,6 +23,7 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 
 import ap.periskal.backend.model.Training;
+import ap.periskal.backend.repository.ModuleRepository;
 import ap.periskal.backend.repository.TrainingRepository;
 
 @SpringBootTest
@@ -32,20 +33,24 @@ public class TrainingServiceTest {
 
     private TrainingRepository trainingRepository;
     private TrainingService trainingService;
+    private ModuleRepository moduleRepository;
     private MultipartFile mockFile;
 
-    public TrainingServiceTest(TrainingRepository trainingRepository, TrainingService trainingService) {
+    public TrainingServiceTest(TrainingRepository trainingRepository, TrainingService trainingService,
+            ModuleRepository moduleRepository) {
         this.trainingRepository = trainingRepository;
         this.trainingService = trainingService;
+        this.moduleRepository = moduleRepository;
     }
 
     @BeforeEach
     void setUp() {
+        moduleRepository.deleteAll();
         trainingRepository.deleteAll();
 
-        Training training1 = new Training(0, false, "Training 1", "beschrijving van training 1 van Periskal Academy",
+        Training training1 = new Training(null, false, "Training 1", "beschrijving van training 1 van Periskal Academy",
                 "");
-        Training training2 = new Training(0, false, "Training 2", "beschrijving van training 2 van Periskal Academy",
+        Training training2 = new Training(null, false, "Training 2", "beschrijving van training 2 van Periskal Academy",
                 "");
 
         trainingRepository.save(training1);
@@ -152,7 +157,7 @@ public class TrainingServiceTest {
 
     @Test
     void givenValidTrainingWithoutFile_whenSaveTraining_thenTrainingIsSaved() throws Exception {
-        Training newTraining = new Training(0, false, "New Training", "Description of new training", null);
+        Training newTraining = new Training(null, false, "New Training", "Description of new training", null);
 
         Training savedTraining = trainingService.saveTraining(newTraining, null);
 
@@ -167,7 +172,7 @@ public class TrainingServiceTest {
 
     @Test
     void givenValidTrainingWithFile_whenSaveTraining_thenTrainingAndBannerAreSaved() throws Exception {
-        Training newTraining = new Training(0, false, "New Training", "Description of new training", "");
+        Training newTraining = new Training(null, false, "New Training", "Description of new training", "");
 
         when(mockFile.getOriginalFilename()).thenReturn("test-image.jpg");
         when(mockFile.getBytes()).thenReturn("dummy image content".getBytes());
