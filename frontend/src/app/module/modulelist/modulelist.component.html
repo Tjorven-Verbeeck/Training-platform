@@ -1,0 +1,11 @@
+@for (item of modules; track $index) {
+<div class="p-4 rounded-lg shadow-inner bg-gray-50 mb-3">
+  <h3 class="font-semibold">{{ item.name }}</h3>
+  <p class="text-sm text-gray-600">
+    {{ item.description }}
+  </p>
+  <div class="flex items-center text-sm text-gray-500 mt-1">
+    ⏳ 15 min video &nbsp; • &nbsp; 📋 3 questions
+  </div>
+</div>
+}

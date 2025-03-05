@@ -6,6 +6,13 @@ export interface Training {
     banner_path: string;
 }
 
+export interface Module{
+    id?: number;
+    name: string;
+    description: string;
+    
+}
+
 export interface ConfirmResult {
     confirmed: boolean;
     id?: number;
