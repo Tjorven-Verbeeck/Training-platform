@@ -13,14 +13,16 @@ export interface ModuleDTO {
     description: string;
     active: boolean;
     trainingId: number;
-    components?: Component[]
+    components?: ComponentDTO[]
 }
 
-export interface Component {
+export interface ComponentDTO {
     id: number;
+    active: boolean;
     text?: boolean;
     imagePath?: string;
     videoPath?: string
+    componentId: number;
 }
 
 export interface ConfirmResult {

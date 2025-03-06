@@ -28,6 +28,10 @@ public class Component {
 
     @Column
     @Builder.Default
+    private Boolean active = false;
+
+    @Column
+    @Builder.Default
     private String videoPath = null;
 
     @Column
