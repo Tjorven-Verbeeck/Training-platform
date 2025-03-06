@@ -61,7 +61,6 @@ public class TrainingController {
     public ResponseEntity<Void> deleteTraining(@PathVariable long id) {
         trainingService.deleteTraining(id);
         return ResponseEntity.noContent().build();
-
     }
 
 }

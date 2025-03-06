@@ -22,7 +22,7 @@ export interface ComponentDTO {
     text?: boolean;
     imagePath?: string;
     videoPath?: string
-    componentId: number;
+    moduleId: number;
 }
 
 export interface ConfirmResult {
