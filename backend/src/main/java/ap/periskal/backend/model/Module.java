@@ -2,6 +2,9 @@ package ap.periskal.backend.model;
 
 import java.util.List;
 
+import com.fasterxml.jackson.annotation.JsonBackReference;
+
+import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
@@ -28,12 +31,20 @@ public class Module {
     private long id;
 
     @Column
+    @Builder.Default
+    private Boolean active = false;
+
+    @Column
     private String name;
+
+    @Column
+    private String description;
 
     @ManyToOne
     @JoinColumn(name = "training_id")
+    @JsonBackReference
     private Training training;
 
-    @OneToMany(mappedBy = "module")
+    @OneToMany(mappedBy = "module", cascade = CascadeType.ALL)
     private List<Component> components;
 }

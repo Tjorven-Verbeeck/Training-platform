@@ -16,7 +16,9 @@ import lombok.Setter;
 @Setter
 @Builder
 public class ModuleDTO {
+    boolean active;
     String name;
+    String description;
     Training training;
     List<Component> components;
 }

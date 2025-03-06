@@ -18,17 +18,16 @@ public class ModuleService {
     }
 
     public Module createModule(ModuleDTO moduleDTO) throws Exception {
-        if (moduleDTO.getTraining() == null) {
-            throw new Exception("Training cannot be null");
-        }
-
         Module module = Module.builder()
                 .name(moduleDTO.getName())
+                .active(moduleDTO.isActive())
+                .description(moduleDTO.getDescription())
                 .components(moduleDTO.getComponents())
                 .training(moduleDTO.getTraining())
                 .build();
 
-        return moduleRepository.save(module);
+        return module;
+        // return moduleRepository.save(module);
     }
 
     public List<Module> getAllModule() {

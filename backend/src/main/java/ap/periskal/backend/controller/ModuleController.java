@@ -19,7 +19,7 @@ public class ModuleController {
         this.moduleService = moduleService;
     }
 
-    @PostMapping
+    @PostMapping()
     public ResponseEntity<Module> createModule(@RequestBody ModuleDTO moduleDTO) {
         try {
             Module newModule = moduleService.createModule(moduleDTO);

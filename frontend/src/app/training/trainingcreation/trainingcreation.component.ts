@@ -1,13 +1,15 @@
 import { Component } from '@angular/core';
 import { TrainingService } from '../training.service';
+import { ModuleService } from '../../module/module.service';
 import { NgClass } from '@angular/common';
-import { Training } from '../../types';
+import { ModuleDTO, Training } from '../../types';
 import { FormsModule } from '@angular/forms';
+import { RouterModule } from '@angular/router';
 
 @Component({
   selector: 'app-trainingcreation',
   standalone: true,
-  imports: [NgClass, FormsModule],
+  imports: [NgClass, FormsModule, RouterModule],
   templateUrl: './trainingcreation.component.html',
   styleUrl: './trainingcreation.component.css'
 })
@@ -21,7 +23,14 @@ export class TrainingcreationComponent {
   loading: boolean = false;
   selectedFile?: File;
 
-  constructor(private service: TrainingService){}
+  trainingModules: ModuleDTO[] = [];
+
+  constructor(private trainingService: TrainingService, private moduleService: ModuleService){}
+
+  ngOnInit() {
+    this.trainingModules = this.moduleService.getModules();
+    console.log('Modules to attach:', this.trainingModules);
+  }
 
   setStep(step: number){
     this.currentStep = step
@@ -46,14 +55,16 @@ export class TrainingcreationComponent {
     this.loading = true
     this.saveMessage = undefined
 
+    this.training.modules = this.trainingModules;
+
     const formData = new FormData();
     formData.append('training', new Blob([JSON.stringify(this.training)], {type: 'application/json'}))
     if (this.selectedFile) {
       formData.append('imageFile', this.selectedFile)
     }
 
-    this.service.saveTraining(formData)
-      .then(()=>{
+    this.trainingService.saveTraining(formData)
+      .then(() =>{
         this.training = {} as Training
         this.selectedFile = undefined;
         this.isSuccess = true
@@ -66,6 +77,10 @@ export class TrainingcreationComponent {
       .finally(()=>{
         this.loading = false;
         setTimeout(()=> this.saveMessage = undefined, 3000)
+        this.moduleService.clearModules();
       })
+
+      
+    
   }
 }

@@ -4,12 +4,15 @@ export interface Training {
     name: string;
     description: string;
     bannerPath?: string;
-    modules?: Module[]
+    modules?: ModuleDTO[]
 }
 
-export interface Module {
+export interface ModuleDTO {
     id: number;
     name: string;
+    description: string;
+    active: boolean;
+    trainingId: number;
     components?: Component[]
 }
 
