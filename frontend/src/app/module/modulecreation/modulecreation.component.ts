@@ -4,6 +4,7 @@ import { ModuleService } from '../module.service';
 import { NgClass } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RouterModule } from '@angular/router';
+import { Router } from '@angular/router';
 
 @Component({
   selector: 'app-modulecreation',
@@ -20,7 +21,7 @@ export class ModulecreationComponent {
     isSuccess?: boolean
     loading: boolean = false;
   
-    constructor(private service: ModuleService){}
+    constructor(private service: ModuleService, private router: Router){}
   
     setStep(step: number){
       this.currentStep = step
@@ -57,5 +58,6 @@ export class ModulecreationComponent {
         })
 
       this.service.addModule(this.module)
+      setTimeout(()=> this.router.navigate(['/admin/training-creation']), 3500)
     }
 }

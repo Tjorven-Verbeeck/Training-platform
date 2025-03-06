@@ -27,7 +27,6 @@ public class ModuleService {
                 .build();
 
         return module;
-        // return moduleRepository.save(module);
     }
 
     public List<Module> getAllModule() {

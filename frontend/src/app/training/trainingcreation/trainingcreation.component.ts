@@ -79,8 +79,5 @@ export class TrainingcreationComponent {
         setTimeout(()=> this.saveMessage = undefined, 3000)
         this.moduleService.clearModules();
       })
-
-      
-    
   }
 }

@@ -52,15 +52,9 @@ public class TrainingService {
             for (Module module : trainingDTO.getModules()) {
                 module.setTraining(training);
             }
-            try {
-                moduleRepository.saveAll(trainingDTO.getModules());
-                // training.getModules().addAll(trainingDTO.getModules());
-            } catch (Exception e) {
-                System.out.println(e);
-            }
+            moduleRepository.saveAll(trainingDTO.getModules());
         }
         return training;
-        // return trainingRepository.save(training);
     }
 
     public void saveImage(Long id, MultipartFile imageFile) throws Exception {

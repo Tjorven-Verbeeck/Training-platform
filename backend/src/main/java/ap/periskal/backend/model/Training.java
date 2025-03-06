@@ -1,6 +1,5 @@
 package ap.periskal.backend.model;
 
-import java.util.ArrayList;
 import java.util.List;
 
 import com.fasterxml.jackson.annotation.JsonManagedReference;
