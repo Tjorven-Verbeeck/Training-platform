@@ -3,6 +3,7 @@ package ap.periskal.backend.model;
 import java.util.List;
 
 import com.fasterxml.jackson.annotation.JsonBackReference;
+import com.fasterxml.jackson.annotation.JsonManagedReference;
 
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
@@ -46,5 +47,6 @@ public class Module {
     private Training training;
 
     @OneToMany(mappedBy = "module", cascade = CascadeType.ALL)
+    @JsonManagedReference
     private List<Component> components;
 }

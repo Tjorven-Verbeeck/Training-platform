@@ -12,7 +12,18 @@ public class GlobalService {
 
         String[] allowedExtensions = { ".jpg", ".jpeg", ".png", ".gif" };
 
-        String fileName = imageFile.getOriginalFilename();
+        return createFile(imageFile, uploadDir, allowedExtensions);
+    }
+
+    public static String createVideo(MultipartFile vidoeFile, String uploadDir) throws Exception {
+
+        String[] allowedExtensions = { ".mp4", ".mov", ".avi", ".wmv", ".avchd", ".webm", ".flv" };
+
+        return createFile(vidoeFile, uploadDir, allowedExtensions);
+    }
+
+    public static String createFile(MultipartFile file, String uploadDir, String[] allowedExtensions) throws Exception {
+        String fileName = file.getOriginalFilename();
         if (!isValidFileType(fileName, allowedExtensions)) {
             throw new Exception("Invalid file type. Only image files are allowed.");
         }
@@ -24,7 +35,7 @@ public class GlobalService {
 
         String filePath = uploadDir + fileName;
         File dest = new File(filePath);
-        imageFile.transferTo(dest);
+        file.transferTo(dest);
 
         return filePath;
     }

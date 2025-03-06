@@ -1,5 +1,7 @@
 package ap.periskal.backend.model;
 
+import com.fasterxml.jackson.annotation.JsonBackReference;
+
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
@@ -38,5 +40,6 @@ public class Component {
 
     @ManyToOne
     @JoinColumn(name = "module_id")
+    @JsonBackReference
     private Module module;
 }

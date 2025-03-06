@@ -2,6 +2,7 @@ package ap.periskal.backend.service;
 
 import java.io.IOException;
 import java.nio.file.*;
+import java.util.List;
 
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
@@ -31,7 +32,7 @@ public class ComponentService {
             componentDTO.setImagePath(imagePath);
         }
         if (videoFile != null && !videoFile.isEmpty()) {
-            String videoPath = GlobalService.createImage(imageFile, uploadDirVideo);
+            String videoPath = GlobalService.createVideo(videoFile, uploadDirVideo);
             componentDTO.setVideoPath(videoPath);
         }
 
@@ -49,27 +50,35 @@ public class ComponentService {
         return componentRepository.save(component);
     }
 
-    public String uploadVideo(MultipartFile videoFile) throws IOException {
-        if (videoFile == null || videoFile.isEmpty()) {
-            throw new IOException("Video file is empty");
-        }
+    public String uploadImage(MultipartFile imageFile) throws Exception {
+
+        Path uploadPath = Paths.get(uploadDirImage);
+
+        return uploadFile(imageFile, uploadPath);
+    }
+
+    public String uploadVideo(MultipartFile videoFile) throws Exception {
 
         Path uploadPath = Paths.get(uploadDirVideo);
+
+        return uploadFile(videoFile, uploadPath);
+    }
+
+    private String uploadFile(MultipartFile file, Path uploadPath) throws Exception {
+        if (file == null || file.isEmpty()) {
+            throw new IOException("File is empty");
+        }
         Files.createDirectories(uploadPath);
 
-        String fileName = videoFile.getOriginalFilename();
+        String fileName = file.getOriginalFilename();
         Path filePath = uploadPath.resolve(fileName).normalize();
 
-        Files.copy(videoFile.getInputStream(), filePath, StandardCopyOption.REPLACE_EXISTING);
+        Files.copy(file.getInputStream(), filePath, StandardCopyOption.REPLACE_EXISTING);
 
         return filePath.toString();
     }
 
-    public String uploadImage(MultipartFile image) throws Exception {
-        if (image == null || image.isEmpty()) {
-            throw new IOException("Image file is empty");
-        }
-
-        return GlobalService.createImage(image, uploadDirImage);
+    public List<Component> getAllComponent() {
+        return componentRepository.findAll();
     }
 }
