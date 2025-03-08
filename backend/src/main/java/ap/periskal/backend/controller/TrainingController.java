@@ -2,6 +2,7 @@ package ap.periskal.backend.controller;
 
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RequestPart;
@@ -11,6 +12,7 @@ import org.springframework.web.multipart.MultipartFile;
 import ap.periskal.backend.service.TrainingService;
 
 import java.util.List;
+import java.util.Optional;
 
 import ap.periskal.backend.model.Training;
 
@@ -80,6 +82,17 @@ public class TrainingController {
             return ResponseEntity.ok(result);
         } catch (IllegalArgumentException e) {
             return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
+        } catch (Exception e) {
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
+        }
+    }
+
+    @PutMapping("/{id}")
+    public ResponseEntity<Void> updateTraining(@PathVariable Long id, @RequestPart("training") Training training, 
+                                          @RequestPart(value = "imageFile", required = false) MultipartFile imageFile) {
+        try {
+            trainingService.updateTraining(id, training, imageFile);
+            return ResponseEntity.ok().build();
         } catch (Exception e) {
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
         }

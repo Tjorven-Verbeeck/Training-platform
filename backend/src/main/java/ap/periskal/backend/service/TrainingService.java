@@ -88,6 +88,25 @@ public class TrainingService {
         ;
     }
 
+    public Training updateTraining(Long id, Training updatedTraining, MultipartFile imageFile) throws Exception {
+        Optional<Training> trainingOptional = trainingRepository.findById(id);
+        if (trainingOptional.isEmpty()) {
+            throw new Exception("Training not found.");
+        }
+    
+        Training existingTraining = trainingOptional.get();
+        existingTraining.setName(updatedTraining.getName());
+        existingTraining.setDescription(updatedTraining.getDescription());
+        existingTraining.setActive(updatedTraining.getActive());
+    
+        if (imageFile != null && !imageFile.isEmpty()) {
+            String bannerPath = createBanner(imageFile);
+            existingTraining.setBannerPath(bannerPath);
+        }
+    
+        return trainingRepository.save(existingTraining);
+    }
+    
     public Training getTraining(Long id) {
         if (id < 0) {
             throw new IllegalArgumentException("invalid trainingId: " + id);
@@ -97,4 +116,5 @@ public class TrainingService {
         return trainingRepository.findById(id).get();
 
     }
+
 }

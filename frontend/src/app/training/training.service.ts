@@ -36,6 +36,19 @@ export class TrainingService {
   deleteTraining(id: number|undefined): Observable<void>{
    return this.http.delete<void>(this.apiUrl+"/"+id)
   }
+
+  updateTraining(id: number | undefined, formData: FormData): Promise<void> {
+    return fetch(`${environment.apiUrl}/training/${id}`, {
+        method: 'PUT',
+        body: formData
+    }).then(response => {
+        if (!response.ok) throw new Error('update training failed');
+    });
+  }
+  getTrainingById(id: number | undefined): Promise<Training> {
+    return fetch(`${environment.apiUrl}/training/${id}`).then(res => res.json());
+  }
+
   getTraining(id: number): Observable<Training>{
     return this.http.get<Training>(this.apiUrl +"/"+id)
   }
