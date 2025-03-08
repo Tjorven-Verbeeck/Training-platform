@@ -18,7 +18,7 @@ import lombok.Setter;
 public class Training {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private long id;
+    private Long id;
 
     @Column
     private Boolean active = false;
@@ -32,8 +32,4 @@ public class Training {
     @Column
     private String bannerPath = null;
 
-    public Training(String name, String description) {
-        this.name = name;
-        this.description = description;
-    }
 }

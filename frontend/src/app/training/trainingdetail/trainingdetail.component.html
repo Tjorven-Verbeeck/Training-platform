@@ -1,0 +1,49 @@
+<div class="bg-gray-100 p-6">
+  <div class="max-w-5xl mx-auto bg-white shadow-lg rounded-lg p-10">
+    <div class="flex justify-between">
+      <h2 class="text-xl font-bold flex items-center gap-2">
+        <span class="text-yellow-500">📖</span> {{ training?.name }}
+      </h2>
+      <div>
+        @if (training?.active) {
+        <p class="text-green-500">Active</p>
+        }@else {
+        <p class="text-red-500">Inactive</p>
+        }
+      </div>
+    </div>
+    <p class="text-gray-600 mt-2">
+      {{ training?.description }}
+    </p>
+
+    <h3 class="mt-4 font-semibold text-lg">Modules:</h3>
+
+    <div class="mt-2 space-y-4">
+      <app-modulelist [training]="training"></app-modulelist>
+
+      <div class="mt-6">
+        <h3 class="font-semibold text-lg">Module Progress</h3>
+        <div class="w-full bg-gray-200 rounded-full h-2.5">
+          <div class="bg-yellow-500 h-2.5 rounded-full" style="width: 0%"></div>
+        </div>
+        <p class="text-sm text-gray-500 mt-1">0 of 3 completed</p>
+      </div>
+
+      <div class="mt-4 flex justify-between space-x-10">
+        <button
+          class="px-4 py-2 bg-gray-300 text-gray-700 rounded w-screen hover:bg-gray-200"
+          [routerLink]="['/admin/training-overview']"
+          [routerLinkActive]="['is-active']"
+        >
+          Back
+        </button>
+        <button
+          class="px-4 py-2 bg-gray-300 text-gray-700 rounded w-screen hover:bg-gray-200"
+          disabled
+        >
+          Go for Certificate
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
