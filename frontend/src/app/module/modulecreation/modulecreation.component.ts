@@ -1,10 +1,11 @@
 import { Component } from '@angular/core';
-import { ModuleDTO } from '../../types';
+import { ComponentDTO, ModuleDTO } from '../../types';
 import { ModuleService } from '../module.service';
 import { NgClass } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RouterModule } from '@angular/router';
 import { Router } from '@angular/router';
+import { ComponentService } from '../../component/component.service';
 
 @Component({
   selector: 'app-modulecreation',
@@ -20,9 +21,16 @@ export class ModulecreationComponent {
     saveMessage?: string
     isSuccess?: boolean
     loading: boolean = false;
+
+    moduleComponents: ComponentDTO[] = [];
   
-    constructor(private service: ModuleService, private router: Router){}
+    constructor(private moduleService: ModuleService, private componentService: ComponentService, private router: Router){}
   
+    ngOnInit() {
+      this.moduleComponents = this.componentService.getComponents();
+      console.log('Components to attach:', this.moduleComponents);
+    }
+
     setStep(step: number){
       this.currentStep = step
     }
@@ -41,8 +49,10 @@ export class ModulecreationComponent {
   
       this.loading = true
       this.saveMessage = undefined
+
+      this.module.components = this.moduleComponents;
   
-      this.service.saveModule(this.module)
+      this.moduleService.saveModule(this.module)
         .then(()=>{
           this.module = {} as ModuleDTO
           this.isSuccess = true
@@ -57,7 +67,7 @@ export class ModulecreationComponent {
           setTimeout(()=> this.saveMessage = undefined, 3000)
         })
 
-      this.service.addModule(this.module)
+      this.moduleService.addModule(this.module)
       setTimeout(()=> this.router.navigate(['/admin/training-creation']), 3500)
     }
 }

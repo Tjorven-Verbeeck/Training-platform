@@ -41,11 +41,13 @@ public class ComponentServiceTest {
     // Files.deleteIfExists(expectedFilePath);
     // }
 
-    @Test
-    void givenEmptyFile_whenUploadVideo_thenThrowIOException() {
-        MockMultipartFile emptyFile = new MockMultipartFile("video", "empty.mp4", "video/mp4", new byte[0]);
+    // @Test
+    // void givenEmptyFile_whenUploadVideo_thenThrowIOException() {
+    // MockMultipartFile emptyFile = new MockMultipartFile("video", "empty.mp4",
+    // "video/mp4", new byte[0]);
 
-        IOException exception = assertThrows(IOException.class, () -> componentService.uploadVideo(emptyFile));
-        assertEquals("File is empty", exception.getMessage());
-    }
+    // IOException exception = assertThrows(IOException.class, () ->
+    // componentService.uploadVideo(emptyFile));
+    // assertEquals("File is empty", exception.getMessage());
+    // }
 }

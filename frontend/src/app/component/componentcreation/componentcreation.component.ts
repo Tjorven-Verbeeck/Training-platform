@@ -19,7 +19,9 @@ steps: string[] = ["Basic Setup", "Preview"]
     saveMessage?: string
     isSuccess?: boolean
     loading: boolean = false;
-    selectedFile?: File;
+    selectedFile: File | null = null;
+    selectedImage: File | null = null;
+    selectedVideo: File | null = null;
   
     constructor(private service: ComponentService, private router: Router){}
   
@@ -27,27 +29,42 @@ steps: string[] = ["Basic Setup", "Preview"]
       this.currentStep = step
     }
 
-    onFileSelected(event: any): void {
+    onImageFileSelected(event: any): void {
+      this.selectedVideo = null;
       this.selectedFile = event.target.files[0];
+      this.selectedImage = this.selectedFile;
+    }
+    onVideoFileSelected(event: any): void {
+      this.selectedImage = null;
+      this.selectedFile = event.target.files[0];
+      this.selectedVideo = this.selectedFile;
     }
   
     toggleActive(event: any): void {
       this.component.active = event.target.checked;
     }
   
-    saveComponent(){
-      if (this.component.videoPath && this.component.imagePath) {
-        this.isSuccess = false;
-        this.saveMessage = "You can't have video and image together in one component.";
-        setTimeout(() => (this.saveMessage = undefined), 3000);
-        return;
-      }
-  
+    saveComponent(){  
       this.loading = true
       this.saveMessage = undefined
+
+      const formData = new FormData();
+      formData.append('component', new Blob([JSON.stringify(this.component)], {type: 'application/json'}))
+      if (this.selectedFile) {
+        if (this.selectedImage) {
+          formData.append('imageFile', this.selectedImage);
+        }
+        else if (this.selectedVideo) {
+          formData.append('videoFile', this.selectedVideo);
+        }
+      }
   
-      this.service.saveComponent(this.component)
-        .then(()=>{
+      this.service.saveComponent(formData)
+        .then((addedComponent)=>{
+          this.component.imagePath = addedComponent.imagePath;
+          this.component.videoPath = addedComponent.videoPath;
+          this.selectedImage = null;
+          this.selectedVideo = null;
           this.component = {} as ComponentDTO
           this.isSuccess = true
           this.saveMessage = "Component created successfully"

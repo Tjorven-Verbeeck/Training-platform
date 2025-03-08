@@ -19,7 +19,7 @@ export interface ModuleDTO {
 export interface ComponentDTO {
     id: number;
     active: boolean;
-    text?: boolean;
+    text?: string;
     imagePath?: string;
     videoPath?: string
     moduleId: number;

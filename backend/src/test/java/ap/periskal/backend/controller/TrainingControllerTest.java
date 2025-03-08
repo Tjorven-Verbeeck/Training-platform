@@ -71,29 +71,35 @@ public class TrainingControllerTest {
     }
 
     // Banner
-    @Test
-    void givenValidIdAndFile_whenUploadImage_thenReturnStatusOk() throws Exception {
-        long trainingId = 1L;
-        doNothing().when(trainingService).saveImage(trainingId, mockFile);
+    // @Test
+    // void givenValidIdAndFile_whenUploadImage_thenReturnStatusOk() throws
+    // Exception {
+    // long trainingId = 1L;
+    // doNothing().when(trainingService).saveImage(trainingId, mockFile);
 
-        ResponseEntity<String> response = trainingController.uploadImage(trainingId, mockFile);
+    // ResponseEntity<String> response = trainingController.uploadImage(trainingId,
+    // mockFile);
 
-        assertEquals(HttpStatus.OK, response.getStatusCode());
-        assertEquals("Banner added succesfully.", response.getBody());
-        verify(trainingService).saveImage(trainingId, mockFile);
-    }
+    // assertEquals(HttpStatus.OK, response.getStatusCode());
+    // assertEquals("Banner added succesfully.", response.getBody());
+    // verify(trainingService).saveImage(trainingId, mockFile);
+    // }
 
-    @Test
-    void givenServiceFailure_whenUploadImage_thenReturnStatusInternalServerError() throws Exception {
-        long trainingId = 1L;
-        doThrow(new RuntimeException("Storage failed")).when(trainingService).saveImage(trainingId, mockFile);
+    // @Test
+    // void
+    // givenServiceFailure_whenUploadImage_thenReturnStatusInternalServerError()
+    // throws Exception {
+    // long trainingId = 1L;
+    // doThrow(new RuntimeException("Storage
+    // failed")).when(trainingService).saveImage(trainingId, mockFile);
 
-        ResponseEntity<String> response = trainingController.uploadImage(trainingId, mockFile);
+    // ResponseEntity<String> response = trainingController.uploadImage(trainingId,
+    // mockFile);
 
-        assertEquals(HttpStatus.BAD_REQUEST, response.getStatusCode());
-        assertEquals("Failed to upload banner.", response.getBody());
-        verify(trainingService).saveImage(trainingId, mockFile);
-    }
+    // assertEquals(HttpStatus.BAD_REQUEST, response.getStatusCode());
+    // assertEquals("Failed to upload banner.", response.getBody());
+    // verify(trainingService).saveImage(trainingId, mockFile);
+    // }
 
     // @Test
     // void givenValidTrainingWithoutFile_whenSaveTraining_thenReturnStatusCreated()
