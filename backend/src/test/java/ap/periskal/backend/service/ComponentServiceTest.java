@@ -25,29 +25,4 @@ public class ComponentServiceTest {
         Files.createDirectories(uploadPath);
     }
 
-    // @Test
-    // void givenValidFile_whenUploadVideo_thenReturnFileName() throws IOException {
-    // MockMultipartFile file = new MockMultipartFile("video", "test.mp4",
-    // "video/mp4", "sample content".getBytes());
-
-    // String uploadedFile = componentService.uploadVideo(file);
-
-    // assertFalse(uploadedFile.isEmpty());
-    // assertEquals("test.mp4", uploadedFile);
-
-    // Path expectedFilePath = uploadPath.resolve("test.mp4");
-    // assertTrue(Files.exists(expectedFilePath));
-
-    // Files.deleteIfExists(expectedFilePath);
-    // }
-
-    // @Test
-    // void givenEmptyFile_whenUploadVideo_thenThrowIOException() {
-    // MockMultipartFile emptyFile = new MockMultipartFile("video", "empty.mp4",
-    // "video/mp4", new byte[0]);
-
-    // IOException exception = assertThrows(IOException.class, () ->
-    // componentService.uploadVideo(emptyFile));
-    // assertEquals("File is empty", exception.getMessage());
-    // }
 }
