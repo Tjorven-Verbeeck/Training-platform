@@ -5,6 +5,7 @@ import { NgClass } from '@angular/common';
 import { ModuleDTO, Training } from '../../types';
 import { FormsModule } from '@angular/forms';
 import { RouterModule } from '@angular/router';
+import { ComponentService } from '../../component/component.service';
 
 @Component({
   selector: 'app-trainingcreation',
@@ -25,9 +26,11 @@ export class TrainingcreationComponent {
 
   trainingModules: ModuleDTO[] = [];
 
-  constructor(private trainingService: TrainingService, private moduleService: ModuleService){}
+  constructor(private trainingService: TrainingService, private moduleService: ModuleService, private componentService: ComponentService){}
 
   ngOnInit() {
+    this.componentService.moduleCounter++;
+    console.log(this.componentService.moduleCounter)
     this.trainingModules = this.moduleService.getModules();
     console.log('Modules to attach:', this.trainingModules);
   }

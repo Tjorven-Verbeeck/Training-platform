@@ -24,7 +24,7 @@ steps: string[] = ["Basic Setup", "Preview"]
     selectedVideo: File | null = null;
   
     constructor(private service: ComponentService, private router: Router){}
-  
+
     setStep(step: number){
       this.currentStep = step
     }
@@ -79,6 +79,6 @@ steps: string[] = ["Basic Setup", "Preview"]
         })
 
       this.service.addComponent(this.component)
-      setTimeout(()=> this.router.navigate(['/admin/module-creation']), 3500)
+      setTimeout(()=> this.router.navigate(['/admin/module-creation']), 1000)
     }
 }

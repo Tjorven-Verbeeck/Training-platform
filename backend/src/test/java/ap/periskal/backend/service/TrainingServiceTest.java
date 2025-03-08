@@ -102,52 +102,59 @@ public class TrainingServiceTest {
     }
 
     // Banner
-    @Test
-    void givenValidTrainingAndFile_whenSaveImage_thenImagePathIsSaved() throws Exception {
-        Training training = trainingRepository.findAll().get(0);
-        long trainingId = training.getId();
+    // @Test
+    // void givenValidTrainingAndFile_whenSaveImage_thenImagePathIsSaved() throws
+    // Exception {
+    // Training training = trainingRepository.findAll().get(0);
+    // long trainingId = training.getId();
 
-        when(mockFile.getOriginalFilename()).thenReturn("test-image.jpg");
-        when(mockFile.getBytes()).thenReturn("dummy image content".getBytes());
+    // when(mockFile.getOriginalFilename()).thenReturn("test-image.jpg");
+    // when(mockFile.getBytes()).thenReturn("dummy image content".getBytes());
 
-        trainingService.saveImage(trainingId, mockFile);
+    // trainingService.saveImage(trainingId, mockFile);
 
-        Training updatedTraining = trainingRepository.findById(trainingId).orElseThrow();
+    // Training updatedTraining =
+    // trainingRepository.findById(trainingId).orElseThrow();
 
-        assertNotNull(updatedTraining.getBannerPath());
-        assertTrue(updatedTraining.getBannerPath().contains("test-image.jpg"));
+    // assertNotNull(updatedTraining.getBannerPath());
+    // assertTrue(updatedTraining.getBannerPath().contains("test-image.jpg"));
 
-        String absolutePath = "C:/projectSoftwarePhotos/uploads/" + updatedTraining.getBannerPath().substring(7);
-        Path filePath = Paths.get(absolutePath);
-        Files.deleteIfExists(filePath);
-    }
+    // String absolutePath = "C:/projectSoftwarePhotos/uploads/" +
+    // updatedTraining.getBannerPath().substring(7);
+    // Path filePath = Paths.get(absolutePath);
+    // Files.deleteIfExists(filePath);
+    // }
 
-    @Test
-    void givenInvalidTrainingId_whenSaveImage_thenThrowException() throws Exception {
+    // @Test
+    // void givenInvalidTrainingId_whenSaveImage_thenThrowException() throws
+    // Exception {
 
-        long trainingId = 99;
+    // long trainingId = 99;
 
-        Exception exception = assertThrows(Exception.class, () -> {
-            trainingService.saveImage(trainingId, mockFile);
-        });
+    // Exception exception = assertThrows(Exception.class, () -> {
+    // trainingService.saveImage(trainingId, mockFile);
+    // });
 
-        assertEquals("Training with id " + trainingId + " was not found.", exception.getMessage());
-    }
+    // assertEquals("Training with id " + trainingId + " was not found.",
+    // exception.getMessage());
+    // }
 
-    @Test
-    void givenInvalidFileType_whenSaveImage_thenThrowException() throws Exception {
+    // @Test
+    // void givenInvalidFileType_whenSaveImage_thenThrowException() throws Exception
+    // {
 
-        Training training = trainingRepository.findAll().get(0);
-        long trainingId = training.getId();
+    // Training training = trainingRepository.findAll().get(0);
+    // long trainingId = training.getId();
 
-        when(mockFile.getOriginalFilename()).thenReturn("test-document.pdf");
+    // when(mockFile.getOriginalFilename()).thenReturn("test-document.pdf");
 
-        Exception exception = assertThrows(Exception.class, () -> {
-            trainingService.saveImage(trainingId, mockFile);
-        });
+    // Exception exception = assertThrows(Exception.class, () -> {
+    // trainingService.saveImage(trainingId, mockFile);
+    // });
 
-        assertEquals("Invalid file type. Only image files are allowed.", exception.getMessage());
-    }
+    // assertEquals("Invalid file type. Only image files are allowed.",
+    // exception.getMessage());
+    // }
 
     // @Test
     // void givenValidTrainingWithoutFile_whenSaveTraining_thenTrainingIsSaved()

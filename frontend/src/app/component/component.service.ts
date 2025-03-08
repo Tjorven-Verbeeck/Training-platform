@@ -9,7 +9,8 @@ import { lastValueFrom, Observable } from 'rxjs';
 })
 export class ComponentService {
   private apiUrl = `${environment.apiUrl}/component`;
-  private components: ComponentDTO[] = [];
+  private moduleComponentLists: ComponentDTO[][] = [];
+  public moduleCounter: number = -1;
 
   constructor(private http: HttpClient) { }
 
@@ -23,16 +24,18 @@ export class ComponentService {
     }
 
   addComponent(component: ComponentDTO) {
-    this.components.push(component);
-    // console.log(component.imagePath)
+    if (this.moduleComponentLists[this.moduleCounter] == null){
+      this.moduleComponentLists.push([])
+    }
+    this.moduleComponentLists[this.moduleCounter].push(component);
     console.log('Added component:', component);
   }
 
   getComponents(): ComponentDTO[] {
-    return this.components;
+    return this.moduleComponentLists[this.moduleCounter];
   }
 
   clearComponents() {
-    this.components = [];
+    this.moduleComponentLists = [];
   }
 }
