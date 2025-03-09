@@ -5,6 +5,8 @@ import { AdmindashboardComponent } from './admindashboard/admindashboard.compone
 import { TrainingcreationComponent } from './training/trainingcreation/trainingcreation.component';
 import { ModulecreationComponent } from './module/modulecreation/modulecreation.component';
 import { ComponentcreationComponent } from './component/componentcreation/componentcreation.component';
+import { TrainingEditComponent } from './training/training-edit/training-edit.component';
+import { TrainingdetailComponent } from './training/trainingdetail/trainingdetail.component';
 
 export const routes: Routes = [
     {path: 'admin', component: AdmindashboardComponent, children: [
@@ -12,7 +14,9 @@ export const routes: Routes = [
         {path:"training-creation", component: TrainingcreationComponent},
         {path:"module-creation", component: ModulecreationComponent},
         {path:"component-creation", component: ComponentcreationComponent},
+        {path:"training-detail/:id", component: TrainingdetailComponent},
         {path:"upload-video", component: VideoUploadComponent},
+        {path:"edit-training/:id", component: TrainingEditComponent},
         {path:"", redirectTo: 'training-overview', pathMatch: "full"}
     ]},
 ];

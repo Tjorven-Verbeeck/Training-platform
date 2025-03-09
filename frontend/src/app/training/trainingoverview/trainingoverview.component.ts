@@ -2,11 +2,14 @@ import { Component, numberAttribute, OnInit } from '@angular/core';
 import { TrainingService } from '../training.service';
 import { ConfirmResult, Training } from '../../types';
 import { ConfirmdialogComponent } from "../../confirmdialog/confirmdialog.component";
+import { Router } from '@angular/router';
+
+import { RouterLink, RouterLinkActive } from '@angular/router';
 
 @Component({
   selector: 'app-trainingoverview',
   standalone: true,
-  imports: [ConfirmdialogComponent],
+  imports: [ConfirmdialogComponent, RouterLink, RouterLinkActive],
   templateUrl: './trainingoverview.component.html',
   styleUrl: './trainingoverview.component.css'
 })
@@ -16,9 +19,10 @@ export class TrainingoverviewComponent implements OnInit {
   selectedItemId? :number;
   selectedItemName? :string;
 
-  constructor(private service: TrainingService){
+  constructor(private service: TrainingService, private router: Router){
     
   }
+
   ngOnInit(): void {
       this.service.getAllTraining().subscribe( p =>{
         this.training = p;
@@ -44,6 +48,10 @@ export class TrainingoverviewComponent implements OnInit {
     }
     this.isConfirmOpen = false;
     this.selectedItemId = undefined;
+  }
+
+  navigateToEdit(id: number | undefined) {
+    this.router.navigate(['/admin/edit-training', id]);
   }
 
 }

@@ -2,6 +2,7 @@ package ap.periskal.backend.service;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
@@ -77,4 +78,34 @@ public class TrainingService {
         trainingRepository.deleteById(id);
         ;
     }
+
+    public Training updateTraining(Long id, Training updatedTraining, MultipartFile imageFile) throws Exception {
+        Optional<Training> trainingOptional = trainingRepository.findById(id);
+        if (trainingOptional.isEmpty()) {
+            throw new Exception("Training not found.");
+        }
+
+        Training existingTraining = trainingOptional.get();
+        existingTraining.setName(updatedTraining.getName());
+        existingTraining.setDescription(updatedTraining.getDescription());
+        existingTraining.setActive(updatedTraining.getActive());
+
+        if (imageFile != null && !imageFile.isEmpty()) {
+            String bannerPath = GlobalService.createImage(imageFile, uploadDirBanner);
+            existingTraining.setBannerPath(bannerPath);
+        }
+
+        return trainingRepository.save(existingTraining);
+    }
+
+    public Training getTraining(Long id) {
+        if (id < 0) {
+            throw new IllegalArgumentException("invalid trainingId: " + id);
+        } else if (trainingRepository.findById(id).isEmpty()) {
+            throw new IllegalArgumentException("cannot find training with id: " + id);
+        }
+        return trainingRepository.findById(id).get();
+
+    }
+
 }

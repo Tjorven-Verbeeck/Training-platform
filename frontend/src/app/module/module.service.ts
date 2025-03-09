@@ -3,6 +3,7 @@ import { Injectable } from '@angular/core';
 import { environment } from '../../environments/environment';
 import { ModuleDTO } from '../types';
 import { lastValueFrom } from 'rxjs';
+import { Observable } from 'rxjs';
 
 @Injectable({
   providedIn: 'root'
@@ -39,5 +40,10 @@ export class ModuleService {
   clearModules() {
     this.modules = [];
   }
+
+getSpecificTrainingModules(id: number| undefined): Observable<ModuleDTO[]>{
+    return this.http.get<ModuleDTO[]>(this.apiUrl +"/"+id)
+    }
 }
+
 

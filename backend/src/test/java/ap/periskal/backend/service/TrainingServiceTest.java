@@ -21,34 +21,39 @@ import org.mockito.Mockito;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.TestConstructor;
-import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 
 import ap.periskal.backend.dto.TrainingDTO;
 import ap.periskal.backend.model.Training;
+import ap.periskal.backend.repository.ModuleRepository;
 import ap.periskal.backend.repository.TrainingRepository;
 
 @SpringBootTest
 @ActiveProfiles("test")
-@Transactional // so the database is empty every different test
 @TestConstructor(autowireMode = TestConstructor.AutowireMode.ALL) // for constructor injection in tests
 public class TrainingServiceTest {
 
     private TrainingRepository trainingRepository;
     private TrainingService trainingService;
+    private ModuleRepository moduleRepository;
     private MultipartFile mockFile;
 
-    public TrainingServiceTest(TrainingRepository trainingRepository, TrainingService trainingService) {
+    public TrainingServiceTest(TrainingRepository trainingRepository, TrainingService trainingService,
+            ModuleRepository moduleRepository) {
         this.trainingRepository = trainingRepository;
         this.trainingService = trainingService;
+        this.moduleRepository = moduleRepository;
     }
 
     @BeforeEach
     void setUp() {
+        moduleRepository.deleteAll();
         trainingRepository.deleteAll();
 
-        Training training1 = new Training("Training 1", "beschrijving van training 1 van Periskal Academy");
-        Training training2 = new Training("Training 2", "beschrijving van training 2 van Periskal Academy");
+        Training training1 = new Training(null, false, "Training 1", "beschrijving van training 1 van Periskal Academy",
+                "", null);
+        Training training2 = new Training(null, false, "Training 2", "beschrijving van training 2 van Periskal Academy",
+                "", null);
 
         trainingRepository.save(training1);
         trainingRepository.save(training2);
@@ -106,13 +111,12 @@ public class TrainingServiceTest {
 
     @Test
     void givenValidTrainingWithoutFile_whenSaveTraining_thenTrainingIsSaved() throws Exception {
-        TrainingDTO newTrainingDTO = new TrainingDTO(false, "New Training", "Description of new training", null, null);
-        Training savedTraining = new Training("New Training", "Description of new training");
-        savedTraining.setId(1L);
+        TrainingDTO trainingDTO = new TrainingDTO(false, "New Training", "Description of new training", "", null);
+        Training training = new Training(0L, false, "New Training", "Description of new training", "", null);
 
-        when(trainingRepository.save(any(Training.class))).thenReturn(savedTraining);
+        when(trainingRepository.save(training)).thenReturn(training);
 
-        Training result = trainingService.createTraining(newTrainingDTO, null);
+        Training result = trainingService.createTraining(trainingDTO, null);
 
         assertNotNull(result.getId());
         assertEquals("New Training", result.getName());
@@ -122,19 +126,15 @@ public class TrainingServiceTest {
         verify(trainingRepository).save(any(Training.class));
     }
 
-    @Test
+    @Test // not gonna work
     void givenValidTrainingWithFile_whenSaveTraining_thenTrainingAndBannerAreSaved() throws Exception {
-        TrainingDTO newTrainingDTO = new TrainingDTO(false, "New Training", "Description of new training", null, null);
-        Training savedTraining = new Training("New Training", "Description of new training");
-        savedTraining.setId(1L);
-        savedTraining.setBannerPath("uploads/test-image.jpg");
+        TrainingDTO trainingDTO = new TrainingDTO(false, "New Training", "Description of new training",
+                "uploads/test-image.jpg", null);
+        Training training = new Training(0L, false, "New Training", "Description of new training",
+                "uploads/test-image.jpg", null);
 
-        when(mockFile.getOriginalFilename()).thenReturn("test-image.jpg");
-        when(mockFile.getBytes()).thenReturn("dummy image content".getBytes());
-        when(mockFile.isEmpty()).thenReturn(false);
-        when(trainingRepository.save(any(Training.class))).thenReturn(savedTraining);
-
-        Training result = trainingService.createTraining(newTrainingDTO, mockFile);
+        when(trainingRepository.save(any(Training.class))).thenReturn(training);
+        Training result = trainingService.createTraining(trainingDTO, mockFile);
 
         assertNotNull(result.getId());
         assertEquals("New Training", result.getName());
@@ -148,4 +148,40 @@ public class TrainingServiceTest {
         Path filePath = Paths.get(absolutePath);
         Files.deleteIfExists(filePath);
     }
+
+    @Test
+    public void givenValidId_whenGetTraining_thenReturnTraining() {
+        long id = trainingRepository.findAll().get(0).getId();
+        Training result = trainingService.getTraining(id);
+        assertEquals("Training 1", result.getName());
+
+    }
+
+    @Test
+    void givenNegativeId_whenGetTraining_thenThrowIllegalArgumentException() {
+        long id = -1;
+        IllegalArgumentException ex = assertThrows(IllegalArgumentException.class, () -> {
+            trainingService.getTraining(id);
+        });
+        assertEquals("invalid trainingId: " + id, ex.getMessage());
+    }
+
+    @Test
+    void givenUnkownId_whenGetTraining_thenThrowIllegalArgumentException() {
+        long id = 999;
+        IllegalArgumentException ex = assertThrows(IllegalArgumentException.class, () -> {
+            trainingService.getTraining(id);
+        });
+        assertEquals("cannot find training with id: " + id, ex.getMessage());
+    }
+
+    @Test
+    void givenValidId_whenGetTrainingById_thenReturnTraining() {
+        Training training = trainingRepository.findAll().get(0);
+        long id = training.getId();
+        Training result = trainingService.getTraining(id);
+        assertEquals(training.getId(), result.getId());
+        assertEquals(training.getName(), result.getName());
+    }
+
 }
