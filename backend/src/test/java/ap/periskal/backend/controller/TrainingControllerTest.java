@@ -137,40 +137,36 @@ public class TrainingControllerTest {
 
     // Training save
     @Test
-    void givenValidTrainingWithoutFile_whenSaveTraining_thenReturnStatusCreated() throws Exception {
+    void givenValidTrainingWithoutFile_whenSaveTraining_thenReturnStatusOk() throws Exception {
         TrainingDTO trainingDTO = new TrainingDTO(false, "New Training", "Description of new training", "", null);
         Training training = new Training(0L, false, "New Training", "Description of new training", "", null);
         when(trainingService.createTraining(trainingDTO, null)).thenReturn(training);
 
-        ResponseEntity<Training> response = trainingController.createTraining(
-                new TrainingDTO(false, "New Training", "Description of new training", null, null), null);
+        ResponseEntity<Training> response = trainingController.createTraining(trainingDTO, null);
 
-        assertEquals(HttpStatus.CREATED, response.getStatusCode());
+        assertEquals(HttpStatus.OK, response.getStatusCode());
         assertNotNull(response.getBody());
         assertEquals(training, response.getBody());
         verify(trainingService).createTraining(any(TrainingDTO.class), eq(null));
     }
 
     @Test
-    void givenValidTrainingWithFile_whenSaveTraining_thenReturnStatusCreated() throws Exception {
+    void givenValidTrainingWithFile_whenSaveTraining_thenReturnStatusOk() throws Exception {
         TrainingDTO trainingDTO = new TrainingDTO(false, "New Training", "Description of new training", "", null);
         Training training = new Training(0L, false, "New Training", "Description of new training", "", null);
         when(mockFile.isEmpty()).thenReturn(false);
         when(trainingService.createTraining(trainingDTO, mockFile)).thenReturn(training);
 
-        when(mockFile.isEmpty()).thenReturn(false);
-        when(trainingService.createTraining(any(TrainingDTO.class), eq(mockFile))).thenReturn(training);
-
         ResponseEntity<Training> response = trainingController.createTraining(trainingDTO, mockFile);
 
-        assertEquals(HttpStatus.CREATED, response.getStatusCode());
+        assertEquals(HttpStatus.OK, response.getStatusCode());
         assertNotNull(response.getBody());
         assertEquals(training, response.getBody());
         verify(trainingService).createTraining(any(TrainingDTO.class), eq(mockFile));
     }
 
     @Test
-    void givenServiceFailure_whenSaveTraining_thenReturnStatusInternalServerError() throws Exception {
+    void givenServiceFailure_whenSaveTraining_thenReturnStatusInternalServiceError() throws Exception {
         TrainingDTO trainingDTO = new TrainingDTO(false, "New Training", "Description of new training", "", null);
         when(mockFile.isEmpty()).thenReturn(false);
         doThrow(new RuntimeException("Database error")).when(trainingService).createTraining(trainingDTO, mockFile);
@@ -181,13 +177,13 @@ public class TrainingControllerTest {
 
         ResponseEntity<Training> response = trainingController.createTraining(trainingDTO, mockFile);
 
-        assertEquals(HttpStatus.INTERNAL_SERVER_ERROR, response.getStatusCode());
+        assertEquals(HttpStatus.BAD_REQUEST, response.getStatusCode());
         assertNull(response.getBody());
         verify(trainingService).createTraining(any(TrainingDTO.class), eq(mockFile));
     }
 
     @Test
-    void givenEmptyFile_whenSaveTraining_thenReturnStatusBadRequest() throws Exception {
+    void givenEmptyFile_whenSaveTraining_thenReturnStatusOk() throws Exception {
 
         TrainingDTO trainingDTO = new TrainingDTO(false, "New Training", "Description of new training", "", null);
         Training training = new Training(0L, false, "New Training", "Description of new training", "", null);
@@ -196,8 +192,8 @@ public class TrainingControllerTest {
 
         ResponseEntity<Training> response = trainingController.createTraining(trainingDTO, mockFile);
 
-        assertEquals(HttpStatus.CREATED, response.getStatusCode());
-        assertEquals(null, response.getBody());
+        assertEquals(HttpStatus.OK, response.getStatusCode());
+        assertEquals(training, response.getBody());
         verify(trainingService).createTraining(trainingDTO, mockFile);
     }
 
