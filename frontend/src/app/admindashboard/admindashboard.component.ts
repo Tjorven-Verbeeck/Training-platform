@@ -11,9 +11,21 @@ import { SharedModule } from '../../shared/shared.module';
   styleUrl: './admindashboard.component.css'
 })
 export class AdmindashboardComponent {
-  langs : string[] = ["English", "French", "Dutch", "German"]
+
+  langsDict : Map<string, string> = new Map([
+    ["English", "en"],
+    ["French", "fr"],
+    ["Dutch", "nl"],
+    ["German", "de"]
+  ])
+
+  selectedLang: string = this.langsDict.keys().next().value!
 
   constructor(private translate: TranslateService){
     this.translate.setDefaultLang("en")
+  }
+
+  changeLanguage(lang: string){
+    this.translate.use(this.langsDict.get(lang)!)
   }
 }

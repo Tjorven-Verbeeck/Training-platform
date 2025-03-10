@@ -18,7 +18,7 @@
             <li>
                 <a routerLink="/admin/training-overview" routerLinkActive="active-link"
                     class="block px-2 py-2 rounded hover:bg-gray-100 text-gray-700 font-bold">
-                    Training Overview
+                    {{"TRAINING_OVERVIEW" | translate}}
                 </a>
             </li>
             <li>
@@ -30,15 +30,15 @@
           </ul>
         </nav>
         <div class="p-4 border-t border-gray-200">
-          <select name="Language" id="">
-            @for (lang of langs; track $index) {
+          <select [ngModel]="selectedLang" (ngModelChange)="changeLanguage($event)" name="Language">
+            @for (lang of langsDict.keys(); track $index) {
               <option value="{{lang}}">{{lang}}</option>
             }
           </select>
         </div>
         <div class="p-4 border-t border-gray-200">
           <button class="w-full text-left px-2 py-2 rounded hover:bg-gray-100 text-gray-700">
-            Logout
+            {{"LOGOUT" | translate}}
           </button>
         </div>
       </aside>

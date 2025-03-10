@@ -12,7 +12,6 @@ import org.springframework.web.multipart.MultipartFile;
 import ap.periskal.backend.service.TrainingService;
 
 import java.util.List;
-import java.util.Optional;
 
 import ap.periskal.backend.model.Training;
 

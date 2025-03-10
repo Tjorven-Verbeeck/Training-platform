@@ -3,8 +3,6 @@ package ap.periskal.backend.controller;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import com.mysql.cj.protocol.x.Ok;
-
 import ap.periskal.backend.model.Module;
 import ap.periskal.backend.service.ModuleService;
 
