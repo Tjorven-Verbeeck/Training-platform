@@ -12,12 +12,14 @@ import ap.periskal.backend.service.TrainingService;
 
 import java.util.List;
 
+import ap.periskal.backend.dto.TrainingBannerDTO;
 import ap.periskal.backend.model.Training;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.core.io.Resource;
 
 @RestController
 @RequestMapping("/training")
@@ -51,16 +53,6 @@ public class TrainingController {
         return ResponseEntity.badRequest().body("Failed to upload banner.");
     }
 
-    @GetMapping()
-    public ResponseEntity<List<Training>> getAllTraining() {
-        try {
-            List<Training> result = trainingService.getAllTraining();
-            return ResponseEntity.ok(result);
-        } catch (Exception e) {
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
-        }
-    }
-
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deleteTraining(@PathVariable long id) {
         try {
@@ -73,10 +65,20 @@ public class TrainingController {
         }
     }
 
-    @GetMapping("/{id}")
-    public ResponseEntity<Training> getTraining(@PathVariable long id) {
+    @GetMapping()
+    public ResponseEntity<List<TrainingBannerDTO>> getAllTraining() {
         try {
-            Training result = trainingService.getTraining(id);
+            List<TrainingBannerDTO> result = trainingService.getAllTraining();
+            return ResponseEntity.ok(result);
+        } catch (Exception e) {
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
+        }
+    }
+
+    @GetMapping("/{id}")
+    public ResponseEntity<TrainingBannerDTO> getTraining(@PathVariable long id) {
+        try {
+            TrainingBannerDTO result = trainingService.getTraining(id);
             return ResponseEntity.ok(result);
         } catch (IllegalArgumentException e) {
             return ResponseEntity.status(HttpStatus.NOT_FOUND).build();

@@ -1,15 +1,27 @@
 package ap.periskal.backend.service;
 
 import java.io.File;
+import java.nio.file.Paths;
+import java.util.Base64;
 import java.util.List;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.core.io.UrlResource;
+import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
+import ap.periskal.backend.dto.TrainingBannerDTO;
 import ap.periskal.backend.model.Training;
 import ap.periskal.backend.repository.TrainingRepository;
+import org.springframework.core.io.Resource;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
+
+import java.nio.file.Files;
+import java.nio.file.Path;
 
 @Service
 public class TrainingService {
@@ -20,10 +32,6 @@ public class TrainingService {
 
     public TrainingService(TrainingRepository trainingRepository) {
         this.trainingRepository = trainingRepository;
-    }
-
-    public List<Training> getAllTraining() {
-        return trainingRepository.findAll();
     }
 
     public Training saveTraining(Training training, MultipartFile imageFile) throws Exception {
@@ -88,13 +96,36 @@ public class TrainingService {
         ;
     }
 
-    public Training getTraining(Long id) {
-        if (id < 0) {
-            throw new IllegalArgumentException("invalid trainingId: " + id);
-        } else if (trainingRepository.findById(id).isEmpty()) {
-            throw new IllegalArgumentException("cannot find training with id: " + id);
-        }
-        return trainingRepository.findById(id).get();
+    public List<TrainingBannerDTO> getAllTraining() {
+        return trainingRepository.findAll()
+                .stream()
+                .map(this::convertToDTO)
+                .collect(Collectors.toList());
+    }
 
+    public TrainingBannerDTO getTraining(Long id) {
+        Training training = trainingRepository.findById(id)
+                .orElseThrow(() -> new IllegalArgumentException("Cannot find training with id: " + id));
+        return convertToDTO(training);
+    }
+
+    private TrainingBannerDTO convertToDTO(Training training) {
+        String base64Image = null;
+
+        if (training.getBannerPath() != null) {
+            try {
+                Path filePath = Paths.get(training.getBannerPath()).normalize();
+                byte[] imageBytes = Files.readAllBytes(filePath);
+                base64Image = "data:image/jpeg;base64," + Base64.getEncoder().encodeToString(imageBytes);
+            } catch (Exception e) {
+                base64Image = null;
+            }
+        }
+
+        return new TrainingBannerDTO(
+                training.getId(),
+                training.getName(),
+                training.getDescription(),
+                base64Image);
     }
 }

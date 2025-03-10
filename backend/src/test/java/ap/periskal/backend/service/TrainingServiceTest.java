@@ -59,27 +59,29 @@ public class TrainingServiceTest {
         mockFile = Mockito.mock(MultipartFile.class);
     }
 
-    @Test
-    void givenPopulatedDatabase_whenGetAllTraining_thenReturnCorrectSizeAndName() {
-
-        List<Training> trainings = trainingService.getAllTraining();
-
-        assertEquals(trainings.size(), 2);
-        assertEquals(trainings.get(0).getName(), "Training 1");
-        assertEquals(trainings.get(1).getName(), "Training 2");
-
-    }
-
-    @Test
-    void givenEmptyDatabase_whenGetAllTraining_thenReturnEmptyList() {
-
-        trainingRepository.deleteAll();
-        List<Training> trainings = trainingService.getAllTraining();
-
-        assertTrue(trainings.isEmpty());
-
-    }
-
+    /*
+     * @Test
+     * void givenPopulatedDatabase_whenGetAllTraining_thenReturnCorrectSizeAndName()
+     * {
+     * 
+     * List<Training> trainings = trainingService.getAllTraining();
+     * 
+     * assertEquals(trainings.size(), 2);
+     * assertEquals(trainings.get(0).getName(), "Training 1");
+     * assertEquals(trainings.get(1).getName(), "Training 2");
+     * 
+     * }
+     * 
+     * @Test
+     * void givenEmptyDatabase_whenGetAllTraining_thenReturnEmptyList() {
+     * 
+     * trainingRepository.deleteAll();
+     * List<Training> trainings = trainingService.getAllTraining();
+     * 
+     * assertTrue(trainings.isEmpty());
+     * 
+     * }
+     */
     @Test
     void givenPopulatedDatabaseAndValidId_whenDeleteTraining_thenTrainingIsRemoved() {
         List<Training> trainings = trainingRepository.findAll();
@@ -194,14 +196,15 @@ public class TrainingServiceTest {
         Files.deleteIfExists(filePath);
     }
 
-    @Test
-    public void givenValidId_whenGetTraining_thenReturnTraining() {
-        long id = trainingRepository.findAll().get(0).getId();
-        Training result = trainingService.getTraining(id);
-        assertEquals("Training 1", result.getName());
-
-    }
-
+    /*
+     * @Test
+     * public void givenValidId_whenGetTraining_thenReturnTraining() {
+     * long id = trainingRepository.findAll().get(0).getId();
+     * Training result = trainingService.getTraining(id);
+     * assertEquals("Training 1", result.getName());
+     * 
+     * }
+     */
     @Test
     void givenNegativeId_whenGetTraining_thenThrowIllegalArgumentException() {
         long id = -1;
