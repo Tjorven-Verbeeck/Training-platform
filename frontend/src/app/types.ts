@@ -4,6 +4,7 @@ export interface Training {
     name: string;
     description: string;
     banner_path: string;
+    bannerBase64?: string;
 }
 
 export interface Module{

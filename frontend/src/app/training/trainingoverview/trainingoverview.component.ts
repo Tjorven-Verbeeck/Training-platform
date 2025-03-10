@@ -3,11 +3,12 @@ import { TrainingService } from '../training.service';
 import { ConfirmResult, Training } from '../../types';
 import { ConfirmdialogComponent } from "../../confirmdialog/confirmdialog.component";
 import { RouterLink, RouterLinkActive } from '@angular/router';
+import { CommonModule } from '@angular/common';
 
 @Component({
   selector: 'app-trainingoverview',
   standalone: true,
-  imports: [ConfirmdialogComponent, RouterLink, RouterLinkActive],
+  imports: [ConfirmdialogComponent, RouterLink, RouterLinkActive, CommonModule],
   templateUrl: './trainingoverview.component.html',
   styleUrl: './trainingoverview.component.css'
 })
