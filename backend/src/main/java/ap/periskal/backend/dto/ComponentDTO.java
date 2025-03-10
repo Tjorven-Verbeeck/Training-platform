@@ -14,6 +14,7 @@ import lombok.Setter;
 @Setter
 @Builder
 public class ComponentDTO {
+    private boolean active;
     private String videoPath;
     private String imagePath;
     private String text;

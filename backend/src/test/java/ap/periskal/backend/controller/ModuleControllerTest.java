@@ -1,6 +1,9 @@
 package ap.periskal.backend.controller;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
 
 import java.util.Arrays;
@@ -12,6 +15,7 @@ import org.mockito.Mockito;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 
+import ap.periskal.backend.dto.ModuleDTO;
 import ap.periskal.backend.model.Module;
 import ap.periskal.backend.model.Training;
 import ap.periskal.backend.service.ModuleService;
@@ -65,4 +69,34 @@ public class ModuleControllerTest {
         assertEquals(HttpStatus.INTERNAL_SERVER_ERROR, response.getStatusCode());
         verify(moduleService).getModulesForTraining(trainingId);
     }
+
+    @Test
+    void givenValidModule_whenCreateModule_thenReturnStatusOk() throws Exception {
+        Training training = new Training(0L, false, "New Training", "Description of new training", "", null);
+        ModuleDTO moduleDTO = new ModuleDTO(false, "New Module", "Description of new module", training, null);
+        Module module = new Module(0L, false, "New Module", "Description of new module", training, null);
+        when(moduleService.createModule(moduleDTO)).thenReturn(module);
+
+        ResponseEntity<Module> response = moduleController.createModule(moduleDTO);
+
+        assertEquals(HttpStatus.OK, response.getStatusCode());
+        assertNotNull(response.getBody());
+        assertEquals(module, response.getBody());
+        verify(moduleService).createModule(moduleDTO);
+    }
+
+    @Test
+    void givenInvalidModule_whenCreateModule_thenReturnStatusBadRequest() throws Exception {
+        ModuleDTO moduleDTO = new ModuleDTO(false, null, null, null, null);
+
+        when(moduleService.createModule(any(ModuleDTO.class)))
+                .thenThrow(new IllegalArgumentException("Invalid module data"));
+
+        ResponseEntity<Module> response = moduleController.createModule(moduleDTO);
+
+        assertEquals(HttpStatus.BAD_REQUEST, response.getStatusCode());
+        assertNull(response.getBody());
+        verify(moduleService).createModule(any(ModuleDTO.class));
+    }
+
 }

@@ -1,9 +1,7 @@
 package ap.periskal.backend.controller;
 
-import java.util.List;
 
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestPart;
@@ -21,12 +19,6 @@ public class ComponentController {
 
     public ComponentController(ComponentService componentService) {
         this.componentService = componentService;
-    }
-
-    @GetMapping()
-    public ResponseEntity<List<Component>> getAllComponent() {
-        List<Component> result = componentService.getAllComponent();
-        return ResponseEntity.ok(result);
     }
 
     @PostMapping(consumes = "multipart/form-data")

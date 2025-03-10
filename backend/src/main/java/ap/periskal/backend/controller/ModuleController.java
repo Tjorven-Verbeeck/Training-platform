@@ -35,12 +35,6 @@ public class ModuleController {
         }
     }
 
-    @GetMapping()
-    public ResponseEntity<List<Module>> getAllModule() {
-        List<Module> result = moduleService.getAllModule();
-        return ResponseEntity.ok(result);
-    }
-
     @GetMapping("/{id}")
     public ResponseEntity<List<Module>> getAllModuleForTraining(@PathVariable Long id) {
         try {

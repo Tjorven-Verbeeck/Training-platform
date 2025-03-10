@@ -24,6 +24,12 @@ public class ComponentService {
 
     public Component createComponent(ComponentDTO componentDTO, MultipartFile imageFile, MultipartFile videoFile)
             throws Exception {
+        if (imageFile != null && videoFile != null) {
+            throw new IllegalArgumentException("Module video and image cannot both be filled in at the same time");
+        }
+        if (componentDTO.getModule() == null) {
+            throw new IllegalArgumentException("Component must be associated with a module");
+        }
 
         if (imageFile != null && !imageFile.isEmpty()) {
             String imagePath = GlobalService.createImage(imageFile, uploadDirImage);
@@ -41,9 +47,5 @@ public class ComponentService {
                 .module(componentDTO.getModule())
                 .build();
         return component;
-    }
-
-    public List<Component> getAllComponent() {
-        return componentRepository.findAll();
     }
 }

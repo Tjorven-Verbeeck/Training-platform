@@ -18,6 +18,16 @@ public class ModuleService {
     }
 
     public Module createModule(ModuleDTO moduleDTO) throws Exception {
+        if (moduleDTO.getName() == null || moduleDTO.getName().isEmpty()) {
+            throw new IllegalArgumentException("Module name cannot be empty");
+        }
+        if (moduleDTO.getDescription() == null || moduleDTO.getDescription().isEmpty()) {
+            throw new IllegalArgumentException("Module description cannot be empty");
+        }
+        if (moduleDTO.getTraining() == null) {
+            throw new IllegalArgumentException("Module must be associated with a training");
+        }
+
         Module module = Module.builder()
                 .name(moduleDTO.getName())
                 .active(moduleDTO.isActive())
@@ -28,9 +38,6 @@ public class ModuleService {
         return module;
     }
 
-    public List<Module> getAllModule() {
-        return moduleRepository.findAll();
-    }
     public List<Module> getModulesForTraining(Long id) {
         List<Module> modules = moduleRepository.findByTraining_id(id);
         if (modules == null || modules.isEmpty()) {
