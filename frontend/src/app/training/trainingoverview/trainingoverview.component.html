@@ -5,17 +5,17 @@
 
   <div class="grid grid-cols-3 gap-5 p-10 pt-5">
     @for (item of training; track $index) {
-    <!-- Card -->
+    <!-- Card  -->
     <div
-      class="relative rounded-lg shadow-md bg-white overflow-hidden hover:shadow-lg transition-shadow cursor-pointer"
+      class="relative rounded-lg shadow-md bg-white overflow-hidden hover:shadow-lg transition-shadow cursor-pointer h-48 flex flex-col"
       [routerLink]="['/admin/training-detail/', item.id]"
       [routerLinkActive]="['is-active']"
     >
       <div class="flex p-4">
-        <!-- Image on the left (next to the title) -->
+        <!-- Image on the left  -->
         @if (item.bannerBase64) {
         <div
-          class="w-24 h-24 bg-cover bg-center rounded-2xl mr-4"
+          class="w-16 h-16 bg-cover bg-center rounded-2xl mr-4"
           [ngStyle]="{ 'background-image': 'url(' + item.bannerBase64 + ')' }"
         ></div>
         }
@@ -33,14 +33,16 @@
         </div>
       </div>
 
-      <!-- Description Below the Title -->
-      <div class="px-4 pb-4">
-        <p class="text-sm text-gray-600">{{ item.description }}</p>
+      <!-- Content Section -->
+      <div class="flex-1 overflow-y-auto">
+        <div class="px-4 pb-4">
+          <p class="text-sm text-gray-600">{{ item.description }}</p>
+        </div>
       </div>
 
-      <!-- Edit Button positioned in the top-right corner -->
+      <!-- Edit Button -->
       <button
-        class="absolute top-2 right-0.5 text-black px-3 py-1 rounded mr-2 hover:bg-gray-200"
+        class="absolute top-2 right-0 text-black px-3 py-1 rounded mr-2 hover:bg-gray-200"
         (click)="navigateToEdit(item.id)"
       >
         <svg
