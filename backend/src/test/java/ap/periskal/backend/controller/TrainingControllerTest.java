@@ -10,6 +10,8 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Optional;
+
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
@@ -233,6 +235,57 @@ public class TrainingControllerTest {
      * assertEquals(HttpStatus.INTERNAL_SERVER_ERROR, response.getStatusCode());
      * assertNull(response.getBody());
      * verify(trainingService).getAllTraining();
+     * }
+     */
+
+    @Test
+    void givenValidTraining_whenUpdateTraining_thenReturnStatusOk() throws Exception {
+        Long id = 1L;
+        Training updatedTraining = new Training(0L, false, "Updated Training", "Updated Description", "");
+        when(trainingService.updateTraining(id, updatedTraining, null)).thenReturn(updatedTraining);
+
+        ResponseEntity<Void> response = trainingController.updateTraining(id, updatedTraining, null);
+
+        assertEquals(HttpStatus.OK, response.getStatusCode());
+        verify(trainingService).updateTraining(id, updatedTraining, null);
+    }
+
+    @Test
+    void givenServiceFailure_whenUpdateTraining_thenReturnStatusInternalServerError() throws Exception {
+        Long id = 1L;
+        Training updatedTraining = new Training(0L, false, "Updated Training", "Updated Description", "");
+        doThrow(new RuntimeException("Update failed")).when(trainingService).updateTraining(id, updatedTraining, null);
+
+        ResponseEntity<Void> response = trainingController.updateTraining(id, updatedTraining, null);
+
+        assertEquals(HttpStatus.INTERNAL_SERVER_ERROR, response.getStatusCode());
+        verify(trainingService).updateTraining(id, updatedTraining, null);
+    }
+    /*
+     * @Test
+     * void givenExistingId_whenGetTrainingById_thenReturnTrainingAndStatusOk() {
+     * Long id = 1L;
+     * Training existingTraining = new Training(0L, false, "Existing Training",
+     * "Existing Description", "");
+     * when(trainingService.getTraining(id)).thenReturn(existingTraining);
+     * 
+     * ResponseEntity<Training> response = trainingController.getTraining(id);
+     * 
+     * assertEquals(HttpStatus.OK, response.getStatusCode());
+     * assertEquals(existingTraining, response.getBody());
+     * verify(trainingService).getTraining(id);
+     * }
+     * 
+     * @Test
+     * void givenNonExistingId_whenGetTrainingById_thenReturnStatusOkWithNullBody()
+     * {
+     * Long id = 999L;
+     * when(trainingService.getTraining(id)).thenReturn(null);
+     * 
+     * ResponseEntity<Training> response = trainingController.getTraining(id);
+     * assertEquals(HttpStatus.OK, response.getStatusCode());
+     * assertNull(response.getBody());
+     * verify(trainingService).getTraining(id);
      * }
      */
 }
