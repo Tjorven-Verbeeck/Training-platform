@@ -5,6 +5,7 @@ import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+import ap.periskal.backend.dto.ModuleDTO;
 import ap.periskal.backend.model.Module;
 import ap.periskal.backend.model.Training;
 import ap.periskal.backend.repository.ModuleRepository;
@@ -107,5 +108,47 @@ public class ModuleServiceTest {
         });
 
         assertEquals("No modules found for training ID: " + invalidTrainingId, ex.getMessage());
+    }
+
+    @Test
+    void givenValidModule_whenCreateModule_thenReturnModule_service() throws Exception {
+        ModuleDTO moduleDTO = new ModuleDTO(false, "New Module", "New Module Description", training1, null);
+        Module module = new Module(0L, false, "New Module", "New Module Description", training1, null);
+
+        Module response = moduleService.createModule(moduleDTO);
+
+        assertEquals(module.getName(), response.getName());
+        assertEquals(module.getDescription(), response.getDescription());
+        assertEquals(module.getActive(), response.getActive());
+    }
+
+    @Test
+    void givenInValidNameModule_whenCreateModule_thenReturnModule_service() throws Exception {
+        ModuleDTO moduleDTO = new ModuleDTO(false, "", "New Module Description", training1, null);
+
+        IllegalArgumentException response = assertThrows(IllegalArgumentException.class,
+                () -> moduleService.createModule(moduleDTO));
+
+        assertEquals("Module name cannot be empty", response.getMessage());
+    }
+
+    @Test
+    void givenInValidDescriptionModule_whenCreateModule_thenReturnModule_service() throws Exception {
+        ModuleDTO moduleDTO = new ModuleDTO(false, "New Module", "", training1, null);
+
+        IllegalArgumentException response = assertThrows(IllegalArgumentException.class,
+                () -> moduleService.createModule(moduleDTO));
+
+        assertEquals("Module description cannot be empty", response.getMessage());
+    }
+
+    @Test
+    void givenInValidTrainingModule_whenCreateModule_thenReturnModule_service() throws Exception {
+        ModuleDTO moduleDTO = new ModuleDTO(false, "New Module", "New Module Description", null, null);
+
+        IllegalArgumentException response = assertThrows(IllegalArgumentException.class,
+                () -> moduleService.createModule(moduleDTO));
+
+        assertEquals("Module must be associated with a training", response.getMessage());
     }
 }
