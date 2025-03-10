@@ -25,6 +25,8 @@ public class ComponentControllerTest {
     private ComponentService componentService;
     private MultipartFile mockImage;
     private MultipartFile mockVideo;
+    private Training training;
+    private Module module;
 
     @BeforeEach
     public void setUp() {
@@ -32,13 +34,12 @@ public class ComponentControllerTest {
         componentController = new ComponentController(componentService);
         mockImage = Mockito.mock(MultipartFile.class);
         mockVideo = Mockito.mock(MultipartFile.class);
+        training = new Training(0L, false, "New Training", "Description of new training", "", null);
+        module = new Module(0L, false, "New Module", "Description of new module", training, null);
     }
 
     @Test
     void givenValidTextComponent_whenCreateComponent_thenReturnStatusOk() throws Exception {
-        Training training = new Training(0L, false, "New Training", "Description of new training", "", null);
-        Module module = new Module(0L, false, "New Module", "Description of new module", training, null);
-
         ComponentDTO componentDTO = new ComponentDTO(false, "New Component", "", "", module);
         Component component = new Component(0L, false, "New Module", "", "", module);
 
@@ -54,9 +55,6 @@ public class ComponentControllerTest {
 
     @Test
     void givenValidImageComponent_whenCreateComponent_thenReturnStatusOk() throws Exception {
-        Training training = new Training(0L, false, "New Training", "Description of new training", "", null);
-        Module module = new Module(0L, false, "New Module", "Description of new module", training, null);
-
         Component component = new Component(0L, false, "", "", "", module);
 
         when(componentService.createComponent(null, mockImage, null)).thenReturn(component);
@@ -71,9 +69,6 @@ public class ComponentControllerTest {
 
     @Test
     void givenValidVideoComponent_whenCreateComponent_thenReturnStatusOk() throws Exception {
-        Training training = new Training(0L, false, "New Training", "Description of new training", "", null);
-        Module module = new Module(0L, false, "New Module", "Description of new module", training, null);
-
         Component component = new Component(0L, false, "", "", "", module);
 
         when(componentService.createComponent(null, null, mockVideo)).thenReturn(component);
@@ -88,9 +83,6 @@ public class ComponentControllerTest {
 
     @Test
     void givenValidTextImageComponent_whenCreateComponent_thenReturnStatusOk() throws Exception {
-        Training training = new Training(0L, false, "New Training", "Description of new training", "", null);
-        Module module = new Module(0L, false, "New Module", "Description of new module", training, null);
-
         ComponentDTO componentDTO = new ComponentDTO(false, "New Component", "", "", module);
         Component component = new Component(0L, false, "New Component", "", "", module);
 
@@ -106,9 +98,6 @@ public class ComponentControllerTest {
 
     @Test
     void givenValidTextVideoComponent_whenCreateComponent_thenReturnStatusOk() throws Exception {
-        Training training = new Training(0L, false, "New Training", "Description of new training", "", null);
-        Module module = new Module(0L, false, "New Module", "Description of new module", training, null);
-
         ComponentDTO componentDTO = new ComponentDTO(false, "New Component", "", "", module);
         Component component = new Component(0L, false, "New Component", "", "", module);
 

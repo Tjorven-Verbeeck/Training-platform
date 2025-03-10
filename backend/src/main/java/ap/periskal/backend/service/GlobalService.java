@@ -25,7 +25,7 @@ public class GlobalService {
     public static String createFile(MultipartFile file, String uploadDir, String[] allowedExtensions) throws Exception {
         String fileName = file.getOriginalFilename();
         if (!isValidFileType(fileName, allowedExtensions)) {
-            throw new Exception("Invalid file type. Only image files are allowed.");
+            throw new Exception("Invalid file type.");
         }
 
         File uploadFolder = new File(uploadDir);
