@@ -15,30 +15,31 @@
         <h3 class="font-semibold text-lg m-3">
           {{ item.name }}
         </h3>
+        
         <div class="flex">
           @if (item.active) {
           <p class="text-green-500 m-3">active</p>
           }@else {
           <p class="text-red-500 m-3">inactive</p>
           }
-
+          <button class="text-black px-3 py-1 rounded mr-2 hover:bg-gray-200 m-1"
+          (click)="navigateToEdit(item.id)">
           <svg
             xmlns="http://www.w3.org/2000/svg"
             fill="none"
             viewBox="0 0 24 24"
             stroke-width="2"
             stroke="currentColor"
-            class="w-6 h-6 text-gray-600 hover:text-red-500 m-3"
-            (click)="
-              $event.stopPropagation(); deleteTraining(item.id, item.name)
-            "
+            class="w-5 h-5"
           >
-            <path
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              d="M6 18L6 9M10 18V9m4 9V9m4 9V9M4 6h16M14 6V4a2 2 0 00-2-2h-2a2 2 0 00-2 2v2M9 6h6"
-            />
-          </svg>
+          <path
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            d="M16.862 3.487a2.358 2.358 0 113.333 3.333L7.5 19.5l-4.5 1 1-4.5L16.862 3.487z"
+            stroke="black"
+          />
+        </svg>
+      </button>
         </div>
       </div>
       <p class="m-3 pb-3">{{ item.description }}</p>

@@ -1,6 +1,7 @@
 package ap.periskal.backend.service;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -219,4 +220,14 @@ public class TrainingServiceTest {
         });
         assertEquals("cannot find training with id: " + id, ex.getMessage());
     }
+
+    @Test
+    void givenValidId_whenGetTrainingById_thenReturnTraining() {
+        Training training = trainingRepository.findAll().get(0);
+        long id = training.getId();
+        Training result = trainingService.getTraining(id);
+        assertEquals(training.getId(), result.getId());
+        assertEquals(training.getName(), result.getName());
+    }
+
 }
