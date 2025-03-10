@@ -2,11 +2,8 @@ package ap.periskal.backend.service;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import java.nio.file.Files;
@@ -24,7 +21,6 @@ import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.TestConstructor;
 import org.springframework.web.multipart.MultipartFile;
 
-import ap.periskal.backend.dto.ModuleDTO;
 import ap.periskal.backend.dto.TrainingDTO;
 import ap.periskal.backend.model.Component;
 import ap.periskal.backend.model.Module;
