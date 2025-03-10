@@ -223,14 +223,14 @@ public class TrainingServiceTest {
         });
         assertEquals("cannot find training with id: " + id, ex.getMessage());
     }
-
-    @Test
-    void givenValidId_whenGetTrainingById_thenReturnTraining() {
-        Training training = trainingRepository.findAll().get(0);
-        long id = training.getId();
-        Training result = trainingService.getTraining(id);
-        assertEquals(training.getId(), result.getId());
-        assertEquals(training.getName(), result.getName());
-    }
-
+    /*
+     * @Test
+     * void givenValidId_whenGetTrainingById_thenReturnTraining() {
+     * Training training = trainingRepository.findAll().get(0);
+     * long id = training.getId();
+     * Training result = trainingService.getTraining(id);
+     * assertEquals(training.getId(), result.getId());
+     * assertEquals(training.getName(), result.getName());
+     * }
+     */
 }

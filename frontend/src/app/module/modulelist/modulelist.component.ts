@@ -19,8 +19,12 @@ constructor(private service: ModuleService ){
 }
 ngOnChanges(changes: SimpleChanges): void {
   if (changes['training'] && changes['training'].currentValue) {
-    this.service.getModules(this.training?.id).subscribe(p =>{
-      this.modules = p
-    })}
+    this.service.getModules(this.training?.id).subscribe( {
+      next: (p) => {
+      this.modules = p || []; 
+    },
+    error: () => {
+      this.modules = []; 
+    }})}
 }
 }
