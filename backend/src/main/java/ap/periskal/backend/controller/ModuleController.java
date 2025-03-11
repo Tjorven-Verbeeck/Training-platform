@@ -14,6 +14,7 @@ import org.springframework.web.bind.annotation.RestController;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.RequestParam;
 
 @RestController
 @RequestMapping("/module")
@@ -35,7 +36,7 @@ public class ModuleController {
         }
     }
 
-    @GetMapping("/{id}")
+    @GetMapping("/all/{id}")
     public ResponseEntity<List<Module>> getAllModuleForTraining(@PathVariable Long id) {
         try {
             List<Module> modules = moduleService.getModulesForTraining(id);
@@ -45,6 +46,16 @@ public class ModuleController {
         } catch (Exception e) {
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
         }
+    }
+
+    @GetMapping("/{id}")
+    public ResponseEntity<Module> getModule(@PathVariable Long id) {
+        try {
+            return ResponseEntity.ok(moduleService.getModule(id));
+        } catch (Exception e) {
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
+        }
+
     }
 
 }
