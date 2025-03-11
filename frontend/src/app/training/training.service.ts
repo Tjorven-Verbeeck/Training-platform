@@ -13,13 +13,6 @@ export class TrainingService {
 
   constructor(private http: HttpClient) {}
 
-  uploadTrainingImage(trainingId: number, imageFile: File): Observable<string> {
-    const formData = new FormData();
-    formData.append('imageFile', imageFile);
-
-    return this.http.post(`${this.apiUrl}/${trainingId}/uploadImage`, formData, { responseType: 'text' });
-  }
-
   async saveTraining(formData: FormData): Promise<Training> {
     try {
       return await lastValueFrom(this.http.post<Training>(this.apiUrl, formData));

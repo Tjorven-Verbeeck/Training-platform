@@ -1,5 +1,5 @@
 import { Component, Input, OnChanges, OnInit, SimpleChange, SimpleChanges } from '@angular/core';
-import { Module, Training } from '../../types';
+import { ModuleDTO, Training } from '../../types';
 import { ModuleService } from '../module.service';
 
 @Component({
@@ -12,14 +12,14 @@ import { ModuleService } from '../module.service';
 export class ModulelistComponent implements OnChanges {
 
 @Input() training?: Training 
-modules :Module[] = [];
+modules :ModuleDTO[] = [];
 
 constructor(private service: ModuleService ){
 
 }
 ngOnChanges(changes: SimpleChanges): void {
   if (changes['training'] && changes['training'].currentValue) {
-    this.service.getModules(this.training?.id).subscribe( {
+    this.service.getSpecificTrainingModules(this.training?.id).subscribe( {
       next: (p) => {
       this.modules = p || []; 
     },
