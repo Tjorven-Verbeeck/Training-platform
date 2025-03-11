@@ -3,18 +3,18 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { TrainingService } from '../training.service';
 import { Training } from '../../types';
 import { NgClass } from '@angular/common';
-import { FormsModule } from '@angular/forms';
 import { from } from 'rxjs';
+import { SharedModule } from '../../../shared/shared.module';
 
 @Component({
   selector: 'app-trainingedit',
   standalone: true,
-  imports: [NgClass, FormsModule],
+  imports: [NgClass, SharedModule],
   templateUrl: './training-edit.component.html',
   styleUrls: ['./training-edit.component.css']
 })
 export class TrainingEditComponent implements OnInit {
-  steps: string[] = ["Basic Setup", "Modules", "Exam", "Preview"];
+  steps: string[] = ["BASIC_SETUP", "MODULES", "EXAM", "PREVIEW"];
   currentStep: number = 1;
   training: Training = {} as Training;
   saveMessage?: string;
@@ -64,7 +64,7 @@ export class TrainingEditComponent implements OnInit {
   saveTraining() {
     if (!this.training.name || !this.training.description) {
       this.isSuccess = false;
-      this.saveMessage = "Title and description are required.";
+      this.saveMessage = "TITLE_DESC_REQUIRED";
       setTimeout(() => (this.saveMessage = undefined), 3000);
       return;
     }
@@ -81,11 +81,11 @@ export class TrainingEditComponent implements OnInit {
     this.service.updateTraining(this.training.id, formData)
       .then(() => {
         this.isSuccess = true;
-        this.saveMessage = "Training updated successfully!";
+        this.saveMessage = "TRAINING_CREATE_SUCCESS";
       })
       .catch(() => {
         this.isSuccess = false;
-        this.saveMessage = "Failed to update training.";
+        this.saveMessage = "TRAINING_CREATE_FAILURE";
       })
       .finally(() => {
         this.loading = false;

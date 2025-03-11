@@ -1,12 +1,31 @@
 import { Component } from '@angular/core';
 import { RouterModule, RouterOutlet } from '@angular/router';
+import { TranslateService } from '@ngx-translate/core';
+import { SharedModule } from '../../shared/shared.module';
 
 @Component({
   selector: 'app-admindashboard',
   standalone: true,
-  imports: [RouterOutlet, RouterModule],
+  imports: [RouterOutlet, RouterModule, SharedModule],
   templateUrl: './admindashboard.component.html',
   styleUrl: './admindashboard.component.css'
 })
 export class AdmindashboardComponent {
+
+  langsDict : Map<string, string> = new Map([
+    ["English", "en"],
+    ["French", "fr"],
+    ["Dutch", "nl"],
+    ["German", "de"]
+  ])
+
+  selectedLang: string = this.langsDict.keys().next().value!
+
+  constructor(private translate: TranslateService){
+    this.translate.setDefaultLang("en")
+  }
+
+  changeLanguage(lang: string){
+    this.translate.use(this.langsDict.get(lang)!)
+  }
 }

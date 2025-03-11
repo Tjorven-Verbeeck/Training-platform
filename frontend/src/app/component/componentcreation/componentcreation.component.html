@@ -1,5 +1,5 @@
 <div class="mb-12">
-  <h1 class="text-2xl font-bold text-gray-700">Create New Component</h1>
+  <h1 class="text-2xl font-bold text-gray-700">{{"CREATE_NEW_COMPONENT" | translate}}</h1>
 </div>
 <div class="flex justify-center space-x-8 mb-12">
   @for (step of steps; track $index) {
@@ -22,7 +22,7 @@
         'text-gray-500': currentStep !== $index + 1
       }"
     >
-      {{ step }}
+      {{ step | translate }}
     </span></button
   >}
 </div>
@@ -31,19 +31,19 @@
 <div class="step-content">
   <div class="border border-gray-200 bg-white rounded p-6 mb-6 shadow-md">
     <label class="block text-gray-700 font-semibold mb-2"
-      >Component Text (Optional)</label
+      >{{"COMPONENT_TEXT" | translate}} ({{"OPTIONAL" | translate}})</label
     >
     <input
       type="text"
       [(ngModel)]="component.text"
       class="w-full border border-gray-300 p-2 rounded mb-4"
-      placeholder="Enter component text"
+      [placeholder]="'COMPONENT_TEXT_PLACEHOLDER' | translate"
     />
 
     @if (!selectedVideo) {
     <div>
       <label class="block text-gray-700 font-semibold mb-2"
-        >Component Image (Optional)</label
+        >{{"COMPONENT_IMAGE" | translate}} ({{"OPTIONAL" | translate}})</label
       >
       <input
         type="file"
@@ -55,7 +55,7 @@
     } @if (!selectedImage) {
     <div>
       <label class="block text-gray-700 font-semibold mb-2"
-        >Component Video (Optional)</label
+        >{{"COMPONENT_VIDEO" | translate}} ({{"OPTIONAL" | translate}})</label
       >
       <input
         type="file"
@@ -66,9 +66,9 @@
     </div>
     }
 
-    <h3 class="text-lg font-semibold text-gray-700 mb-4">Component Settings</h3>
+    <h3 class="text-lg font-semibold text-gray-700 mb-4">{{"COMPONENT_SETTINGS" | translate}}</h3>
     <div class="flex items-center space-x-4 mb-4">
-      <span>Component Status</span>
+      <span>{{"COMPONENT_SETTINGS" | translate}}</span>
       <label class="flex items-center cursor-pointer">
         <input
           type="checkbox"
@@ -107,7 +107,7 @@
 } @if (currentStep == 2) {
 <div class="step-content">
   <div class="border border-gray-200 bg-white rounded p-6 mb-6">
-    <h3 class="text-lg font-semibold text-gray-700 mb-4">Preview</h3>
+    <h3 class="text-lg font-semibold text-gray-700 mb-4">{{"PREVIEW" | translate}}</h3>
     <p class="text-gray-500">
       This section will contain the component configuration preview.
     </p>
@@ -120,14 +120,14 @@
     class="px-4 py-2 rounded cursor-pointer bg-gray-200 text-gray-700 hover:bg-gray-300"
     (click)="setStep(currentStep - 1)"
   >
-    Previous
+    {{"PREVIOUS" | translate}}
   </button>
   } @if (currentStep != steps.length) {
   <button
     class="px-4 py-2 rounded cursor-pointer bg-periskal-primary text-white hover:bg-periskal-hover"
     (click)="setStep(currentStep + 1)"
   >
-    Next
+    {{"NEXT" | translate}}
   </button>
   } @else {
   <button
@@ -140,7 +140,7 @@
     (click)="saveComponent()"
   >
     @if (!loading) {
-    <span>Save Component</span>
+    <span>{{"SAVE_COMPONENT" | translate}}</span>
     } @else {
     <span class="flex items-center">
       <svg class="animate-spin h-5 w-5 mr-2 text-white" viewBox="0 0 24 24">
@@ -158,7 +158,7 @@
           d="M4 12a8 8 0 018-8v4l4-4-4-4v4a8 8 0 00-8 8h4z"
         ></path>
       </svg>
-      Saving...
+      {{"SAVING" | translate}}
     </span>
     }
   </button>
@@ -170,7 +170,7 @@
     [ngClass]="{ 'bg-green-500': isSuccess, 'bg-red-500': !isSuccess }"
     class="absolute left-0 mt-2 px-4 py-2 rounded text-white shadow-lg"
   >
-    {{ saveMessage }}
+    {{ saveMessage | translate }}
   </div>
   }
 </div>

@@ -1,0 +1,13 @@
+{
+    "CREATE_NEW_COMPONENT": "Nieuw Component Maken",
+    "COMPONENT_TEXT": "Componenttekst",
+    "COMPONENT_TEXT_PLACEHOLDER": "Voer Componenttekst In",
+    "COMPONENT_IMAGE": "Componentafbeelding",
+    "COMPONENT_VIDEO": "Componentvideo",
+    "COMPONENT_SETTINGS": "Componentinstellingen",
+    "COMPONENT_STATUS": "Componentstatus",
+    "SAVE_COMPONENT": "Component Opslaan",
+    "COMPONENT_CREATE_SUCCESS": "Component succesvol aangemaakt",
+    "COMPONENT_CREATE_FAILURE": "Maken van component mislukt",
+    "OPTIONAL": "Optioneel"
+}

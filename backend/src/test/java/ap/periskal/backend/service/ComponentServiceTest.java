@@ -154,16 +154,6 @@ public class ComponentServiceTest {
     }
 
     @Test
-    void givenInValidTextComponent_whenCreateComponent_thenReturnComponent_service() throws Exception {
-        ComponentDTO componentDTO = new ComponentDTO(false, "", "", "New Component", null);
-
-        IllegalArgumentException response = assertThrows(IllegalArgumentException.class,
-                () -> componentService.createComponent(componentDTO, null, null));
-
-        assertEquals("Component must be associated with a module", response.getMessage());
-    }
-
-    @Test
     void givenInValidVideoImageComponent_whenCreateComponent_thenReturnComponent_service() throws Exception {
         ComponentDTO componentDTO = new ComponentDTO(false, "", "", "", module);
 

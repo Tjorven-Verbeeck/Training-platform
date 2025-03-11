@@ -1,0 +1,13 @@
+{
+    "CREATE_NEW_COMPONENT": "Créer Un Nouveau Composant",
+    "COMPONENT_TEXT": "Texte Du Composant",
+    "COMPONENT_TEXT_PLACEHOLDER": "Entrez Le Texte Du Composant",
+    "COMPONENT_IMAGE": "Image Du Composant",
+    "COMPONENT_VIDEO": "Vidéo Du Composant",
+    "COMPONENT_SETTINGS": "Paramètres Du Composant",
+    "COMPONENT_STATUS": "Statut Du Composant",
+    "SAVE_COMPONENT": "Enregistrer Le Composant",
+    "COMPONENT_CREATE_SUCCESS": "Composant créé avec succès",
+    "COMPONENT_CREATE_FAILURE": "Échec de la création du composant",
+    "OPTIONAL": "Optionnel"
+}
