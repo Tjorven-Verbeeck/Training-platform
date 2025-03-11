@@ -1,0 +1,15 @@
+{
+    "CREATE_NEW_MODULE": "Create New Module",
+    "MODULE_TITLE": "Module Title",
+    "MODULE_TITLE_PLACEHOLDER": "Enter Module Title",
+    "MODULE_DESCRIPTION": "Description",
+    "MODULE_DESCRIPTION_PLACEHOLDER": "Enter Description",
+    "MODULE_SETTINGS": "Module Settings",
+    "MODULE_STATUS": "Module Status",
+    "COMPONENTS": "Components",
+    "SAVE_MODULE": "Save Module",
+    "MODULE_CREATE_SUCCESS": "Module created successfully",
+    "MODULE_CREATE_FAILURE": "Failed to create Module",
+    "NO_COMPONENTS": "No components added yet.",
+    "ADD_COMPONENT": "Add Component"
+}

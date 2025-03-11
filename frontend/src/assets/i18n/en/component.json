@@ -1,0 +1,13 @@
+{
+    "CREATE_NEW_COMPONENT": "Create New Component",
+    "COMPONENT_TEXT": "Component Text",
+    "COMPONENT_TEXT_PLACEHOLDER": "Enter Component Text",
+    "COMPONENT_IMAGE": "Component Image",
+    "COMPONENT_VIDEO": "Component Video",
+    "COMPONENT_SETTINGS": "Component Settings",
+    "COMPONENT_STATUS": "Component Status",
+    "SAVE_COMPONENT": "Save Component",
+    "COMPONENT_CREATE_SUCCESS": "Component created successfully",
+    "COMPONENT_CREATE_FAILURE": "Failed to create Component",
+    "OPTIONAL": "Optional"
+}

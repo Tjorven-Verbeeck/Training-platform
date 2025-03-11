@@ -5,11 +5,12 @@ import { ConfirmdialogComponent } from "../../confirmdialog/confirmdialog.compon
 import { Router } from '@angular/router';
 
 import { RouterLink, RouterLinkActive } from '@angular/router';
+import { SharedModule } from '../../../shared/shared.module';
 
 @Component({
   selector: 'app-trainingoverview',
   standalone: true,
-  imports: [ConfirmdialogComponent, RouterLink, RouterLinkActive],
+  imports: [ConfirmdialogComponent, RouterLink, RouterLinkActive, SharedModule],
   templateUrl: './trainingoverview.component.html',
   styleUrl: './trainingoverview.component.css'
 })

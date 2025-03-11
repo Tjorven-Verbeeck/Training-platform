@@ -1,9 +1,37 @@
 import { ApplicationConfig, provideZoneChangeDetection } from '@angular/core';
 import { provideRouter, withComponentInputBinding } from '@angular/router';
-
+import { TranslateLoader, TranslateModule, TranslateService, TranslationObject } from '@ngx-translate/core';
 import { routes } from './app.routes';
-import { provideHttpClient } from '@angular/common/http';
+import { HttpClient, provideHttpClient } from '@angular/common/http';
+import { forkJoin, map, Observable, switchMap } from 'rxjs';
+
+
+export class MultiFileTranslateLoader implements TranslateLoader {
+  constructor(private http: HttpClient, private files: string[]) {}
+
+  getTranslation(lang: string): Observable<any> {
+    return forkJoin(this.files.map(file => this.http.get(`/assets/i18n/${lang}/${file}.json`))).pipe(
+      map(responses => responses.reduce((acc, data) => ({ ...acc, ...data }), {}))
+    );
+  }
+}
+
+export function HttpLoaderFactory(http: HttpClient) {
+  return new MultiFileTranslateLoader(http, ['dashboard', 'training', 'module', 'component']);
+}
 
 export const appConfig: ApplicationConfig = {
-  providers: [provideZoneChangeDetection({ eventCoalescing: true }), provideRouter(routes,withComponentInputBinding()), provideHttpClient()]
+  providers: [
+    provideZoneChangeDetection({ eventCoalescing: true }),
+    provideRouter(routes,withComponentInputBinding()),
+    provideHttpClient(),
+    TranslateModule.forRoot({
+      loader: {
+        provide: TranslateLoader,
+        useFactory: HttpLoaderFactory,
+        deps: [HttpClient]
+      }
+    }).providers || [],
+    TranslateService
+  ]
 };
