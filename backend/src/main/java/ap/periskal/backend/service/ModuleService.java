@@ -24,9 +24,6 @@ public class ModuleService {
         if (moduleDTO.getDescription() == null || moduleDTO.getDescription().isEmpty()) {
             throw new IllegalArgumentException("Module description cannot be empty");
         }
-        if (moduleDTO.getTraining() == null) {
-            throw new IllegalArgumentException("Module must be associated with a training");
-        }
 
         Module module = Module.builder()
                 .name(moduleDTO.getName())

@@ -142,13 +142,4 @@ public class ModuleServiceTest {
         assertEquals("Module description cannot be empty", response.getMessage());
     }
 
-    @Test
-    void givenInValidTrainingModule_whenCreateModule_thenReturnModule_service() throws Exception {
-        ModuleDTO moduleDTO = new ModuleDTO(false, "New Module", "New Module Description", null, null);
-
-        IllegalArgumentException response = assertThrows(IllegalArgumentException.class,
-                () -> moduleService.createModule(moduleDTO));
-
-        assertEquals("Module must be associated with a training", response.getMessage());
-    }
 }
