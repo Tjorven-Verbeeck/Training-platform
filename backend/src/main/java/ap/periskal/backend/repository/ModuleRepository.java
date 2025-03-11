@@ -9,5 +9,6 @@ import ap.periskal.backend.model.Module;
 
 @Repository
 public interface ModuleRepository extends ListCrudRepository<Module, Long> {
+
     List<Module> findByTraining_id(Long id);
 }

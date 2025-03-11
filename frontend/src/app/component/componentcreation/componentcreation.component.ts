@@ -1,0 +1,84 @@
+import { NgClass } from '@angular/common';
+import { Component } from '@angular/core';
+import { FormsModule } from '@angular/forms';
+import { Router, RouterModule } from '@angular/router';
+import { ComponentDTO } from '../../types';
+import { ComponentService } from '../component.service';
+
+@Component({
+  selector: 'app-componentcreation',
+  standalone: true,
+  imports: [NgClass, FormsModule, RouterModule],
+  templateUrl: './componentcreation.component.html',
+  styleUrl: './componentcreation.component.css'
+})
+export class ComponentcreationComponent {
+steps: string[] = ["Basic Setup", "Preview"]
+    currentStep: number = 1
+    component : ComponentDTO = {} as ComponentDTO
+    saveMessage?: string
+    isSuccess?: boolean
+    loading: boolean = false;
+    selectedFile: File | null = null;
+    selectedImage: File | null = null;
+    selectedVideo: File | null = null;
+  
+    constructor(private service: ComponentService, private router: Router){}
+
+    setStep(step: number){
+      this.currentStep = step
+    }
+
+    onImageFileSelected(event: any): void {
+      this.selectedVideo = null;
+      this.selectedFile = event.target.files[0];
+      this.selectedImage = this.selectedFile;
+    }
+    onVideoFileSelected(event: any): void {
+      this.selectedImage = null;
+      this.selectedFile = event.target.files[0];
+      this.selectedVideo = this.selectedFile;
+    }
+  
+    toggleActive(event: any): void {
+      this.component.active = event.target.checked;
+    }
+  
+    saveComponent(){  
+      this.loading = true
+      this.saveMessage = undefined
+
+      const formData = new FormData();
+      formData.append('component', new Blob([JSON.stringify(this.component)], {type: 'application/json'}))
+      if (this.selectedFile) {
+        if (this.selectedImage) {
+          formData.append('imageFile', this.selectedImage);
+        }
+        else if (this.selectedVideo) {
+          formData.append('videoFile', this.selectedVideo);
+        }
+      }
+  
+      this.service.saveComponent(formData)
+        .then((addedComponent)=>{
+          this.component.imagePath = addedComponent.imagePath;
+          this.component.videoPath = addedComponent.videoPath;
+          this.selectedImage = null;
+          this.selectedVideo = null;
+          this.component = {} as ComponentDTO
+          this.isSuccess = true
+          this.saveMessage = "Component created successfully"
+        })
+        .catch(()=> {
+          this.isSuccess = false
+          this.saveMessage = "Failed to create component"
+        })
+        .finally(()=>{
+          this.loading = false;
+          setTimeout(()=> this.saveMessage = undefined, 3000)
+        })
+
+      this.service.addComponent(this.component)
+      setTimeout(()=> this.router.navigate(['/admin/module-creation']), 1000)
+    }
+}
