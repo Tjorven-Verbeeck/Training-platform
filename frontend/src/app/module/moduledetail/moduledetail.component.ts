@@ -2,11 +2,12 @@ import { Component, Input, input, OnInit } from '@angular/core';
 import { ModuleService } from '../module.service';
 import { ComponentDTO, ModuleDTO } from '../../types';
 import { ComponentService } from '../../component/component.service';
+import { SharedModule } from '../../../shared/shared.module';
 
 @Component({
   selector: 'app-moduledetail',
   standalone: true,
-  imports: [],
+  imports: [SharedModule],
   templateUrl: './moduledetail.component.html',
   styleUrl: './moduledetail.component.css'
 })

@@ -20,9 +20,13 @@
       <div>
         <p class="text-gray-600">
           @if (training?.active) {
-          <span class="text-green-500">{{ "ACTIVE" | translate }}</span>
+          <span class="text-green-600 bg-green-100 px-3 py-1 rounded-full">{{
+            "ACTIVE" | translate
+          }}</span>
           } @else {
-          <span class="text-red-500">{{ "INACTIVE" | translate }}</span>
+          <span class="text-red-600 bg-red-100 px-3 py-1 rounded-full">{{
+            "INACTIVE" | translate
+          }}</span>
           }
         </p>
       </div>
@@ -31,7 +35,6 @@
     <p class="text-gray-600 mt-4">{{ training?.description }}</p>
 
     <!-- Modules Section -->
-    <h3 class="mt-4 font-semibold text-lg">Modules:</h3>
 
     <h3 class="mt-4 font-semibold text-lg">{{ "MODULES" | translate }}:</h3>
 
