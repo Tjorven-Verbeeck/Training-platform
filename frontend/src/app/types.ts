@@ -24,6 +24,9 @@ export interface ComponentDTO {
     imagePath?: string;
     videoPath?: string
     moduleId: number;
+    
+    mediaType: string|null;
+    base64Media: string|null;
 }
 
 export interface ConfirmResult {

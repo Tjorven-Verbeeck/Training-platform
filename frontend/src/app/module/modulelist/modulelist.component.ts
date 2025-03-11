@@ -1,11 +1,12 @@
 import { Component, Input, OnChanges, OnInit, SimpleChange, SimpleChanges } from '@angular/core';
 import { ModuleDTO, Training } from '../../types';
 import { ModuleService } from '../module.service';
+import { RouterLink, RouterLinkActive } from '@angular/router';
 
 @Component({
   selector: 'app-modulelist',
   standalone: true,
-  imports: [],
+  imports: [RouterLinkActive,RouterLink],
   templateUrl: './modulelist.component.html',
   styleUrl: './modulelist.component.css'
 })

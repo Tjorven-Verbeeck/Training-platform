@@ -7,7 +7,6 @@ import org.springframework.stereotype.Service;
 
 import ap.periskal.backend.dto.ModuleDTO;
 import ap.periskal.backend.model.Module;
-import ap.periskal.backend.model.Training;
 import ap.periskal.backend.repository.ModuleRepository;
 
 @Service
@@ -25,9 +24,6 @@ public class ModuleService {
         }
         if (moduleDTO.getDescription() == null || moduleDTO.getDescription().isEmpty()) {
             throw new IllegalArgumentException("Module description cannot be empty");
-        }
-        if (moduleDTO.getTraining() == null) {
-            throw new IllegalArgumentException("Module must be associated with a training");
         }
 
         Module module = Module.builder()

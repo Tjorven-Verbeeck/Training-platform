@@ -1,0 +1,38 @@
+<div class="bg-gray-100 p-6">
+  <div class="max-w-5xl mx-auto bg-white shadow-lg rounded-lg p-10">
+    <div class="flex justify-between items-center">
+      <div class="flex items-center gap-4">
+        <h2 class="text-xl font-bold">{{ module?.name }}</h2>
+      </div>
+
+      <div>
+        <p class="text-gray-600">
+          @if (module?.active) {
+          <span class="text-green-500">Active</span>
+          } @else {
+          <span class="text-red-500">Inactive</span>
+          }
+        </p>
+      </div>
+    </div>
+
+    <p class="text-gray-600 mt-4">{{ module?.description }}</p>
+    @for (item of components; track $index) {
+
+    <br />
+    <div>
+      @if ( item.mediaType ==='image/jpeg' ) {
+      <div>
+        <img [src]="item.base64Media" alt="Component Image" />
+      </div>
+      } @if (item.mediaType === 'video/mp4') {
+      <div>
+        <video controls [src]="item.base64Media"></video>
+      </div>
+      }
+
+      <p>{{ item.text }}</p>
+    </div>
+    }
+  </div>
+</div>

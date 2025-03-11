@@ -44,6 +44,12 @@ export class ModuleService {
 getSpecificTrainingModules(id: number| undefined): Observable<ModuleDTO[]>{
     return this.http.get<ModuleDTO[]>(this.apiUrl +"/all/"+id)
     }
+
+    getSpecificModule(id:number| undefined): Observable<ModuleDTO>{
+      return this.http.get<ModuleDTO>(this.apiUrl + "/" + id)
+    }
+
 }
+
 
 
