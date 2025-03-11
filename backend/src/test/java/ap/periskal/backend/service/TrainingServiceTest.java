@@ -2,7 +2,6 @@ package ap.periskal.backend.service;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.when;
@@ -10,6 +9,7 @@ import static org.mockito.Mockito.when;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
@@ -22,6 +22,9 @@ import org.springframework.test.context.TestConstructor;
 
 import org.springframework.web.multipart.MultipartFile;
 
+import ap.periskal.backend.dto.TrainingDTO;
+import ap.periskal.backend.model.Component;
+import ap.periskal.backend.model.Module;
 import ap.periskal.backend.model.Training;
 import ap.periskal.backend.repository.ModuleRepository;
 import ap.periskal.backend.repository.TrainingRepository;
@@ -49,9 +52,9 @@ public class TrainingServiceTest {
         trainingRepository.deleteAll();
 
         Training training1 = new Training(null, false, "Training 1", "beschrijving van training 1 van Periskal Academy",
-                "");
+                "", null);
         Training training2 = new Training(null, false, "Training 2", "beschrijving van training 2 van Periskal Academy",
-                "");
+                "", null);
 
         trainingRepository.save(training1);
         trainingRepository.save(training2);
@@ -77,7 +80,6 @@ public class TrainingServiceTest {
         List<Training> trainings = trainingService.getAllTraining();
 
         assertTrue(trainings.isEmpty());
-
     }
 
     @Test
@@ -107,89 +109,44 @@ public class TrainingServiceTest {
         assertEquals("cannot find training with id: " + id, ex.getMessage());
     }
 
-    // Banner
     @Test
-    void givenValidTrainingAndFile_whenSaveImage_thenImagePathIsSaved() throws Exception {
-        Training training = trainingRepository.findAll().get(0);
-        long trainingId = training.getId();
+    void givenValidTrainingWithoutFile_whenSaveTraining_thenTrainingIsSaved()
+            throws Exception {
+        TrainingDTO trainingDTO = new TrainingDTO(false, "New Training", "Description of new training", "", null);
 
-        when(mockFile.getOriginalFilename()).thenReturn("test-image.jpg");
-        when(mockFile.getBytes()).thenReturn("dummy image content".getBytes());
-
-        trainingService.saveImage(trainingId, mockFile);
-
-        Training updatedTraining = trainingRepository.findById(trainingId).orElseThrow();
-
-        assertNotNull(updatedTraining.getBannerPath());
-        assertTrue(updatedTraining.getBannerPath().contains("test-image.jpg"));
-
-        String absolutePath = "C:/projectSoftwarePhotos/uploads/" + updatedTraining.getBannerPath().substring(7);
-        Path filePath = Paths.get(absolutePath);
-        Files.deleteIfExists(filePath);
-    }
-
-    @Test
-    void givenInvalidTrainingId_whenSaveImage_thenThrowException() throws Exception {
-
-        long trainingId = 99;
-
-        Exception exception = assertThrows(Exception.class, () -> {
-            trainingService.saveImage(trainingId, mockFile);
-        });
-
-        assertEquals("Training with id " + trainingId + " was not found.", exception.getMessage());
-    }
-
-    @Test
-    void givenInvalidFileType_whenSaveImage_thenThrowException() throws Exception {
-
-        Training training = trainingRepository.findAll().get(0);
-        long trainingId = training.getId();
-
-        when(mockFile.getOriginalFilename()).thenReturn("test-document.pdf");
-
-        Exception exception = assertThrows(Exception.class, () -> {
-            trainingService.saveImage(trainingId, mockFile);
-        });
-
-        assertEquals("Invalid file type. Only image files are allowed.", exception.getMessage());
-    }
-
-    @Test
-    void givenValidTrainingWithoutFile_whenSaveTraining_thenTrainingIsSaved() throws Exception {
-        Training newTraining = new Training(null, false, "New Training", "Description of new training", null);
-
-        Training savedTraining = trainingService.saveTraining(newTraining, null);
+        Training savedTraining = trainingService.createTraining(trainingDTO, null);
 
         assertNotNull(savedTraining.getId());
         assertEquals("New Training", savedTraining.getName());
         assertEquals("Description of new training", savedTraining.getDescription());
-        assertNull(savedTraining.getBannerPath());
+        assertTrue(savedTraining.getBannerPath().isEmpty());
 
         Optional<Training> foundTraining = trainingRepository.findById(savedTraining.getId());
         assertTrue(foundTraining.isPresent());
     }
 
     @Test
-    void givenValidTrainingWithFile_whenSaveTraining_thenTrainingAndBannerAreSaved() throws Exception {
-        Training newTraining = new Training(null, false, "New Training", "Description of new training", "");
+    void givenValidTrainingWithFile_whenSaveTraining_thenTrainingAndBannerAreSaved()
+            throws Exception {
+        TrainingDTO trainingDTO = new TrainingDTO(false, "New Training", "Description of new training",
+                "uploads/test-image.jpg", null);
 
         when(mockFile.getOriginalFilename()).thenReturn("test-image.jpg");
         when(mockFile.getBytes()).thenReturn("dummy image content".getBytes());
         when(mockFile.isEmpty()).thenReturn(false);
 
-        Training savedTraining = trainingService.saveTraining(newTraining, mockFile);
+        Training result = trainingService.createTraining(trainingDTO, mockFile);
 
-        assertNotNull(savedTraining.getId());
-        assertEquals("New Training", savedTraining.getName());
-        assertEquals("Description of new training", savedTraining.getDescription());
-        assertNotNull(savedTraining.getBannerPath());
-        assertTrue(savedTraining.getBannerPath().contains("test-image.jpg"));
+        assertNotNull(result.getId());
+        assertEquals("New Training", result.getName());
+        assertEquals("Description of new training", result.getDescription());
+        assertNotNull(result.getBannerPath());
+        assertTrue(result.getBannerPath().contains("test-image.jpg"));
 
-        Optional<Training> foundTraining = trainingRepository.findById(savedTraining.getId());
+        Optional<Training> foundTraining = trainingRepository.findById(result.getId());
         assertTrue(foundTraining.isPresent());
 
-        String absolutePath = savedTraining.getBannerPath();
+        String absolutePath = result.getBannerPath();
         Path filePath = Paths.get(absolutePath);
         Files.deleteIfExists(filePath);
     }
@@ -227,6 +184,62 @@ public class TrainingServiceTest {
         Training result = trainingService.getTraining(id);
         assertEquals(training.getId(), result.getId());
         assertEquals(training.getName(), result.getName());
+    }
+
+    @Test
+    void givenValidTrainingWithModulesWithComponents_whenCreateTraining_thenReturnTraining_service() throws Exception {
+        Component component1 = new Component(0L, false, "", "", "New Component 1", null);
+        Component component2 = new Component(0L, false, "", "", "New Component 2", null);
+        Component component3 = new Component(0L, false, "", "", "New Component 3", null);
+        Component component4 = new Component(0L, false, "", "", "New Component 4", null);
+
+        Module module1 = new Module(0L, false, "New Module 1", "New Module 1 Description", null,
+                new ArrayList<>(List.of(component1, component2)));
+        Module module2 = new Module(0L, false, "New Module 2", "New Module 2 Description", null,
+                new ArrayList<>(List.of(component3, component4)));
+
+        TrainingDTO trainingDTO = new TrainingDTO(false, "New Training", "Training Description", "",
+                new ArrayList<>(List.of(module1, module2)));
+
+        Training savedTraining = trainingService.createTraining(trainingDTO, null);
+
+        assertNotNull(savedTraining.getId());
+        assertEquals(trainingDTO.isActive(), savedTraining.getActive());
+        assertEquals(trainingDTO.getName(), savedTraining.getName());
+        assertEquals(trainingDTO.getDescription(), savedTraining.getDescription());
+        assertEquals(trainingDTO.getBannerPath(), savedTraining.getBannerPath());
+
+        for (Module savedModule : savedTraining.getModules()) {
+            Module expectedModule = trainingDTO.getModules().stream()
+                    .filter(m -> m.getName().equals(savedModule.getName()))
+                    .findFirst()
+                    .orElseThrow();
+
+            assertEquals(expectedModule.getActive(), savedModule.getActive());
+            assertEquals(expectedModule.getName(), savedModule.getName());
+            assertEquals(expectedModule.getDescription(), savedModule.getDescription());
+            assertEquals(savedTraining, savedModule.getTraining());
+
+            assertEquals(expectedModule.getComponents().size(), savedModule.getComponents().size());
+
+            for (Component savedComponent : savedModule.getComponents()) {
+                Component expectedComponent = expectedModule.getComponents().stream()
+                        .filter(c -> c.getText().equals(savedComponent.getText()))
+                        .findFirst()
+                        .orElseThrow();
+
+                assertEquals(expectedComponent.getActive(), savedComponent.getActive());
+                assertEquals(expectedComponent.getText(), savedComponent.getText());
+                assertEquals(expectedComponent.getImagePath(), savedComponent.getImagePath());
+                assertEquals(expectedComponent.getVideoPath(), savedComponent.getVideoPath());
+                assertEquals(savedModule, savedComponent.getModule());
+            }
+        }
+
+        Optional<Training> foundTraining = trainingRepository.findById(savedTraining.getId());
+        assertTrue(foundTraining.isPresent());
+
+        trainingRepository.deleteById(savedTraining.getId());
     }
 
 }

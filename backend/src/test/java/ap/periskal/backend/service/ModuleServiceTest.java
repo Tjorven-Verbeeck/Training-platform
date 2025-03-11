@@ -1,19 +1,21 @@
 package ap.periskal.backend.service;
 
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+import ap.periskal.backend.dto.ModuleDTO;
 import ap.periskal.backend.model.Module;
 import ap.periskal.backend.model.Training;
 import ap.periskal.backend.repository.ModuleRepository;
 import ap.periskal.backend.repository.TrainingRepository;
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.TestConstructor;
 
 import java.util.Arrays;
 import java.util.List;
-
-import static org.junit.jupiter.api.Assertions.*;
 
 @SpringBootTest
 @ActiveProfiles("test")
@@ -39,15 +41,15 @@ public class ModuleServiceTest {
         moduleRepository.deleteAll();
         trainingRepository.deleteAll();
 
-        training1 = new Training(null, false, "Training 1", "Description for Training 1", "");
-        training2 = new Training(null, false, "Training 2", "Description for Training 2", "");
+        training1 = new Training(null, false, "Training 1", "Description for Training 1", "", null);
+        training2 = new Training(null, false, "Training 2", "Description for Training 2", "", null);
 
         trainingRepository.save(training1);
         trainingRepository.save(training2);
 
-        Module module1 = new Module(null, "Module 1", "Description of Module 1", training1);
-        Module module2 = new Module(null, "Module 2", "Description of Module 2", training1);
-        Module module3 = new Module(null, "Module 3", "Description of Module 3", training2);
+        Module module1 = new Module(0L, false, "Module 1", "Description of Module 1", training1, null);
+        Module module2 = new Module(0L, false, "Module 2", "Description of Module 2", training1, null);
+        Module module3 = new Module(0L, false, "Module 3", "Description of Module 3", training2, null);
 
         moduleRepository.saveAll(Arrays.asList(module1, module2, module3));
     }
@@ -106,5 +108,47 @@ public class ModuleServiceTest {
         });
 
         assertEquals("No modules found for training ID: " + invalidTrainingId, ex.getMessage());
+    }
+
+    @Test
+    void givenValidModule_whenCreateModule_thenReturnModule_service() throws Exception {
+        ModuleDTO moduleDTO = new ModuleDTO(false, "New Module", "New Module Description", training1, null);
+        Module module = new Module(0L, false, "New Module", "New Module Description", training1, null);
+
+        Module response = moduleService.createModule(moduleDTO);
+
+        assertEquals(module.getName(), response.getName());
+        assertEquals(module.getDescription(), response.getDescription());
+        assertEquals(module.getActive(), response.getActive());
+    }
+
+    @Test
+    void givenInValidNameModule_whenCreateModule_thenReturnModule_service() throws Exception {
+        ModuleDTO moduleDTO = new ModuleDTO(false, "", "New Module Description", training1, null);
+
+        IllegalArgumentException response = assertThrows(IllegalArgumentException.class,
+                () -> moduleService.createModule(moduleDTO));
+
+        assertEquals("Module name cannot be empty", response.getMessage());
+    }
+
+    @Test
+    void givenInValidDescriptionModule_whenCreateModule_thenReturnModule_service() throws Exception {
+        ModuleDTO moduleDTO = new ModuleDTO(false, "New Module", "", training1, null);
+
+        IllegalArgumentException response = assertThrows(IllegalArgumentException.class,
+                () -> moduleService.createModule(moduleDTO));
+
+        assertEquals("Module description cannot be empty", response.getMessage());
+    }
+
+    @Test
+    void givenInValidTrainingModule_whenCreateModule_thenReturnModule_service() throws Exception {
+        ModuleDTO moduleDTO = new ModuleDTO(false, "New Module", "New Module Description", null, null);
+
+        IllegalArgumentException response = assertThrows(IllegalArgumentException.class,
+                () -> moduleService.createModule(moduleDTO));
+
+        assertEquals("Module must be associated with a training", response.getMessage());
     }
 }
