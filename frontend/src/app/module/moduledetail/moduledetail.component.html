@@ -19,7 +19,7 @@
     <p class="text-gray-600 mt-4">{{ module?.description }}</p>
     @for (item of components; track $index) {
 
-    <br />
+    <p>{{ item.text }}</p>
     <div>
       @if ( item.mediaType ==='image/jpeg' ) {
       <div>
@@ -27,11 +27,9 @@
       </div>
       } @if (item.mediaType === 'video/mp4') {
       <div>
-        <video controls [src]="item.base64Media"></video>
+        <video controls [src]="item.base64Media" alt="component video"></video>
       </div>
       }
-
-      <p>{{ item.text }}</p>
     </div>
     }
   </div>
