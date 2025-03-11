@@ -1,0 +1,15 @@
+{
+    "CREATE_NEW_MODULE": "Neues Modul Erstellen",
+    "MODULE_TITLE": "Modultitel",
+    "MODULE_TITLE_PLACEHOLDER": "Modultitel Eingeben",
+    "MODULE_DESCRIPTION": "Beschreibung",
+    "MODULE_DESCRIPTION_PLACEHOLDER": "Beschreibung Eingeben",
+    "MODULE_SETTINGS": "Moduleinstellungen",
+    "MODULE_STATUS": "Modulstatus",
+    "COMPONENTS": "Komponenten",
+    "SAVE_MODULE": "Modul Speichern",
+    "MODULE_CREATE_SUCCESS": "Modul Erfolgreich Erstellt",
+    "MODULE_CREATE_FAILURE": "Fehler Beim Erstellen Des Moduls",
+    "NO_COMPONENTS": "Noch Keine Komponenten Hinzugefügt.",
+    "ADD_COMPONENT": "Komponente Hinzufügen"
+}

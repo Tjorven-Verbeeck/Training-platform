@@ -6,17 +6,19 @@ import { ModuleDTO, Training } from '../../types';
 import { FormsModule } from '@angular/forms';
 import { RouterModule } from '@angular/router';
 import { ComponentService } from '../../component/component.service';
+import { SharedModule } from '../../../shared/shared.module';
 
 @Component({
   selector: 'app-trainingcreation',
   standalone: true,
-  imports: [NgClass, FormsModule, RouterModule],
+  imports: [NgClass, SharedModule, RouterModule],
   templateUrl: './trainingcreation.component.html',
   styleUrl: './trainingcreation.component.css'
 })
 
 export class TrainingcreationComponent {
-  steps: string[] = ["Basic Setup", "Modules", "Exam", "Preview"]
+  steps: string[] = ["BASIC_SETUP", "MODULES", "EXAM", "PREVIEW"]
+  messages: string[] = ["TITLE_DESC_REQUIRED", "TRAINING_CREATE_SUCCESS", "TRAINING_CREATE_FAILURE"]
   currentStep: number = 1
   training : Training = {} as Training
   saveMessage?: string
@@ -50,7 +52,7 @@ export class TrainingcreationComponent {
   saveTraining(){
     if (!this.training.name || !this.training.description) {
       this.isSuccess = false;
-      this.saveMessage = "Title and description are required.";
+      this.saveMessage = this.messages[0];
       setTimeout(() => (this.saveMessage = undefined), 3000);
       return;
     }
@@ -71,11 +73,11 @@ export class TrainingcreationComponent {
         this.training = {} as Training
         this.selectedFile = undefined;
         this.isSuccess = true
-        this.saveMessage = "Training created successfully"
+        this.saveMessage = this.messages[1]
       })
       .catch(()=> {
         this.isSuccess = false
-        this.saveMessage = "Failed to create Training"
+        this.saveMessage = this.messages[2]
       })
       .finally(()=>{
         this.loading = false;

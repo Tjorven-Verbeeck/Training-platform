@@ -1,5 +1,6 @@
 {
-    "TRAINING_OVERVIEW": "Aperçu",
-    "CREATE_TRAINING": "Créer Formation",
+    "SELECT_LANGUAGE": "Langue",
+    "TRAINING_OVERVIEW": "Aperçu De L'Entraînement",
+    "CREATE_TRAINING": "Créer Un Entraînement",
     "LOGOUT": "Déconnexion"
 }

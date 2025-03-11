@@ -1,5 +1,6 @@
 {
+    "SELECT_LANGUAGE": "Taal",
     "TRAINING_OVERVIEW": "Trainingsoverzicht",
-    "CREATE_TRAINING": "Training Aanmaken",
+    "CREATE_TRAINING": "Training Maken",
     "LOGOUT": "Uitloggen"
 }

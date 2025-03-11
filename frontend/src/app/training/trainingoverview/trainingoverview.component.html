@@ -1,11 +1,10 @@
 <div class="bg-gray-100 h-screen">
   <h1 class="font-bold text-2xl ml-10 w-2xl text-gray-700">
-    Training Overview
+    {{"TRAINING_OVERVIEW" | translate}}
   </h1>
 
   <div class="grid grid-cols-3 gap-5 p-10 pt-5">
     @for (item of training; track $index) {
-    <!--card -->
     <div
       class="px-2 rounded shadow-md bg-white"
       [routerLink]="['/admin/training-detail/', item.id]"
@@ -18,9 +17,9 @@
         
         <div class="flex">
           @if (item.active) {
-          <p class="text-green-500 m-3">active</p>
+          <p class="text-green-500 m-3">{{"ACTIVE" | translate}}</p>
           }@else {
-          <p class="text-red-500 m-3">inactive</p>
+          <p class="text-red-500 m-3">{{"INACTIVE" | translate}}</p>
           }
           <button class="text-black px-3 py-1 rounded mr-2 hover:bg-gray-200 m-1"
           (click)="navigateToEdit(item.id)">

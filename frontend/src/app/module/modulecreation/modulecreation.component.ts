@@ -6,16 +6,17 @@ import { FormsModule } from '@angular/forms';
 import { RouterModule } from '@angular/router';
 import { Router } from '@angular/router';
 import { ComponentService } from '../../component/component.service';
+import { SharedModule } from '../../../shared/shared.module';
 
 @Component({
   selector: 'app-modulecreation',
   standalone: true,
-  imports: [NgClass, FormsModule, RouterModule],
+  imports: [NgClass, SharedModule, RouterModule],
   templateUrl: './modulecreation.component.html',
   styleUrl: './modulecreation.component.css'
 })
 export class ModulecreationComponent {
-  steps: string[] = ["Basic Setup", "Components", "Preview"]
+    steps: string[] = ["BASIC_SETUP", "COMPONENTS", "PREVIEW"]
     currentStep: number = 1
     module : ModuleDTO = {} as ModuleDTO
     saveMessage?: string
@@ -42,7 +43,7 @@ export class ModulecreationComponent {
     saveModule(){
       if (!this.module.name || !this.module.description) {
         this.isSuccess = false;
-        this.saveMessage = "Title and description are required.";
+        this.saveMessage = "TITLE_DESC_REQUIRED";
         setTimeout(() => (this.saveMessage = undefined), 3000);
         return;
       }
@@ -56,11 +57,11 @@ export class ModulecreationComponent {
         .then(()=>{
           this.module = {} as ModuleDTO
           this.isSuccess = true
-          this.saveMessage = "module created successfully"
+          this.saveMessage = "MODULE_CREATE_SUCCESS"
         })
         .catch(()=> {
           this.isSuccess = false
-          this.saveMessage = "Failed to create module"
+          this.saveMessage = "MODULE_CREATE_FAILURE"
         })
         .finally(()=>{
           this.loading = false;

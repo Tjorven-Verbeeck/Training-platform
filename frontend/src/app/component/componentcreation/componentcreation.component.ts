@@ -4,16 +4,17 @@ import { FormsModule } from '@angular/forms';
 import { Router, RouterModule } from '@angular/router';
 import { ComponentDTO } from '../../types';
 import { ComponentService } from '../component.service';
+import { SharedModule } from '../../../shared/shared.module';
 
 @Component({
   selector: 'app-componentcreation',
   standalone: true,
-  imports: [NgClass, FormsModule, RouterModule],
+  imports: [NgClass, SharedModule, RouterModule],
   templateUrl: './componentcreation.component.html',
   styleUrl: './componentcreation.component.css'
 })
 export class ComponentcreationComponent {
-steps: string[] = ["Basic Setup", "Preview"]
+    steps: string[] = ["BASIC_SETUP", "PREVIEW"]
     currentStep: number = 1
     component : ComponentDTO = {} as ComponentDTO
     saveMessage?: string
@@ -67,11 +68,11 @@ steps: string[] = ["Basic Setup", "Preview"]
           this.selectedVideo = null;
           this.component = {} as ComponentDTO
           this.isSuccess = true
-          this.saveMessage = "Component created successfully"
+          this.saveMessage = "COMPONENT_CREATE_SUCCESS"
         })
         .catch(()=> {
           this.isSuccess = false
-          this.saveMessage = "Failed to create component"
+          this.saveMessage = "COMPONENT_CREATE_FAILURE"
         })
         .finally(()=>{
           this.loading = false;
