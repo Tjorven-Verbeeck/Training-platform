@@ -4,6 +4,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.Mockito.when;
 
 import ap.periskal.backend.dto.ModuleDTO;
 import ap.periskal.backend.model.Module;
@@ -16,6 +17,7 @@ import org.springframework.test.context.TestConstructor;
 
 import java.util.Arrays;
 import java.util.List;
+import java.util.Optional;
 
 @SpringBootTest
 @ActiveProfiles("test")
@@ -140,6 +142,28 @@ public class ModuleServiceTest {
                 () -> moduleService.createModule(moduleDTO));
 
         assertEquals("Module description cannot be empty", response.getMessage());
+    }
+
+    @Test
+    void givenValidModuleId_whenGetModule_thenReturnModule() throws Exception {
+
+        Module id = moduleRepository.findAll().get(1);
+        Module result = moduleService.getModule(id.getId());
+
+        assertNotNull(result);
+        assertEquals(id.getId(), result.getId());
+        assertEquals(id.getName(), result.getName());
+        assertEquals(id.getDescription(), result.getDescription());
+    }
+
+    @Test
+    void givenInvalidModuleId_whenGetModule_thenThrowException() {
+
+        Exception exception = assertThrows(Exception.class, () -> {
+            moduleService.getModule(999L);
+        });
+
+        assertEquals("Training not found.", exception.getMessage());
     }
 
 }
