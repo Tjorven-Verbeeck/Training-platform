@@ -35,7 +35,7 @@ public class ModuleController {
         }
     }
 
-    @GetMapping("/{id}")
+    @GetMapping("/all/{id}")
     public ResponseEntity<List<Module>> getAllModuleForTraining(@PathVariable Long id) {
         try {
             List<Module> modules = moduleService.getModulesForTraining(id);
@@ -47,4 +47,13 @@ public class ModuleController {
         }
     }
 
+    @GetMapping("/{id}")
+    public ResponseEntity<Module> getModule(@PathVariable Long id) {
+        try {
+            return ResponseEntity.ok(moduleService.getModule(id));
+        } catch (Exception e) {
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
+        }
+
+    }
 }

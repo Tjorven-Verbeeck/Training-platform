@@ -1,6 +1,7 @@
 package ap.periskal.backend.service;
 
 import java.util.List;
+import java.util.Optional;
 
 import org.springframework.stereotype.Service;
 
@@ -41,6 +42,15 @@ public class ModuleService {
             throw new IllegalArgumentException("No modules found for training ID: " + id);
         }
         return modules;
+    }
+
+    public Module getModule(Long id) throws Exception {
+        Optional<Module> moduleOptional = moduleRepository.findById(id);
+        if (moduleOptional.isEmpty()) {
+            throw new Exception("Training not found.");
+        }
+        return moduleOptional.get();
+
     }
 
 }

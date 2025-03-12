@@ -12,6 +12,7 @@ import ap.periskal.backend.service.TrainingService;
 
 import java.util.List;
 
+import ap.periskal.backend.dto.TrainingBannerDTO;
 import ap.periskal.backend.dto.TrainingDTO;
 import ap.periskal.backend.model.Training;
 
@@ -41,16 +42,6 @@ public class TrainingController {
         }
     }
 
-    @GetMapping()
-    public ResponseEntity<List<Training>> getAllTraining() {
-        try {
-            List<Training> result = trainingService.getAllTraining();
-            return ResponseEntity.ok(result);
-        } catch (Exception e) {
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
-        }
-    }
-
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deleteTraining(@PathVariable long id) {
         try {
@@ -63,10 +54,20 @@ public class TrainingController {
         }
     }
 
-    @GetMapping("/{id}")
-    public ResponseEntity<Training> getTraining(@PathVariable long id) {
+    @GetMapping()
+    public ResponseEntity<List<TrainingBannerDTO>> getAllTraining() {
         try {
-            Training result = trainingService.getTraining(id);
+            List<TrainingBannerDTO> result = trainingService.getAllTraining();
+            return ResponseEntity.ok(result);
+        } catch (Exception e) {
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
+        }
+    }
+
+    @GetMapping("/{id}")
+    public ResponseEntity<TrainingBannerDTO> getTraining(@PathVariable long id) {
+        try {
+            TrainingBannerDTO result = trainingService.getTraining(id);
             return ResponseEntity.ok(result);
         } catch (IllegalArgumentException e) {
             return ResponseEntity.status(HttpStatus.NOT_FOUND).build();

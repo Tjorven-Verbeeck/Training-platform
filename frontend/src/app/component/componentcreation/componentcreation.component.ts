@@ -23,6 +23,8 @@ export class ComponentcreationComponent {
     selectedFile: File | null = null;
     selectedImage: File | null = null;
     selectedVideo: File | null = null;
+    previewUrl?: string;
+
   
     constructor(private service: ComponentService, private router: Router){}
 
@@ -34,11 +36,13 @@ export class ComponentcreationComponent {
       this.selectedVideo = null;
       this.selectedFile = event.target.files[0];
       this.selectedImage = this.selectedFile;
+      this.generatePreview(this.selectedFile);
     }
     onVideoFileSelected(event: any): void {
       this.selectedImage = null;
       this.selectedFile = event.target.files[0];
       this.selectedVideo = this.selectedFile;
+      this.generatePreview(this.selectedFile);
     }
   
     toggleActive(event: any): void {
@@ -82,4 +86,14 @@ export class ComponentcreationComponent {
       this.service.addComponent(this.component)
       setTimeout(()=> this.router.navigate(['/admin/module-creation']), 1000)
     }
+    generatePreview(file: File|null): void {
+      if (file) {
+        const reader = new FileReader();
+        reader.readAsDataURL(file);
+        reader.onload = () => {
+          this.previewUrl = reader.result as string;
+        };
+      }
+    }
+    
 }

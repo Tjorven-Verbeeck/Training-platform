@@ -2,6 +2,7 @@ import { Component } from '@angular/core';
 import { RouterModule, RouterOutlet } from '@angular/router';
 import { TranslateService } from '@ngx-translate/core';
 import { SharedModule } from '../../shared/shared.module';
+import { SaveServiceService } from '../save-service.service';
 
 @Component({
   selector: 'app-admindashboard',
@@ -21,11 +22,14 @@ export class AdmindashboardComponent {
 
   selectedLang: string = this.langsDict.keys().next().value!
 
-  constructor(private translate: TranslateService){
+  constructor(private translate: TranslateService, private saveService: SaveServiceService){
     this.translate.setDefaultLang("en")
   }
 
   changeLanguage(lang: string){
     this.translate.use(this.langsDict.get(lang)!)
+  }
+  resetTraining(){
+    this.saveService.resetAll()
   }
 }

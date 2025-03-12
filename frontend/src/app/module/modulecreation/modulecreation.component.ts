@@ -7,6 +7,7 @@ import { RouterModule } from '@angular/router';
 import { Router } from '@angular/router';
 import { ComponentService } from '../../component/component.service';
 import { SharedModule } from '../../../shared/shared.module';
+import { SaveServiceService } from '../../save-service.service';
 
 @Component({
   selector: 'app-modulecreation',
@@ -25,15 +26,18 @@ export class ModulecreationComponent {
 
     moduleComponents: ComponentDTO[] = [];
   
-    constructor(private moduleService: ModuleService, private componentService: ComponentService, private router: Router){}
+    constructor(private moduleService: ModuleService, private componentService: ComponentService, private router: Router,private saveService: SaveServiceService){}
   
     ngOnInit() {
       this.moduleComponents = this.componentService.getComponents();
       console.log('Components to attach:', this.moduleComponents);
+      this.module.name = this.saveService.getModuleName();
+      this.module.description = this.saveService.getModuleDescription();
     }
 
     setStep(step: number){
       this.currentStep = step
+      this.saveService.setModuleDetails(this.module.name,this.module.description)
     }
   
     toggleActive(event: any): void {

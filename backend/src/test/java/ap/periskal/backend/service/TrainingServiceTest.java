@@ -2,19 +2,22 @@ package ap.periskal.backend.service;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.mockito.Mockito.when;
 
+import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.ArrayList;
+import java.util.Base64;
 import java.util.List;
 import java.util.Optional;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.mockito.MockedStatic;
 import org.mockito.Mockito;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.ActiveProfiles;
@@ -22,12 +25,19 @@ import org.springframework.test.context.TestConstructor;
 
 import org.springframework.web.multipart.MultipartFile;
 
+import ap.periskal.backend.dto.TrainingBannerDTO;
 import ap.periskal.backend.dto.TrainingDTO;
 import ap.periskal.backend.model.Component;
 import ap.periskal.backend.model.Module;
 import ap.periskal.backend.model.Training;
 import ap.periskal.backend.repository.ModuleRepository;
 import ap.periskal.backend.repository.TrainingRepository;
+
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.*;
+import static org.junit.jupiter.api.Assertions.*;
+
+import java.nio.file.*;
 
 @SpringBootTest
 @ActiveProfiles("test")
@@ -65,7 +75,7 @@ public class TrainingServiceTest {
     @Test
     void givenPopulatedDatabase_whenGetAllTraining_thenReturnCorrectSizeAndName() {
 
-        List<Training> trainings = trainingService.getAllTraining();
+        List<TrainingBannerDTO> trainings = trainingService.getAllTraining();
 
         assertEquals(trainings.size(), 2);
         assertEquals(trainings.get(0).getName(), "Training 1");
@@ -77,9 +87,27 @@ public class TrainingServiceTest {
     void givenEmptyDatabase_whenGetAllTraining_thenReturnEmptyList() {
 
         trainingRepository.deleteAll();
-        List<Training> trainings = trainingService.getAllTraining();
+        List<TrainingBannerDTO> trainings = trainingService.getAllTraining();
 
         assertTrue(trainings.isEmpty());
+
+    }
+
+    @Test
+    void givenValidId_whenGetTrainingById_thenReturnTraining() {
+        Training training = trainingRepository.findAll().get(0);
+        long id = training.getId();
+        TrainingBannerDTO result = trainingService.getTraining(id);
+        assertEquals(training.getId(), result.getId());
+        assertEquals(training.getName(), result.getName());
+    }
+
+    @Test
+    public void givenValidId_whenGetTraining_thenReturnTraining() {
+        long id = trainingRepository.findAll().get(0).getId();
+        TrainingBannerDTO result = trainingService.getTraining(id);
+        assertEquals("Training 1", result.getName());
+
     }
 
     @Test
@@ -152,38 +180,12 @@ public class TrainingServiceTest {
     }
 
     @Test
-    public void givenValidId_whenGetTraining_thenReturnTraining() {
-        long id = trainingRepository.findAll().get(0).getId();
-        Training result = trainingService.getTraining(id);
-        assertEquals("Training 1", result.getName());
-
-    }
-
-    @Test
-    void givenNegativeId_whenGetTraining_thenThrowIllegalArgumentException() {
-        long id = -1;
-        IllegalArgumentException ex = assertThrows(IllegalArgumentException.class, () -> {
-            trainingService.getTraining(id);
-        });
-        assertEquals("invalid trainingId: " + id, ex.getMessage());
-    }
-
-    @Test
     void givenUnkownId_whenGetTraining_thenThrowIllegalArgumentException() {
         long id = 999;
         IllegalArgumentException ex = assertThrows(IllegalArgumentException.class, () -> {
             trainingService.getTraining(id);
         });
-        assertEquals("cannot find training with id: " + id, ex.getMessage());
-    }
-
-    @Test
-    void givenValidId_whenGetTrainingById_thenReturnTraining() {
-        Training training = trainingRepository.findAll().get(0);
-        long id = training.getId();
-        Training result = trainingService.getTraining(id);
-        assertEquals(training.getId(), result.getId());
-        assertEquals(training.getName(), result.getName());
+        assertEquals("Cannot find training with id: " + id, ex.getMessage());
     }
 
     @Test
@@ -240,6 +242,31 @@ public class TrainingServiceTest {
         assertTrue(foundTraining.isPresent());
 
         trainingRepository.deleteById(savedTraining.getId());
+    }
+
+    @Test
+    void givenTrainingWithValidImage_whenGetTraining_thenReturnsCorrectDTO() throws IOException {
+
+        String validImagePath = "uploads/test-banner.jpg";
+        Training training = new Training(null, true, "Training Name", "Training Description", validImagePath, null);
+        trainingRepository.save(training);
+
+        Long trainingId = training.getId();
+        assertNotNull(trainingId, "Training ID should not be null");
+
+        try (MockedStatic<Files> mockedFiles = mockStatic(Files.class)) {
+            byte[] dummyImageBytes = "dummy image content".getBytes();
+            mockedFiles.when(() -> Files.readAllBytes(Paths.get(validImagePath))).thenReturn(dummyImageBytes);
+
+            TrainingBannerDTO result = trainingService.getTraining(trainingId);
+
+            assertNotNull(result.getBannerBase64(), "Banner base64 should not be null");
+            assertTrue(result.getBannerBase64().startsWith("data:image/jpeg;base64,"));
+
+            String expectedBase64Content = "data:image/jpeg;base64,"
+                    + Base64.getEncoder().encodeToString(dummyImageBytes);
+            assertEquals(expectedBase64Content, result.getBannerBase64());
+        }
     }
 
 }

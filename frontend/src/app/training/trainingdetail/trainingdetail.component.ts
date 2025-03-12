@@ -3,12 +3,13 @@ import { Training } from '../../types';
 import { TrainingService } from '../training.service';
 import { RouterLink, RouterLinkActive } from '@angular/router';
 import { ModulelistComponent } from "../../module/modulelist/modulelist.component";
+import { CommonModule } from '@angular/common';
 import { SharedModule } from '../../../shared/shared.module';
 
 @Component({
   selector: 'app-trainingdetail',
   standalone: true,
-  imports: [RouterLink, RouterLinkActive, ModulelistComponent, SharedModule],
+  imports: [RouterLink, RouterLinkActive, ModulelistComponent, SharedModule, CommonModule],
   templateUrl: './trainingdetail.component.html',
   styleUrl: './trainingdetail.component.css'
 })

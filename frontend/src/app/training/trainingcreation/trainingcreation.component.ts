@@ -7,6 +7,7 @@ import { FormsModule } from '@angular/forms';
 import { RouterModule } from '@angular/router';
 import { ComponentService } from '../../component/component.service';
 import { SharedModule } from '../../../shared/shared.module';
+import { SaveServiceService } from '../../save-service.service';
 
 @Component({
   selector: 'app-trainingcreation',
@@ -28,17 +29,22 @@ export class TrainingcreationComponent {
 
   trainingModules: ModuleDTO[] = [];
 
-  constructor(private trainingService: TrainingService, private moduleService: ModuleService, private componentService: ComponentService){}
+  constructor(private trainingService: TrainingService, private moduleService: ModuleService, private componentService: ComponentService, private saveService: SaveServiceService){}
 
   ngOnInit() {
     this.componentService.moduleCounter++;
     console.log(this.componentService.moduleCounter)
     this.trainingModules = this.moduleService.getModules();
     console.log('Modules to attach:', this.trainingModules);
+    this.training.name = this.saveService.getTrainingName();
+    this.training.description =this.saveService.getTrainingDescription();
+    this.selectedFile = this.saveService.getTrainingImage();
   }
 
   setStep(step: number){
     this.currentStep = step
+    this.saveService.setTrainingDetails(this.training.name,this.training.description,this.selectedFile)
+
   }
 
   onFileSelected(event: any): void {

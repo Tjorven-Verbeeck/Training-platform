@@ -6,6 +6,9 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+import java.util.Arrays;
+import java.util.List;
+
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
@@ -14,6 +17,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.multipart.MultipartFile;
 
 import ap.periskal.backend.dto.ComponentDTO;
+import ap.periskal.backend.dto.ComponentShowDTO;
 import ap.periskal.backend.model.Component;
 import ap.periskal.backend.model.Module;
 import ap.periskal.backend.model.Training;
@@ -114,7 +118,7 @@ public class ComponentControllerTest {
     @Test
     void givenInValidImageVideoComponent_whenCreateComponent_thenReturnStatusBadRequest() throws Exception {
         when(componentService.createComponent(null, mockImage, mockVideo))
-            .thenThrow(new IllegalArgumentException("A component cannot have an image aswell as a video"));
+                .thenThrow(new IllegalArgumentException("A component cannot have an image aswell as a video"));
 
         ResponseEntity<Component> response = componentController.createComponent(null, mockImage, mockVideo);
 
@@ -122,4 +126,31 @@ public class ComponentControllerTest {
         assertNull(response.getBody());
         verify(componentService).createComponent(null, mockImage, mockVideo);
     }
+
+    @Test
+    void givenValidModuleId_whenGetComponentsByModule_thenReturnComponents() {
+        List<ComponentShowDTO> componentShowDTOs = Arrays.asList(new ComponentShowDTO(0L, "Component 1", null, null),
+                new ComponentShowDTO(1L, "Component 2", null, null));
+
+        when(componentService.getComponentsByModule(module.getId())).thenReturn(componentShowDTOs);
+
+        ResponseEntity<List<ComponentShowDTO>> response = componentController.getComponentsByModule(module.getId());
+
+        assertEquals(HttpStatus.OK, response.getStatusCode());
+        assertNotNull(response.getBody());
+        assertEquals(componentShowDTOs, response.getBody());
+        verify(componentService).getComponentsByModule(module.getId());
+    }
+
+    @Test
+    void givenInvalidModuleId_whenGetComponentsByModule_thenReturnNoContent() {
+        when(componentService.getComponentsByModule(module.getId())).thenReturn(List.of());
+
+        ResponseEntity<List<ComponentShowDTO>> response = componentController.getComponentsByModule(module.getId());
+
+        assertEquals(HttpStatus.NO_CONTENT, response.getStatusCode());
+        assertNull(response.getBody());
+        verify(componentService).getComponentsByModule(module.getId());
+    }
+
 }

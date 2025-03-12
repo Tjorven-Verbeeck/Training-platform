@@ -1,13 +1,28 @@
-@for (item of modules; track $index) {
-<div class="p-4 rounded-lg shadow-inner bg-gray-50 mb-3">
-  <h3 class="font-semibold">{{ item.name }}</h3>
+@if (modules.length > 0) { @for (item of modules; track $index) {
+<div
+  class="p-4 rounded-lg shadow-inner bg-gray-50 mb-3"
+  [routerLink]="['/admin/module-detail/', item.id]"
+  [routerLinkActive]="['is-active']"
+>
+  <div class="flex justify-between">
+    <h3 class="font-semibold">{{ item.name }}</h3>
+    <div class="flex items-center">
+      @if (item.active) {
+      <p class="text-green-600 bg-green-100 px-3 py-1 rounded-full">Active</p>
+      }@else {
+      <p class="text-red-600 bg-red-100 px-3 py-1 rounded-full">Inactive</p>
+      }
+    </div>
+  </div>
   <p class="text-sm text-gray-600">
     {{ item.description }}
   </p>
   <!--
-  <div class="flex items-center text-sm text-gray-500 mt-1">
-    ⏳ 15 min video &nbsp; • &nbsp; 📋 3 questions
-  </div>
-  -->
+      <div class="flex items-center text-sm text-gray-500 mt-1">
+        ⏳ 15 min video &nbsp; • &nbsp; 📋 3 questions
+      </div>
+      -->
 </div>
+} } @else {
+<p>there are no modules in this training.</p>
 }

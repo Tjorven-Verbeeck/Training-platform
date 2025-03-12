@@ -3,6 +3,7 @@ export interface Training {
     active: boolean;
     name: string;
     description: string;
+    bannerBase64?: string;
     bannerPath?: string;
     modules?: ModuleDTO[]
 }
@@ -23,6 +24,9 @@ export interface ComponentDTO {
     imagePath?: string;
     videoPath?: string
     moduleId: number;
+    
+    mediaType: string|null;
+    base64Media: string|null;
 }
 
 export interface ConfirmResult {
