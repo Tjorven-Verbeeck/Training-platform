@@ -4,7 +4,6 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.Mockito.when;
 
 import ap.periskal.backend.dto.ModuleDTO;
 import ap.periskal.backend.model.Module;
@@ -17,7 +16,6 @@ import org.springframework.test.context.TestConstructor;
 
 import java.util.Arrays;
 import java.util.List;
-import java.util.Optional;
 
 @SpringBootTest
 @ActiveProfiles("test")
