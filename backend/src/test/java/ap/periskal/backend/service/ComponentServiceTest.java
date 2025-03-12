@@ -38,11 +38,7 @@ public class ComponentServiceTest {
         module = new Module(0L, false, "New Module", "Description of new module", training, null);
     }
 
-    @BeforeEach
-    void setUp() {
-        // This is where we can initialize mock or real repository, mock files, etc.
-        // Reset all the values as needed before each test
-    }
+  
 
     @Test
     void givenValidTextComponent_whenCreateComponent_thenReturnComponent() throws Exception {

@@ -11,6 +11,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.ArrayList;
+import java.util.Base64;
 import java.util.List;
 import java.util.Optional;
 
@@ -71,7 +72,6 @@ public class TrainingServiceTest {
         mockFile = Mockito.mock(MultipartFile.class);
     }
 
-    //
     @Test
     void givenPopulatedDatabase_whenGetAllTraining_thenReturnCorrectSizeAndName() {
 
@@ -110,7 +110,6 @@ public class TrainingServiceTest {
 
     }
 
-    //
     @Test
     void givenPopulatedDatabaseAndValidId_whenDeleteTraining_thenTrainingIsRemoved() {
         List<Training> trainings = trainingRepository.findAll();
@@ -247,22 +246,26 @@ public class TrainingServiceTest {
 
     @Test
     void givenTrainingWithValidImage_whenGetTraining_thenReturnsCorrectDTO() throws IOException {
-        // Arrange: Create a training with a valid image path
-        String validImagePath = "uploads/test-banner.jpg";
-        Training training = new Training(1L, true, "Training Name", "Training Description", validImagePath, null);
-        when(trainingRepository.findById(1L)).thenReturn(Optional.of(training));
 
-        // Mock static Files.readAllBytes using Mockito.mockStatic
+        String validImagePath = "uploads/test-banner.jpg";
+        Training training = new Training(null, true, "Training Name", "Training Description", validImagePath, null);
+        trainingRepository.save(training);
+
+        Long trainingId = training.getId();
+        assertNotNull(trainingId, "Training ID should not be null");
+
         try (MockedStatic<Files> mockedFiles = mockStatic(Files.class)) {
             byte[] dummyImageBytes = "dummy image content".getBytes();
-            mockedFiles.when(() -> Files.readAllBytes(any(Path.class))).thenReturn(dummyImageBytes);
+            mockedFiles.when(() -> Files.readAllBytes(Paths.get(validImagePath))).thenReturn(dummyImageBytes);
 
-            // Act: Call the getTraining method
-            TrainingBannerDTO result = trainingService.getTraining(1L);
+            TrainingBannerDTO result = trainingService.getTraining(trainingId);
 
-            // Assert: Ensure the result contains a valid base64 image
-            assertNotNull(result.getBannerBase64());
-            assertTrue(result.getBannerBase64().contains("data:image/jpeg;base64,"));
+            assertNotNull(result.getBannerBase64(), "Banner base64 should not be null");
+            assertTrue(result.getBannerBase64().startsWith("data:image/jpeg;base64,"));
+
+            String expectedBase64Content = "data:image/jpeg;base64,"
+                    + Base64.getEncoder().encodeToString(dummyImageBytes);
+            assertEquals(expectedBase64Content, result.getBannerBase64());
         }
     }
 
