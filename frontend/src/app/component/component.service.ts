@@ -3,7 +3,6 @@ import { environment } from '../../environments/environment';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { ComponentDTO } from '../types';
 import { lastValueFrom, Observable } from 'rxjs';
-import { ModuleService } from '../module/module.service';
 
 @Injectable({
   providedIn: 'root'

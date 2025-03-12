@@ -8,12 +8,7 @@ import java.util.List;
 
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
-
 import org.springframework.http.HttpStatus;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
 
 @RestController
 @RequestMapping("/module")
@@ -28,8 +23,18 @@ public class ModuleController {
     @PostMapping()
     public ResponseEntity<Module> createModule(@RequestBody ModuleDTO moduleDTO) {
         try {
-            Module newModule = moduleService.createModule(moduleDTO);
+            Module newModule = moduleService.saveModule(moduleDTO);
             return ResponseEntity.ok(newModule);
+        } catch (Exception e) {
+            return ResponseEntity.badRequest().body(null);
+        }
+    }
+
+    @PutMapping()
+    public ResponseEntity<Module> updateModule(@RequestBody ModuleDTO moduleDTO) {
+        try {
+            Module updatedModule = moduleService.saveModule(moduleDTO);
+            return ResponseEntity.ok(updatedModule);
         } catch (Exception e) {
             return ResponseEntity.badRequest().body(null);
         }
@@ -54,6 +59,5 @@ public class ModuleController {
         } catch (Exception e) {
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
         }
-
     }
 }

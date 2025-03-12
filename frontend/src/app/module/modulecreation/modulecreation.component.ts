@@ -2,7 +2,6 @@ import { Component } from '@angular/core';
 import { ComponentDTO, ModuleDTO } from '../../types';
 import { ModuleService } from '../module.service';
 import { NgClass } from '@angular/common';
-import { FormsModule } from '@angular/forms';
 import { RouterModule } from '@angular/router';
 import { Router } from '@angular/router';
 import { ComponentService } from '../../component/component.service';

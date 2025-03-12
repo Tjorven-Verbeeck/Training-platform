@@ -2,7 +2,6 @@ package ap.periskal.backend.service;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -33,11 +32,7 @@ import ap.periskal.backend.model.Training;
 import ap.periskal.backend.repository.ModuleRepository;
 import ap.periskal.backend.repository.TrainingRepository;
 
-import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
-import static org.junit.jupiter.api.Assertions.*;
-
-import java.nio.file.*;
 
 @SpringBootTest
 @ActiveProfiles("test")

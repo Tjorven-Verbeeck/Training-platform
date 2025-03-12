@@ -7,18 +7,22 @@ import org.springframework.stereotype.Service;
 
 import ap.periskal.backend.dto.ModuleDTO;
 import ap.periskal.backend.model.Module;
+import ap.periskal.backend.model.Training;
 import ap.periskal.backend.repository.ModuleRepository;
+import ap.periskal.backend.repository.TrainingRepository;
 
 @Service
 public class ModuleService {
 
     private ModuleRepository moduleRepository;
+    private TrainingRepository trainingRepository;
 
-    public ModuleService(ModuleRepository moduleRepository) {
+    public ModuleService(ModuleRepository moduleRepository, TrainingRepository trainingRepository) {
         this.moduleRepository = moduleRepository;
+        this.trainingRepository = trainingRepository;
     }
 
-    public Module createModule(ModuleDTO moduleDTO) throws Exception {
+    public Module saveModule(ModuleDTO moduleDTO) throws Exception {
         if (moduleDTO.getName() == null || moduleDTO.getName().isEmpty()) {
             throw new IllegalArgumentException("Module name cannot be empty");
         }
@@ -26,14 +30,31 @@ public class ModuleService {
             throw new IllegalArgumentException("Module description cannot be empty");
         }
 
-        Module module = Module.builder()
-                .name(moduleDTO.getName())
-                .active(moduleDTO.isActive())
-                .description(moduleDTO.getDescription())
-                .components(moduleDTO.getComponents())
-                .training(moduleDTO.getTraining())
-                .build();
-        return module;
+        Module module;
+        if (moduleDTO.getId() != null) {
+            module = moduleRepository.findById(moduleDTO.getId())
+                    .orElseThrow(() -> new Exception("Module not found with ID: " + moduleDTO.getId()));
+            module.setName(moduleDTO.getName());
+            module.setActive(moduleDTO.isActive());
+            module.setDescription(moduleDTO.getDescription());
+            module.setComponents(moduleDTO.getComponents());
+            
+            return moduleRepository.save(module);
+        } else {
+
+            Training training = trainingRepository.findById(moduleDTO.getTrainingID())
+                .orElseThrow(() -> new Exception("Training not found with ID: " + moduleDTO.getTrainingID()));
+
+            module = Module.builder()
+            .name(moduleDTO.getName())
+            .active(moduleDTO.isActive())
+            .description(moduleDTO.getDescription())
+            .components(moduleDTO.getComponents())
+            .training(training)
+            .build();
+
+            return module;
+        }
     }
 
     public List<Module> getModulesForTraining(Long id) {
@@ -50,7 +71,5 @@ public class ModuleService {
             throw new Exception("Training not found.");
         }
         return moduleOptional.get();
-
     }
-
 }

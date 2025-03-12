@@ -112,10 +112,10 @@ public class ModuleServiceTest {
 
     @Test
     void givenValidModule_whenCreateModule_thenReturnModule_service() throws Exception {
-        ModuleDTO moduleDTO = new ModuleDTO(false, "New Module", "New Module Description", training1, null);
+        ModuleDTO moduleDTO = new ModuleDTO(null, false, "New Module", "New Module Description", training1.getId(), null);
         Module module = new Module(0L, false, "New Module", "New Module Description", training1, null);
 
-        Module response = moduleService.createModule(moduleDTO);
+        Module response = moduleService.saveModule(moduleDTO);
 
         assertEquals(module.getName(), response.getName());
         assertEquals(module.getDescription(), response.getDescription());
@@ -124,20 +124,20 @@ public class ModuleServiceTest {
 
     @Test
     void givenInValidNameModule_whenCreateModule_thenReturnModule_service() throws Exception {
-        ModuleDTO moduleDTO = new ModuleDTO(false, "", "New Module Description", training1, null);
+        ModuleDTO moduleDTO = new ModuleDTO(null, false, "", "New Module Description", training1.getId(), null);
 
         IllegalArgumentException response = assertThrows(IllegalArgumentException.class,
-                () -> moduleService.createModule(moduleDTO));
+                () -> moduleService.saveModule(moduleDTO));
 
         assertEquals("Module name cannot be empty", response.getMessage());
     }
 
     @Test
     void givenInValidDescriptionModule_whenCreateModule_thenReturnModule_service() throws Exception {
-        ModuleDTO moduleDTO = new ModuleDTO(false, "New Module", "", training1, null);
+        ModuleDTO moduleDTO = new ModuleDTO(null, false, "New Module", "", training1.getId(), null);
 
         IllegalArgumentException response = assertThrows(IllegalArgumentException.class,
-                () -> moduleService.createModule(moduleDTO));
+                () -> moduleService.saveModule(moduleDTO));
 
         assertEquals("Module description cannot be empty", response.getMessage());
     }

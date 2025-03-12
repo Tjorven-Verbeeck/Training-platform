@@ -3,7 +3,6 @@ package ap.periskal.backend.dto;
 import java.util.List;
 
 import ap.periskal.backend.model.Component;
-import ap.periskal.backend.model.Training;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
@@ -16,9 +15,10 @@ import lombok.Setter;
 @Setter
 @Builder
 public class ModuleDTO {
+    Long id;
     boolean active;
     String name;
     String description;
-    Training training;
+    Long trainingID;
     List<Component> components;
 }

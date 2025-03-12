@@ -25,18 +25,15 @@ export class ModuledetailComponent implements OnInit {
           this.getComponentsForModule();
         }
       )
-
-      
-
     }
 
-    getComponentsForModule(){
-      if (this.module?.id) {
-        this.componentService.getComponentsForSpecificModule(this.module.id).subscribe(
-          p => {
-            this.components = p;
-            console.log(this.components);})
-          }}
+  getComponentsForModule(){
+    if (this.module?.id) {
+      this.componentService.getComponentsForSpecificModule(this.module.id).subscribe(
+        p => {
+          this.components = p;
+          console.log(this.components);})
+    }}
 }
   
 

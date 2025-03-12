@@ -81,11 +81,11 @@ export class TrainingEditComponent implements OnInit {
     this.service.updateTraining(this.training.id, formData)
       .then(() => {
         this.isSuccess = true;
-        this.saveMessage = "TRAINING_CREATE_SUCCESS";
+        this.saveMessage = "TRAINING_UPDATE_SUCCESS";
       })
       .catch(() => {
         this.isSuccess = false;
-        this.saveMessage = "TRAINING_CREATE_FAILURE";
+        this.saveMessage = "TRAINING_UPDATE_FAILURE";
       })
       .finally(() => {
         this.loading = false;

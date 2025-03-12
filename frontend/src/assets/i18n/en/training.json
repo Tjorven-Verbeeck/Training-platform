@@ -20,6 +20,8 @@
     "TITLE_DESC_REQUIRED": "Title and description are required",
     "TRAINING_CREATE_SUCCESS": "Training created successfully",
     "TRAINING_CREATE_FAILURE": "Failed to create Training",
+    "TRAINING_UPDATE_SUCCESS": "Training updated successfully",
+    "TRAINING_UPDATE_FAILURE": "Failed to update Training",
     "NO_MODULES": "No modules added yet.",
     "ADD_MODULE": "Add Module",
     "CLICK": "Click",

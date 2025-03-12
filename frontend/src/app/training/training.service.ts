@@ -38,6 +38,7 @@ export class TrainingService {
         if (!response.ok) throw new Error('update training failed');
     });
   }
+  
   getTrainingById(id: number | undefined): Promise<Training> {
     return fetch(`${environment.apiUrl}/training/${id}`).then(res => res.json());
   }
