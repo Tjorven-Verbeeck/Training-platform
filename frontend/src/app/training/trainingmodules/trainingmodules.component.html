@@ -1,0 +1,29 @@
+<div class="training-modules">
+    <h2>Modules for Training #{{ trainingId }}</h2>
+
+    @if (loading) {
+    <div class="loading">
+      <p>Loading modules...</p>
+    </div>
+}
+    @if (error) {
+    <div>
+      <p>{{ error }}</p>
+    </div>
+}
+    @if (!loading && !error) {
+    <ul>
+        @for (module of modules; track module) {
+            <ul>
+                <li>
+                    <h3>{{ module.name }}</h3>
+                    <p>{{ module.description }}</p>
+                    @if (module.active) {<p>Status: Active</p>}
+                    @if (module.active==false) {<p>Status: Inactive</p>}
+                </li>
+            </ul>
+        }
+    </ul>
+}
+  </div>
+  
