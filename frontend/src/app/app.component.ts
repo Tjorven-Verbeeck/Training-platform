@@ -3,7 +3,7 @@ import { TrainingcreationComponent } from "./training/trainingcreation/trainingc
 import { RouterOutlet } from '@angular/router';
 import { TestComponent } from "./test/test.component";
 import { routes } from './app.routes';
-import { AdmindashboardComponent } from './admindashboard/admindashboard.component';
+import { AdmindashboardComponent } from './dashboards/admindashboard/admindashboard.component';
 
 
 @Component({
