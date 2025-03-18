@@ -5,26 +5,37 @@ import javax.crypto.SecretKeyFactory;
 import javax.crypto.spec.IvParameterSpec;
 import javax.crypto.spec.PBEKeySpec;
 import javax.crypto.spec.SecretKeySpec;
+
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.stereotype.Component;
+
 import java.nio.charset.StandardCharsets;
 import java.security.spec.KeySpec;
 import java.util.Base64;
 
+@Component
 public class CredentialEncoder {
-    private static final String SALT = "PeriskalAcademy2024";
+
+    @Value("${security.salt}")
+    private String salt;
+
     private static final byte[] IV = new byte[16];
 
-    public static String encode(String username, String password) throws Exception {
+    public String encode(String username, String password) throws Exception {
+        System.out.println("username: " + username);
+        System.out.println("password: " + password);
         if (username == null || password == null || username.isEmpty() || password.isEmpty()) {
             throw new IllegalArgumentException("Username and password cannot be empty.");
         }
 
         String combined = username + ":" + password;
         String encrypted = encryptString(combined);
+        System.out.println(Base64.getEncoder().encodeToString(encrypted.getBytes(StandardCharsets.UTF_8)));
 
         return Base64.getEncoder().encodeToString(encrypted.getBytes(StandardCharsets.UTF_8));
     }
 
-    public static String[] decode(String encodedString) throws Exception {
+    public String[] decode(String encodedString) throws Exception {
         if (encodedString == null || encodedString.isEmpty()) {
             throw new IllegalArgumentException("Encoded string cannot be empty.");
         }
@@ -40,23 +51,23 @@ public class CredentialEncoder {
         return parts;
     }
 
-    private static String encryptString(String input) throws Exception {
+    private String encryptString(String input) throws Exception {
         Cipher cipher = Cipher.getInstance("AES/CBC/PKCS5Padding");
-        cipher.init(Cipher.ENCRYPT_MODE, new SecretKeySpec(deriveKeyFromSalt(SALT), "AES"), new IvParameterSpec(IV));
+        cipher.init(Cipher.ENCRYPT_MODE, new SecretKeySpec(deriveKeyFromSalt(), "AES"), new IvParameterSpec(IV));
         byte[] encrypted = cipher.doFinal(input.getBytes(StandardCharsets.UTF_8));
         return Base64.getEncoder().encodeToString(encrypted);
     }
 
-    private static String decryptString(String input) throws Exception {
+    private String decryptString(String input) throws Exception {
         Cipher cipher = Cipher.getInstance("AES/CBC/PKCS5Padding");
-        cipher.init(Cipher.DECRYPT_MODE, new SecretKeySpec(deriveKeyFromSalt(SALT), "AES"), new IvParameterSpec(IV));
+        cipher.init(Cipher.DECRYPT_MODE, new SecretKeySpec(deriveKeyFromSalt(), "AES"), new IvParameterSpec(IV));
         byte[] decrypted = cipher.doFinal(Base64.getDecoder().decode(input));
         return new String(decrypted, StandardCharsets.UTF_8);
     }
 
-    private static byte[] deriveKeyFromSalt(String salt) {
+    private byte[] deriveKeyFromSalt() {
         try {
-            byte[] saltBytes = salt.getBytes(StandardCharsets.UTF_8); // Ensure same UTF-8 encoding as C#
+            byte[] saltBytes = salt.getBytes(StandardCharsets.UTF_8);
             int iterations = 10000;
             int keyLength = 256;
 

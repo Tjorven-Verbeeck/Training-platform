@@ -8,6 +8,7 @@ import { ComponentcreationComponent } from './component/componentcreation/compon
 import { TrainingEditComponent } from './training/training-edit/training-edit.component';
 import { TrainingdetailComponent } from './training/trainingdetail/trainingdetail.component';
 import { ModuledetailComponent } from './module/moduledetail/moduledetail.component';
+import { LoginComponent } from './login/login.component';
 
 export const routes: Routes = [
     {path: 'admin', component: AdmindashboardComponent, children: [
@@ -21,4 +22,5 @@ export const routes: Routes = [
         {path:"module-detail/:id", component: ModuledetailComponent},
         {path:"", redirectTo: 'training-overview', pathMatch: "full"}
     ]},
+    {path:"login", component: LoginComponent    }
 ];
