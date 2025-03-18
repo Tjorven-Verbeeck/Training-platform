@@ -9,6 +9,9 @@ import { TrainingEditComponent } from './training/training-edit/training-edit.co
 import { TrainingdetailComponent } from './training/trainingdetail/trainingdetail.component';
 import { ModuledetailComponent } from './module/moduledetail/moduledetail.component';
 
+//TO DO bij merge na mij: pas/verwijder dit eventueel indien je het al implementeert
+import { TrainingModulesComponent } from './training/trainingmodules/trainingmodules.component';
+
 export const routes: Routes = [
     {path: 'admin', component: AdmindashboardComponent, children: [
         {path:"training-overview", component: TrainingoverviewComponent},
@@ -21,4 +24,12 @@ export const routes: Routes = [
         {path:"module-detail/:id", component: ModuledetailComponent},
         {path:"", redirectTo: 'training-overview', pathMatch: "full"}
     ]},
+
+    //TO DO bij merge na mij: pas hier de juiste route implementatie aan
+    {path: 'user', 
+        children: [
+            { path: "training/:id/modules", component: TrainingModulesComponent },
+            { path: "training-detail/:id", component: TrainingdetailComponent },
+            { path: "", redirectTo: 'training-overview', pathMatch: "full" }
+        ]}
 ];

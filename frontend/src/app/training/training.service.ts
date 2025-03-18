@@ -4,6 +4,7 @@ import { lastValueFrom } from 'rxjs';
 import { environment } from '../../environments/environment';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
+import { ModuleDTO } from '../types';
 
 @Injectable({
   providedIn: 'root'
@@ -44,5 +45,9 @@ export class TrainingService {
 
   getTraining(id: number): Observable<Training>{
     return this.http.get<Training>(this.apiUrl +"/"+id)
+  }
+
+  getModulesForTraining(trainingId: number): Observable<ModuleDTO[]> {
+    return this.http.get<ModuleDTO[]>(`${environment.apiUrl}/module/all/${trainingId}`);
   }
 }
