@@ -2,7 +2,6 @@ package ap.periskal.backend.dto;
 
 import java.util.List;
 
-import ap.periskal.backend.model.Component;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
@@ -20,5 +19,5 @@ public class ModuleDTO {
     String name;
     String description;
     Long trainingID;
-    List<Component> components;
+    List<ComponentDTO> components;
 }

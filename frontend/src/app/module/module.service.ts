@@ -14,20 +14,6 @@ export class ModuleService {
 
   constructor(private http: HttpClient) { }
 
-  async saveModule(module: ModuleDTO): Promise<ModuleDTO> {
-    try {
-      return await lastValueFrom(this.http.post<ModuleDTO>(this.apiUrl, module, {
-        headers: new HttpHeaders({
-          'Content-Type': 'application/json'
-        })
-      })
-      );
-    } catch (error) {
-      console.error("Error saving module:", error)
-      throw new Error("Failed to save module")
-    }
-  }
-
   async updateModule(module: ModuleDTO): Promise<ModuleDTO> {
     try {
       return await lastValueFrom(this.http.put<ModuleDTO>(this.apiUrl, module, {

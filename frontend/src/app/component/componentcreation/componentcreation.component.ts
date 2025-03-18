@@ -24,7 +24,6 @@ export class ComponentcreationComponent {
     selectedImage: File | null = null;
     selectedVideo: File | null = null;
     previewUrl?: string;
-
   
     constructor(private service: ComponentService, private router: Router){}
 

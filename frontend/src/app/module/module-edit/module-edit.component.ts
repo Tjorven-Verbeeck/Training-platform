@@ -1,9 +1,7 @@
 import { Component, Input } from '@angular/core';
-import { ComponentDTO, ModuleDTO } from '../../types';
+import { ModuleDTO } from '../../types';
 import { SharedModule } from '../../../shared/shared.module';
 import { ModuleService } from '../module.service';
-import { SaveServiceService } from '../../save-service.service';
-import { ComponentService } from '../../component/component.service';
 
 @Component({
   selector: 'app-module-edit',
@@ -12,6 +10,7 @@ import { ComponentService } from '../../component/component.service';
   templateUrl: './module-edit.component.html',
   styleUrl: './module-edit.component.css'
 })
+
 export class ModuleEditComponent {
   @Input("id") id: string =""; 
   steps: string[] = ["BASIC_SETUP", "COMPONENTS", "PREVIEW"]

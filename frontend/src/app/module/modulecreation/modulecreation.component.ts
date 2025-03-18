@@ -55,22 +55,6 @@ export class ModulecreationComponent {
       this.saveMessage = undefined
 
       this.module.components = this.moduleComponents;
-  
-      this.moduleService.saveModule(this.module)
-        .then(()=>{
-          this.module = {} as ModuleDTO
-          this.isSuccess = true
-          this.saveMessage = "MODULE_CREATE_SUCCESS"
-        })
-        .catch(()=> {
-          this.isSuccess = false
-          this.saveMessage = "MODULE_CREATE_FAILURE"
-        })
-        .finally(()=>{
-          this.loading = false;
-          setTimeout(()=> this.saveMessage = undefined, 3000)
-        })
-
       this.moduleService.addModule(this.module)
       setTimeout(()=> this.router.navigate(['/admin/training-creation']), 1000)
     }

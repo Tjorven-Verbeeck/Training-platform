@@ -3,7 +3,6 @@ import { TrainingService } from '../training.service';
 import { ModuleService } from '../../module/module.service';
 import { NgClass } from '@angular/common';
 import { ModuleDTO, Training } from '../../types';
-import { FormsModule } from '@angular/forms';
 import { RouterModule } from '@angular/router';
 import { ComponentService } from '../../component/component.service';
 import { SharedModule } from '../../../shared/shared.module';

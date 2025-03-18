@@ -70,34 +70,34 @@ public class ModuleControllerTest {
         verify(moduleService).getModulesForTraining(trainingId);
     }
 
-    @Test
-    void givenValidModule_whenCreateModule_thenReturnStatusOk() throws Exception {
-        Training training = new Training(0L, false, "New Training", "Description of new training", "", null);
-        ModuleDTO moduleDTO = new ModuleDTO();
-        Module module = new Module(0L, false, "New Module", "Description of new module", training, null);
-        when(moduleService.saveModule(moduleDTO)).thenReturn(module);
+    // @Test
+    // void givenValidModule_whenCreateModule_thenReturnStatusOk() throws Exception {
+    //     Training training = new Training(0L, false, "New Training", "Description of new training", "", null);
+    //     ModuleDTO moduleDTO = new ModuleDTO();
+    //     Module module = new Module(0L, false, "New Module", "Description of new module", training, null);
+    //     when(moduleService.saveModule(moduleDTO)).thenReturn(module);
 
-        ResponseEntity<Module> response = moduleController.createModule(moduleDTO);
+    //     ResponseEntity<Module> response = moduleController.createModule(moduleDTO);
 
-        assertEquals(HttpStatus.OK, response.getStatusCode());
-        assertNotNull(response.getBody());
-        assertEquals(module, response.getBody());
-        verify(moduleService).saveModule(moduleDTO);
-    }
+    //     assertEquals(HttpStatus.OK, response.getStatusCode());
+    //     assertNotNull(response.getBody());
+    //     assertEquals(module, response.getBody());
+    //     verify(moduleService).saveModule(moduleDTO);
+    // }
 
-    @Test
-    void givenInvalidModule_whenCreateModule_thenReturnStatusBadRequest() throws Exception {
-        ModuleDTO moduleDTO = new ModuleDTO();
+    // @Test
+    // void givenInvalidModule_whenCreateModule_thenReturnStatusBadRequest() throws Exception {
+    //     ModuleDTO moduleDTO = new ModuleDTO();
 
-        when(moduleService.saveModule(any(ModuleDTO.class)))
-                .thenThrow(new IllegalArgumentException("Invalid module data"));
+    //     when(moduleService.saveModule(any(ModuleDTO.class)))
+    //             .thenThrow(new IllegalArgumentException("Invalid module data"));
 
-        ResponseEntity<Module> response = moduleController.createModule(moduleDTO);
+    //     ResponseEntity<Module> response = moduleController.createModule(moduleDTO);
 
-        assertEquals(HttpStatus.BAD_REQUEST, response.getStatusCode());
-        assertNull(response.getBody());
-        verify(moduleService).saveModule(any(ModuleDTO.class));
-    }
+    //     assertEquals(HttpStatus.BAD_REQUEST, response.getStatusCode());
+    //     assertNull(response.getBody());
+    //     verify(moduleService).saveModule(any(ModuleDTO.class));
+    // }
 
     @Test
     void givenValidModuleId_whenGetModule_thenReturnStatusOkAndModule() throws Exception {

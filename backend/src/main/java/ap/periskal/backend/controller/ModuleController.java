@@ -20,20 +20,10 @@ public class ModuleController {
         this.moduleService = moduleService;
     }
 
-    @PostMapping()
-    public ResponseEntity<Module> createModule(@RequestBody ModuleDTO moduleDTO) {
-        try {
-            Module newModule = moduleService.saveModule(moduleDTO);
-            return ResponseEntity.ok(newModule);
-        } catch (Exception e) {
-            return ResponseEntity.badRequest().body(null);
-        }
-    }
-
     @PutMapping()
     public ResponseEntity<Module> updateModule(@RequestBody ModuleDTO moduleDTO) {
         try {
-            Module updatedModule = moduleService.saveModule(moduleDTO);
+            Module updatedModule = moduleService.updateModule(moduleDTO);
             return ResponseEntity.ok(updatedModule);
         } catch (Exception e) {
             return ResponseEntity.badRequest().body(null);
