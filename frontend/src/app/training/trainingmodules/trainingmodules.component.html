@@ -1,29 +1,87 @@
-<div class="training-modules">
-    <h2>Modules for Training #{{ trainingId }}</h2>
+<div class="training-container">
 
-    @if (loading) {
-    <div class="loading">
-      <p>Loading modules...</p>
+  @if (!showModules) {
+    <div class="bg-gray-100 p-6">
+      <div class="max-w-5xl mx-auto bg-white shadow-lg rounded-lg p-10">
+        <div class="flex justify-between items-center">
+          <div class="flex items-center gap-4">
+            @if (training?.bannerBase64) {
+              <div class="w-32 h-16">
+                <img
+                  [src]="training?.bannerBase64"
+                  alt="Training Banner"
+                  class="w-full h-full object-cover rounded-lg"
+                />
+              </div>
+            }
+            <h2 class="text-xl font-bold">{{ training?.name }}</h2>
+          </div>
+          <div>
+            <p class="text-gray-600">
+              @if (training?.active) {
+                <span class="text-green-600 bg-green-100 px-3 py-1 rounded-full">
+                  {{ "ACTIVE" | translate }}
+                </span>
+              } @else {
+                <span class="text-red-600 bg-red-100 px-3 py-1 rounded-full">
+                  {{ "INACTIVE" | translate }}
+                </span>
+              }
+            </p>
+          </div>
+        </div>
+
+        <p class="text-gray-600 mt-4">{{ training?.description }}</p>
+
+        <h3 class="mt-4 font-semibold text-lg">{{ "MODULES" | translate }}:</h3>
+        <app-modulelist [training]="training"></app-modulelist>
+
+        <div class="mt-4 flex justify-between space-x-10">
+          <button
+            class="px-4 py-2 bg-gray-300 text-gray-700 rounded w-screen hover:bg-gray-200"
+            (click)="goBack()"
+          >
+            {{ "BACK" | translate }}
+          </button>
+          <button
+            class="px-4 py-2 bg-blue-500 text-white rounded w-screen hover:bg-blue-700"
+            (click)="showModules = true"
+          >
+            {{ "GO_FOR_CERTIFICATE" | translate }}
+          </button>
+        </div>
+      </div>
     </div>
-}
-    @if (error) {
-    <div>
-      <p>{{ error }}</p>
-    </div>
-}
-    @if (!loading && !error) {
-    <ul>
-        @for (module of modules; track module) {
+  }
+
+  @if (showModules) {
+    <div class="training-modules">
+      <h2>Modules for Training #{{ trainingId }}</h2>
+
+      @if (loading) {
+        <div class="loading">
+          <p>Loading modules...</p>
+        </div>
+      }
+      @if (error) {
+        <div>
+          <p>{{ error }}</p>
+        </div>
+      }
+      @if (!loading && !error) {
+        <ul>
+          @for (module of modules; track module) {
             <ul>
-                <li>
-                    <h3>{{ module.name }}</h3>
-                    <p>{{ module.description }}</p>
-                    @if (module.active) {<p>Status: Active</p>}
-                    @if (module.active==false) {<p>Status: Inactive</p>}
-                </li>
+              <li>
+                <h3>{{ module.name }}</h3>
+                <p>{{ module.description }}</p>
+                @if (module.active) {<p>Status: Active</p>}
+                @if (!module.active) {<p>Status: Inactive</p>}
+              </li>
             </ul>
-        }
-    </ul>
-}
-  </div>
-  
+          }
+        </ul>
+      }
+    </div>
+  }
+</div>
