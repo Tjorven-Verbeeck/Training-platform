@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 import { RouterModule, RouterOutlet } from '@angular/router';
 import { TranslateService } from '@ngx-translate/core';
 import { SharedModule } from '../../shared/shared.module';
@@ -12,7 +12,8 @@ import { AuthService } from '../auth/auth.service';
   templateUrl: './admindashboard.component.html',
   styleUrl: './admindashboard.component.css'
 })
-export class AdmindashboardComponent {
+export class AdmindashboardComponent implements OnInit{
+  userData: any = {};
 
   langsDict : Map<string, string> = new Map([
     ["English", "en"],
@@ -36,4 +37,15 @@ export class AdmindashboardComponent {
   logout(){
 this.authService.logout()
   }
+  ngOnInit(): void {
+    this.authService.getUserData().subscribe({
+      next: (data) => {
+        this.userData = data;
+      },
+      error: (err) => {
+        console.error('Error fetching user data:', err);
+      }
+    });
 }
+}
+

@@ -9,14 +9,14 @@ import { Router } from '@angular/router';
 })
 export class AuthService {
 
-  private apiUrl =`${environment.apiUrl}/auth/login`; 
+  private apiUrl =`${environment.apiUrl}/auth`; 
 
   constructor(private http: HttpClient, private router: Router) {}
 
   authenticate(username: string, password: string): Observable<any> {
     
     const credentials = { username, password };
-    return this.http.post(this.apiUrl, credentials);
+    return this.http.post(this.apiUrl+"/login", credentials);
 }
 saveToken(token: string): void {
   localStorage.setItem('authToken', token);  
@@ -36,5 +36,9 @@ logout(): void {
 
 isAuthenticated(): boolean {
   return !!this.getToken();  
+}
+
+getUserData(): Observable<any> {
+  return this.http.get<any>(`${this.apiUrl}/user`);
 }
 }

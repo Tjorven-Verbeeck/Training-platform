@@ -1,26 +1,17 @@
 package ap.periskal.backend.model;
 
+import lombok.Getter;
+import lombok.Setter;
+
+@Getter
+@Setter
 public class User {
-    private String id;
     private String username;
     private String role;
 
-    public User(AuthenticateResponse.AuthenticateResult authResult) {
-        this.id = authResult.getId();
-        this.username = authResult.getUsername();
-        this.role = authResult.getRole();
+    public User(String username, String role) {
+        this.username = username;
+        this.role = role;
     }
 
-    public boolean isAdministrator() {
-        return "Administrator".equalsIgnoreCase(role);
-    }
-
-    public boolean isFleetManager() {
-        return "FleetManager".equalsIgnoreCase(role);
-    }
-
-    @Override
-    public String toString() {
-        return "User{id='" + id + "', username='" + username + "', role='" + role + "'}";
-    }
 }

@@ -1,52 +1,51 @@
 package ap.periskal.backend.security;
 
-import java.util.List;
-
+import ap.periskal.backend.service.JwtService;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.authentication.AuthenticationManager;
-import org.springframework.security.authentication.ProviderManager;
-import org.springframework.security.authentication.dao.DaoAuthenticationProvider;
+import org.springframework.security.config.annotation.authentication.builders.AuthenticationManagerBuilder;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
-import org.springframework.security.web.authentication.logout.LogoutSuccessHandler;
+import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 import org.springframework.security.web.session.HttpSessionEventPublisher;
-import org.springframework.web.cors.CorsConfiguration;
-import org.springframework.web.cors.CorsConfigurationSource;
-import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
-import ap.periskal.backend.service.CustomUserDetailsService;
+
+import java.util.List;
 
 @Configuration
 @EnableWebSecurity
 public class WebSecurityConfig {
 
-        private final CustomUserDetailsService customUserDetailsService;
+        private final JwtService jwtService;
 
-        public WebSecurityConfig(CustomUserDetailsService customUserDetailsService) {
-                this.customUserDetailsService = customUserDetailsService;
+        public WebSecurityConfig(JwtService jwtService) {
+                this.jwtService = jwtService;
         }
 
         @Bean
         public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
+
+                JwtAuthenticationFilter jwtAuthenticationFilter = new JwtAuthenticationFilter(jwtService);
+
                 http
-                                .cors(cors -> cors.configurationSource(corsConfigurationSource()))
                                 .csrf(csrf -> csrf.disable())
+                                .cors(cors -> cors.configurationSource(corsConfigurationSource()))
                                 .authorizeRequests(auth -> auth
-                                                .requestMatchers("/auth/login").permitAll()
-                                                .requestMatchers("/training/**").hasRole("ADMIN")
+                                                .requestMatchers("/auth/**").permitAll()
+                                                .requestMatchers("/training/**").hasRole("Administrator")
                                                 .requestMatchers("/user/**").hasRole("USER")
                                                 .requestMatchers("/fleet/**").hasRole("FLEET_MANAGER")
                                                 .anyRequest().authenticated())
+                                .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class)
                                 .sessionManagement(session -> session
                                                 .maximumSessions(1)
                                                 .maxSessionsPreventsLogin(false))
                                 .logout(logout -> logout
                                                 .logoutUrl("/auth/logout")
-                                                .logoutSuccessHandler(logoutSuccessHandler())
                                                 .invalidateHttpSession(true)
                                                 .deleteCookies("JSESSIONID"));
 
@@ -54,43 +53,34 @@ public class WebSecurityConfig {
         }
 
         @Bean
-        public CorsConfigurationSource corsConfigurationSource() {
-                CorsConfiguration config = new CorsConfiguration();
-                config.setAllowedOrigins(List.of("http://localhost:4200"));
+        public PasswordEncoder passwordEncoder() {
+                return new BCryptPasswordEncoder(); // Password encoder (though we don't need it much for JWT)
+        }
+
+        // CORS Configuration
+        @Bean
+        public org.springframework.web.cors.CorsConfigurationSource corsConfigurationSource() {
+                org.springframework.web.cors.CorsConfiguration config = new org.springframework.web.cors.CorsConfiguration();
+                config.setAllowedOrigins(List.of("http://localhost:4200")); // Frontend URL
                 config.setAllowedMethods(List.of("GET", "POST", "PUT", "DELETE", "OPTIONS"));
                 config.setAllowedHeaders(List.of("Content-Type", "Authorization"));
-                config.setAllowCredentials(true);
+                config.setAllowCredentials(true); // Allow credentials in cross-origin requests
 
-                UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
-                source.registerCorsConfiguration("/**", config);
+                org.springframework.web.cors.UrlBasedCorsConfigurationSource source = new org.springframework.web.cors.UrlBasedCorsConfigurationSource();
+                source.registerCorsConfiguration("/**", config); // Apply to all endpoints
                 return source;
         }
 
         @Bean
-        public AuthenticationManager authManager() {
-                DaoAuthenticationProvider authProvider = new DaoAuthenticationProvider();
-                authProvider.setUserDetailsService(customUserDetailsService);
-                authProvider.setPasswordEncoder(passwordEncoder());
-
-                return new ProviderManager(List.of(authProvider));
-        }
-
-        @Bean
-        public PasswordEncoder passwordEncoder() {
-                return new BCryptPasswordEncoder();
-        }
-
-        @Bean
-        public LogoutSuccessHandler logoutSuccessHandler() {
-                return (request, response, authentication) -> {
-                        System.out.println("logged out");
-                        response.setStatus(200);
-                        response.getWriter().write("Logout successful");
-                };
-        }
-
-        @Bean
         public HttpSessionEventPublisher httpSessionEventPublisher() {
-                return new HttpSessionEventPublisher(); // Ensure Spring Security tracks session creation/destruction
+                return new HttpSessionEventPublisher(); // Session event publisher
+        }
+
+        // Spring Security Auto-Configures AuthenticationManager (no need to define
+        // custom one)
+        @Bean
+        public AuthenticationManager authenticationManager(HttpSecurity http) throws Exception {
+                return http.getSharedObject(AuthenticationManagerBuilder.class)
+                                .build();
         }
 }
