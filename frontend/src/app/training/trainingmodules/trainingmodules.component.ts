@@ -4,9 +4,6 @@ import { TrainingService } from '../training.service';
 import { ModuleDTO, Training } from '../../types';
 import { SharedModule } from '../../../shared/shared.module';
 import { CommonModule } from '@angular/common';
-import { TrainingdetailComponent } from '../trainingdetail/trainingdetail.component';
-import { ModulelistComponent } from "../../module/modulelist/modulelist.component";
-import { RouterLink, RouterLinkActive } from '@angular/router';
 
 @Component({
   selector: 'app-training-modules',
