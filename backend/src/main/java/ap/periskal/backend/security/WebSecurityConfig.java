@@ -7,7 +7,6 @@ import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.config.annotation.authentication.builders.AuthenticationManagerBuilder;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
-import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
@@ -36,7 +35,9 @@ public class WebSecurityConfig {
                                 .cors(cors -> cors.configurationSource(corsConfigurationSource()))
                                 .authorizeRequests(auth -> auth
                                                 .requestMatchers("/auth/**").permitAll()
-                                                .requestMatchers("/training/**").hasRole("Administrator")
+                                                .requestMatchers("/training/**").hasAnyRole("Administrator", "Support")
+                                                .requestMatchers("/module/**").hasAnyRole("Administrator", "Support")
+                                                .requestMatchers("/component/**").hasAnyRole("Administrator", "Support")
                                                 .requestMatchers("/user/**").hasRole("USER")
                                                 .requestMatchers("/fleet/**").hasRole("FLEET_MANAGER")
                                                 .anyRequest().authenticated())

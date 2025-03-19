@@ -13,7 +13,7 @@ import { AuthService } from '../auth/auth.service';
   styleUrl: './admindashboard.component.css'
 })
 export class AdmindashboardComponent implements OnInit{
-  userData: any = {};
+  userData: any = [];
 
   langsDict : Map<string, string> = new Map([
     ["English", "en"],
@@ -41,6 +41,7 @@ this.authService.logout()
     this.authService.getUserData().subscribe({
       next: (data) => {
         this.userData = data;
+        console.log(data)
       },
       error: (err) => {
         console.error('Error fetching user data:', err);
