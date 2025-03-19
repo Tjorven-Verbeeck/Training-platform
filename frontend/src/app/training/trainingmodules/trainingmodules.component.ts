@@ -1,12 +1,18 @@
 import { Component, OnInit } from '@angular/core';
-import { ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, RouterLink, RouterLinkActive } from '@angular/router';
 import { TrainingService } from '../training.service';
-import { ModuleDTO } from '../../types';
+import { ModuleDTO, Training } from '../../types';
+import { SharedModule } from '../../../shared/shared.module';
+import { CommonModule } from '@angular/common';
+import { TrainingdetailComponent } from '../trainingdetail/trainingdetail.component';
+import { ModulelistComponent } from "../../module/modulelist/modulelist.component";
 
 @Component({
   selector: 'app-training-modules',
   templateUrl: './trainingmodules.component.html',
-  styleUrls: ['./trainingmodules.component.css']
+  styleUrls: ['./trainingmodules.component.css'],
+  imports: [CommonModule, SharedModule, TrainingdetailComponent, ModulelistComponent],
+  standalone : true
 })
 
 export class TrainingModulesComponent implements OnInit {
@@ -14,6 +20,8 @@ export class TrainingModulesComponent implements OnInit {
   modules: ModuleDTO[] = [];
   loading: boolean = true;
   error: string | null = null;
+  showModules: boolean = false;
+  training?: Training;
 
   constructor(
     private trainingService: TrainingService,
@@ -42,5 +50,9 @@ export class TrainingModulesComponent implements OnInit {
         console.log(this.error + err);
       }
     });
+  }
+
+  goBack(): void {
+    this.showModules = false;
   }
 }
