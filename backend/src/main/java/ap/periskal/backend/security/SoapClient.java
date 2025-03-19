@@ -57,7 +57,7 @@ public class SoapClient extends WebServiceGatewaySupport {
 
         } catch (Exception e) {
             e.printStackTrace();
-            return null;// Handle the exception appropriately
+            return null;
         }
     }
 }

@@ -9,9 +9,10 @@ import { TrainingEditComponent } from './training/training-edit/training-edit.co
 import { TrainingdetailComponent } from './training/trainingdetail/trainingdetail.component';
 import { ModuledetailComponent } from './module/moduledetail/moduledetail.component';
 import { LoginComponent } from './login/login.component';
+import { AuthGuard } from './auth/auth.guard';
 
 export const routes: Routes = [
-    {path: 'admin', component: AdmindashboardComponent, children: [
+    {path: 'admin', component: AdmindashboardComponent, canActivate: [AuthGuard], children: [
         {path:"training-overview", component: TrainingoverviewComponent},
         {path:"training-creation", component: TrainingcreationComponent},
         {path:"module-creation", component: ModulecreationComponent},

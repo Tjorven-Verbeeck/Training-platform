@@ -1,7 +1,8 @@
 import { Component, NgModule } from '@angular/core';
-import { AuthService } from '../auth.service';
+import { AuthService } from '../auth/auth.service';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { Router } from '@angular/router';
 
 
 @Component({
@@ -18,7 +19,7 @@ export class LoginComponent {
   errorMessage: string = '';
   userData: any = null;
 
-  constructor(private authService: AuthService) {}
+  constructor(private authService: AuthService, private router: Router) {}
 
   onLogin() {
     if (!this.username || !this.password) {
@@ -29,7 +30,9 @@ export class LoginComponent {
     this.authService.authenticate(this.username, this.password).subscribe(
       (response) => {
         console.log('User authenticated', response);
-        // You can now save user info or token in local storage, etc.
+        const token = response.token as string;  
+        this.authService.saveToken(token);
+        this.router.navigate(['/admin/training-overview']);
       },
       (error) => {
         console.error('Authentication failed', error);
