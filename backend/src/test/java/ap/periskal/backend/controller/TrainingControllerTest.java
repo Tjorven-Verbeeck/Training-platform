@@ -44,10 +44,10 @@ public class TrainingControllerTest {
 
         TrainingBannerDTO training1 = new TrainingBannerDTO(0L, "Training 1",
                 "Bescrijving van Training 1 van Periskal Academy",
-                "");
+                "", false);
         TrainingBannerDTO training2 = new TrainingBannerDTO(0L, "Training 2",
                 "Description van Training 2 van Periskal Academy",
-                "");
+                "", false);
         List<TrainingBannerDTO> expectedTrainings = Arrays.asList(training1, training2);
 
         when(trainingService.getAllTraining()).thenReturn(expectedTrainings);
@@ -107,7 +107,7 @@ public class TrainingControllerTest {
     @Test
     void givenValidId_whenGetTraining_thenReturnTrainingAndStatusOk() {
         long id = 1;
-        TrainingBannerDTO training = new TrainingBannerDTO(id, "Training 1", "Description", "");
+        TrainingBannerDTO training = new TrainingBannerDTO(id, "Training 1", "Description", "", false);
 
         when(trainingService.getTraining(id)).thenReturn(training);
 
@@ -243,7 +243,7 @@ public class TrainingControllerTest {
     void givenExistingId_whenGetTrainingById_thenReturnTrainingAndStatusOk() {
         Long id = 1L;
         TrainingBannerDTO existingTraining = new TrainingBannerDTO(0L, "Existing Training",
-                "Existing Description", "");
+                "Existing Description", "", false);
         when(trainingService.getTraining(id)).thenReturn(existingTraining);
 
         ResponseEntity<TrainingBannerDTO> response = trainingController.getTraining(id);

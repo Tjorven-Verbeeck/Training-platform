@@ -39,12 +39,12 @@ export class TrainingcreationComponent {
     this.training.name = this.saveService.getTrainingName();
     this.training.description =this.saveService.getTrainingDescription();
     this.selectedFile = this.saveService.getTrainingImage();
+    this.training.active = this.saveService.getTrainingActive();
   }
 
   setStep(step: number){
     this.currentStep = step
-    this.saveService.setTrainingDetails(this.training.name,this.training.description,this.selectedFile)
-
+    this.saveService.setTrainingDetails(this.training.name,this.training.description, this.training.active, this.selectedFile)
   }
 
   onFileSelected(event: any): void {

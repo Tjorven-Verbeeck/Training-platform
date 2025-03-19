@@ -37,7 +37,7 @@ export class ModulecreationComponent {
 
     setStep(step: number){
       this.currentStep = step
-      this.saveService.setModuleDetails(this.module.name,this.module.description)
+      this.saveService.setModuleDetails(this.module.name, this.module.description, this.module.active)
     }
   
     toggleActive(event: any): void {

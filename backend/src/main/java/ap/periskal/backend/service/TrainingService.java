@@ -131,7 +131,8 @@ public class TrainingService {
                 training.getId(),
                 training.getName(),
                 training.getDescription(),
-                base64Image);
+                base64Image,
+                training.getActive());
     }
 
 }
