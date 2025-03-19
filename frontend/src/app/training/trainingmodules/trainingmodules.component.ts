@@ -13,13 +13,9 @@ import { RouterLink, RouterLinkActive } from '@angular/router';
   templateUrl: './trainingmodules.component.html',
   styleUrls: ['./trainingmodules.component.css'],
   imports: [
-    CommonModule, 
-    SharedModule, 
-    TrainingdetailComponent, 
-    ModulelistComponent, 
-    RouterLink, 
-    RouterLinkActive
-  ],
+    CommonModule,
+    SharedModule
+],
   standalone: true
 })
 
@@ -39,6 +35,9 @@ export class TrainingModulesComponent implements OnInit {
     this.route.params.subscribe(params => {
       this.trainingId = +params['id']; 
       this.fetchModules();
+      this.trainingService.getTraining(this.trainingId).subscribe(p=>{
+        this.training = p;
+      })
     });
   }
 
