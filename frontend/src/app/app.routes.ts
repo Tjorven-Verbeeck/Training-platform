@@ -8,7 +8,7 @@ import { ComponentcreationComponent } from './component/componentcreation/compon
 import { TrainingEditComponent } from './training/training-edit/training-edit.component';
 import { TrainingdetailComponent } from './training/trainingdetail/trainingdetail.component';
 import { ModuledetailComponent } from './module/moduledetail/moduledetail.component';
-import { LoginComponent } from './login/login.component';
+import { LoginComponent } from './auth/login/login.component';
 import { AuthGuard } from './auth/auth.guard';
 
 export const routes: Routes = [

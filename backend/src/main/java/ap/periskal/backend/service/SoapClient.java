@@ -1,10 +1,11 @@
-package ap.periskal.backend.security;
+package ap.periskal.backend.service;
 
 import org.springframework.ws.client.core.support.WebServiceGatewaySupport;
 import org.springframework.ws.soap.client.core.SoapActionCallback;
 import ap.periskal.backend.model.AuthenticateRequest;
 import ap.periskal.backend.model.AuthenticateResponse;
 import ap.periskal.backend.model.Credential;
+import ap.periskal.backend.security.CredentialEncoder;
 
 import javax.xml.transform.stream.StreamResult;
 import java.io.StringWriter;

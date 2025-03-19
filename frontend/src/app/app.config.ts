@@ -18,7 +18,7 @@ export class MultiFileTranslateLoader implements TranslateLoader {
 }
 
 export function HttpLoaderFactory(http: HttpClient) {
-  return new MultiFileTranslateLoader(http, ['dashboard', 'training', 'module', 'component']);
+  return new MultiFileTranslateLoader(http, ['dashboard', 'training', 'module', 'component','login']);
 }
 
 export const appConfig: ApplicationConfig = {

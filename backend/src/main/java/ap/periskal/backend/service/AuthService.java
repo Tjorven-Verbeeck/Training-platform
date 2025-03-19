@@ -2,7 +2,7 @@ package ap.periskal.backend.service;
 
 import ap.periskal.backend.model.AuthenticateResponse;
 import ap.periskal.backend.model.Credential;
-import ap.periskal.backend.security.SoapClient;
+
 import org.springframework.stereotype.Service;
 import ap.periskal.backend.model.User;
 

@@ -1,5 +1,6 @@
-package ap.periskal.backend.security;
+package ap.periskal.backend.configuration;
 
+import ap.periskal.backend.security.JwtAuthenticationFilter;
 import ap.periskal.backend.service.JwtService;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -62,23 +63,21 @@ public class WebSecurityConfig {
         @Bean
         public org.springframework.web.cors.CorsConfigurationSource corsConfigurationSource() {
                 org.springframework.web.cors.CorsConfiguration config = new org.springframework.web.cors.CorsConfiguration();
-                config.setAllowedOrigins(List.of("http://localhost:4200")); // Frontend URL
+                config.setAllowedOrigins(List.of("http://localhost:4200"));
                 config.setAllowedMethods(List.of("GET", "POST", "PUT", "DELETE", "OPTIONS"));
                 config.setAllowedHeaders(List.of("Content-Type", "Authorization"));
-                config.setAllowCredentials(true); // Allow credentials in cross-origin requests
+                config.setAllowCredentials(true);
 
                 org.springframework.web.cors.UrlBasedCorsConfigurationSource source = new org.springframework.web.cors.UrlBasedCorsConfigurationSource();
-                source.registerCorsConfiguration("/**", config); // Apply to all endpoints
+                source.registerCorsConfiguration("/**", config);
                 return source;
         }
 
         @Bean
         public HttpSessionEventPublisher httpSessionEventPublisher() {
-                return new HttpSessionEventPublisher(); // Session event publisher
+                return new HttpSessionEventPublisher();
         }
 
-        // Spring Security Auto-Configures AuthenticationManager (no need to define
-        // custom one)
         @Bean
         public AuthenticationManager authenticationManager(HttpSecurity http) throws Exception {
                 return http.getSharedObject(AuthenticationManagerBuilder.class)
