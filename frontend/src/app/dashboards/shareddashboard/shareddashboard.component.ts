@@ -4,6 +4,7 @@ import { SaveServiceService } from '../../save-service.service';
 import { RouterModule, RouterOutlet } from '@angular/router';
 import { SharedModule } from '../../../shared/shared.module';
 import { DashboardsModule } from '../dashboards.module';
+import { AuthService } from '../../auth/auth.service';
 
 @Component({
   selector: 'app-shareddashboard',
@@ -13,9 +14,9 @@ import { DashboardsModule } from '../dashboards.module';
   styleUrl: './shareddashboard.component.css'
 })
 export class SharedDashboardComponent {
-  @Input() firstLetter: string = '';
   @Input() visibleUser: string = '';
-  @Input() actualUser: string = '';
+
+  userRole: string = '';
 
   langsDict : Map<string, string> = new Map([
       ["English", "en"],
@@ -26,8 +27,12 @@ export class SharedDashboardComponent {
   
     selectedLang: string = this.langsDict.keys().next().value!
   
-    constructor(private translate: TranslateService, private saveService: SaveServiceService){
+    constructor(private translate: TranslateService, private saveService: SaveServiceService, private authService: AuthService){
       this.translate.setDefaultLang("en")
+    }
+
+    ngOnInit() {
+      this.userRole = this.authService.isAuthenticated();
     }
 
     changeLanguage(lang: string){

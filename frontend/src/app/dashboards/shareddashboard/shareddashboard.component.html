@@ -10,11 +10,11 @@
         <div
           class="w-10 h-10 rounded-full bg-periskal-primary flex items-center justify-center text-white font-bold mr-3"
         >
-          {{ firstLetter }}
+          {{ userRole.charAt(0).toUpperCase() }}
         </div>
         <div>
-          <p class="text-sm font-semibold">{{ visibleUser }} User</p>
-          <p class="text-xs text-gray-500">{{ visibleUser }}</p>
+          <p class="text-sm font-semibold">{{ userRole }} User</p>
+          <p class="text-xs text-gray-500">{{ userRole }}</p>
         </div>
       </div>
       <nav class="flex-1 p-4">
@@ -30,7 +30,7 @@
           </li>
           <li [appShowIfRole]="['admin', 'helpdesk']">
             <a
-              routerLink="/{{ actualUser }}/training-creation"
+              routerLink="/{{ userRole }}/training-creation"
               routerLinkActive="active-link"
               class="block px-2 py-2 rounded hover:bg-gray-100 text-gray-700 font-bold"
               (click)="resetTraining()"
