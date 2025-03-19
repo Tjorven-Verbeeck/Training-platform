@@ -43,7 +43,7 @@ public class AuthController {
             User user = authService.getCurrentUserData();
             return ResponseEntity.ok(user);
         } catch (Exception e) {
-            return ResponseEntity.status(HttpStatus.FORBIDDEN).body("User not authenticated or token expired");
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("User not authenticated or token expired");
         }
     }
 
