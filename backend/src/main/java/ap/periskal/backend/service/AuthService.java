@@ -2,9 +2,9 @@ package ap.periskal.backend.service;
 
 import ap.periskal.backend.model.AuthenticateResponse;
 import ap.periskal.backend.model.Credential;
-
+import org.springframework.http.ResponseCookie;
 import org.springframework.stereotype.Service;
-import ap.periskal.backend.model.User;
+import jakarta.servlet.http.HttpServletResponse;
 
 @Service
 public class AuthService {
@@ -12,36 +12,43 @@ public class AuthService {
     private final SoapClient soapClient;
     private final JwtService jwtService;
 
-    private User currentUser;
-
     public AuthService(SoapClient soapClient, JwtService jwtService) {
         this.soapClient = soapClient;
         this.jwtService = jwtService;
     }
 
-    public String authenticateAndGenerateToken(Credential credentials) throws RuntimeException {
+    public void authenticateAndSetCookie(Credential credentials, HttpServletResponse response) {
+        AuthenticateResponse authResponse = soapClient.authenticateUser(credentials);
 
-        AuthenticateResponse response = soapClient.authenticateUser(credentials);
-
-        if (response != null && response.getAuthenticateResult() != null) {
-            String userId = response.getAuthenticateResult().getId();
-            String role = response.getAuthenticateResult().getRole();
-            String name = (response.getAuthenticateResult().getFirstname() + " "
-                    + response.getAuthenticateResult().getLastname());
-            currentUser = new User(name, role);
-
+        if (authResponse != null && authResponse.getAuthenticateResult() != null) {
+            String userId = authResponse.getAuthenticateResult().getId();
+            String role = authResponse.getAuthenticateResult().getRole();
             String token = jwtService.generateToken(userId, role);
-            return token;
+
+            // Set JWT as HttpOnly Secure Cookie
+            ResponseCookie jwtCookie = ResponseCookie.from("token", token)
+                    .httpOnly(true)
+                    .secure(true)
+                    .path("/")
+                    .maxAge(7 * 24 * 60 * 60) // 7 days
+                    .sameSite("Strict")
+                    .build();
+
+            response.setHeader("Set-Cookie", jwtCookie.toString());
         } else {
             throw new RuntimeException("Authentication failed: Invalid credentials.");
         }
     }
 
-    public User getCurrentUserData() {
-        if (currentUser != null) {
-            return currentUser;
-        }
-        throw new RuntimeException("User not authenticated");
-    }
+    public void clearJwtCookie(HttpServletResponse response) {
+        ResponseCookie clearCookie = ResponseCookie.from("token", "")
+                .httpOnly(true)
+                .secure(true)
+                .path("/")
+                .maxAge(0) // Expire immediately
+                .sameSite("Strict")
+                .build();
 
+        response.setHeader("Set-Cookie", clearCookie.toString());
+    }
 }

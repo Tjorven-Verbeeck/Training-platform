@@ -87,12 +87,12 @@
 <dependency>
     <groupId>javax.activation</groupId>
     <artifactId>activation</artifactId>
-    <version>1.1.1</version> <!-- For JAXB -->
+    <version>1.1.1</version> 
 </dependency>
 <dependency>
     <groupId>org.apache.httpcomponents</groupId>
     <artifactId>httpclient</artifactId>
-    <version>4.5.13</version> <!-- You can use the latest version -->
+    <version>4.5.13</version>
 </dependency>
 <dependency>
 			<groupId>io.jsonwebtoken</groupId>
