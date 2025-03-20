@@ -3,13 +3,12 @@ import { TranslateService } from '@ngx-translate/core';
 import { SaveServiceService } from '../../save-service.service';
 import { RouterModule, RouterOutlet } from '@angular/router';
 import { SharedModule } from '../../../shared/shared.module';
-import { DashboardsModule } from '../dashboards.module';
 import { AuthService } from '../../auth/auth.service';
 
 @Component({
   selector: 'app-shareddashboard',
   standalone: true,
-  imports: [RouterOutlet, RouterModule, SharedModule, DashboardsModule],
+  imports: [RouterOutlet, RouterModule, SharedModule],
   templateUrl: './shareddashboard.component.html',
   styleUrl: './shareddashboard.component.css'
 })

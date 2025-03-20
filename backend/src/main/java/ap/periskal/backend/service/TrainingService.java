@@ -114,6 +114,13 @@ public class TrainingService {
         return convertToDTO(training);
     }
 
+    public List<TrainingBannerDTO> getActiveTrainingForUser() {
+        return trainingRepository.findByActiveTrue()
+                .stream()
+                .map(this::convertToDTO)
+                .collect(Collectors.toList());
+    }
+
     private TrainingBannerDTO convertToDTO(Training training) {
         String base64Image = null;
 

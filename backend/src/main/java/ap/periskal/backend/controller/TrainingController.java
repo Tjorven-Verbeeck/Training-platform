@@ -76,6 +76,16 @@ public class TrainingController {
         }
     }
 
+    @GetMapping("/active")
+    public ResponseEntity<List<TrainingBannerDTO>> getActiveTrainingForUser() {
+        try {
+            List<TrainingBannerDTO> result = trainingService.getActiveTrainingForUser();
+            return ResponseEntity.ok(result);
+        } catch (Exception e) {
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
+        }
+    }
+
     @PutMapping("/{id}")
     public ResponseEntity<Void> updateTraining(@PathVariable Long id, @RequestPart("training") Training training,
             @RequestPart(value = "imageFile", required = false) MultipartFile imageFile) {
