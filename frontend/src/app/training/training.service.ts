@@ -10,6 +10,7 @@ import { Observable } from 'rxjs';
 })
 export class TrainingService {
   private apiUrl = `${environment.apiUrl}/training`;
+  
 
   constructor(private http: HttpClient) {}
 

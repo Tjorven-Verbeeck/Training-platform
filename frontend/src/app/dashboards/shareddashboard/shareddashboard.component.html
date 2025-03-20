@@ -13,8 +13,8 @@
           {{ userRole.charAt(0).toUpperCase() }}
         </div>
         <div>
-          <p class="text-sm font-semibold">{{ userRole }} User</p>
-          <p class="text-xs text-gray-500">{{ userRole }}</p>
+          <p class="text-sm font-semibold">{{ userData.username }}</p>
+          <p class="text-xs text-gray-500">{{ userData.role }}</p>
         </div>
       </div>
       <nav class="flex-1 p-4">
@@ -30,7 +30,7 @@
           </li>
           <li [appShowIfRole]="['admin', 'helpdesk']">
             <a
-              routerLink="/{{ userRole }}/training-creation"
+              routerLink="/{{ userData.role }}/training-creation"
               routerLinkActive="active-link"
               class="block px-2 py-2 rounded hover:bg-gray-100 text-gray-700 font-bold"
               (click)="resetTraining()"
@@ -60,6 +60,7 @@
       <div class="p-4 border-t border-gray-200">
         <button
           class="w-full text-left px-2 py-2 rounded hover:bg-gray-100 text-gray-700"
+          (click)="logout()"
         >
           {{ "LOGOUT" | translate }}
         </button>

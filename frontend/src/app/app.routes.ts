@@ -13,6 +13,7 @@ import { HelpdeskdashboardComponent } from './dashboards/helpdeskdashboard/helpd
 import { SharedtrainingoverviewComponent } from './training/sharedtrainingoverview/sharedtrainingoverview.component';
 import { ActivetrainingoverviewComponent } from './training/activetrainingoverview/activetrainingoverview.component';
 import { AlltrainingoverviewComponent } from './training/alltrainingoverview/alltrainingoverview.component';
+import { LoginComponent } from './auth/login/login.component';
 
 export const routes: Routes = [
     {path: 'admin', component: AdmindashboardComponent, canActivate:[AuthGuard], data: { expectedRoles: ["admin"] }, children: [
@@ -46,5 +47,6 @@ export const routes: Routes = [
         {path:"training-detail/:id", component: TrainingdetailComponent},
         {path:"module-detail/:id", component: ModuledetailComponent},
         {path:"", redirectTo: 'training-overview', pathMatch: "full"}
-    ]}
+    ]},
+    {path:"login", component: LoginComponent    }
 ];
