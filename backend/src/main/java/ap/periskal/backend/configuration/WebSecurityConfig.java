@@ -8,8 +8,6 @@ import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.config.annotation.authentication.builders.AuthenticationManagerBuilder;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
-import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
-import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 import org.springframework.security.web.session.HttpSessionEventPublisher;
@@ -34,7 +32,7 @@ public class WebSecurityConfig {
                 http
                                 .csrf(csrf -> csrf.disable())
                                 .cors(cors -> cors.configurationSource(corsConfigurationSource()))
-                                .authorizeRequests(auth -> auth
+                                .authorizeHttpRequests(auth -> auth
                                                 .requestMatchers("/auth/**").permitAll()
                                                 .requestMatchers("/training/**").hasAnyRole("Administrator", "Support")
                                                 .requestMatchers("/module/**").hasAnyRole("Administrator", "Support")
@@ -45,21 +43,11 @@ public class WebSecurityConfig {
                                 .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class)
                                 .sessionManagement(session -> session
                                                 .maximumSessions(1)
-                                                .maxSessionsPreventsLogin(false))
-                                .logout(logout -> logout
-                                                .logoutUrl("/auth/logout")
-                                                .invalidateHttpSession(true)
-                                                .deleteCookies("JSESSIONID"));
+                                                .maxSessionsPreventsLogin(false));
 
                 return http.build();
         }
 
-        @Bean
-        public PasswordEncoder passwordEncoder() {
-                return new BCryptPasswordEncoder(); // Password encoder (though we don't need it much for JWT)
-        }
-
-        // CORS Configuration
         @Bean
         public org.springframework.web.cors.CorsConfigurationSource corsConfigurationSource() {
                 org.springframework.web.cors.CorsConfiguration config = new org.springframework.web.cors.CorsConfiguration();
