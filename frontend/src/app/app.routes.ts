@@ -11,6 +11,11 @@ import { ModuledetailComponent } from './module/moduledetail/moduledetail.compon
 import { LoginComponent } from './auth/login/login.component';
 import { AuthGuard } from './auth/auth.guard';
 
+//TO DO bij merge na mij: pas/verwijder dit eventueel indien je het al implementeert
+import { TrainingModulesComponent } from './training/trainingmodules/trainingmodules.component';
+import { UserDashboardComponent } from './userdashboard/userdashboard.component';
+import { UserTrainingOverviewComponent } from './training/usertrainingoverview/usertrainingoverview.component';
+
 export const routes: Routes = [
     {path: 'admin', component: AdmindashboardComponent, canActivate: [AuthGuard], children: [
         {path:"training-overview", component: TrainingoverviewComponent},
@@ -23,5 +28,14 @@ export const routes: Routes = [
         {path:"module-detail/:id", component: ModuledetailComponent},
         {path:"", redirectTo: 'training-overview', pathMatch: "full"}
     ]},
-    {path:"login", component: LoginComponent    }
+
+    //TO DO bij merge na mij: pas hier de juiste route implementatie aan
+    {path: 'user', component: UserDashboardComponent, children: [
+        { path: "training-overview", component: UserTrainingOverviewComponent},
+        { path: "training/:id/modules", component: TrainingModulesComponent },
+        { path: "training-detail/:id", component: TrainingdetailComponent },
+        { path: "", redirectTo: 'training-overview', pathMatch: "full" }
+    ]},
+    
+    {path:"login", component: LoginComponent}
 ];
