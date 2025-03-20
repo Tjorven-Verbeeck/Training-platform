@@ -1,4 +1,4 @@
-import { Component, input, Input } from '@angular/core';
+import { Component, input, Input, OnInit } from '@angular/core';
 import { TranslateService } from '@ngx-translate/core';
 import { SaveServiceService } from '../../save-service.service';
 import { RouterModule, RouterOutlet } from '@angular/router';
@@ -12,7 +12,8 @@ import { AuthService } from '../../auth/auth.service';
   templateUrl: './shareddashboard.component.html',
   styleUrl: './shareddashboard.component.css'
 })
-export class SharedDashboardComponent {
+export class SharedDashboardComponent implements OnInit{
+  userData: any = [];
   @Input() visibleUser: string = '';
 
   userRole: string = '';
@@ -31,7 +32,17 @@ export class SharedDashboardComponent {
     }
 
     ngOnInit() {
-      this.userRole = this.authService.isAuthenticated();
+      this.userData = this.authService.getUserData();
+
+      this.authService.getUserData().subscribe({
+        next: (data) => {
+          this.userData = data;
+          console.log(data)
+        },
+        error: (err) => {
+          console.error('Error fetching user data:', err);
+        }
+      });
     }
 
     changeLanguage(lang: string){
@@ -39,5 +50,9 @@ export class SharedDashboardComponent {
     }
     resetTraining(){
       this.saveService.resetAll()
+    }
+
+    logout(){
+      this.authService.logout()
     }
 }
