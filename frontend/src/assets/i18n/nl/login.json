@@ -1,0 +1,7 @@
+{
+    "LOGIN_LOGIN":"Inloggen",
+    "LOGIN_LANGUAGE": "Taal",
+    "LOGIN_USERNAME": "Gebruikersnaam",
+    "LOGIN_PASSWORD": "Wachtwoord",
+    "LOGIN_ERROR":"Ongeldige gebruikersnaam of wachtwoord"
+}

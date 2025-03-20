@@ -11,6 +11,7 @@ import { ModuleDTO } from '../types';
 })
 export class TrainingService {
   private apiUrl = `${environment.apiUrl}/training`;
+  
 
   constructor(private http: HttpClient) {}
 
