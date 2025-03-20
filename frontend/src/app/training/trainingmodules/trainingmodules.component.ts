@@ -4,6 +4,7 @@ import { TrainingService } from '../training.service';
 import { ModuleDTO, Training } from '../../types';
 import { SharedModule } from '../../../shared/shared.module';
 import { CommonModule } from '@angular/common';
+import { ModuleService } from '../../module/module.service';
 
 @Component({
   selector: 'app-training-modules',
@@ -25,6 +26,7 @@ export class TrainingModulesComponent implements OnInit {
 
   constructor(
     private trainingService: TrainingService,
+    private moduleService: ModuleService,
     private route: ActivatedRoute
   ) {}
 
@@ -42,7 +44,7 @@ export class TrainingModulesComponent implements OnInit {
     this.loading = true;
     this.error = null;
 
-    this.trainingService.getModulesForTraining(this.trainingId).subscribe({
+    this.moduleService.getSpecificTrainingModules(this.trainingId).subscribe({
       next: (modules: ModuleDTO[]) => {
         this.modules = modules;
         this.loading = false;
