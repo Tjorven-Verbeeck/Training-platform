@@ -11,6 +11,8 @@ import { ModuledetailComponent } from './module/moduledetail/moduledetail.compon
 
 //TO DO bij merge na mij: pas/verwijder dit eventueel indien je het al implementeert
 import { TrainingModulesComponent } from './training/trainingmodules/trainingmodules.component';
+import { UserDashboardComponent } from './userdashboard/userdashboard.component';
+import { UserTrainingOverviewComponent } from './training/usertrainingoverview/usertrainingoverview.component';
 
 export const routes: Routes = [
     {path: 'admin', component: AdmindashboardComponent, children: [
@@ -26,8 +28,9 @@ export const routes: Routes = [
     ]},
 
     //TO DO bij merge na mij: pas hier de juiste route implementatie aan
-    {path: 'user', 
+    {path: 'user', component: UserDashboardComponent, 
         children: [
+            { path: "training-overview", component: UserTrainingOverviewComponent},
             { path: "training/:id/modules", component: TrainingModulesComponent },
             { path: "training-detail/:id", component: TrainingdetailComponent },
             { path: "", redirectTo: 'training-overview', pathMatch: "full" }
