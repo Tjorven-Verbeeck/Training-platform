@@ -23,15 +23,16 @@ public class AuthService {
         if (authResponse != null && authResponse.getAuthenticateResult() != null) {
             String userId = authResponse.getAuthenticateResult().getId();
             String role = authResponse.getAuthenticateResult().getRole();
-            String token = jwtService.generateToken(userId, role);
+            String name = authResponse.getAuthenticateResult().getFirstname() + " "
+                    + authResponse.getAuthenticateResult().getLastname();
+            String token = jwtService.generateToken(userId, name, role);
 
-            // Set JWT as HttpOnly Secure Cookie
             ResponseCookie jwtCookie = ResponseCookie.from("token", token)
                     .httpOnly(true)
                     .secure(true)
                     .path("/")
-                    .maxAge(7 * 24 * 60 * 60) // 7 days
-                    .sameSite("Strict")
+                    .maxAge(60 * 60)
+                    .sameSite("None")
                     .build();
 
             response.setHeader("Set-Cookie", jwtCookie.toString());
@@ -45,8 +46,8 @@ public class AuthService {
                 .httpOnly(true)
                 .secure(true)
                 .path("/")
-                .maxAge(0) // Expire immediately
-                .sameSite("Strict")
+                .maxAge(0)
+                .sameSite("None")
                 .build();
 
         response.setHeader("Set-Cookie", clearCookie.toString());

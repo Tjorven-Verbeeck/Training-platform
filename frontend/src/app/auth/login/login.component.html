@@ -24,9 +24,11 @@
       (ngModelChange)="changeLanguage($event)"
       class="w-full mt-1 p-2 border border-gray-300 rounded-md shadow-sm focus:ring focus:ring-periskal-primary"
     >
-      <option *ngFor="let lang of langsDict.keys()" [value]="lang">
+      @for (lang of langsDict.keys(); track $index) {
+      <option [value]="lang">
         {{ lang }}
       </option>
+      }
     </select>
 
     <label

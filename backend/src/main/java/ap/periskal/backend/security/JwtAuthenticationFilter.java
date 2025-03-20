@@ -29,10 +29,10 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain filterChain)
             throws ServletException, IOException {
 
-        String token = getTokenFromCookies(request); // 🔹 Extract JWT from cookies
+        String token = getTokenFromCookies(request);
 
         if (token != null) {
-            String username = jwtService.extractUsername(token);
+            String username = jwtService.extractId(token);
             String role = jwtService.extractRole(token);
 
             UserDetails userDetails = User.withUsername(username)
@@ -52,7 +52,6 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
         filterChain.doFilter(request, response);
     }
 
-    // 🔹 Extract JWT from the "token" cookie
     private String getTokenFromCookies(HttpServletRequest request) {
         Cookie[] cookies = request.getCookies();
         if (cookies != null) {
