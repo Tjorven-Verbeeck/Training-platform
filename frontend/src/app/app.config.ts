@@ -2,8 +2,9 @@ import { ApplicationConfig, provideZoneChangeDetection } from '@angular/core';
 import { provideRouter, withComponentInputBinding } from '@angular/router';
 import { TranslateLoader, TranslateModule, TranslateService, TranslationObject } from '@ngx-translate/core';
 import { routes } from './app.routes';
-import { HttpClient, provideHttpClient } from '@angular/common/http';
+import { HttpClient, provideHttpClient, withInterceptors } from '@angular/common/http';
 import { forkJoin, map, Observable, switchMap } from 'rxjs';
+import { AuthInterceptor } from './auth/auth.interceptor'; 
 
 
 export class MultiFileTranslateLoader implements TranslateLoader {
@@ -17,14 +18,14 @@ export class MultiFileTranslateLoader implements TranslateLoader {
 }
 
 export function HttpLoaderFactory(http: HttpClient) {
-  return new MultiFileTranslateLoader(http, ['dashboard', 'training', 'module', 'component']);
+  return new MultiFileTranslateLoader(http, ['dashboard', 'training', 'module', 'component','login']);
 }
 
 export const appConfig: ApplicationConfig = {
   providers: [
     provideZoneChangeDetection({ eventCoalescing: true }),
     provideRouter(routes,withComponentInputBinding()),
-    provideHttpClient(),
+    provideHttpClient(withInterceptors([AuthInterceptor])),
     TranslateModule.forRoot({
       loader: {
         provide: TranslateLoader,

@@ -4,6 +4,8 @@ import { RouterOutlet } from '@angular/router';
 import { TestComponent } from "./test/test.component";
 import { routes } from './app.routes';
 import { AdmindashboardComponent } from './admindashboard/admindashboard.component';
+import { HTTP_INTERCEPTORS } from '@angular/common/http';
+import { AuthInterceptor } from './auth/auth.interceptor';
 
 
 @Component({
