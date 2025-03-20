@@ -50,4 +50,8 @@ export class TrainingService {
   getModulesForTraining(trainingId: number): Observable<ModuleDTO[]> {
     return this.http.get<ModuleDTO[]>(`${environment.apiUrl}/module/all/${trainingId}`);
   }
+
+  getActiveTrainingForUser(): Observable<Training[]> {
+    return this.http.get<Training[]>(`${this.apiUrl}/active`);
+  }
 }
