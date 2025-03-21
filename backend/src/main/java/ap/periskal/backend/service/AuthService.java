@@ -2,8 +2,12 @@ package ap.periskal.backend.service;
 
 import ap.periskal.backend.model.AuthenticateResponse;
 import ap.periskal.backend.model.Credential;
+import ap.periskal.backend.model.User;
+
 import org.springframework.http.ResponseCookie;
 import org.springframework.stereotype.Service;
+
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 
 @Service
@@ -51,5 +55,22 @@ public class AuthService {
                 .build();
 
         response.setHeader("Set-Cookie", clearCookie.toString());
+    }
+
+    public User getUserFromRequest(HttpServletRequest request) throws Exception {
+        String token = jwtService.extractTokenFromRequest(request);
+
+        if (token == null) {
+            throw new Exception("No token found");
+        }
+
+        String userName = jwtService.extractName(token);
+        String role = jwtService.extractRole(token);
+
+        if (userName == null || role == null) {
+            throw new Exception("Invalid token");
+        }
+
+        return new User(userName, role);
     }
 }
