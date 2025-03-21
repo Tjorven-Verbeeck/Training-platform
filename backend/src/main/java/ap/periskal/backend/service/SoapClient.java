@@ -7,6 +7,9 @@ import ap.periskal.backend.model.AuthenticateResponse;
 import ap.periskal.backend.model.Credential;
 import ap.periskal.backend.security.CredentialEncoder;
 
+import javax.xml.transform.stream.StreamResult;
+import java.io.StringWriter;
+
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.http.HttpHeaders;
