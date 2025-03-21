@@ -269,4 +269,36 @@ public class TrainingServiceTest {
         }
     }
 
+    @Test
+    void givenPopulatedDatabaseWithActiveTrainings_whenGetActiveTrainingForUser_thenReturnOnlyActiveTrainings() {
+        Training activeTraining = new Training(null, true, "Active Training", "Active Training Description", "", null);
+        Training inactiveTraining = new Training(null, false, "Inactive Training", "Inactive Training Description", "", null);
+        trainingRepository.save(activeTraining);
+        trainingRepository.save(inactiveTraining);
+    
+        List<TrainingBannerDTO> activeTrainings = trainingService.getActiveTrainingForUser();
+    
+        assertEquals(1, activeTrainings.size());
+        assertEquals("Active Training", activeTrainings.get(0).getName());
+    }
+
+    @Test
+    void givenPopulatedDatabaseWithoutActiveTrainings_whenGetActiveTrainingForUser_thenReturnEmptyList() {
+        Training inactiveTraining = new Training(null, false, "Inactive Training", "Inactive Training Description", "", null);
+        trainingRepository.save(inactiveTraining);
+    
+        List<TrainingBannerDTO> activeTrainings = trainingService.getActiveTrainingForUser();
+    
+        assertTrue(activeTrainings.isEmpty());
+    }
+
+    @Test
+    void givenEmptyDatabase_whenGetActiveTrainingForUser_thenReturnEmptyList() {
+        trainingRepository.deleteAll();
+    
+        List<TrainingBannerDTO> activeTrainings = trainingService.getActiveTrainingForUser();
+    
+        assertTrue(activeTrainings.isEmpty());
+    }
+
 }
