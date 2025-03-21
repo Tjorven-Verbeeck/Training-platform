@@ -11,7 +11,6 @@ import javax.xml.transform.stream.StreamResult;
 import java.io.StringWriter;
 
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.oxm.jaxb.Jaxb2Marshaller;
 import org.springframework.stereotype.Service;
 import org.springframework.http.HttpHeaders;
 
@@ -47,13 +46,6 @@ public class SoapClient extends WebServiceGatewaySupport {
                             soapApiUrl,
                             request,
                             new SoapActionCallback(soapAction));
-
-            StringWriter writer = new StringWriter();
-            Jaxb2Marshaller marshaller = new Jaxb2Marshaller();
-            marshaller.setContextPath("ap.periskal.backend.model");
-
-            marshaller.createMarshaller().marshal(response, new StreamResult(writer));
-
             return response;
 
         } catch (Exception e) {

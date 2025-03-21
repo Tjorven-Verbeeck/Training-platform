@@ -1,18 +1,20 @@
 import { Component } from '@angular/core';
 import { AuthService } from '../auth.service';
-import { CommonModule } from '@angular/common';
-import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
-import { TranslatePipe, TranslateService } from '@ngx-translate/core';
+import { TranslateService } from '@ngx-translate/core';
+import { SharedModule } from '../../../shared/shared.module';
 
 @Component({
   selector: 'app-login',
-  standalone: true,
-  imports: [CommonModule, FormsModule, TranslatePipe],
   templateUrl: './login.component.html',
-  styleUrl: './login.component.css'
+  standalone: true,
+  imports: [ SharedModule ],
+  styleUrls: ['./login.component.css']
 })
 export class LoginComponent {
+  username: string = '';
+  password: string = '';
+  errorMessage: boolean = false;
 
   langsDict: Map<string, string> = new Map([
     ['English', 'en'],
@@ -22,12 +24,12 @@ export class LoginComponent {
   ]);
 
   selectedLang: string = '';
-  username: string = '';
-  password: string = '';
-  errorMessage: boolean = false;
-  userData: any = null;
 
-  constructor(private authService: AuthService, private router: Router, private translateService: TranslateService) {
+  constructor(
+    private authService: AuthService, 
+    private router: Router, 
+    private translateService: TranslateService
+  ) {
     this.translateService.setDefaultLang('en');
   }
 
@@ -44,10 +46,13 @@ export class LoginComponent {
 
     this.authService.authenticate(this.username, this.password).subscribe(
       (response) => {
-        console.log('User authenticated', response);
-        const token = response.token as string;  
-        this.authService.saveToken(token);
-        this.router.navigate(['/admin/training-overview']);
+        console.log('User authenticated', response); 
+        
+        if (response === 'Login successful') {
+          this.router.navigate(['/admin/training-overview']); 
+        } else {
+          this.errorMessage = true;
+        }
       },
       (error) => {
         console.error('Authentication failed', error);

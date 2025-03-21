@@ -5,9 +5,9 @@ import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.SignatureAlgorithm;
 import io.jsonwebtoken.io.Decoders;
 import io.jsonwebtoken.security.Keys;
+import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
-
 import java.security.Key;
 import java.util.*;
 import java.util.function.Function;
@@ -21,10 +21,7 @@ public class JwtService {
     @Value("${security.jwt.expiration-time}")
     private long jwtExpiration;
 
-    public String extractUsername(String token) {
-        if (token == null || token.isEmpty()) {
-            throw new InvalidJwtException("Token is missing.", null);
-        }
+    public String extractId(String token) {
         return extractClaim(token, Claims::getSubject);
     }
 
@@ -33,26 +30,17 @@ public class JwtService {
         return claimsResolver.apply(claims);
     }
 
-    public String generateToken(String userId, String role) {
+    public String generateToken(String userId, String name, String role) {
         Map<String, Object> extraClaims = new HashMap<>();
         extraClaims.put("role", role);
-
-        return buildToken(extraClaims, userId, role, jwtExpiration);
+        extraClaims.put("name", name);
+        return buildToken(extraClaims, userId, jwtExpiration);
     }
 
-    public String generateToken(Map<String, Object> extraClaims, String userId, String role) {
-        return buildToken(extraClaims, userId, role, jwtExpiration);
-    }
-
-    public long getExpirationTime() {
-        return jwtExpiration;
-    }
-
-    private String buildToken(Map<String, Object> extraClaims, String userId, String role, long expiration) {
+    private String buildToken(Map<String, Object> extraClaims, String userId, long expiration) {
         return Jwts.builder()
                 .setClaims(extraClaims)
                 .setSubject(userId)
-                .claim("role", role)
                 .setIssuedAt(new Date(System.currentTimeMillis()))
                 .setExpiration(new Date(System.currentTimeMillis() + expiration))
                 .signWith(getSignInKey(), SignatureAlgorithm.HS256)
@@ -60,8 +48,8 @@ public class JwtService {
     }
 
     public boolean isTokenValid(String token, String userId) {
-        final String username = extractUsername(token);
-        return (username.equals(userId)) && !isTokenExpired(token);
+        final String id = extractId(token);
+        return (id != null && id.equals(userId)) && !isTokenExpired(token);
     }
 
     private boolean isTokenExpired(String token) {
@@ -89,14 +77,28 @@ public class JwtService {
         return Keys.hmacShaKeyFor(keyBytes);
     }
 
+    public String extractRole(String token) {
+        return extractClaim(token, claims -> claims.get("role", String.class));
+    }
+
+    public String extractName(String token) {
+        return extractClaim(token, claims -> claims.get("name", String.class));
+    }
+
+    public String extractTokenFromRequest(HttpServletRequest request) {
+        if (request.getCookies() != null) {
+            for (var cookie : request.getCookies()) {
+                if ("token".equals(cookie.getName())) {
+                    return cookie.getValue();
+                }
+            }
+        }
+        return null;
+    }
+
     public static class InvalidJwtException extends RuntimeException {
         public InvalidJwtException(String message, Throwable cause) {
             super(message, cause);
         }
-    }
-
-    public String extractRole(String token) {
-        Claims claims = extractAllClaims(token);
-        return claims.get("role", String.class);
     }
 }

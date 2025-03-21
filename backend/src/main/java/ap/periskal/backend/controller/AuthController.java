@@ -3,14 +3,10 @@ package ap.periskal.backend.controller;
 import ap.periskal.backend.model.Credential;
 import ap.periskal.backend.model.User;
 import ap.periskal.backend.service.AuthService;
-
-import org.springframework.http.HttpStatus;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.http.ResponseEntity;
-
 import org.springframework.web.bind.annotation.*;
-
-import java.util.HashMap;
-import java.util.Map;
 
 @RestController
 @RequestMapping("/auth")
@@ -23,28 +19,28 @@ public class AuthController {
     }
 
     @PostMapping("/login")
-    public ResponseEntity<?> login(@RequestBody Credential credentials) {
+    public ResponseEntity<String> login(@RequestBody Credential credentials, HttpServletResponse response) {
         try {
-
-            String jwtToken = authService.authenticateAndGenerateToken(credentials);
-            Map<String, String> response = new HashMap<>();
-            response.put("token", jwtToken);
-            return ResponseEntity.ok(response);
-        } catch (Exception e) {
-            e.printStackTrace();
-            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("Authentication failed: " + e.getMessage());
+            authService.authenticateAndSetCookie(credentials, response);
+            return ResponseEntity.ok("Login successful");
+        } catch (RuntimeException e) {
+            return ResponseEntity.status(401).body("Authentication failed: " + e.getMessage());
         }
+    }
+
+    @PostMapping("/logout")
+    public ResponseEntity<String> logout(HttpServletResponse response) {
+        authService.clearJwtCookie(response);
+        return ResponseEntity.ok("Logged out successfully");
     }
 
     @GetMapping("/user")
-    public ResponseEntity<?> getUserData() {
+    public ResponseEntity<?> getUser(HttpServletRequest request) {
         try {
-
-            User user = authService.getCurrentUserData();
+            User user = authService.getUserFromRequest(request);
             return ResponseEntity.ok(user);
         } catch (Exception e) {
-            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("User not authenticated or token expired");
+            return ResponseEntity.status(401).body(e.getMessage());
         }
     }
-
 }

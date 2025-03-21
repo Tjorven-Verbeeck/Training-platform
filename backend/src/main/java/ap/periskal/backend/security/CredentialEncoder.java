@@ -35,34 +35,11 @@ public class CredentialEncoder {
         return Base64.getEncoder().encodeToString(encrypted.getBytes(StandardCharsets.UTF_8));
     }
 
-    public String[] decode(String encodedString) throws Exception {
-        if (encodedString == null || encodedString.isEmpty()) {
-            throw new IllegalArgumentException("Encoded string cannot be empty.");
-        }
-
-        String base64Decoded = new String(Base64.getDecoder().decode(encodedString), StandardCharsets.UTF_8);
-        String decrypted = decryptString(base64Decoded);
-
-        String[] parts = decrypted.split(":");
-        if (parts.length != 2) {
-            throw new IllegalArgumentException("Invalid encoded string format.");
-        }
-
-        return parts;
-    }
-
     private String encryptString(String input) throws Exception {
         Cipher cipher = Cipher.getInstance("AES/CBC/PKCS5Padding");
         cipher.init(Cipher.ENCRYPT_MODE, new SecretKeySpec(deriveKeyFromSalt(), "AES"), new IvParameterSpec(IV));
         byte[] encrypted = cipher.doFinal(input.getBytes(StandardCharsets.UTF_8));
         return Base64.getEncoder().encodeToString(encrypted);
-    }
-
-    private String decryptString(String input) throws Exception {
-        Cipher cipher = Cipher.getInstance("AES/CBC/PKCS5Padding");
-        cipher.init(Cipher.DECRYPT_MODE, new SecretKeySpec(deriveKeyFromSalt(), "AES"), new IvParameterSpec(IV));
-        byte[] decrypted = cipher.doFinal(Base64.getDecoder().decode(input));
-        return new String(decrypted, StandardCharsets.UTF_8);
     }
 
     private byte[] deriveKeyFromSalt() {
