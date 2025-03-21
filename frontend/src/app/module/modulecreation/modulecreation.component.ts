@@ -73,6 +73,6 @@ export class ModulecreationComponent {
         })
 
       this.moduleService.addModule(this.module)
-      setTimeout(()=> this.router.navigate(['/admin/training-creation']), 1000)
+      setTimeout(()=> this.router.navigate(['/administrator/training-creation']), 1000)
     }
 }

@@ -47,13 +47,20 @@ export class LoginComponent {
         console.log('User authenticated', response);
         const token = response.token as string;  
         this.authService.saveToken(token);
-        this.router.navigate(['/admin/training-overview']);
+        this.authService.getUserData()
+        .then((data) => {
+          this.userData = data;
+          this.router.navigate(['/' + this.userData.role.toLowerCase() + '/training-overview']);
+        })
+        .catch((err) => {
+          console.error('Error fetching user data:', err);
+        });
       },
       (error) => {
         console.error('Authentication failed', error);
         this.errorMessage = true;
       }
-    );
+    );    
   }
 
   changeLanguage(lang: string) {

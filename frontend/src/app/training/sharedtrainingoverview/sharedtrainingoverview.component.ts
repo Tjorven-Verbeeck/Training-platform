@@ -45,6 +45,6 @@ export class SharedtrainingoverviewComponent {
     }
   
     navigateToEdit(id: number | undefined) {
-      this.router.navigate(['/admin/edit-training', id]);
+      this.router.navigate(['/administrator/edit-training', id]);
     }
 }

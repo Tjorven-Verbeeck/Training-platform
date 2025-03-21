@@ -31,19 +31,15 @@ export class SharedDashboardComponent implements OnInit{
       this.translate.setDefaultLang("en")
     }
 
-    ngOnInit() {
-      this.userData = this.authService.getUserData();
-
-      this.authService.getUserData().subscribe({
-        next: (data) => {
-          this.userData = data;
-          console.log(data)
-        },
-        error: (err) => {
-          console.error('Error fetching user data:', err);
-        }
-      });
+    async ngOnInit() {
+      try {
+        this.userData = await this.authService.getUserData();
+      } catch (error) {
+        console.error('Error fetching user data:', error);
+        this.userData = null;
+      }
     }
+    
 
     changeLanguage(lang: string){
       this.translate.use(this.langsDict.get(lang)!)

@@ -84,7 +84,7 @@ export class ComponentcreationComponent {
         })
 
       this.service.addComponent(this.component)
-      setTimeout(()=> this.router.navigate(['/admin/module-creation']), 1000)
+      setTimeout(()=> this.router.navigate(['/Administrator/module-creation']), 1000)
     }
     generatePreview(file: File|null): void {
       if (file) {

@@ -16,7 +16,7 @@ import { AlltrainingoverviewComponent } from './training/alltrainingoverview/all
 import { LoginComponent } from './auth/login/login.component';
 
 export const routes: Routes = [
-    {path: 'admin', component: AdmindashboardComponent, canActivate:[AuthGuard], data: { expectedRoles: ["admin"] }, children: [
+    {path: 'administrator', component: AdmindashboardComponent, canActivate:[AuthGuard], data: { expectedRoles: ["Administrator"] }, children: [
         {path:"training-overview", component: AlltrainingoverviewComponent},
         {path:"training-creation", component: TrainingcreationComponent},
         {path:"module-creation", component: ModulecreationComponent},
@@ -26,7 +26,7 @@ export const routes: Routes = [
         {path:"module-detail/:id", component: ModuledetailComponent},
         {path:"", redirectTo: 'training-overview', pathMatch: "full"}
     ]},
-    {path: 'helpdesk', component: HelpdeskdashboardComponent, canActivate:[AuthGuard], data: { expectedRoles: ["admin", "helpdesk"] }, children: [
+    {path: 'support', component: HelpdeskdashboardComponent, canActivate:[AuthGuard], data: { expectedRoles: ["Administrator", "Support"] }, children: [
         {path:"training-overview", component: AlltrainingoverviewComponent},
         {path:"training-creation", component: TrainingcreationComponent},
         {path:"module-creation", component: ModulecreationComponent},
@@ -36,13 +36,13 @@ export const routes: Routes = [
         {path:"module-detail/:id", component: ModuledetailComponent},
         {path:"", redirectTo: 'training-overview', pathMatch: "full"}
     ]},
-    {path: 'fleetmanager', component: FleetmanagerdashboardComponent, canActivate:[AuthGuard], data: { expectedRoles: ["admin", "helpdesk", "fleetmanager"] }, children: [
+    {path: 'fleetmanager', component: FleetmanagerdashboardComponent, canActivate:[AuthGuard], data: { expectedRoles: ["Administrator", "Support", "Fleetmanager"] }, children: [
         {path:"training-overview", component: ActivetrainingoverviewComponent},
         {path:"training-detail/:id", component: TrainingdetailComponent},
         {path:"module-detail/:id", component: ModuledetailComponent},
         {path:"", redirectTo: 'training-overview', pathMatch: "full"}
     ]},
-    {path: 'skipper', component: SkipperdashboardComponent, canActivate:[AuthGuard], data: { expectedRoles: ["admin", "helpdesk", "fleetmanager", "skipper"] }, children: [
+    {path: 'skipper', component: SkipperdashboardComponent, canActivate:[AuthGuard], data: { expectedRoles: ["Administrator", "Support", "Fleetmanager", "Skipper"] }, children: [
         {path:"training-overview", component: ActivetrainingoverviewComponent},
         {path:"training-detail/:id", component: TrainingdetailComponent},
         {path:"module-detail/:id", component: ModuledetailComponent},

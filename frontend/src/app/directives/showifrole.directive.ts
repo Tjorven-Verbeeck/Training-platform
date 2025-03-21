@@ -10,10 +10,16 @@ export class ShowIfRoleDirective implements OnInit {
 
   constructor(private el: ElementRef, private authService: AuthService) {}
 
-  ngOnInit() {
-    this.userData = this.authService.getUserData();
-    if (!this.allowedRoles.includes(this.userData.role)) {
-      this.el.nativeElement.style.display = 'none';
+  async ngOnInit() {
+    try {
+      const userData = await this.authService.getUserData(); // Await the async function
+
+      if (!this.allowedRoles.includes(userData.role)) {
+        this.el.nativeElement.style.display = 'none'; // Hide element if role is not allowed
+      }
+    } catch (error) {
+      console.error('Error fetching user data:', error);
+      this.el.nativeElement.style.display = 'none'; // Hide element on error
     }
   }
 }
