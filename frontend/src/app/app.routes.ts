@@ -15,6 +15,7 @@ import { AuthGuard } from './auth/auth.guard';
 import { TrainingModulesComponent } from './training/trainingmodules/trainingmodules.component';
 import { UserDashboardComponent } from './userdashboard/userdashboard.component';
 import { UserTrainingOverviewComponent } from './training/usertrainingoverview/usertrainingoverview.component';
+import { NotfoundComponent } from './notfound/notfound.component';
 
 export const routes: Routes = [
     {path: 'admin', component: AdmindashboardComponent, canActivate: [AuthGuard], children: [
@@ -36,6 +37,7 @@ export const routes: Routes = [
         { path: "training-detail/:id", component: TrainingdetailComponent },
         { path: "", redirectTo: 'training-overview', pathMatch: "full" }
     ]},
-    
-    {path:"login", component: LoginComponent}
+    { path: "", redirectTo: 'login', pathMatch: "full" },
+    {path:"login", component: LoginComponent},
+    {path:"**", component: NotfoundComponent}
 ];
