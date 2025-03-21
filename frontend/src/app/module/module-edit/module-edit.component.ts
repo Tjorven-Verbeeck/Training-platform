@@ -2,11 +2,12 @@ import { Component, Input } from '@angular/core';
 import { ModuleDTO } from '../../types';
 import { SharedModule } from '../../../shared/shared.module';
 import { ModuleService } from '../module.service';
+import { Router, RouterLink } from '@angular/router';
 
 @Component({
   selector: 'app-module-edit',
   standalone: true,
-  imports: [SharedModule],
+  imports: [SharedModule, RouterLink],
   templateUrl: './module-edit.component.html',
   styleUrl: './module-edit.component.css'
 })
@@ -20,7 +21,7 @@ export class ModuleEditComponent {
   isSuccess?: boolean
   loading: boolean = false;
 
-  constructor(private moduleService: ModuleService){}
+  constructor(private moduleService: ModuleService, private router: Router){}
 
   ngOnInit(): void {
     this.moduleService.getSpecificModule(Number(this.id)).subscribe(
@@ -64,5 +65,6 @@ export class ModuleEditComponent {
         this.loading = false;
         setTimeout(()=> this.saveMessage = undefined, 3000)
       })
+    setTimeout(()=> this.router.navigate(['/admin/edit-training']), 1000)
   }
 }

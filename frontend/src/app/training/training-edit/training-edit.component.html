@@ -64,11 +64,8 @@
   @if (currentStep == 2) {
   <div class="step-content">
     <div class="border border-gray-200 bg-white rounded p-6 mb-6">
+      <app-modulelist [training]="training" [editing]="true"></app-modulelist>
       <div class="text-center">
-        <p class="text-gray-500">
-          {{"NO_MODULES" | translate}} {{"CLICK" | translate}}
-          <span class="font-semibold">{{"ADD_MODULE" | translate}}</span>
-        </p>
         <button class="mt-4 px-4 py-2 bg-periskal-primary text-white rounded hover:bg-periskal-hover">
           {{"ADD_MODULE" | translate}}
         </button>

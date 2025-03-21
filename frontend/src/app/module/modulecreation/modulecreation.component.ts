@@ -15,6 +15,7 @@ import { SaveServiceService } from '../../save-service.service';
   templateUrl: './modulecreation.component.html',
   styleUrl: './modulecreation.component.css'
 })
+
 export class ModulecreationComponent {
     steps: string[] = ["BASIC_SETUP", "COMPONENTS", "PREVIEW"]
     currentStep: number = 1
@@ -22,7 +23,7 @@ export class ModulecreationComponent {
     saveMessage?: string
     isSuccess?: boolean
     loading: boolean = false;
-
+  
     moduleComponents: ComponentDTO[] = [];
   
     constructor(private moduleService: ModuleService, private componentService: ComponentService, private router: Router,private saveService: SaveServiceService){}
@@ -33,7 +34,7 @@ export class ModulecreationComponent {
       this.module.name = this.saveService.getModuleName();
       this.module.description = this.saveService.getModuleDescription();
     }
-
+  
     setStep(step: number){
       this.currentStep = step
       this.saveService.setModuleDetails(this.module.name,this.module.description)
@@ -54,6 +55,8 @@ export class ModulecreationComponent {
       this.loading = true
       this.saveMessage = undefined
 
+      console.log(this.moduleComponents)
+      
       this.module.components = this.moduleComponents;
       this.moduleService.addModule(this.module)
       setTimeout(()=> this.router.navigate(['/admin/training-creation']), 1000)

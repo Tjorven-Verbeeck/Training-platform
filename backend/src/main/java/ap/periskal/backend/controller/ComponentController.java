@@ -1,7 +1,9 @@
 package ap.periskal.backend.controller;
 
 import java.util.List;
+import java.util.Map;
 
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -15,35 +17,77 @@ import ap.periskal.backend.dto.ComponentDTO;
 import ap.periskal.backend.dto.ComponentShowDTO;
 import ap.periskal.backend.model.Component;
 import ap.periskal.backend.service.ComponentService;
+import ap.periskal.backend.service.GlobalService;
+
+import org.springframework.web.bind.annotation.PutMapping;
 
 @RestController
 @RequestMapping("/component")
 public class ComponentController {
     private final ComponentService componentService;
+    private final GlobalService globalService;
 
-    public ComponentController(ComponentService componentService) {
+    @Value("${upload.dir}/component/video")
+    private String uploadDirVideo;
+
+    @Value("${upload.dir}/component/image")
+    private String uploadDirImage;
+
+    public ComponentController(ComponentService componentService, GlobalService globalService) {
         this.componentService = componentService;
+        this.globalService = globalService;
     }
 
     @PostMapping(consumes = "multipart/form-data")
-    public ResponseEntity<Component> createComponent(@RequestPart("component") ComponentDTO componentDTO,
+    public ResponseEntity<Map<String, String>> createComponentMedia(
             @RequestPart(value = "imageFile", required = false) MultipartFile imageFile,
             @RequestPart(value = "videoFile", required = false) MultipartFile videoFile) {
         try {
-            Component newComponent = componentService.createComponent(componentDTO, imageFile, videoFile);
-            return ResponseEntity.ok(newComponent);
+            Map<String, String> mediaPaths = globalService.saveMedia(imageFile, videoFile, uploadDirImage,
+                    uploadDirVideo);
+            return ResponseEntity.ok(mediaPaths);
         } catch (Exception e) {
             return ResponseEntity.badRequest().body(null);
         }
     }
 
-    @GetMapping("/{moduleId}")
-    public ResponseEntity<List<ComponentShowDTO>> getComponentsByModule(@PathVariable Long moduleId) {
-        List<ComponentShowDTO> components = componentService.getComponentsByModule(moduleId);
+    @PutMapping(consumes = "multipart/form-data")
+    public ResponseEntity<Component> updateComponent(
+            @RequestPart("component") ComponentDTO componentDTO,
+            @RequestPart(value = "imageFile", required = false) MultipartFile imageFile,
+            @RequestPart(value = "videoFile", required = false) MultipartFile videoFile) {
+        try {
+            Map<String, String> mediaPaths = globalService.saveMedia(imageFile, videoFile, uploadDirImage,
+                    uploadDirVideo);
+            if (mediaPaths.containsKey("imagePath")) {
+                componentDTO.setImagePath(mediaPaths.get("imagePath"));
+            }
+            if (mediaPaths.containsKey("videoPath")) {
+                componentDTO.setVideoPath(mediaPaths.get("videoPath"));
+            }
+
+            Component updatedComponent = componentService.updateComponent(componentDTO);
+            return ResponseEntity.ok(updatedComponent);
+        } catch (Exception e) {
+            return ResponseEntity.badRequest().body(null);
+        }
+    }
+
+    @GetMapping("/all/{id}")
+    public ResponseEntity<List<ComponentShowDTO>> getComponentsByModule(@PathVariable Long id) {
+        List<ComponentShowDTO> components = componentService.getComponentsByModule(id);
         if (components.isEmpty()) {
             return ResponseEntity.noContent().build();
         }
         return ResponseEntity.ok(components);
     }
 
+    @GetMapping("/{id}")
+    public ResponseEntity<ComponentShowDTO> getComponent(@PathVariable Long id) {
+        try {
+            return ResponseEntity.ok(componentService.getComponent(id));
+        } catch (Exception e) {
+            return ResponseEntity.badRequest().body(null);
+        }
+    }
 }

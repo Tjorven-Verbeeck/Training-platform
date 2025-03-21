@@ -5,50 +5,43 @@ import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.Base64;
 import java.util.List;
+import java.util.Optional;
 import java.util.stream.Collectors;
 
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
-import org.springframework.web.multipart.MultipartFile;
 
 import ap.periskal.backend.dto.ComponentDTO;
 import ap.periskal.backend.dto.ComponentShowDTO;
 import ap.periskal.backend.model.Component;
 import ap.periskal.backend.repository.ComponentRepository;
-import lombok.RequiredArgsConstructor;
 
 @Service
-@RequiredArgsConstructor
 public class ComponentService {
-    private final ComponentRepository componentRepository;
 
-    @Value("${upload.dir}/component/video") // de "/" voor component kan fout zijn om images op te halen.
+    private ComponentRepository componentRepository;
+
+    public ComponentService(ComponentRepository componentRepository) {
+        this.componentRepository = componentRepository;
+    }
+
+    @Value("${upload.dir}/component/video")
     private String uploadDirVideo;
     @Value("${upload.dir}/component/image")
     private String uploadDirImage;
 
-    public Component createComponent(ComponentDTO componentDTO, MultipartFile imageFile, MultipartFile videoFile)
-            throws Exception {
-        if (imageFile != null && videoFile != null) {
-            throw new IllegalArgumentException("Module video and image cannot both be filled in at the same time");
-        }
+    public Component updateComponent(ComponentDTO componentDTO) throws Exception {
 
-        if (imageFile != null && !imageFile.isEmpty()) {
-            String imagePath = GlobalService.createImage(imageFile, uploadDirImage);
-            componentDTO.setImagePath(imagePath);
-        }
-        if (videoFile != null && !videoFile.isEmpty()) {
-            String videoPath = GlobalService.createVideo(videoFile, uploadDirVideo);
-            componentDTO.setVideoPath(videoPath);
-        }
+        Component component;
+        component = componentRepository.findById(componentDTO.getId())
+                .orElseThrow(() -> new Exception("Component not found with ID:" + componentDTO.getId()));
 
-        Component component = Component.builder()
-                .imagePath(componentDTO.getImagePath())
-                .videoPath(componentDTO.getVideoPath())
-                .text(componentDTO.getText())
-                .module(componentDTO.getModule())
-                .build();
-        return component;
+        component.setText(componentDTO.getText());
+        component.setActive(componentDTO.isActive());
+        component.setImagePath(componentDTO.getImagePath());
+        component.setVideoPath(componentDTO.getVideoPath());
+
+        return componentRepository.save(component);
     }
 
     public List<ComponentShowDTO> getComponentsByModule(Long moduleId) {
@@ -56,6 +49,15 @@ public class ComponentService {
                 .stream()
                 .map(this::convertToDTO)
                 .collect(Collectors.toList());
+    }
+
+    public ComponentShowDTO getComponent(Long id) throws Exception {
+        Optional<Component> component = componentRepository.findById(id);
+        if (component.isPresent()) {
+            return convertToDTO(component.get());
+        } else {
+            throw new Exception("Component not found with ID: " + id);
+        }
     }
 
     private ComponentShowDTO convertToDTO(Component component) {
@@ -82,11 +84,14 @@ public class ComponentService {
             }
         }
 
-        return new ComponentShowDTO(
-                component.getId(),
-                component.getText(),
-                mediaType,
-                base64Media);
+        return ComponentShowDTO.builder()
+            .id(component.getId())
+            .text(component.getText())
+            .active(component.getActive())
+            .moduleId(component.getModule().getId())
+            .mediaType(mediaType)
+            .base64Media(base64Media)
+            .build();
     }
 
 }

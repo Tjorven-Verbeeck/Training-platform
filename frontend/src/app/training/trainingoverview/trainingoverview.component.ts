@@ -1,4 +1,4 @@
-import { Component, numberAttribute, OnInit } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 import { TrainingService } from '../training.service';
 import { ConfirmResult, Training } from '../../types';
 import { ConfirmdialogComponent } from "../../confirmdialog/confirmdialog.component";

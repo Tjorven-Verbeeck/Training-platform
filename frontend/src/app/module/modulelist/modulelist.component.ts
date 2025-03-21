@@ -12,6 +12,7 @@ import { RouterLink, RouterLinkActive } from '@angular/router';
 })
 export class ModulelistComponent implements OnChanges {
 
+@Input() editing? : boolean = false
 @Input() training?: Training 
 modules :ModuleDTO[] = [];
 

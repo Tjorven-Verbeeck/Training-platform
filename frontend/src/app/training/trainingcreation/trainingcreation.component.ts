@@ -67,6 +67,8 @@ export class TrainingcreationComponent {
 
     this.training.modules = this.trainingModules;
 
+    console.log(this.trainingModules)
+
     const formData = new FormData();
     formData.append('training', new Blob([JSON.stringify(this.training)], {type: 'application/json'}))
     if (this.selectedFile) {

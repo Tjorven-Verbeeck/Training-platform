@@ -1,12 +1,32 @@
 package ap.periskal.backend.service;
 
 import java.io.File;
+import java.util.HashMap;
+import java.util.Map;
 
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
 @Service
 public class GlobalService {
+
+
+    public Map<String, String> saveMedia(MultipartFile imageFile, MultipartFile videoFile, String uploadDirImage, String uploadDirVideo) throws Exception {
+        if (imageFile != null && videoFile != null) {
+            throw new IllegalArgumentException("Video and Image cannot both be filled in at the same time");
+        }
+
+        Map<String, String> mediaPaths = new HashMap<>();
+
+        if (imageFile != null && !imageFile.isEmpty()) {
+            mediaPaths.put("imagePath", createImage(imageFile, uploadDirImage));
+        }
+        if (videoFile != null && !videoFile.isEmpty()) {
+            mediaPaths.put("videoPath", createVideo(videoFile, uploadDirVideo));
+        }
+
+        return mediaPaths;
+    }
 
     public static String createImage(MultipartFile imageFile, String uploadDir) throws Exception {
 

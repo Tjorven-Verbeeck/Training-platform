@@ -13,6 +13,7 @@ import { SharedModule } from '../../../shared/shared.module';
   templateUrl: './componentcreation.component.html',
   styleUrl: './componentcreation.component.css'
 })
+
 export class ComponentcreationComponent {
     steps: string[] = ["BASIC_SETUP", "PREVIEW"]
     currentStep: number = 1
@@ -48,13 +49,13 @@ export class ComponentcreationComponent {
       this.component.active = event.target.checked;
     }
   
-    saveComponent(){  
+    saveComponentMedia(){  
       this.loading = true
       this.saveMessage = undefined
 
-      const formData = new FormData();
-      formData.append('component', new Blob([JSON.stringify(this.component)], {type: 'application/json'}))
+      var formData;
       if (this.selectedFile) {
+        formData = new FormData();
         if (this.selectedImage) {
           formData.append('imageFile', this.selectedImage);
         }
@@ -62,29 +63,36 @@ export class ComponentcreationComponent {
           formData.append('videoFile', this.selectedVideo);
         }
       }
-  
-      this.service.saveComponent(formData)
-        .then((addedComponent)=>{
-          this.component.imagePath = addedComponent.imagePath;
-          this.component.videoPath = addedComponent.videoPath;
-          this.selectedImage = null;
-          this.selectedVideo = null;
-          this.component = {} as ComponentDTO
-          this.isSuccess = true
-          this.saveMessage = "COMPONENT_CREATE_SUCCESS"
+
+      if (formData) {
+        this.service.saveComponentMedia(formData)
+        .then((response)=>{
+          if (response.imagePath || response.videoPath) {
+            
+            this.component.imagePath = response.imagePath;
+            this.component.videoPath = response.videoPath;
+
+            this.isSuccess = true;
+            this.saveMessage = "MEDIA_UPLOAD_SUCCESS"
+
+          } else {
+            throw new Error("No media path returned")
+          }
         })
         .catch(()=> {
           this.isSuccess = false
-          this.saveMessage = "COMPONENT_CREATE_FAILURE"
+          this.saveMessage = "MEDIA_UPLOAD_FAILURE"
         })
         .finally(()=>{
           this.loading = false;
           setTimeout(()=> this.saveMessage = undefined, 3000)
         })
-
+      }
+      
       this.service.addComponent(this.component)
       setTimeout(()=> this.router.navigate(['/admin/module-creation']), 1000)
     }
+    
     generatePreview(file: File|null): void {
       if (file) {
         const reader = new FileReader();
@@ -94,5 +102,4 @@ export class ComponentcreationComponent {
         };
       }
     }
-    
 }

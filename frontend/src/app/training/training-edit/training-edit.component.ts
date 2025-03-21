@@ -5,11 +5,12 @@ import { Training } from '../../types';
 import { NgClass } from '@angular/common';
 import { from } from 'rxjs';
 import { SharedModule } from '../../../shared/shared.module';
+import { ModulelistComponent } from "../../module/modulelist/modulelist.component";
 
 @Component({
   selector: 'app-trainingedit',
   standalone: true,
-  imports: [NgClass, SharedModule],
+  imports: [NgClass, SharedModule, ModulelistComponent],
   templateUrl: './training-edit.component.html',
   styleUrls: ['./training-edit.component.css']
 })

@@ -30,13 +30,12 @@ export class TrainingService {
    return this.http.delete<void>(this.apiUrl+"/"+id)
   }
 
-  updateTraining(id: number | undefined, formData: FormData): Promise<void> {
-    return fetch(`${environment.apiUrl}/training/${id}`, {
-        method: 'PUT',
-        body: formData
-    }).then(response => {
-        if (!response.ok) throw new Error('update training failed');
+  async updateTraining(id: number | undefined, formData: FormData): Promise<void> {
+    const response = await fetch(`${environment.apiUrl}/training/${id}`, {
+      method: 'PUT',
+      body: formData
     });
+    if (!response.ok) throw new Error('update training failed');
   }
   
   getTrainingById(id: number | undefined): Promise<Training> {
