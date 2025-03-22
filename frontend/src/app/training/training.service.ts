@@ -1,17 +1,14 @@
 import { Injectable } from '@angular/core';
 import { Training } from '../types';
-import { lastValueFrom } from 'rxjs';
+import { lastValueFrom, Observable } from 'rxjs';
 import { environment } from '../../environments/environment';
 import { HttpClient } from '@angular/common/http';
-import { Observable } from 'rxjs';
-import { ModuleDTO } from '../types';
 
 @Injectable({
   providedIn: 'root'
 })
 export class TrainingService {
   private apiUrl = `${environment.apiUrl}/training`;
-  
 
   constructor(private http: HttpClient) {}
 
@@ -19,33 +16,39 @@ export class TrainingService {
     try {
       return await lastValueFrom(this.http.post<Training>(this.apiUrl, formData));
     } catch (error) {
-      console.error("Error saving training:", error)
-      throw new Error("Failed to save training")
+      console.error("Error saving training:", error);
+      throw new Error("Failed to save training");
     }
   }
 
-  getAllTraining(): Observable<Training[]>
-  {
-    return this.http.get<Training[]>(this.apiUrl)
+  getAllTraining(): Observable<Training[]> {
+    return this.http.get<Training[]>(this.apiUrl);
   }
-  deleteTraining(id: number|undefined): Observable<void>{
-   return this.http.delete<void>(this.apiUrl+"/"+id)
+
+  deleteTraining(id: number | undefined): Observable<void> {
+    return this.http.delete<void>(`${this.apiUrl}/${id}`);
   }
 
   async updateTraining(id: number | undefined, formData: FormData): Promise<void> {
-    const response = await fetch(`${environment.apiUrl}/training/${id}`, {
-      method: 'PUT',
-      body: formData
-    });
-    if (!response.ok) throw new Error('update training failed');
-  }
-  
-  getTrainingById(id: number | undefined): Promise<Training> {
-    return fetch(`${environment.apiUrl}/training/${id}`).then(res => res.json());
+    try {
+      await lastValueFrom(this.http.put<void>(`${this.apiUrl}/${id}`, formData));
+    } catch (error) {
+      console.error("Error updating training:", error);
+      throw new Error("Failed to update training");
+    }
   }
 
-  getTraining(id: number): Observable<Training>{
-    return this.http.get<Training>(this.apiUrl +"/"+id)
+  async getTrainingById(id: number | undefined): Promise<Training> {
+    try {
+      return await lastValueFrom(this.http.get<Training>(`${this.apiUrl}/${id}`));
+    } catch (error) {
+      console.error("Error fetching training by ID:", error);
+      throw new Error("Failed to fetch training data");
+    }
+  }
+
+  getTraining(id: number): Observable<Training> {
+    return this.http.get<Training>(`${this.apiUrl}/${id}`);
   }
 
   getActiveTrainingForUser(): Observable<Training[]> {

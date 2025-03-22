@@ -3,7 +3,6 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { TrainingService } from '../training.service';
 import { Training } from '../../types';
 import { NgClass } from '@angular/common';
-import { from } from 'rxjs';
 import { SharedModule } from '../../../shared/shared.module';
 import { ModulelistComponent } from "../../module/modulelist/modulelist.component";
 
@@ -28,29 +27,17 @@ export class TrainingEditComponent implements OnInit {
 
   ngOnInit(): void {
     const trainingId = +this.route.snapshot.paramMap.get('id')!;
-    
-  from(this.service.getTrainingById(trainingId)).subscribe(
-    (training: Training) => {
-      this.training = training;
-      console.log(this.training.id);
-    },
-    (error) => {
-      console.error('Error fetching training data:', error);
-      if (error?.status === 404) {
-        console.error('Training not found');
+    this.service.getTrainingById(trainingId)
+      .then((training) => {
+        this.training = training;
         console.log(this.training.id);
-      } else if (error?.status === 500) {
-        console.error('Server error');
-        console.log(this.training.id);
-      } else {
-        console.error('Unexpected error occurred');
-        console.log(this.training.id);
-      }
-    }
-  );
+      })
+      .catch((error) => {
+        console.error('Error fetching training data:', error);
+      });
   }
 
-  setStep(step: number) {
+  setStep(step: number): void {
     this.currentStep = step;
   }
 
@@ -62,7 +49,7 @@ export class TrainingEditComponent implements OnInit {
     this.training.active = event.target.checked;
   }
 
-  saveTraining() {
+  saveTraining(): void {
     if (!this.training.name || !this.training.description) {
       this.isSuccess = false;
       this.saveMessage = "TITLE_DESC_REQUIRED";

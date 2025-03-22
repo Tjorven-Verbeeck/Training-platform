@@ -1,4 +1,4 @@
-import { Component, Input, input, OnInit } from '@angular/core';
+import { Component, Input, OnInit } from '@angular/core';
 import { Training } from '../../types';
 import { TrainingService } from '../training.service';
 import { RouterLink, RouterLinkActive } from '@angular/router';
@@ -13,17 +13,19 @@ import { SharedModule } from '../../../shared/shared.module';
   templateUrl: './trainingdetail.component.html',
   styleUrl: './trainingdetail.component.css'
 })
-export class TrainingdetailComponent implements OnInit{
+export class TrainingdetailComponent implements OnInit {
   @Input("id") id: number = 0;
-  training?: Training
+  training?: Training;
 
-  constructor(private service: TrainingService){}
+  constructor(private service: TrainingService) {}
 
   ngOnInit(): void {
-    this.service.getTraining(this.id).subscribe(p=>{
-      this.training = p;
-    })
+    this.service.getTrainingById(this.id)
+      .then((training) => {
+        this.training = training;
+      })
+      .catch((error) => {
+        console.error("Error fetching training details:", error);
+      });
   }
-  
-
 }
