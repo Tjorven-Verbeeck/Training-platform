@@ -1,5 +1,6 @@
 {
     "CREATE_NEW_COMPONENT": "Create New Component",
+    "EDIT_COMPONENT": "Edit Component",
     "COMPONENT_TEXT": "Component Text",
     "COMPONENT_TEXT_PLACEHOLDER": "Enter Component Text",
     "COMPONENT_IMAGE": "Component Image",

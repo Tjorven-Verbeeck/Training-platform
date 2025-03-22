@@ -73,6 +73,27 @@ public class ComponentController {
         }
     }
 
+    @PostMapping(value="/create", consumes = "multipart/form-data")
+    public ResponseEntity<Component> createComponent(
+            @RequestPart("component") ComponentDTO componentDTO,
+            @RequestPart(value = "imageFile", required = false) MultipartFile imageFile,
+            @RequestPart(value = "videoFile", required = false) MultipartFile videoFile) {
+        try {
+            Map<String, String> mediaPaths = globalService.saveMedia(imageFile, videoFile, uploadDirImage, uploadDirVideo);
+            if (mediaPaths.containsKey("imagePath")) {
+                componentDTO.setImagePath(mediaPaths.get("imagePath"));
+            }
+            if (mediaPaths.containsKey("videoPath")) {
+                componentDTO.setVideoPath(mediaPaths.get("videoPath"));
+            }
+
+            Component createdComponent = componentService.createComponent(componentDTO);
+            return ResponseEntity.ok(createdComponent);
+        } catch (Exception e) {
+            return ResponseEntity.badRequest().body(null);
+        }
+    }
+
     @GetMapping("/all/{id}")
     public ResponseEntity<List<ComponentShowDTO>> getComponentsByModule(@PathVariable Long id) {
         List<ComponentShowDTO> components = componentService.getComponentsByModule(id);

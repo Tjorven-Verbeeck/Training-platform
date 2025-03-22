@@ -2,9 +2,9 @@ package ap.periskal.backend.controller;
 
 import ap.periskal.backend.service.ModuleService;
 import ap.periskal.backend.dto.ModuleDTO;
-import ap.periskal.backend.model.Module;
 
 import java.util.List;
+import java.util.stream.Collectors;
 
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -21,9 +21,9 @@ public class ModuleController {
     }
 
     @PutMapping()
-    public ResponseEntity<Module> updateModule(@RequestBody ModuleDTO moduleDTO) {
+    public ResponseEntity<ModuleDTO> updateModule(@RequestBody ModuleDTO moduleDTO) {
         try {
-            Module updatedModule = moduleService.updateModule(moduleDTO);
+            ModuleDTO updatedModule = moduleService.updateModule(moduleDTO);
             return ResponseEntity.ok(updatedModule);
         } catch (Exception e) {
             return ResponseEntity.badRequest().body(null);
@@ -31,9 +31,12 @@ public class ModuleController {
     }
 
     @GetMapping("/all/{id}")
-    public ResponseEntity<List<Module>> getAllModuleForTraining(@PathVariable Long id) {
+    public ResponseEntity<List<ModuleDTO>> getAllModuleForTraining(@PathVariable Long id) {
         try {
-            List<Module> modules = moduleService.getModulesForTraining(id);
+            List<ModuleDTO> modules = moduleService.getModulesForTraining(id)
+                .stream()
+                .map(moduleService::convertToDTO)
+                .collect(Collectors.toList());
             return ResponseEntity.ok(modules);
         } catch (IllegalArgumentException e) {
             return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
@@ -43,9 +46,9 @@ public class ModuleController {
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<Module> getModule(@PathVariable Long id) {
+    public ResponseEntity<ModuleDTO> getModule(@PathVariable Long id) {
         try {
-            return ResponseEntity.ok(moduleService.getModule(id));
+            return ResponseEntity.ok(moduleService.getModuleDTO(id));
         } catch (Exception e) {
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
         }

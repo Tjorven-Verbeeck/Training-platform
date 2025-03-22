@@ -27,7 +27,7 @@ export class ModuleEditComponent {
     this.moduleService.getSpecificModule(Number(this.id)).subscribe(
       m =>{
         this.module = m;
-        console.log(m.trainingId)
+        console.log("Fetched module:", this.module)
       }
     )
   }
@@ -53,7 +53,6 @@ export class ModuleEditComponent {
 
     this.moduleService.updateModule(this.module)
       .then(()=>{
-        this.module = {} as ModuleDTO
         this.isSuccess = true
         this.saveMessage = "MODULE_UPDATE_SUCCESS"
       })
@@ -64,7 +63,8 @@ export class ModuleEditComponent {
       .finally(()=>{
         this.loading = false;
         setTimeout(()=> this.saveMessage = undefined, 3000)
+        console.log("navigating to training " + this.module.trainingID)
+        this.router.navigate([`/admin/edit-training/${this.module.trainingID}`])
       })
-    setTimeout(()=> this.router.navigate(['/admin/edit-training']), 1000)
   }
 }

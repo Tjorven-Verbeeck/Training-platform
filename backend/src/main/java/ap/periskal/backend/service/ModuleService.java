@@ -2,6 +2,7 @@ package ap.periskal.backend.service;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.stream.Collectors;
 import org.springframework.stereotype.Service;
 import ap.periskal.backend.dto.ComponentDTO;
 import ap.periskal.backend.dto.ModuleDTO;
@@ -19,7 +20,7 @@ public class ModuleService {
         this.moduleRepository = moduleRepository;
     }
 
-    public Module updateModule(ModuleDTO moduleDTO) throws Exception {
+    public ModuleDTO updateModule(ModuleDTO moduleDTO) throws Exception {
         if (moduleDTO.getName() == null || moduleDTO.getName().isEmpty()) {
             throw new IllegalArgumentException("Module name cannot be empty");
         }
@@ -27,22 +28,21 @@ public class ModuleService {
             throw new IllegalArgumentException("Module description cannot be empty");
         }
 
-        Module module;
-        module = moduleRepository.findById(moduleDTO.getId())
+        Module module = moduleRepository.findById(moduleDTO.getId())
             .orElseThrow(() -> new Exception("Module not found with ID: " + moduleDTO.getId()));
 
         module.setName(moduleDTO.getName());
         module.setActive(moduleDTO.isActive());
         module.setDescription(moduleDTO.getDescription());
 
-        if (moduleDTO.getComponents() != null && moduleDTO.getComponents().isEmpty() == false) {
+        if (moduleDTO.getComponents() != null && !moduleDTO.getComponents().isEmpty()) {
             List<Component> updatedComponents = new ArrayList<>();
-    
+
             for (ComponentDTO componentDTO : moduleDTO.getComponents()) {
                 Optional<Component> existingComponent = module.getComponents().stream()
                     .filter(c -> c.getId() != null && c.getId().equals(componentDTO.getId()))
                     .findFirst();
-    
+
                 if (existingComponent.isPresent()) {
                     Component component = existingComponent.get();
                     component.setText(componentDTO.getText());
@@ -62,11 +62,12 @@ public class ModuleService {
                     updatedComponents.add(newComponent);
                 }
             }
-    
+
             module.setComponents(updatedComponents);
         }
-    
-        return moduleRepository.save(module);
+
+        Module savedModule = moduleRepository.save(module);
+        return convertToDTO(savedModule);
     }
 
     public List<Module> getModulesForTraining(Long id) {
@@ -77,11 +78,28 @@ public class ModuleService {
         return modules;
     }
 
-    public Module getModule(Long id) throws Exception {
-        Optional<Module> moduleOptional = moduleRepository.findById(id);
-        if (moduleOptional.isEmpty()) {
-            throw new Exception("Module not found.");
-        }
-        return moduleOptional.get();
+    public ModuleDTO getModuleDTO(Long id) throws Exception {
+        Module module = moduleRepository.findById(id)
+            .orElseThrow(() -> new Exception("Module not found."));
+        return convertToDTO(module);
+    }
+
+    public ModuleDTO convertToDTO(Module module) {
+        return ModuleDTO.builder()
+            .id(module.getId())
+            .active(module.getActive())
+            .name(module.getName())
+            .description(module.getDescription())
+            .trainingID(module.getTraining().getId())
+            .components(module.getComponents().stream()
+                .map(component -> ComponentDTO.builder()
+                    .id(component.getId())
+                    .text(component.getText())
+                    .active(component.getActive())
+                    .imagePath(component.getImagePath())
+                    .videoPath(component.getVideoPath())
+                    .build())
+                .collect(Collectors.toList()))
+            .build();
     }
 }

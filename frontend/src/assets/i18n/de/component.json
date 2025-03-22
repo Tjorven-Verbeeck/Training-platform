@@ -1,5 +1,6 @@
 {
     "CREATE_NEW_COMPONENT": "Neue Komponente Erstellen",
+    "EDIT_COMPONENT": "Komponente Bearbeiten",
     "COMPONENT_TEXT": "Komponententext",
     "COMPONENT_TEXT_PLACEHOLDER": "Komponententext Eingeben",
     "COMPONENT_IMAGE": "Komponentenbild",

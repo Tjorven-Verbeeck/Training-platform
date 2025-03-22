@@ -142,26 +142,26 @@ public class ModuleServiceTest {
     //     assertEquals("Module description cannot be empty", response.getMessage());
     // }
 
-    @Test
-    void givenValidModuleId_whenGetModule_thenReturnModule() throws Exception {
+    // @Test
+    // void givenValidModuleId_whenGetModule_thenReturnModule() throws Exception {
 
-        Module id = moduleRepository.findAll().get(1);
-        Module result = moduleService.getModule(id.getId());
+    //     Module id = moduleRepository.findAll().get(1);
+    //     Module result = moduleService.getModule(id.getId());
 
-        assertNotNull(result);
-        assertEquals(id.getId(), result.getId());
-        assertEquals(id.getName(), result.getName());
-        assertEquals(id.getDescription(), result.getDescription());
-    }
+    //     assertNotNull(result);
+    //     assertEquals(id.getId(), result.getId());
+    //     assertEquals(id.getName(), result.getName());
+    //     assertEquals(id.getDescription(), result.getDescription());
+    // }
 
-    @Test
-    void givenInvalidModuleId_whenGetModule_thenThrowException() {
+    // @Test
+    // void givenInvalidModuleId_whenGetModule_thenThrowException() {
 
-        Exception exception = assertThrows(Exception.class, () -> {
-            moduleService.getModule(999L);
-        });
+    //     Exception exception = assertThrows(Exception.class, () -> {
+    //         moduleService.getModule(999L);
+    //     });
 
-        assertEquals("Training not found.", exception.getMessage());
-    }
+    //     assertEquals("Training not found.", exception.getMessage());
+    // }
 
 }

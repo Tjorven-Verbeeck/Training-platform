@@ -1,7 +1,5 @@
 package ap.periskal.backend.dto;
 
-import ap.periskal.backend.model.Module;
-
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
@@ -19,5 +17,5 @@ public class ComponentDTO {
     private String videoPath;
     private String imagePath;
     private String text;
-    private Module module;
+    private Long moduleId;
 }

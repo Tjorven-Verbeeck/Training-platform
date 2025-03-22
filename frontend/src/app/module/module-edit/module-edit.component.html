@@ -135,8 +135,8 @@
       </div>
       }
       <button
-        routerLink="/admin/component-creation"
-        routerLinkActive="active-link"
+        [routerLink]="['/admin/component-creation']"
+        [queryParams]="{ moduleId: module.id }"
         class="mt-4 px-4 py-2 bg-periskal-primary text-white rounded hover:bg-periskal-hover"
       >
         {{ "ADD_COMPONENT" | translate }}

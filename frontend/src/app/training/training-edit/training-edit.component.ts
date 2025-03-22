@@ -78,6 +78,7 @@ export class TrainingEditComponent implements OnInit {
       .finally(() => {
         this.loading = false;
         setTimeout(() => this.saveMessage = undefined, 3000);
+        this.router.navigate([`/admin/training-overview`]);
       });
   }
 }

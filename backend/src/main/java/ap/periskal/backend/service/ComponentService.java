@@ -14,15 +14,19 @@ import org.springframework.stereotype.Service;
 import ap.periskal.backend.dto.ComponentDTO;
 import ap.periskal.backend.dto.ComponentShowDTO;
 import ap.periskal.backend.model.Component;
+import ap.periskal.backend.model.Module;
 import ap.periskal.backend.repository.ComponentRepository;
+import ap.periskal.backend.repository.ModuleRepository;
 
 @Service
 public class ComponentService {
 
     private ComponentRepository componentRepository;
+    private final ModuleRepository moduleRepository;
 
-    public ComponentService(ComponentRepository componentRepository) {
+    public ComponentService(ComponentRepository componentRepository, ModuleRepository moduleRepository) {
         this.componentRepository = componentRepository;
+        this.moduleRepository = moduleRepository;
     }
 
     @Value("${upload.dir}/component/video")
@@ -40,6 +44,20 @@ public class ComponentService {
         component.setActive(componentDTO.isActive());
         component.setImagePath(componentDTO.getImagePath());
         component.setVideoPath(componentDTO.getVideoPath());
+
+        return componentRepository.save(component);
+    }
+
+    public Component createComponent(ComponentDTO componentDTO) throws Exception {
+        Module module = moduleRepository.findById(componentDTO.getModuleId())
+                .orElseThrow(() -> new Exception("Module not found with ID: " + componentDTO.getModuleId()));
+
+        Component component = new Component();
+        component.setText(componentDTO.getText());
+        component.setActive(componentDTO.isActive());
+        component.setImagePath(componentDTO.getImagePath());
+        component.setVideoPath(componentDTO.getVideoPath());
+        component.setModule(module);
 
         return componentRepository.save(component);
     }

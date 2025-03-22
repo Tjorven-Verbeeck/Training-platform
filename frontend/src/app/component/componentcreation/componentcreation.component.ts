@@ -1,7 +1,7 @@
 import { NgClass } from '@angular/common';
 import { Component } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { Router, RouterModule } from '@angular/router';
+import { Router, RouterModule, ActivatedRoute } from '@angular/router';
 import { ComponentDTO } from '../../types';
 import { ComponentService } from '../component.service';
 import { SharedModule } from '../../../shared/shared.module';
@@ -25,8 +25,13 @@ export class ComponentcreationComponent {
     selectedImage: File | null = null;
     selectedVideo: File | null = null;
     previewUrl?: string;
+    moduleId?: number;
   
-    constructor(private service: ComponentService, private router: Router){}
+    constructor(private service: ComponentService, private router: Router, private route: ActivatedRoute) {
+      this.route.queryParams.subscribe(params => {
+        this.moduleId = +params['moduleId'];
+      });
+    }
 
     setStep(step: number){
       this.currentStep = step
@@ -38,6 +43,7 @@ export class ComponentcreationComponent {
       this.selectedImage = this.selectedFile;
       this.generatePreview(this.selectedFile);
     }
+    
     onVideoFileSelected(event: any): void {
       this.selectedImage = null;
       this.selectedFile = event.target.files[0];
@@ -49,48 +55,58 @@ export class ComponentcreationComponent {
       this.component.active = event.target.checked;
     }
   
-    saveComponentMedia(){  
-      this.loading = true
-      this.saveMessage = undefined
-
-      var formData;
-      if (this.selectedFile) {
-        formData = new FormData();
-        if (this.selectedImage) {
-          formData.append('imageFile', this.selectedImage);
-        }
-        else if (this.selectedVideo) {
-          formData.append('videoFile', this.selectedVideo);
-        }
+    saveComponentData(): void {
+      const isMediaSave = !this.moduleId;
+    
+      this.loading = true;
+      this.saveMessage = undefined;
+    
+      const formData = new FormData();
+      if (!isMediaSave) {
+          this.component.moduleId = this.moduleId!;
+          formData.append('component', new Blob([JSON.stringify(this.component)], {type: 'application/json'}))
       }
-
-      if (formData) {
-        this.service.saveComponentMedia(formData)
-        .then((response)=>{
-          if (response.imagePath || response.videoPath) {
-            
-            this.component.imagePath = response.imagePath;
-            this.component.videoPath = response.videoPath;
-
-            this.isSuccess = true;
-            this.saveMessage = "MEDIA_UPLOAD_SUCCESS"
-
+      if (this.selectedImage) {
+        formData.append('imageFile', this.selectedImage);
+      }
+      if (this.selectedVideo) {
+        formData.append('videoFile', this.selectedVideo);
+      }
+    
+      const savePromise = isMediaSave
+        ? this.service.saveComponentMedia(formData)
+        : this.service.createComponent(formData);
+    
+      savePromise
+        .then(response => {
+          if (isMediaSave) {
+            if (response.imagePath || response.videoPath) {
+              this.component.imagePath = response.imagePath;
+              this.component.videoPath = response.videoPath;
+              this.isSuccess = true;
+              this.saveMessage = "MEDIA_UPLOAD_SUCCESS";
+            } else {
+              throw new Error("No media path returned");
+            }
           } else {
-            throw new Error("No media path returned")
+            this.isSuccess = true;
+            this.saveMessage = "COMPONENT_CREATION_SUCCESS";
+            setTimeout(() => this.router.navigate(['/admin/edit-module', this.moduleId]), 1000);
           }
         })
-        .catch(()=> {
-          this.isSuccess = false
-          this.saveMessage = "MEDIA_UPLOAD_FAILURE"
+        .catch(() => {
+          this.isSuccess = false;
+          this.saveMessage = isMediaSave ? "MEDIA_UPLOAD_FAILURE" : "COMPONENT_CREATION_FAILURE";
         })
-        .finally(()=>{
+        .finally(() => {
           this.loading = false;
-          setTimeout(()=> this.saveMessage = undefined, 3000)
-        })
+          setTimeout(() => (this.saveMessage = undefined), 3000);
+        });
+    
+      if (isMediaSave) {
+        this.service.addComponent(this.component);
+        setTimeout(() => this.router.navigate(['/admin/module-creation']), 1000);
       }
-      
-      this.service.addComponent(this.component)
-      setTimeout(()=> this.router.navigate(['/admin/module-creation']), 1000)
     }
     
     generatePreview(file: File|null): void {
