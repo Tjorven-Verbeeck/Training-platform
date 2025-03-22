@@ -10,6 +10,7 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.Lob;
 import jakarta.persistence.OneToMany;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -33,19 +34,48 @@ public class Training {
     private Boolean active = false;
 
     @Column
-    private String name;
+    private String nameEnglish;
 
+    @Lob
     @Column
-    private String description;
+    private String descriptionEnglish;
 
     @Column
     @Builder.Default
-    private String bannerPath = null;
+    private String bannerPathEnglish = null;
 
-    public Training(String name, String description) {
-        this.name = name;
-        this.description = description;
-    }
+    @Column
+    private String nameGerman;
+
+    @Lob
+    @Column
+    private String descriptionGerman;
+
+    @Column
+    @Builder.Default
+    private String bannerPathGerman = null;
+
+    @Column
+    private String nameFrench;
+
+    @Lob
+    @Column
+    private String descriptionFrench;
+
+    @Column
+    @Builder.Default
+    private String bannerPathFrench = null;
+
+    @Column
+    private String nameDutch;
+
+    @Lob
+    @Column
+    private String descriptionDutch;
+
+    @Column
+    @Builder.Default
+    private String bannerPathDutch = null;
 
     @OneToMany(mappedBy = "training", cascade = CascadeType.ALL)
     @JsonManagedReference

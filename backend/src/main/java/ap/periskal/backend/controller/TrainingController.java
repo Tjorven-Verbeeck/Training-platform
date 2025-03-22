@@ -3,6 +3,7 @@ package ap.periskal.backend.controller;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestPart;
 import org.springframework.web.bind.annotation.RestController;
@@ -33,9 +34,13 @@ public class TrainingController {
 
     @PostMapping(consumes = "multipart/form-data")
     public ResponseEntity<Training> createTraining(@RequestPart("training") TrainingDTO trainingdto,
-            @RequestPart(value = "imageFile", required = false) MultipartFile imageFile) {
+            @RequestPart(value = "imageFileEnglish", required = false) MultipartFile imageFileEnglish,
+            @RequestPart(value = "imageFileDutch", required = false) MultipartFile imageFileDutch,
+            @RequestPart(value = "imageFileGerman", required = false) MultipartFile imageFileGerman,
+            @RequestPart(value = "imageFileFrench", required = false) MultipartFile imageFileFrench) {
         try {
-            Training newTraining = trainingService.createTraining(trainingdto, imageFile);
+            Training newTraining = trainingService.createTraining(trainingdto, imageFileEnglish, imageFileDutch,
+                    imageFileGerman, imageFileFrench);
             return ResponseEntity.ok(newTraining);
         } catch (Exception e) {
             return ResponseEntity.badRequest().body(null);
@@ -65,9 +70,10 @@ public class TrainingController {
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<TrainingBannerDTO> getTraining(@PathVariable long id) {
+    public ResponseEntity<TrainingBannerDTO> getTraining(@PathVariable long id,
+            @RequestHeader("Accept-Language") String language) {
         try {
-            TrainingBannerDTO result = trainingService.getTraining(id);
+            TrainingBannerDTO result = trainingService.getTraining(id, language);
             return ResponseEntity.ok(result);
         } catch (IllegalArgumentException e) {
             return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
@@ -87,15 +93,16 @@ public class TrainingController {
         }
     }
 
-    //@PreAuthorize("hasRole('ROLE_USER')")
+    // @PreAuthorize("hasRole('ROLE_USER')")
     @GetMapping("/active")
-    public ResponseEntity<List<TrainingBannerDTO>> getActiveTrainingForUser() {
+    public ResponseEntity<List<TrainingBannerDTO>> getActiveTrainingForUser(
+            @RequestHeader("Accept-Language") String language) {
         try {
-            List<TrainingBannerDTO> result = trainingService.getActiveTrainingForUser();
+            List<TrainingBannerDTO> result = trainingService.getActiveTrainingForUser(language);
             return ResponseEntity.ok(result);
         } catch (Exception e) {
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
         }
     }
-    
+
 }
