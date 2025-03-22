@@ -27,8 +27,6 @@ public class AuthService {
     public void authenticateAndSetCookie(Credential credentials, HttpServletResponse response) {
         Boolean securityBoolean = Boolean.parseBoolean(security.trim());
         AuthenticateResponse authResponse = soapClient.authenticateUser(credentials);
-        System.out.println(security);
-        System.out.println(" hieeieiei: " + securityBoolean);
 
         if (authResponse != null && authResponse.getAuthenticateResult() != null) {
             String userId = authResponse.getAuthenticateResult().getId();
