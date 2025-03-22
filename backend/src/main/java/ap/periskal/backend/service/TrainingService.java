@@ -143,4 +143,11 @@ public class TrainingService {
                 base64Image);
     }
 
+    public List<TrainingBannerDTO> getActiveTrainingForUser() {
+        return trainingRepository.findByActiveTrue()
+                .stream()
+                .map(this::convertToDTO)
+                .collect(Collectors.toList());
+    }
+
 }

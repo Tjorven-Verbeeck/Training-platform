@@ -4,12 +4,14 @@ import { lastValueFrom } from 'rxjs';
 import { environment } from '../../environments/environment';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
+import { ModuleDTO } from '../types';
 
 @Injectable({
   providedIn: 'root'
 })
 export class TrainingService {
   private apiUrl = `${environment.apiUrl}/training`;
+  
 
   constructor(private http: HttpClient) {}
 
@@ -44,5 +46,9 @@ export class TrainingService {
 
   getTraining(id: number): Observable<Training>{
     return this.http.get<Training>(this.apiUrl +"/"+id)
+  }
+
+  getActiveTrainingForUser(): Observable<Training[]> {
+    return this.http.get<Training[]>(`${this.apiUrl}/active`);
   }
 }
