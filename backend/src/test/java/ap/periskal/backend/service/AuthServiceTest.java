@@ -9,9 +9,14 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.HttpHeaders;
 import org.springframework.mock.web.MockHttpServletResponse;
+import org.springframework.test.context.ActiveProfiles;
+import org.springframework.test.util.ReflectionTestUtils;
+
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
 import static org.junit.jupiter.api.Assertions.*;
 
+@ActiveProfiles("test")
 public class AuthServiceTest {
 
     private AuthService authService;
@@ -22,7 +27,9 @@ public class AuthServiceTest {
     void setUp() {
         soapClientMock = mock(SoapClient.class);
         jwtServiceMock = mock(JwtService.class);
+
         authService = new AuthService(soapClientMock, jwtServiceMock);
+        ReflectionTestUtils.setField(authService, "security", "true");
     }
 
     @Test
