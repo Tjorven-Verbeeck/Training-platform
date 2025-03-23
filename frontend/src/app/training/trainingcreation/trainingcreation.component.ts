@@ -3,7 +3,6 @@ import { TrainingService } from '../training.service';
 import { ModuleService } from '../../module/module.service';
 import { NgClass } from '@angular/common';
 import { ModuleDTO, Training } from '../../types';
-import { FormsModule } from '@angular/forms';
 import { RouterModule } from '@angular/router';
 import { ComponentService } from '../../component/component.service';
 import { SharedModule } from '../../../shared/shared.module';
@@ -14,81 +13,125 @@ import { SaveServiceService } from '../../save-service.service';
   standalone: true,
   imports: [NgClass, SharedModule, RouterModule],
   templateUrl: './trainingcreation.component.html',
-  styleUrl: './trainingcreation.component.css'
+  styleUrls: ['./trainingcreation.component.css']
 })
-
 export class TrainingcreationComponent {
-  steps: string[] = ["BASIC_SETUP", "MODULES", "EXAM", "PREVIEW"]
-  messages: string[] = ["TITLE_DESC_REQUIRED", "TRAINING_CREATE_SUCCESS", "TRAINING_CREATE_FAILURE"]
-  currentStep: number = 1
-  training : Training = {} as Training
-  saveMessage?: string
-  isSuccess?: boolean
+  languages = ['English', 'Dutch', 'French', 'German'];
+  currentLanguage = 'English';  
+  steps: string[] = ["BASIC_SETUP", "MODULES", "EXAM", "PREVIEW"];
+  messages: string[] = ["TITLE_DESC_REQUIRED", "TRAINING_CREATE_SUCCESS", "TRAINING_CREATE_FAILURE"];
+  currentStep: number = 1;
+  training: Training = {} as Training;
+  saveMessage?: string;
+  isSuccess?: boolean;
   loading: boolean = false;
   selectedFile?: File;
-
   trainingModules: ModuleDTO[] = [];
+  
 
-  constructor(private trainingService: TrainingService, private moduleService: ModuleService, private componentService: ComponentService, private saveService: SaveServiceService){}
+  constructor(
+    private trainingService: TrainingService, 
+    private moduleService: ModuleService, 
+    private componentService: ComponentService, 
+    private saveService: SaveServiceService
+  ) {}
+
+  setLanguage(language: string) {
+    this.currentLanguage = language;
+  }
+    getLanguageField(fieldName: string): string {
+    const languageKey = this.currentLanguage.toLowerCase();
+    return `${fieldName}${languageKey.charAt(0).toUpperCase() + languageKey.slice(1)}`;
+  }
 
   ngOnInit() {
-    this.componentService.moduleCounter++;
-    console.log(this.componentService.moduleCounter)
+    this.componentService.moduleCounter++;  
+    console.log(this.componentService.moduleCounter);
+    
+    
     this.trainingModules = this.moduleService.getModules();
     console.log('Modules to attach:', this.trainingModules);
-    this.training.name = this.saveService.getTrainingName();
-    this.training.description =this.saveService.getTrainingDescription();
+
+    
+    this.training.nameEnglish = this.saveService.getTrainingName('English');
+    this.training.descriptionEnglish = this.saveService.getTrainingDescription('English');
+    this.training.nameGerman = this.saveService.getTrainingName('German');
+    this.training.descriptionGerman = this.saveService.getTrainingDescription('German');
+    this.training.nameFrench = this.saveService.getTrainingName('French');
+    this.training.descriptionFrench = this.saveService.getTrainingDescription('French');
+    this.training.nameDutch = this.saveService.getTrainingName('Dutch');
+    this.training.descriptionDutch = this.saveService.getTrainingDescription('Dutch');
+    
+    
     this.selectedFile = this.saveService.getTrainingImage();
   }
 
-  setStep(step: number){
-    this.currentStep = step
-    this.saveService.setTrainingDetails(this.training.name,this.training.description,this.selectedFile)
+  setStep(step: number) {
+    this.currentStep = step;
 
+    
+    this.saveService.setTrainingDetails(
+      this.training.nameEnglish, this.training.descriptionEnglish, 
+      this.training.nameGerman, this.training.descriptionGerman, 
+      this.training.nameFrench, this.training.descriptionFrench, 
+      this.training.nameDutch, this.training.descriptionDutch, 
+      this.selectedFile 
+    );
   }
 
+  
   onFileSelected(event: any): void {
     this.selectedFile = event.target.files[0];
   }
 
+  
   toggleActive(event: any): void {
     this.training.active = event.target.checked;
   }
 
-  saveTraining(){
-    if (!this.training.name || !this.training.description) {
+  
+  removeModule(index: number) {
+    this.trainingModules.splice(index, 1);
+  }
+
+  
+  saveTraining() {
+    
+    if (!this.training.nameEnglish || !this.training.descriptionEnglish ) {
       this.isSuccess = false;
-      this.saveMessage = this.messages[0];
+      this.saveMessage = this.messages[0];  
       setTimeout(() => (this.saveMessage = undefined), 3000);
       return;
     }
 
-    this.loading = true
-    this.saveMessage = undefined
-
-    this.training.modules = this.trainingModules;
+    this.loading = true;  
+    this.saveMessage = undefined;  
+    this.training.modules = this.trainingModules;  
 
     const formData = new FormData();
-    formData.append('training', new Blob([JSON.stringify(this.training)], {type: 'application/json'}))
+    formData.append('training', new Blob([JSON.stringify(this.training)], { type: 'application/json' }));
+
+    
     if (this.selectedFile) {
-      formData.append('imageFile', this.selectedFile)
+      formData.append('imageFile', this.selectedFile);
     }
 
+    
     this.trainingService.saveTraining(formData)
-      .then(() =>{
-        this.training = {} as Training
-        this.selectedFile = undefined;
-        this.isSuccess = true
-        this.saveMessage = this.messages[1]
+      .then(() => {
+        this.training = {} as Training; 
+        this.selectedFile = undefined;  
+        this.isSuccess = true;  
+        this.saveMessage = this.messages[1];  
       })
-      .catch(()=> {
-        this.isSuccess = false
-        this.saveMessage = this.messages[2]
+      .catch(() => {
+        this.isSuccess = false;  
+        this.saveMessage = this.messages[2];  
       })
-      .finally(()=>{
-        this.loading = false;
-        setTimeout(()=> this.saveMessage = undefined, 3000)
-        this.moduleService.clearModules();
-      })
+      .finally(() => {
+        this.loading = false;  
+        setTimeout(() => this.saveMessage = undefined, 3000);  
+        this.moduleService.clearModules();  
+      });
   }
 }

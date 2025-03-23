@@ -22,7 +22,10 @@
 
         <!-- Title and status -->
         <div class="flex-1">
-          <h3 class="font-semibold text-lg text-gray-700">{{ item.name }}</h3>
+          <!-- change -->
+          <h3 class="font-semibold text-lg text-gray-700">
+            {{ item.nameEnglish }}
+          </h3>
           <div class="flex items-center">
             @if (item.active) {
             <p class="text-green-500 text-sm">{{ "ACTIVE" | translate }}</p>
@@ -36,7 +39,8 @@
       <!-- Content Section -->
       <div class="flex-1 overflow-y-auto">
         <div class="px-4 pb-4">
-          <p class="text-sm text-gray-600">{{ item.description }}</p>
+          <!-- change -->
+          <p class="text-sm text-gray-600">{{ item.descriptionEnglish }}</p>
         </div>
       </div>
 

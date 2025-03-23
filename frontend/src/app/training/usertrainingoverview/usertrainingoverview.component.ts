@@ -18,8 +18,8 @@ export class UserTrainingOverviewComponent implements OnInit {
   constructor(private trainingService: TrainingService) {}
 
   ngOnInit(): void {
-    // Fetch only active trainings for the user
-    this.trainingService.getActiveTrainingForUser().subscribe((trainings) => {
+    // Fetch only active trainings for the user change
+    this.trainingService.getActiveTrainingForUser("en").subscribe((trainings) => {
       this.training = trainings;
     });
   }

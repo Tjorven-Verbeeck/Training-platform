@@ -42,7 +42,7 @@ public class Training {
 
     @Column
     @Builder.Default
-    private String bannerPathEnglish = null;
+    private String bannerPath = null;
 
     @Column
     private String nameGerman;
@@ -52,10 +52,6 @@ public class Training {
     private String descriptionGerman;
 
     @Column
-    @Builder.Default
-    private String bannerPathGerman = null;
-
-    @Column
     private String nameFrench;
 
     @Lob
@@ -63,19 +59,11 @@ public class Training {
     private String descriptionFrench;
 
     @Column
-    @Builder.Default
-    private String bannerPathFrench = null;
-
-    @Column
     private String nameDutch;
 
     @Lob
     @Column
     private String descriptionDutch;
-
-    @Column
-    @Builder.Default
-    private String bannerPathDutch = null;
 
     @OneToMany(mappedBy = "training", cascade = CascadeType.ALL)
     @JsonManagedReference

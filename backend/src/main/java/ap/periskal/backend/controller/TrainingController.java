@@ -34,13 +34,9 @@ public class TrainingController {
 
     @PostMapping(consumes = "multipart/form-data")
     public ResponseEntity<Training> createTraining(@RequestPart("training") TrainingDTO trainingdto,
-            @RequestPart(value = "imageFileEnglish", required = false) MultipartFile imageFileEnglish,
-            @RequestPart(value = "imageFileDutch", required = false) MultipartFile imageFileDutch,
-            @RequestPart(value = "imageFileGerman", required = false) MultipartFile imageFileGerman,
-            @RequestPart(value = "imageFileFrench", required = false) MultipartFile imageFileFrench) {
+            @RequestPart(value = "imageFileEnglish", required = false) MultipartFile imageFile) {
         try {
-            Training newTraining = trainingService.createTraining(trainingdto, imageFileEnglish, imageFileDutch,
-                    imageFileGerman, imageFileFrench);
+            Training newTraining = trainingService.createTraining(trainingdto, imageFile);
             return ResponseEntity.ok(newTraining);
         } catch (Exception e) {
             return ResponseEntity.badRequest().body(null);

@@ -18,9 +18,9 @@ export class TrainingdetailComponent implements OnInit{
   training?: Training
 
   constructor(private service: TrainingService){}
-
+//aanpassen
   ngOnInit(): void {
-    this.service.getTraining(this.id).subscribe(p=>{
+    this.service.getTraining(this.id,"en").subscribe(p=>{
       this.training = p;
     })
   }

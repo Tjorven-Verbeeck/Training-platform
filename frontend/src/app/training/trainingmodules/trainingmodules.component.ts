@@ -34,7 +34,8 @@ export class TrainingModulesComponent implements OnInit {
     this.route.params.subscribe(params => {
       this.trainingId = +params['id']; 
       this.fetchModules();
-      this.trainingService.getTraining(this.trainingId).subscribe(p=>{
+      //change
+      this.trainingService.getTraining(this.trainingId,"en").subscribe(p=>{
         this.training = p;
       })
     });

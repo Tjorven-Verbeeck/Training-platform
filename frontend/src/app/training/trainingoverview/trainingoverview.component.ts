@@ -26,7 +26,8 @@ export class TrainingoverviewComponent implements OnInit {
   }
 
   ngOnInit(): void {
-      this.service.getAllTraining().subscribe( p =>{
+    //change
+      this.service.getAllTraining("en").subscribe( p =>{
         this.training = p;
       });
   }

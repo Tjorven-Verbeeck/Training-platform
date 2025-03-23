@@ -19,15 +19,12 @@ public class TrainingDTO {
     private boolean active;
     private String nameEnglish;
     private String descriptionEnglish;
-    private String bannerPathEnglish;
+    private String bannerPath;
     private String nameDutch;
     private String descriptionDutch;
-    private String bannerPathDutch;
     private String nameGerman;
     private String descriptionGerman;
-    private String bannerPathGerman;
     private String nameFrench;
     private String descriptionFrench;
-    private String bannerPathFrench;
     private List<Module> modules;
 }

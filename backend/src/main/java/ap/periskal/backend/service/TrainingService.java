@@ -40,37 +40,22 @@ public class TrainingService {
         this.componentRepository = componentRepository;
     }
 
-    public Training createTraining(TrainingDTO trainingDTO, MultipartFile imageEnglish,
-            MultipartFile imageDutch,
-            MultipartFile imageGerman,
-            MultipartFile imageFrench) throws Exception {
-        if (imageEnglish != null && !imageEnglish.isEmpty()) {
-            trainingDTO.setBannerPathEnglish(GlobalService.createImage(imageEnglish, uploadDirBanner));
-        }
-        if (imageDutch != null && !imageDutch.isEmpty()) {
-            trainingDTO.setBannerPathDutch(GlobalService.createImage(imageDutch, uploadDirBanner));
-        }
-        if (imageGerman != null && !imageGerman.isEmpty()) {
-            trainingDTO.setBannerPathGerman(GlobalService.createImage(imageGerman, uploadDirBanner));
-        }
-        if (imageFrench != null && !imageFrench.isEmpty()) {
-            trainingDTO.setBannerPathFrench(GlobalService.createImage(imageFrench, uploadDirBanner));
+    public Training createTraining(TrainingDTO trainingDTO, MultipartFile image) throws Exception {
+        if (image != null && !image.isEmpty()) {
+            trainingDTO.setBannerPath(GlobalService.createImage(image, uploadDirBanner));
         }
 
         Training training = Training.builder()
                 .active(trainingDTO.isActive())
                 .nameEnglish(trainingDTO.getNameEnglish())
                 .descriptionEnglish(trainingDTO.getDescriptionEnglish())
-                .bannerPathEnglish(trainingDTO.getBannerPathEnglish())
-                .nameDutch(trainingDTO.getNameEnglish())
-                .descriptionDutch(trainingDTO.getDescriptionEnglish())
-                .bannerPathDutch(trainingDTO.getBannerPathEnglish())
-                .nameGerman(trainingDTO.getNameEnglish())
-                .descriptionGerman(trainingDTO.getDescriptionEnglish())
-                .bannerPathGerman(trainingDTO.getBannerPathEnglish())
-                .nameFrench(trainingDTO.getNameEnglish())
-                .descriptionFrench(trainingDTO.getDescriptionEnglish())
-                .bannerPathFrench(trainingDTO.getBannerPathEnglish())
+                .bannerPath(trainingDTO.getBannerPath())
+                .nameDutch(trainingDTO.getNameDutch())
+                .descriptionDutch(trainingDTO.getDescriptionDutch())
+                .nameGerman(trainingDTO.getNameGerman())
+                .descriptionGerman(trainingDTO.getDescriptionGerman())
+                .nameFrench(trainingDTO.getNameFrench())
+                .descriptionFrench(trainingDTO.getDescriptionFrench())
                 .modules(new ArrayList<>())
                 .build();
 
@@ -122,7 +107,7 @@ public class TrainingService {
 
         if (imageFile != null && !imageFile.isEmpty()) {
             String bannerPath = GlobalService.createImage(imageFile, uploadDirBanner);
-            existingTraining.setBannerPathEnglish(bannerPath);
+            existingTraining.setBannerPath(bannerPath);
         }
 
         return trainingRepository.save(existingTraining);
@@ -141,29 +126,27 @@ public class TrainingService {
             case "nl":
                 name = training.getNameDutch();
                 description = training.getDescriptionDutch();
-                bannerPath = training.getBannerPathDutch();
                 break;
             case "de":
                 name = training.getNameGerman();
                 description = training.getDescriptionGerman();
-                bannerPath = training.getBannerPathGerman();
+
                 break;
             case "fr":
                 name = training.getNameFrench();
                 description = training.getDescriptionFrench();
-                bannerPath = training.getBannerPathFrench();
                 break;
             case "en":
             default:
                 name = training.getNameEnglish();
                 description = training.getDescriptionEnglish();
-                bannerPath = training.getBannerPathEnglish();
                 break;
         }
 
+        bannerPath = training.getBannerPath();
         return new TrainingBannerDTO(
                 training.getId(),
-                name,
+                training.getActive(), name,
                 description,
                 loadBase64Image(bannerPath));
     }

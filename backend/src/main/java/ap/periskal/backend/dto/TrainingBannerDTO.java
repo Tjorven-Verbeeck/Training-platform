@@ -9,6 +9,7 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 public class TrainingBannerDTO {
     private Long id;
+    private Boolean active;
     private String name;
     private String description;
     private String bannerBase64;

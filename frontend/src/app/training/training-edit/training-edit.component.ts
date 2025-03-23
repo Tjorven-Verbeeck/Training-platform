@@ -27,8 +27,8 @@ export class TrainingEditComponent implements OnInit {
 
   ngOnInit(): void {
     const trainingId = +this.route.snapshot.paramMap.get('id')!;
-    
-  from(this.service.getTrainingById(trainingId)).subscribe(
+    //change
+  from(this.service.getTrainingById(trainingId,"en")).subscribe(
     (training: Training) => {
       this.training = training;
       console.log(this.training.id);
@@ -62,7 +62,8 @@ export class TrainingEditComponent implements OnInit {
   }
 
   saveTraining() {
-    if (!this.training.name || !this.training.description) {
+    //change
+    if (!this.training.nameEnglish || !this.training.descriptionEnglish) {
       this.isSuccess = false;
       this.saveMessage = "TITLE_DESC_REQUIRED";
       setTimeout(() => (this.saveMessage = undefined), 3000);
