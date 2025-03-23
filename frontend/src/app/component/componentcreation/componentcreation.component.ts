@@ -5,6 +5,7 @@ import { Router, RouterModule } from '@angular/router';
 import { ComponentDTO } from '../../types';
 import { ComponentService } from '../component.service';
 import { SharedModule } from '../../../shared/shared.module';
+import { AuthService } from '../../auth/auth.service';
 
 @Component({
   selector: 'app-componentcreation',
@@ -25,9 +26,19 @@ export class ComponentcreationComponent {
     selectedVideo: File | null = null;
     previewUrl?: string;
 
+    userData: any = [];
   
-    constructor(private service: ComponentService, private router: Router){}
+    constructor(private service: ComponentService, private router: Router, private authService: AuthService){}
 
+    async ngOnInit(){
+      try {
+        this.userData = await this.authService.getUserData();
+      } catch (error) {
+        console.error('Error fetching user data:', error);
+        this.userData = null;
+      }
+    }
+    
     setStep(step: number){
       this.currentStep = step
     }
@@ -84,7 +95,7 @@ export class ComponentcreationComponent {
         })
 
       this.service.addComponent(this.component)
-      setTimeout(()=> this.router.navigate(['/Administrator/module-creation']), 1000)
+      setTimeout(()=> this.router.navigate(['/' + this.userData.role?.toLowerCase() + '/module-creation']), 1000)
     }
     generatePreview(file: File|null): void {
       if (file) {

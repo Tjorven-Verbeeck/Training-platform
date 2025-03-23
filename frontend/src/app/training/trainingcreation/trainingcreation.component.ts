@@ -8,6 +8,7 @@ import { RouterModule } from '@angular/router';
 import { ComponentService } from '../../component/component.service';
 import { SharedModule } from '../../../shared/shared.module';
 import { SaveServiceService } from '../../save-service.service';
+import { AuthService } from '../../auth/auth.service';
 
 @Component({
   selector: 'app-trainingcreation',
@@ -29,9 +30,11 @@ export class TrainingcreationComponent {
 
   trainingModules: ModuleDTO[] = [];
 
-  constructor(private trainingService: TrainingService, private moduleService: ModuleService, private componentService: ComponentService, private saveService: SaveServiceService){}
+  userData: any = [];
 
-  ngOnInit() {
+  constructor(private trainingService: TrainingService, private moduleService: ModuleService, private componentService: ComponentService, private saveService: SaveServiceService, private authService: AuthService){}
+
+  async ngOnInit() {
     this.componentService.moduleCounter++;
     console.log(this.componentService.moduleCounter)
     this.trainingModules = this.moduleService.getModules();
@@ -40,6 +43,12 @@ export class TrainingcreationComponent {
     this.training.description =this.saveService.getTrainingDescription();
     this.selectedFile = this.saveService.getTrainingImage();
     this.training.active = this.saveService.getTrainingActive();
+    try {
+      this.userData = await this.authService.getUserData();
+    } catch (error) {
+      console.error('Error fetching user data:', error);
+      this.userData = null;
+    }
   }
 
   setStep(step: number){

@@ -206,7 +206,7 @@
   </button>
   } @else {
   <button
-    routerLink="/administrator/component-creation"
+    routerLink="/{{ userData.role?.toLowerCase() }}/training-overview"
     routerLinkActive="active-link"
     class="px-4 py-2 rounded cursor-pointer text-white transition-all duration-200"
     [ngClass]="{
