@@ -1,6 +1,7 @@
 package ap.periskal.backend.repository;
 
 import java.util.Collection;
+import java.util.List;
 
 import org.springframework.data.repository.ListCrudRepository;
 import org.springframework.stereotype.Repository;
@@ -9,7 +10,5 @@ import ap.periskal.backend.model.Training;
 
 @Repository
 public interface TrainingRepository extends ListCrudRepository<Training, Long> {
-
-    Collection<Training> findByActiveTrue();
-
+    List<Training> findByActiveTrue();
 }

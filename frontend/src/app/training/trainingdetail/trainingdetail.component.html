@@ -63,7 +63,8 @@
         </button>
         <button
           class="px-4 py-2 bg-gray-300 text-gray-700 rounded w-screen hover:bg-gray-200"
-          disabled
+          [routerLink]="['/user/training', training?.id, 'modules']"
+          routerLinkActive="is-active"
         >
           {{ "GO_FOR_CERTIFICATE" | translate }}
         </button>

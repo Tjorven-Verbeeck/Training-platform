@@ -97,4 +97,15 @@ public class TrainingController {
         }
     }
 
+    //@PreAuthorize("hasRole('ROLE_USER')")
+    @GetMapping("/active")
+    public ResponseEntity<List<TrainingBannerDTO>> getActiveTrainingForUser() {
+        try {
+            List<TrainingBannerDTO> result = trainingService.getActiveTrainingForUser();
+            return ResponseEntity.ok(result);
+        } catch (Exception e) {
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
+        }
+    }
+    
 }
