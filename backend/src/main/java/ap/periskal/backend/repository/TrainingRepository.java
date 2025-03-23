@@ -1,6 +1,5 @@
 package ap.periskal.backend.repository;
 
-import java.util.Collection;
 import java.util.List;
 
 import org.springframework.data.repository.ListCrudRepository;

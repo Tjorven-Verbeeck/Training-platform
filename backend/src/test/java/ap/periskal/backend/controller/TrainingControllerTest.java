@@ -266,36 +266,38 @@ public class TrainingControllerTest {
 
     @Test
     void givenActiveTraining_whenGetActiveTrainingForUser_thenReturnStatusOkAndActiveTrainingList() {
-        TrainingBannerDTO training1 = new TrainingBannerDTO(0L, "Active Training 1", "Description of Active Training 1", "");
-        TrainingBannerDTO training2 = new TrainingBannerDTO(0L, "Active Training 2", "Description of Active Training 2", "");
+        TrainingBannerDTO training1 = new TrainingBannerDTO(0L, "Active Training 1", "Description of Active Training 1",
+                "", false);
+        TrainingBannerDTO training2 = new TrainingBannerDTO(0L, "Active Training 2", "Description of Active Training 2",
+                "", false);
         List<TrainingBannerDTO> expectedTrainings = Arrays.asList(training1, training2);
-    
+
         when(trainingService.getActiveTrainingForUser()).thenReturn(expectedTrainings);
-    
+
         ResponseEntity<List<TrainingBannerDTO>> result = trainingController.getActiveTrainingForUser();
-    
+
         assertEquals(HttpStatus.OK, result.getStatusCode());
         assertEquals(expectedTrainings, result.getBody());
         verify(trainingService).getActiveTrainingForUser();
     }
-    
+
     @Test
     void givenEmptyActiveTrainingList_whenGetActiveTrainingForUser_thenReturnStatusOkAndEmptyList() {
         when(trainingService.getActiveTrainingForUser()).thenReturn(Arrays.asList());
-    
+
         ResponseEntity<List<TrainingBannerDTO>> result = trainingController.getActiveTrainingForUser();
-    
+
         assertTrue(result.getBody().isEmpty());
         assertEquals(HttpStatus.OK, result.getStatusCode());
         verify(trainingService).getActiveTrainingForUser();
     }
-    
+
     @Test
     void givenServiceFailure_whenGetActiveTrainingForUser_thenReturnStatusInternalServerError() {
         when(trainingService.getActiveTrainingForUser()).thenThrow(new RuntimeException("Database error"));
-    
+
         ResponseEntity<List<TrainingBannerDTO>> result = trainingController.getActiveTrainingForUser();
-    
+
         assertEquals(HttpStatus.INTERNAL_SERVER_ERROR, result.getStatusCode());
         assertNull(result.getBody());
         verify(trainingService).getActiveTrainingForUser();

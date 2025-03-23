@@ -142,11 +142,4 @@ public class TrainingService {
                 training.getActive());
     }
 
-    public List<TrainingBannerDTO> getActiveTrainingForUser() {
-        return trainingRepository.findByActiveTrue()
-                .stream()
-                .map(this::convertToDTO)
-                .collect(Collectors.toList());
-    }
-
 }

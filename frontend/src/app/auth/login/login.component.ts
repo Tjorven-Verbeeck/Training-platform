@@ -51,7 +51,12 @@ export class LoginComponent {
         console.log('User authenticated', response); 
         
         if (response === 'Login successful') {
-          this.router.navigate(['/' + this.userData.role?.toLowerCase() + '/training-overview']); 
+          this.authService.getUserData().then((data) => {
+            this.userData = data;    
+            if (this.userData.role) {
+              this.router.navigate(['/' + this.userData.role.toLowerCase() + '/training-overview']);
+            }
+          });
         } else {
           this.errorMessage = true;
         }

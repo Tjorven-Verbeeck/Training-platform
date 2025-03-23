@@ -17,8 +17,6 @@ import { LoginComponent } from './auth/login/login.component';
 
 //TO DO bij merge na mij: pas/verwijder dit eventueel indien je het al implementeert
 import { TrainingModulesComponent } from './training/trainingmodules/trainingmodules.component';
-import { UserDashboardComponent } from './userdashboard/userdashboard.component';
-import { UserTrainingOverviewComponent } from './training/usertrainingoverview/usertrainingoverview.component';
 import { NotfoundComponent } from './notfound/notfound.component';
 
 export const routes: Routes = [
