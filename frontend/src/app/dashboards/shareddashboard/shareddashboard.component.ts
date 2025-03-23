@@ -16,8 +16,6 @@ export class SharedDashboardComponent implements OnInit{
   userData: any = [];
   @Input() visibleUser: string = '';
 
-  userRole: string = '';
-
   langsDict : Map<string, string> = new Map([
       ["English", "en"],
       ["French", "fr"],

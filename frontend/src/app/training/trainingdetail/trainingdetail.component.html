@@ -56,14 +56,16 @@
       <div class="mt-4 flex justify-between space-x-10">
         <button
           class="px-4 py-2 bg-gray-300 text-gray-700 rounded w-screen hover:bg-gray-200"
-          [routerLink]="['/administrator/training-overview']"
+          routerLink="/{{ userData.role?.toLowerCase() }}/training-overview"
           [routerLinkActive]="['is-active']"
         >
           {{ "BACK" | translate }}
         </button>
         <button
           class="px-4 py-2 bg-gray-300 text-gray-700 rounded w-screen hover:bg-gray-200"
-          [routerLink]="['/user/training', training?.id, 'modules']"
+          routerLink="/{{ userData.role?.toLowerCase() }}/training/{{
+            training?.id
+          }}/modules"
           routerLinkActive="is-active"
         >
           {{ "GO_FOR_CERTIFICATE" | translate }}

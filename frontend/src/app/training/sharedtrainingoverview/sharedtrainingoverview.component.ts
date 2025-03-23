@@ -5,6 +5,7 @@ import { Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { ConfirmdialogComponent } from '../../confirmdialog/confirmdialog.component';
 import { SharedModule } from '../../../shared/shared.module';
 import { CommonModule } from '@angular/common';
+import { AuthService } from '../../auth/auth.service';
 
 @Component({
   selector: 'app-sharedtrainingoverview',
@@ -16,14 +17,24 @@ import { CommonModule } from '@angular/common';
 export class SharedtrainingoverviewComponent {
   @Input() training: Training[] | null = null;
   @Input() visibleUser: string = '';
+  userData: any = [];
 
     isConfirmOpen = false;
     selectedItemId? :number;
     selectedItemName? :string;
   
-    constructor(private service: TrainingService, private router: Router){
+    constructor(private service: TrainingService, private router: Router, private authService: AuthService){
     }
   
+    async ngOnInit() {
+      try {
+        this.userData = await this.authService.getUserData();
+      } catch (error) {
+        console.error('Error fetching user data:', error);
+        this.userData = null;
+      }
+    }
+
     deleteTraining(id: number|undefined, name: string){
       this.selectedItemName = name;
       this.selectedItemId = id;
@@ -45,6 +56,6 @@ export class SharedtrainingoverviewComponent {
     }
   
     navigateToEdit(id: number | undefined) {
-      this.router.navigate(['/administrator/edit-training', id]);
+      this.router.navigate(['/' + this.userData.role?.toLowerCase() + '/edit-training', id]);
     }
 }
