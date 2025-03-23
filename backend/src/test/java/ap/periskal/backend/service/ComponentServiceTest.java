@@ -5,7 +5,6 @@ import static org.mockito.Mockito.when;
 
 import java.util.List;
 
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -37,8 +36,6 @@ public class ComponentServiceTest {
         training = new Training(0L, false, "New Training", "Description of new training", "", null);
         module = new Module(0L, false, "New Module", "Description of new module", training, null);
     }
-
-  
 
     @Test
     void givenValidTextComponent_whenCreateComponent_thenReturnComponent() throws Exception {

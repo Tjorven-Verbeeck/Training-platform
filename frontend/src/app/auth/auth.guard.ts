@@ -11,8 +11,6 @@ export class AuthGuard implements CanActivate {
   constructor(private authService: AuthService, private router: Router) {}
 
   async canActivate(route: ActivatedRouteSnapshot, state: RouterStateSnapshot): Promise<boolean> { 
-    const token = this.authService.getToken();
-
     const expectedRoles: string[] = route.data['expectedRoles'] || [];
 
     try {
