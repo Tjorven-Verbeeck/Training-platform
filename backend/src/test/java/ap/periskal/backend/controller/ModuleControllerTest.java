@@ -154,43 +154,43 @@ public class ModuleControllerTest {
         verify(moduleService).getModuleDTO(1L);
     }
 
-    // @Test
-    // void givenValidModule_whenUpdateModule_thenReturnStatusOk() throws Exception {
-    //     ModuleDTO moduleDTO = ModuleDTO.builder()
-    //             .id(1L)
-    //             .name("Updated Module")
-    //             .description("Updated description")
-    //             .trainingID(0L)
-    //             .active(true)
-    //             .build();
-    //     ModuleDTO updatedModule = ModuleDTO.builder()
-    //             .id(1L)
-    //             .name("Updated Module")
-    //             .description("Updated description")
-    //             .trainingID(0L)
-    //             .active(true)
-    //             .build();
+    @Test
+    void givenValidModule_whenUpdateModule_thenReturnStatusOk() throws Exception {
+        ModuleDTO moduleDTO = ModuleDTO.builder()
+                .id(1L)
+                .name("Updated Module")
+                .description("Updated description")
+                .trainingID(0L)
+                .active(true)
+                .build();
+        ModuleDTO updatedModule = ModuleDTO.builder()
+                .id(1L)
+                .name("Updated Module")
+                .description("Updated description")
+                .trainingID(0L)
+                .active(true)
+                .build();
 
-    //     when(moduleService.updateModule(moduleDTO)).thenReturn(updatedModule);
+        when(moduleService.updateModule(moduleDTO)).thenReturn(updatedModule);
 
-    //     ResponseEntity<ModuleDTO> response = moduleController.updateModule(moduleDTO);
+        ResponseEntity<ModuleDTO> response = moduleController.updateModule(moduleDTO);
 
-    //     assertEquals(HttpStatus.OK, response.getStatusCode());
-    //     assertNotNull(response.getBody());
-    //     assertEquals(updatedModule, response.getBody());
-    //     verify(moduleService).updateModule(moduleDTO);
-    // }
+        assertEquals(HttpStatus.OK, response.getStatusCode());
+        assertNotNull(response.getBody());
+        assertEquals(updatedModule, response.getBody());
+        verify(moduleService).updateModule(moduleDTO);
+    }
 
-    // @Test
-    // void givenInvalidModule_whenUpdateModule_thenReturnStatusBadRequest() throws Exception {
-    //     ModuleDTO moduleDTO = ModuleDTO.builder().build();
+    @Test
+    void givenInvalidModule_whenUpdateModule_thenReturnStatusBadRequest() throws Exception {
+        ModuleDTO moduleDTO = ModuleDTO.builder().build();
 
-    //     when(moduleService.updateModule(any(ModuleDTO.class)))
-    //             .thenThrow(new IllegalArgumentException("Invalid module data"));
+        when(moduleService.updateModule(any(ModuleDTO.class)))
+                .thenThrow(new IllegalArgumentException("Invalid module data"));
 
-    //     ResponseEntity<ModuleDTO> response = moduleController.updateModule(moduleDTO);
+        ResponseEntity<ModuleDTO> response = moduleController.updateModule(moduleDTO);
 
-    //     assertEquals(HttpStatus.BAD_REQUEST, response.getStatusCode());
-    //     verify(moduleService).updateModule(any(ModuleDTO.class));
-    // }
+        assertEquals(HttpStatus.BAD_REQUEST, response.getStatusCode());
+        verify(moduleService).updateModule(any(ModuleDTO.class));
+    }
 }

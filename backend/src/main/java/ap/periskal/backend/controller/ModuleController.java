@@ -35,16 +35,12 @@ public class ModuleController {
     }
 
     @PutMapping()
-    public ResponseEntity<?> updateModule(@RequestBody ModuleDTO moduleDTO) {
+    public ResponseEntity<ModuleDTO> updateModule(@RequestBody ModuleDTO moduleDTO) {
         try {
             ModuleDTO updatedModule = moduleService.updateModule(moduleDTO);
             return ResponseEntity.ok(updatedModule);
-        } catch (IllegalArgumentException e) {
-            return ResponseEntity.badRequest().body(Map.of("error", e.getMessage()));
         } catch (Exception e) {
-            e.printStackTrace();
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
-                    .body(Map.of("error", "An unexpected error occurred: " + e.getMessage()));
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
         }
     }
 
