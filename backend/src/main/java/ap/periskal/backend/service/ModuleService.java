@@ -43,10 +43,10 @@ public class ModuleService {
     }
 
     public ModuleDTO createModule(ModuleDTO moduleDTO) throws Exception {
-        if (moduleDTO.getName() == null) {
+        if (moduleDTO.getName() == null || moduleDTO.getName().isEmpty()) {
             throw new IllegalArgumentException("Module name cannot be empty");
         }
-        if (moduleDTO.getDescription() == null) {
+        if (moduleDTO.getDescription() == null || moduleDTO.getDescription().isEmpty()) {
             throw new IllegalArgumentException("Module description cannot be empty");
         }
         if (moduleDTO.getTrainingID() == null) {

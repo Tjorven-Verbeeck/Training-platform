@@ -40,7 +40,7 @@ public class ModuleController {
             ModuleDTO updatedModule = moduleService.updateModule(moduleDTO);
             return ResponseEntity.ok(updatedModule);
         } catch (Exception e) {
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
+            return ResponseEntity.badRequest().body(null);
         }
     }
 
