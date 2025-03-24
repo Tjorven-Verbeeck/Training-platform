@@ -39,10 +39,7 @@ export class TrainingcreationComponent {
   setLanguage(language: string) {
     this.currentLanguage = language;
   }
-    getLanguageField(fieldName: string): string {
-    const languageKey = this.currentLanguage.toLowerCase();
-    return `${fieldName}${languageKey.charAt(0).toUpperCase() + languageKey.slice(1)}`;
-  }
+   
 
   ngOnInit() {
     this.componentService.moduleCounter++;  
@@ -134,4 +131,16 @@ export class TrainingcreationComponent {
         this.moduleService.clearModules();  
       });
   }
+  isLanguageFilled(lang: string): boolean {
+    const nameField = this.training[this.getLanguageField('name', lang)];
+    const descriptionField = this.training[this.getLanguageField('description', lang)];
+    return !!(nameField && descriptionField);  // Returns true if both are filled
+  }
+  
+  getLanguageField(fieldName: string, language?: string): string {
+    const langKey = (language || this.currentLanguage).toLowerCase();
+    return `${fieldName}${langKey.charAt(0).toUpperCase() + langKey.slice(1)}`;
+  }
+  
+  
 }
