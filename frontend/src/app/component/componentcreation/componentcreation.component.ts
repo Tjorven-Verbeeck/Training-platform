@@ -4,6 +4,7 @@ import { Router, RouterModule, ActivatedRoute } from '@angular/router';
 import { ComponentDTO } from '../../types';
 import { ComponentService } from '../component.service';
 import { SharedModule } from '../../../shared/shared.module';
+import { AuthService } from '../../auth/auth.service';
 
 @Component({
   selector: 'app-componentcreation',
@@ -26,14 +27,24 @@ export class ComponentcreationComponent {
     previewUrl?: string;
     moduleId?: number;
     trainingId?: number;
+    userData: any = [];
   
-    constructor(private service: ComponentService, private router: Router, private route: ActivatedRoute) {
+    constructor(private service: ComponentService, private router: Router, private route: ActivatedRoute, private authService: AuthService) {
       this.route.queryParams.subscribe(params => {
         this.moduleId = +params['moduleId'];
-        this.trainingId = +params['trainingId']; // Capture trainingId if present
+        this.trainingId = +params['trainingId'];
       });
     }
 
+    async ngOnInit(){
+      try {
+        this.userData = await this.authService.getUserData();
+      } catch (error) {
+        console.error('Error fetching user data:', error);
+        this.userData = null;
+      }
+    }
+    
     setStep(step: number){
       this.currentStep = step
     }
@@ -115,9 +126,9 @@ export class ComponentcreationComponent {
         this.service.addComponent(this.component);
         setTimeout(() => {
           if (this.trainingId) {
-            this.router.navigate(['/admin/module-creation'], { queryParams: { trainingId: this.trainingId } });
+            this.router.navigate(['/' + this.userData.role?.toLowerCase() + '/module-creation'], { queryParams: { trainingId: this.trainingId } })
           } else {
-            this.router.navigate(['/admin/module-creation']);
+            this.router.navigate(['/' + this.userData.role?.toLowerCase() + '/module-creation'])
           }
         }, 1000);
       }

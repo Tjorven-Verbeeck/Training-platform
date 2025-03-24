@@ -87,7 +87,7 @@ public class TrainingController {
         }
     }
 
-    //@PreAuthorize("hasRole('ROLE_USER')")
+    // @PreAuthorize("hasRole('ROLE_USER')")
     @GetMapping("/active")
     public ResponseEntity<List<TrainingBannerDTO>> getActiveTrainingForUser() {
         try {
@@ -97,5 +97,5 @@ public class TrainingController {
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
         }
     }
-    
+
 }

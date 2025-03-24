@@ -7,6 +7,7 @@ import { Router } from '@angular/router';
 import { ComponentService } from '../../component/component.service';
 import { SharedModule } from '../../../shared/shared.module';
 import { SaveServiceService } from '../../save-service.service';
+import { AuthService } from '../../auth/auth.service';
 
 @Component({
   selector: 'app-modulecreation',
@@ -23,6 +24,7 @@ export class ModulecreationComponent {
     isSuccess?: boolean;
     loading: boolean = false;
     trainingId?: number;
+    userData: any = [];
 
     moduleComponents: ComponentDTO[] = [];
 
@@ -31,7 +33,8 @@ export class ModulecreationComponent {
         private componentService: ComponentService,
         private router: Router,
         private saveService: SaveServiceService,
-        private route: ActivatedRoute
+        private route: ActivatedRoute,
+        private authService: AuthService
     ) {
         this.route.queryParams.subscribe(params => {
             this.trainingId = +params['trainingId'];
@@ -44,7 +47,7 @@ export class ModulecreationComponent {
         });
     }
 
-    ngOnInit() {
+    async ngOnInit() {
         if (!this.moduleService.getCurrentModule()) {
             this.moduleService.setCurrentModule({} as ModuleDTO);
         }
@@ -56,6 +59,12 @@ export class ModulecreationComponent {
             currentModule.name = this.saveService.getModuleName();
             currentModule.description = this.saveService.getModuleDescription();
         }
+        try {
+            this.userData = await this.authService.getUserData();
+          } catch (error) {
+            console.error('Error fetching user data:', error);
+            this.userData = null;
+        }
     }
 
     get module(): ModuleDTO {
@@ -64,7 +73,7 @@ export class ModulecreationComponent {
 
     setStep(step: number) {
         this.currentStep = step;
-        this.saveService.setModuleDetails(this.module.name, this.module.description);
+        this.saveService.setModuleDetails(this.module.name, this.module.description, this.module.active);
     }
 
     toggleActive(event: any): void {
@@ -78,7 +87,7 @@ export class ModulecreationComponent {
             setTimeout(() => (this.saveMessage = undefined), 3000);
             return;
         }
-
+        
         this.loading = true;
         this.saveMessage = undefined;
 
@@ -105,12 +114,12 @@ export class ModulecreationComponent {
                 });
         } else {
             this.moduleService.addModule(this.module);
-            setTimeout(() => this.router.navigate(['/admin/training-creation']), 1000);
+            setTimeout(() => this.router.navigate(['/' + this.userData.role?.toLowerCase() + '/training-creation']), 1000);
         }
     }
 
     navigateToComponentCreation() {
-        this.router.navigate(['/admin/component-creation'], { 
+        this.router.navigate(['/' + this.userData.role?.toLowerCase() + '/component-creation'], { 
             queryParams: { 
                 moduleId: this.module.id, 
                 trainingId: this.trainingId 

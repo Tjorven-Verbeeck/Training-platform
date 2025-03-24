@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
+import { lastValueFrom, Observable } from 'rxjs';
 import { HttpClient } from '@angular/common/http';
-import { Observable } from 'rxjs';
 import { environment } from '../../environments/environment';
 import { Router } from '@angular/router';
 
@@ -23,11 +23,9 @@ export class AuthService {
     );
   }
 
-  
-  getUserData(): Observable<any> {
-    return this.http.get<any>(`${this.apiUrl}/user`);
+  async getUserData(): Promise<any> {
+    return await lastValueFrom(this.http.get<any>(`${this.apiUrl}/user`));
   }
-
   
   logout(): void {
     this.http.post(`${this.apiUrl}/logout`, {}, { responseType: 'text' }).subscribe({
@@ -39,11 +37,4 @@ export class AuthService {
       }
     });
   }
-  
-  }
-  
-  
-
-  
-  
-
+}

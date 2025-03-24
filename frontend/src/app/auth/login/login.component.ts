@@ -25,6 +25,8 @@ export class LoginComponent {
 
   selectedLang: string = '';
 
+  userData: any = []
+
   constructor(
     private authService: AuthService, 
     private router: Router, 
@@ -49,7 +51,12 @@ export class LoginComponent {
         console.log('User authenticated', response); 
         
         if (response === 'Login successful') {
-          this.router.navigate(['/admin/training-overview']); 
+          this.authService.getUserData().then((data) => {
+            this.userData = data;    
+            if (this.userData.role) {
+              this.router.navigate(['/' + this.userData.role.toLowerCase() + '/training-overview']);
+            }
+          });
         } else {
           this.errorMessage = true;
         }
@@ -58,7 +65,7 @@ export class LoginComponent {
         console.error('Authentication failed', error);
         this.errorMessage = true;
       }
-    );
+    );    
   }
 
   changeLanguage(lang: string) {

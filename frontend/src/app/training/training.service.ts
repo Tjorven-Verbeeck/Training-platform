@@ -50,8 +50,9 @@ export class TrainingService {
   getTraining(id: number): Observable<Training> {
     return this.http.get<Training>(`${this.apiUrl}/${id}`);
   }
-
-  getActiveTrainingForUser(): Observable<Training[]> {
+  
+  getActiveTraining(): Observable<Training[]> {
     return this.http.get<Training[]>(`${this.apiUrl}/active`);
   }
 }
+
