@@ -125,17 +125,33 @@ public class TrainingService {
 
         switch (lang) {
             case "nl":
-                name = training.getNameDutch();
-                description = training.getDescriptionDutch();
+                if (training.getNameDutch() != null && !training.getNameDutch().isEmpty()) {
+                    name = training.getNameDutch();
+                    description = training.getDescriptionDutch();
+                } else {
+                    name = training.getNameEnglish();
+                    description = training.getDescriptionEnglish();
+                }
+
                 break;
             case "de":
-                name = training.getNameGerman();
-                description = training.getDescriptionGerman();
+                if (training.getNameGerman() != null && !training.getNameGerman().isEmpty()) {
+                    name = training.getNameGerman();
+                    description = training.getDescriptionGerman();
+                } else {
+                    name = training.getNameEnglish();
+                    description = training.getDescriptionEnglish();
+                }
 
                 break;
             case "fr":
-                name = training.getNameFrench();
-                description = training.getDescriptionFrench();
+                if (training.getNameFrench() != null && !training.getNameFrench().isEmpty()) {
+                    name = training.getNameFrench();
+                    description = training.getDescriptionFrench();
+                } else {
+                    name = training.getNameEnglish();
+                    description = training.getDescriptionEnglish();
+                }
                 break;
             case "en":
             default:

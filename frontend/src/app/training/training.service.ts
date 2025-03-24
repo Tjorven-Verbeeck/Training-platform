@@ -1,8 +1,9 @@
 import { Injectable } from '@angular/core';
 import { Training } from '../types';
-import { lastValueFrom, Observable } from 'rxjs';
+import { lastValueFrom, Observable, BehaviorSubject } from 'rxjs';
 import { environment } from '../../environments/environment';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
+import { switchMap } from 'rxjs/operators';
 
 @Injectable({
   providedIn: 'root'
@@ -10,12 +11,15 @@ import { HttpClient, HttpHeaders } from '@angular/common/http';
 export class TrainingService {
   private apiUrl = `${environment.apiUrl}/training`;
 
-  constructor(private http: HttpClient) {}
+  // Observable to listen for language changes
+  languageChanged = new BehaviorSubject<string>(localStorage.getItem('selectedLang') || 'en');
 
-  private getHeaders(language?: string): HttpHeaders {
-    const lang = language || localStorage.getItem('language') || 'en'; // Default to stored language or 'en'
+  constructor(private http: HttpClient) {}
+  private getHeaders(): HttpHeaders {
+    const lang = localStorage.getItem('selectedLang') || 'en';
     return new HttpHeaders({ 'Accept-Language': lang });
   }
+  
   
 
   async saveTraining(formData: FormData): Promise<Training> { 
@@ -28,9 +32,8 @@ export class TrainingService {
   }
 
   getAllTraining(language: string): Observable<Training[]> {
-    return this.http.get<Training[]>(this.apiUrl, { headers: this.getHeaders(language) });
+    return this.http.get<Training[]>(this.apiUrl, { headers: this.getHeaders() });
   }
-  
 
   deleteTraining(id: number | undefined): Observable<void> {
     return this.http.delete<void>(`${this.apiUrl}/${id}`, { headers: this.getHeaders() });
@@ -58,7 +61,16 @@ export class TrainingService {
     return this.http.get<Training>(`${this.apiUrl}/${id}`, { headers: this.getHeaders() });
   }
 
+  // Automatically update trainings when language changes
   getActiveTrainingForUser(): Observable<Training[]> {
-    return this.http.get<Training[]>(`${this.apiUrl}/active`, { headers: this.getHeaders() });
+    return this.languageChanged.pipe(
+      switchMap((lang) => this.http.get<Training[]>(`${this.apiUrl}/active`, { headers: this.getHeaders() }))
+    );
+  }
+
+  // Method to update language and trigger training refresh
+  updateLanguage(lang: string) {
+    localStorage.setItem('selectedLang', lang);
+    this.languageChanged.next(lang);
   }
 }

@@ -25,8 +25,17 @@
         <!-- Title and status -->
         <div class="flex-1">
           <!-- change -->
-          <h3 class="font-semibold text-lg text-gray-700">
+          <h3
+            [appShowIfRole]="['Administrator', 'Support']"
+            class="font-semibold text-lg text-gray-700"
+          >
             {{ item.nameEnglish }}
+          </h3>
+          <h3
+            [appShowIfRole]="['Fleetmanager']"
+            class="font-semibold text-lg text-gray-700"
+          >
+            {{ item.name }}
           </h3>
           <div class="flex items-center">
             @if (item.active) {
@@ -42,7 +51,15 @@
       <div class="flex-1 overflow-y-auto">
         <div class="px-4 pb-4">
           <!-- change -->
-          <p class="text-sm text-gray-600">{{ item.descriptionEnglish }}</p>
+          <p
+            [appShowIfRole]="['Administrator', 'Support']"
+            class="text-sm text-gray-600"
+          >
+            {{ item.descriptionEnglish }}
+          </p>
+          <p [appShowIfRole]="['Fleetmanager']" class="text-sm text-gray-600">
+            {{ item.description }}
+          </p>
         </div>
       </div>
 
@@ -70,7 +87,10 @@
       </button>
 
       <!-- Language Labels -->
-      <div class="flex justify-evenly p-2 space-x-2">
+      <div
+        [appShowIfRole]="['Administrator', 'Support']"
+        class="flex justify-evenly p-2 space-x-2"
+      >
         <span
           [ngClass]="{
             'bg-green-100 text-green-800': item.nameEnglish,
