@@ -64,14 +64,15 @@
   @if (currentStep == 2) {
   <div class="step-content">
     <div class="border border-gray-200 bg-white rounded p-6 mb-6">
+      <app-modulelist [training]="training" [editing]="true"></app-modulelist>
       <div class="text-center">
-        <p class="text-gray-500">
-          {{"NO_MODULES" | translate}} {{"CLICK" | translate}}
-          <span class="font-semibold">{{"ADD_MODULE" | translate}}</span>
-        </p>
-        <button class="mt-4 px-4 py-2 bg-periskal-primary text-white rounded hover:bg-periskal-hover">
-          {{"ADD_MODULE" | translate}}
-        </button>
+        <button
+        routerLink="/{{ userData.role?.toLowerCase() }}/module-creation"
+        [queryParams]="{ trainingId: training.id }"
+        class="mt-4 px-4 py-2 bg-periskal-primary text-white rounded hover:bg-periskal-hover"
+      >
+        {{ "ADD_MODULE" | translate }}
+      </button>
       </div>
     </div>
   </div>
@@ -114,7 +115,7 @@
         [disabled]="loading" (click)="saveTraining()">
   
   @if (!loading) {
-    <span>{{ isEditing ? 'UPDATE_TRAINING' : 'SAVE_TRAINING' | translate}}</span>
+    <span>{{ isEditing ? ('UPDATE_TRAINING' | translate) : ('SAVE_TRAINING' | translate) }}</span>
   } @else {
     <span class="flex items-center">
       <svg class="animate-spin h-5 w-5 mr-2 text-white" viewBox="0 0 24 24">

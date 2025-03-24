@@ -1,5 +1,6 @@
 {
     "CREATE_NEW_COMPONENT": "Create New Component",
+    "EDIT_COMPONENT": "Edit Component",
     "COMPONENT_TEXT": "Component Text",
     "COMPONENT_TEXT_PLACEHOLDER": "Enter Component Text",
     "COMPONENT_IMAGE": "Component Image",
@@ -7,7 +8,12 @@
     "COMPONENT_SETTINGS": "Component Settings",
     "COMPONENT_STATUS": "Component Status",
     "SAVE_COMPONENT": "Save Component",
+    "UPDATE_COMPONENT": "Update Component",
     "COMPONENT_CREATE_SUCCESS": "Component created successfully",
     "COMPONENT_CREATE_FAILURE": "Failed to create Component",
+    "COMPONENT_UPDATE_SUCCESS": "Component updated successfully",
+    "COMPONENT_UPDATE_FAILURE": "Failed to update Component",
+    "MEDIA_UPLOAD_SUCCESS": "Media uploaded successfully.",
+    "MEDIA_UPLOAD_FAILURE": "Failed to upload media.",
     "OPTIONAL": "Optional"
 }

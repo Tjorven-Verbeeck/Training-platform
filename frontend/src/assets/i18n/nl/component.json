@@ -1,13 +1,19 @@
 {
-    "CREATE_NEW_COMPONENT": "Nieuw Component Maken",
+    "CREATE_NEW_COMPONENT": "Nieuwe component maken",
+    "EDIT_COMPONENT": "Component bewerken",
     "COMPONENT_TEXT": "Componenttekst",
-    "COMPONENT_TEXT_PLACEHOLDER": "Voer Componenttekst In",
+    "COMPONENT_TEXT_PLACEHOLDER": "Voer de componenttekst in",
     "COMPONENT_IMAGE": "Componentafbeelding",
     "COMPONENT_VIDEO": "Componentvideo",
     "COMPONENT_SETTINGS": "Componentinstellingen",
     "COMPONENT_STATUS": "Componentstatus",
-    "SAVE_COMPONENT": "Component Opslaan",
+    "SAVE_COMPONENT": "Component opslaan",
+    "UPDATE_COMPONENT": "Component bijwerken",
     "COMPONENT_CREATE_SUCCESS": "Component succesvol aangemaakt",
-    "COMPONENT_CREATE_FAILURE": "Maken van component mislukt",
+    "COMPONENT_CREATE_FAILURE": "Fout bij het aanmaken van de component",
+    "COMPONENT_UPDATE_SUCCESS": "Component succesvol bijgewerkt",
+    "COMPONENT_UPDATE_FAILURE": "Fout bij het bijwerken van de component",
+    "MEDIA_UPLOAD_SUCCESS": "Media succesvol geüpload.",
+    "MEDIA_UPLOAD_FAILURE": "Media uploaden mislukt.",
     "OPTIONAL": "Optioneel"
 }

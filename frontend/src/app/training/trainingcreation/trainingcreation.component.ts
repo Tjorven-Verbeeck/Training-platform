@@ -3,7 +3,6 @@ import { TrainingService } from '../training.service';
 import { ModuleService } from '../../module/module.service';
 import { NgClass } from '@angular/common';
 import { ModuleDTO, Training } from '../../types';
-import { FormsModule } from '@angular/forms';
 import { RouterModule } from '@angular/router';
 import { ComponentService } from '../../component/component.service';
 import { SharedModule } from '../../../shared/shared.module';
@@ -76,6 +75,8 @@ export class TrainingcreationComponent {
     this.saveMessage = undefined
 
     this.training.modules = this.trainingModules;
+
+    console.log(this.trainingModules)
 
     const formData = new FormData();
     formData.append('training', new Blob([JSON.stringify(this.training)], {type: 'application/json'}))

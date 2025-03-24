@@ -1,5 +1,6 @@
 {
     "CREATE_NEW_MODULE": "Create New Module",
+    "EDIT_MODULE": "Edit Module",
     "MODULE_TITLE": "Module Title",
     "MODULE_TITLE_PLACEHOLDER": "Enter Module Title",
     "MODULE_DESCRIPTION": "Description",
@@ -8,8 +9,11 @@
     "MODULE_STATUS": "Module Status",
     "COMPONENTS": "Components",
     "SAVE_MODULE": "Save Module",
+    "UPDATE_MODULE": "Update Module",
     "MODULE_CREATE_SUCCESS": "Module created successfully",
     "MODULE_CREATE_FAILURE": "Failed to create Module",
+    "MODULE_UPDATE_SUCCESS": "Module updated successfully",
+    "MODULE_UPDATE_FAILURE": "Failed to update Module",
     "NO_COMPONENTS": "No components added yet.",
     "ADD_COMPONENT": "Add Component"
 }

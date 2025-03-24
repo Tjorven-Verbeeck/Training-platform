@@ -1,15 +1,16 @@
 import { Component, OnInit } from '@angular/core';
-import { ActivatedRoute, Router } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { TrainingService } from '../training.service';
 import { Training } from '../../types';
 import { NgClass } from '@angular/common';
-import { from } from 'rxjs';
 import { SharedModule } from '../../../shared/shared.module';
+import { ModulelistComponent } from "../../module/modulelist/modulelist.component";
+import { AuthService } from '../../auth/auth.service';
 
 @Component({
   selector: 'app-trainingedit',
   standalone: true,
-  imports: [NgClass, SharedModule],
+  imports: [NgClass, SharedModule, ModulelistComponent, RouterLink],
   templateUrl: './training-edit.component.html',
   styleUrls: ['./training-edit.component.css']
 })
@@ -22,34 +23,29 @@ export class TrainingEditComponent implements OnInit {
   loading: boolean = false;
   selectedFile?: File;
   isEditing: boolean = true;
+  userData: any = [];
 
-  constructor(private service: TrainingService, private route: ActivatedRoute, private router: Router) {}
+  constructor(private service: TrainingService, private route: ActivatedRoute, private router: Router, private authService: AuthService) { }
 
-  ngOnInit(): void {
+  async ngOnInit(): Promise<void> {
     const trainingId = +this.route.snapshot.paramMap.get('id')!;
-    
-  from(this.service.getTrainingById(trainingId)).subscribe(
-    (training: Training) => {
-      this.training = training;
-      console.log(this.training.id);
-    },
-    (error) => {
-      console.error('Error fetching training data:', error);
-      if (error?.status === 404) {
-        console.error('Training not found');
+    this.service.getTrainingById(trainingId)
+      .then((training) => {
+        this.training = training;
         console.log(this.training.id);
-      } else if (error?.status === 500) {
-        console.error('Server error');
-        console.log(this.training.id);
-      } else {
-        console.error('Unexpected error occurred');
-        console.log(this.training.id);
-      }
+      })
+      .catch((error) => {
+        console.error('Error fetching training data:', error);
+      });
+    try {
+      this.userData = await this.authService.getUserData();
+    } catch (error) {
+      console.error('Error fetching user data:', error);
+      this.userData = null;
     }
-  );
   }
 
-  setStep(step: number) {
+  setStep(step: number): void {
     this.currentStep = step;
   }
 
@@ -61,7 +57,7 @@ export class TrainingEditComponent implements OnInit {
     this.training.active = event.target.checked;
   }
 
-  saveTraining() {
+  saveTraining(): void {
     if (!this.training.name || !this.training.description) {
       this.isSuccess = false;
       this.saveMessage = "TITLE_DESC_REQUIRED";
@@ -81,15 +77,16 @@ export class TrainingEditComponent implements OnInit {
     this.service.updateTraining(this.training.id, formData)
       .then(() => {
         this.isSuccess = true;
-        this.saveMessage = "TRAINING_CREATE_SUCCESS";
+        this.saveMessage = "TRAINING_UPDATE_SUCCESS";
       })
       .catch(() => {
         this.isSuccess = false;
-        this.saveMessage = "TRAINING_CREATE_FAILURE";
+        this.saveMessage = "TRAINING_UPDATE_FAILURE";
       })
       .finally(() => {
         this.loading = false;
         setTimeout(() => this.saveMessage = undefined, 3000);
+        this.router.navigate([`/${this.userData.role?.toLowerCase()}/training-overview`]);
       });
   }
 }

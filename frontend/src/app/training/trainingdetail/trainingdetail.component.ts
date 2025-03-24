@@ -1,4 +1,4 @@
-import { Component, Input, input, OnInit } from '@angular/core';
+import { Component, Input, OnInit } from '@angular/core';
 import { Training } from '../../types';
 import { TrainingService } from '../training.service';
 import { RouterLink, RouterLinkActive } from '@angular/router';
@@ -14,24 +14,22 @@ import { AuthService } from '../../auth/auth.service';
   templateUrl: './trainingdetail.component.html',
   styleUrl: './trainingdetail.component.css'
 })
-export class TrainingdetailComponent implements OnInit{
+export class TrainingdetailComponent implements OnInit {
   @Input("id") id: number = 0;
-  training?: Training
+  training?: Training;
   userData: any = [];
 
-  constructor(private service: TrainingService, private authService: AuthService){}
+  constructor(private service: TrainingService, private authService: AuthService) {}
 
-  async ngOnInit(){
-    try {
-      this.userData = await this.authService.getUserData();
-      this.service.getTraining(this.id).subscribe(p=>{
-        this.training = p;
+  async ngOnInit(): Promise<void> {
+    this.userData = await this.authService.getUserData();
+    this.service.getTrainingById(this.id)
+      .then((training) => {
+        this.training = training;
       })
-    } catch (error) {
-      console.error('Error fetching user data:', error);
-      this.userData = null;
-    }
+      .catch((error) => {
+        console.error("Error fetching training details:", error);
+        this.userData = null;
+      });
   }
-  
-
 }

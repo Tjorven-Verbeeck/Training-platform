@@ -25,7 +25,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 @RequestMapping("/training")
 public class TrainingController {
 
-    private TrainingService trainingService;
+    private final TrainingService trainingService;
 
     public TrainingController(TrainingService trainingService) {
         this.trainingService = trainingService;

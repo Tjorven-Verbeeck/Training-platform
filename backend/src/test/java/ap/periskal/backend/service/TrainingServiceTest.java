@@ -24,6 +24,8 @@ import org.springframework.test.context.TestConstructor;
 
 import org.springframework.web.multipart.MultipartFile;
 
+import ap.periskal.backend.dto.ComponentDTO;
+import ap.periskal.backend.dto.ModuleDTO;
 import ap.periskal.backend.dto.TrainingBannerDTO;
 import ap.periskal.backend.dto.TrainingDTO;
 import ap.periskal.backend.model.Component;
@@ -196,7 +198,11 @@ public class TrainingServiceTest {
                 new ArrayList<>(List.of(component3, component4)));
 
         TrainingDTO trainingDTO = new TrainingDTO(false, "New Training", "Training Description", "",
-                new ArrayList<>(List.of(module1, module2)));
+                new ArrayList<>(List.of(
+                        new ModuleDTO(1L, module1.getActive(), module1.getName(), module1.getDescription(), null,
+                                new ArrayList<>()),
+                        new ModuleDTO(2L, module2.getActive(), module2.getName(), module2.getDescription(), null,
+                                new ArrayList<>()))));
 
         Training savedTraining = trainingService.createTraining(trainingDTO, null);
 
@@ -207,12 +213,12 @@ public class TrainingServiceTest {
         assertEquals(trainingDTO.getBannerPath(), savedTraining.getBannerPath());
 
         for (Module savedModule : savedTraining.getModules()) {
-            Module expectedModule = trainingDTO.getModules().stream()
+            ModuleDTO expectedModule = trainingDTO.getModules().stream()
                     .filter(m -> m.getName().equals(savedModule.getName()))
                     .findFirst()
                     .orElseThrow();
 
-            assertEquals(expectedModule.getActive(), savedModule.getActive());
+            assertEquals(expectedModule.isActive(), savedModule.getActive());
             assertEquals(expectedModule.getName(), savedModule.getName());
             assertEquals(expectedModule.getDescription(), savedModule.getDescription());
             assertEquals(savedTraining, savedModule.getTraining());
@@ -220,12 +226,12 @@ public class TrainingServiceTest {
             assertEquals(expectedModule.getComponents().size(), savedModule.getComponents().size());
 
             for (Component savedComponent : savedModule.getComponents()) {
-                Component expectedComponent = expectedModule.getComponents().stream()
+                ComponentDTO expectedComponent = expectedModule.getComponents().stream()
                         .filter(c -> c.getText().equals(savedComponent.getText()))
                         .findFirst()
                         .orElseThrow();
 
-                assertEquals(expectedComponent.getActive(), savedComponent.getActive());
+                assertEquals(expectedComponent.isActive(), savedComponent.getActive());
                 assertEquals(expectedComponent.getText(), savedComponent.getText());
                 assertEquals(expectedComponent.getImagePath(), savedComponent.getImagePath());
                 assertEquals(expectedComponent.getVideoPath(), savedComponent.getVideoPath());

@@ -24,7 +24,7 @@ import lombok.Setter;
 public class Component {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private long id;
+    private Long id;
 
     @Column
     @Builder.Default

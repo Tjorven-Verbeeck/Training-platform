@@ -1,15 +1,19 @@
 {
-    "CREATE_NEW_MODULE": "Nieuwe Module Maken",
+    "CREATE_NEW_MODULE": "Nieuwe module maken",
+    "EDIT_MODULE": "Module bewerken",
     "MODULE_TITLE": "Moduletitel",
-    "MODULE_TITLE_PLACEHOLDER": "Voer Moduletitel In",
+    "MODULE_TITLE_PLACEHOLDER": "Voer de moduletitel in",
     "MODULE_DESCRIPTION": "Beschrijving",
-    "MODULE_DESCRIPTION_PLACEHOLDER": "Voer Beschrijving In",
+    "MODULE_DESCRIPTION_PLACEHOLDER": "Voer de beschrijving in",
     "MODULE_SETTINGS": "Module-instellingen",
     "MODULE_STATUS": "Modulestatus",
     "COMPONENTS": "Componenten",
-    "SAVE_MODULE": "Module Opslaan",
+    "SAVE_MODULE": "Module opslaan",
+    "UPDATE_MODULE": "Module bijwerken",
     "MODULE_CREATE_SUCCESS": "Module succesvol aangemaakt",
-    "MODULE_CREATE_FAILURE": "Maken van module mislukt",
+    "MODULE_CREATE_FAILURE": "Fout bij het aanmaken van de module",
+    "MODULE_UPDATE_SUCCESS": "Module succesvol bijgewerkt",
+    "MODULE_UPDATE_FAILURE": "Fout bij het bijwerken van de module",
     "NO_COMPONENTS": "Nog geen componenten toegevoegd.",
-    "ADD_COMPONENT": "Component Toevoegen"
+    "ADD_COMPONENT": "Component toevoegen"
 }

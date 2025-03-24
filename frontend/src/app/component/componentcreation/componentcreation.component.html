@@ -166,7 +166,7 @@
       'bg-yellow-700 cursor-not-allowed': loading
     }"
     [disabled]="loading"
-    (click)="saveComponent()"
+    (click)="saveComponentData()"
   >
     @if (!loading) {
     <span>{{ "SAVE_COMPONENT" | translate }}</span>
