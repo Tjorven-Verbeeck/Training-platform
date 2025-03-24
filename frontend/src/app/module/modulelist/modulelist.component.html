@@ -1,7 +1,7 @@
 @if (modules.length > 0) { @for (module of modules; track $index) {
 <div
   class="p-4 rounded-lg shadow-inner bg-gray-50 mb-3"
-  [routerLink]="['/admin/module-detail/', module.id]"
+  routerLink="/{{ userData.role?.toLowerCase() }}/module-detail/{{module.id}}"
 >
   <div class="flex justify-between">
     <h3 class="font-semibold">{{ module.name }}</h3>
@@ -9,7 +9,7 @@
       @if (editing) {
         <button
         class="text-black px-3 py-1 rounded mr-2 hover:bg-gray-200"
-        [routerLink]="['/admin/edit-module', module.id]"
+        routerLink="/{{ userData.role?.toLowerCase() }}/edit-module/{{module.id}}"
       >
         <svg
           xmlns="http://www.w3.org/2000/svg"

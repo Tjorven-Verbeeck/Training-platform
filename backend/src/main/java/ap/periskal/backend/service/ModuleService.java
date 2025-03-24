@@ -1,12 +1,9 @@
 package ap.periskal.backend.service;
 
-import java.util.ArrayList;
 import java.util.List;
-import java.util.Optional;
 import java.util.stream.Collectors;
 
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 import ap.periskal.backend.dto.ComponentDTO;
 import ap.periskal.backend.dto.ModuleDTO;
 import ap.periskal.backend.model.Component;
@@ -27,10 +24,10 @@ public class ModuleService {
     }
 
     public ModuleDTO updateModule(ModuleDTO moduleDTO) throws Exception {
-        if (moduleDTO.getName() == null || moduleDTO.getName().isEmpty()) {
+        if (moduleDTO.getName() == null) {
             throw new IllegalArgumentException("Module name cannot be empty");
         }
-        if (moduleDTO.getDescription() == null || moduleDTO.getDescription().isEmpty()) {
+        if (moduleDTO.getDescription() == null) {
             throw new IllegalArgumentException("Module description cannot be empty");
         }
 
@@ -41,45 +38,15 @@ public class ModuleService {
         module.setActive(moduleDTO.isActive());
         module.setDescription(moduleDTO.getDescription());
 
-        if (moduleDTO.getComponents() != null && !moduleDTO.getComponents().isEmpty()) {
-            List<Component> updatedComponents = new ArrayList<>();
-
-            for (ComponentDTO componentDTO : moduleDTO.getComponents()) {
-                Optional<Component> existingComponent = module.getComponents().stream()
-                    .filter(c -> c.getId() != null && c.getId().equals(componentDTO.getId()))
-                    .findFirst();
-
-                if (existingComponent.isPresent()) {
-                    Component component = existingComponent.get();
-                    component.setText(componentDTO.getText());
-                    component.setActive(componentDTO.isActive());
-                    component.setImagePath(componentDTO.getImagePath());
-                    component.setVideoPath(componentDTO.getVideoPath());
-                    updatedComponents.add(component);
-                } else {
-                    Component newComponent = Component.builder()
-                        .text(componentDTO.getText())
-                        .active(componentDTO.isActive())
-                        .imagePath(componentDTO.getImagePath())
-                        .videoPath(componentDTO.getVideoPath())
-                        .build();
-                    newComponent.setModule(module);
-                    updatedComponents.add(newComponent);
-                }
-            }
-
-            module.setComponents(updatedComponents);
-        }
-
         Module savedModule = moduleRepository.save(module);
         return convertToDTO(savedModule);
     }
 
     public ModuleDTO createModule(ModuleDTO moduleDTO) throws Exception {
-        if (moduleDTO.getName() == null || moduleDTO.getName().isEmpty()) {
+        if (moduleDTO.getName() == null) {
             throw new IllegalArgumentException("Module name cannot be empty");
         }
-        if (moduleDTO.getDescription() == null || moduleDTO.getDescription().isEmpty()) {
+        if (moduleDTO.getDescription() == null) {
             throw new IllegalArgumentException("Module description cannot be empty");
         }
         if (moduleDTO.getTrainingID() == null) {

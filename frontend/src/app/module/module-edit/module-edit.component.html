@@ -103,7 +103,7 @@
           <div class="flex items-center">
             <button
         class="text-black px-3 py-1 rounded mr-2 hover:bg-gray-200"
-        [routerLink]="['/admin/edit-component', component.id]"
+        routerLink="/{{ userData.role?.toLowerCase() }}/edit-component/{{component.id}}"
       >
         <svg
           xmlns="http://www.w3.org/2000/svg"
@@ -135,7 +135,7 @@
       </div>
       }
       <button
-        [routerLink]="['/admin/component-creation']"
+        [routerLink]="['/{{this.userData.role?.toLowerCase()}}/component-creation']"
         [queryParams]="{ moduleId: module.id }"
         class="mt-4 px-4 py-2 bg-periskal-primary text-white rounded hover:bg-periskal-hover"
       >

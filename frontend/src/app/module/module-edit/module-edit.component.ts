@@ -3,6 +3,7 @@ import { ModuleDTO } from '../../types';
 import { SharedModule } from '../../../shared/shared.module';
 import { ModuleService } from '../module.service';
 import { Router, RouterLink } from '@angular/router';
+import { AuthService } from '../../auth/auth.service';
 
 @Component({
   selector: 'app-module-edit',
@@ -20,16 +21,23 @@ export class ModuleEditComponent {
   saveMessage?: string
   isSuccess?: boolean
   loading: boolean = false;
+  userData: any = [];
 
-  constructor(private moduleService: ModuleService, private router: Router){}
+  constructor(private moduleService: ModuleService, private router: Router, private authService: AuthService){}
 
-  ngOnInit(): void {
+  async ngOnInit(): Promise<void> {
     this.moduleService.getSpecificModule(Number(this.id)).subscribe(
       m =>{
         this.module = m;
         console.log("Fetched module:", this.module)
       }
     )
+    try {
+      this.userData = await this.authService.getUserData();
+    } catch (error) {
+      console.error('Error fetching user data:', error);
+      this.userData = null;
+  }
   }
 
   setStep(step: number){
@@ -56,7 +64,8 @@ export class ModuleEditComponent {
         this.isSuccess = true
         this.saveMessage = "MODULE_UPDATE_SUCCESS"
       })
-      .catch(()=> {
+      .catch((error)=> {
+        console.error("Error updating module:", error)
         this.isSuccess = false
         this.saveMessage = "MODULE_UPDATE_FAILURE"
       })
@@ -64,7 +73,7 @@ export class ModuleEditComponent {
         this.loading = false;
         setTimeout(()=> this.saveMessage = undefined, 3000)
         console.log("navigating to training " + this.module.trainingID)
-        this.router.navigate([`/admin/edit-training/${this.module.trainingID}`])
+        this.router.navigate([`/${this.userData.role?.toLowerCase()}/edit-training/${this.module.trainingID}`])
       })
   }
 }

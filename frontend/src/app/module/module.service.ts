@@ -33,8 +33,7 @@ export class ModuleService {
 
   async updateModule(module: ModuleDTO): Promise<ModuleDTO> {
     try {
-      return await lastValueFrom(this.http.put<ModuleDTO>(this.apiUrl, module, {
-      })
+      return await lastValueFrom(this.http.put<ModuleDTO>(this.apiUrl, module)
       );
     } catch (error) {
       console.error("Error updating module:", error)

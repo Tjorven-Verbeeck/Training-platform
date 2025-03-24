@@ -3,6 +3,7 @@ import { ComponentDTO } from '../../types';
 import { SharedModule } from '../../../shared/shared.module';
 import { ComponentService } from '../component.service';
 import { Router } from '@angular/router';
+import { AuthService } from '../../auth/auth.service';
 
 @Component({
   selector: 'app-component-edit',
@@ -24,10 +25,11 @@ export class ComponentEditComponent {
   selectedImage: File | null = null;
   selectedVideo: File | null = null;
   previewUrl?: string;
+  userData: any = [];
 
-  constructor(private service: ComponentService, private router: Router) { }
+  constructor(private service: ComponentService, private router: Router, private authService: AuthService) { }
 
-  ngOnInit(): void {
+  async ngOnInit(): Promise<void> {
     this.service.getSpecificComponent(Number(this.id))
       .then((c) => {
         console.log("Fetched component:", c);
@@ -43,6 +45,12 @@ export class ComponentEditComponent {
       .catch((error) => {
         console.error("Failed to fetch component:", error);
       });
+    try {
+      this.userData = await this.authService.getUserData();
+    } catch (error) {
+      console.error('Error fetching user data:', error);
+      this.userData = null;
+    }
   }
 
   setStep(step: number): void {
@@ -92,7 +100,7 @@ export class ComponentEditComponent {
       .finally(() => {
         this.loading = false;
         setTimeout(() => (this.saveMessage = undefined), 3000);
-        this.router.navigate(['/admin/edit-module/' + this.component.moduleId]);
+        this.router.navigate([`/${this.userData.role?.toLowerCase()}/edit-module/${this.component.moduleId}`]);
       });
   }
 

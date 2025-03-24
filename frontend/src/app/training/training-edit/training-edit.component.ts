@@ -5,6 +5,7 @@ import { Training } from '../../types';
 import { NgClass } from '@angular/common';
 import { SharedModule } from '../../../shared/shared.module';
 import { ModulelistComponent } from "../../module/modulelist/modulelist.component";
+import { AuthService } from '../../auth/auth.service';
 
 @Component({
   selector: 'app-trainingedit',
@@ -22,10 +23,11 @@ export class TrainingEditComponent implements OnInit {
   loading: boolean = false;
   selectedFile?: File;
   isEditing: boolean = true;
+  userData: any = [];
 
-  constructor(private service: TrainingService, private route: ActivatedRoute, private router: Router) {}
+  constructor(private service: TrainingService, private route: ActivatedRoute, private router: Router, private authService: AuthService) { }
 
-  ngOnInit(): void {
+  async ngOnInit(): Promise<void> {
     const trainingId = +this.route.snapshot.paramMap.get('id')!;
     this.service.getTrainingById(trainingId)
       .then((training) => {
@@ -35,6 +37,12 @@ export class TrainingEditComponent implements OnInit {
       .catch((error) => {
         console.error('Error fetching training data:', error);
       });
+    try {
+      this.userData = await this.authService.getUserData();
+    } catch (error) {
+      console.error('Error fetching user data:', error);
+      this.userData = null;
+    }
   }
 
   setStep(step: number): void {
@@ -78,7 +86,7 @@ export class TrainingEditComponent implements OnInit {
       .finally(() => {
         this.loading = false;
         setTimeout(() => this.saveMessage = undefined, 3000);
-        this.router.navigate([`/admin/training-overview`]);
+        this.router.navigate([`/${this.userData.role?.toLowerCase()}/training-overview`]);
       });
   }
 }

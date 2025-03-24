@@ -67,7 +67,7 @@
       <app-modulelist [training]="training" [editing]="true"></app-modulelist>
       <div class="text-center">
         <button
-        [routerLink]="['/admin/module-creation']"
+        routerLink="/{{ userData.role?.toLowerCase() }}/module-creation"
         [queryParams]="{ trainingId: training.id }"
         class="mt-4 px-4 py-2 bg-periskal-primary text-white rounded hover:bg-periskal-hover"
       >
