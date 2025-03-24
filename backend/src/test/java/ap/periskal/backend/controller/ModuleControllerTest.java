@@ -1,165 +1,216 @@
-// package ap.periskal.backend.controller;
+// // package ap.periskal.backend.controller;
 
 // import static org.junit.jupiter.api.Assertions.assertEquals;
 // import static org.junit.jupiter.api.Assertions.assertNotNull;
-// import static org.junit.jupiter.api.Assertions.assertNull;
 // import static org.mockito.ArgumentMatchers.any;
 // import static org.mockito.Mockito.*;
 
-// import java.util.Arrays;
-// import java.util.List;
+// // import java.util.Arrays;
+// // import java.util.List;
 
-// import org.junit.jupiter.api.BeforeEach;
-// import org.junit.jupiter.api.Test;
-// import org.mockito.Mockito;
-// import org.springframework.http.HttpStatus;
-// import org.springframework.http.ResponseEntity;
+// // import org.junit.jupiter.api.BeforeEach;
+// // import org.junit.jupiter.api.Test;
+// // import org.mockito.Mockito;
+// // import org.springframework.http.HttpStatus;
+// // import org.springframework.http.ResponseEntity;
 
 // import ap.periskal.backend.dto.ModuleDTO;
-// import ap.periskal.backend.model.Module;
-// import ap.periskal.backend.model.Training;
 // import ap.periskal.backend.service.ModuleService;
 
-// public class ModuleControllerTest {
+// // public class ModuleControllerTest {
 
-// private ModuleController moduleController;
-// private ModuleService moduleService;
+// // private ModuleController moduleController;
+// // private ModuleService moduleService;
 
-// @BeforeEach
-// public void setUp() {
-// moduleService = Mockito.mock(ModuleService.class);
-// moduleController = new ModuleController(moduleService);
-// }
+// // @BeforeEach
+// // public void setUp() {
+// // moduleService = Mockito.mock(ModuleService.class);
+// // moduleController = new ModuleController(moduleService);
+// // }
 
 // @Test
 // void
 // givenTrainingId_whenGetModulesForTraining_thenReturnStatusOkAndModulesList()
 // {
-// Training training = new Training("name", "descrtiption");
-// long trainingId = 0L;
-// Module module1 = new Module(1L, false, "Module 1", "Description of Module 1",
-// training, null);
-// Module module2 = new Module(2L, false, "Module 2", "Description of Module 2",
-// training, null);
-// List<Module> expectedModules = Arrays.asList(module1, module2);
-// when(moduleService.getModulesForTraining(trainingId)).thenReturn(expectedModules);
+// ModuleDTO module1 = ModuleDTO.builder()
+// .id(1L)
+// .active(false)
+// .name("Module 1")
+// .description("Description of Module 1")
+// .trainingID(0L)
+// .build();
+// ModuleDTO module2 = ModuleDTO.builder()
+// .id(2L)
+// .active(false)
+// .name("Module 2")
+// .description("Description of Module 2")
+// .trainingID(0L)
+// .build();
+// List<ModuleDTO> expectedModules = Arrays.asList(module1, module2);
 
-// ResponseEntity<List<Module>> response =
-// moduleController.getAllModuleForTraining(trainingId);
+// when(moduleService.getModulesForTraining(0L)).thenReturn(expectedModules);
+
+// ResponseEntity<List<ModuleDTO>> response =
+// moduleController.getAllModuleForTraining(0L);
 
 // assertEquals(HttpStatus.OK, response.getStatusCode());
 // assertEquals(expectedModules, response.getBody());
-// verify(moduleService).getModulesForTraining(trainingId);
+// verify(moduleService).getModulesForTraining(0L);
 // }
 
 // @Test
 // void givenTrainingId_whenNoModulesFound_thenReturnStatusNotFound() {
-// long trainingId = 1L;
-// when(moduleService.getModulesForTraining(trainingId))
-// .thenThrow(new IllegalArgumentException("No modules found for training ID: "
-// + trainingId));
+// when(moduleService.getModulesForTraining(1L))
+// .thenThrow(new IllegalArgumentException("No modules found for training ID:
+// 1"));
 
-// ResponseEntity<List<Module>> response =
-// moduleController.getAllModuleForTraining(trainingId);
+// ResponseEntity<List<ModuleDTO>> response =
+// moduleController.getAllModuleForTraining(1L);
 
 // assertEquals(HttpStatus.NOT_FOUND, response.getStatusCode());
-// verify(moduleService).getModulesForTraining(trainingId);
+// verify(moduleService).getModulesForTraining(1L);
 // }
 
 // @Test
 // void
 // givenTrainingId_whenUnexpectedErrorOccurs_thenReturnStatusInternalServerError()
 // {
-// long trainingId = 1L;
-// when(moduleService.getModulesForTraining(trainingId)).thenThrow(new
+// when(moduleService.getModulesForTraining(1L)).thenThrow(new
 // RuntimeException("Unexpected error"));
 
-// ResponseEntity<List<Module>> response =
-// moduleController.getAllModuleForTraining(trainingId);
+// ResponseEntity<List<ModuleDTO>> response =
+// moduleController.getAllModuleForTraining(1L);
 
 // assertEquals(HttpStatus.INTERNAL_SERVER_ERROR, response.getStatusCode());
-// verify(moduleService).getModulesForTraining(trainingId);
+// verify(moduleService).getModulesForTraining(1L);
 // }
 
 // @Test
-// void givenValidModule_whenCreateModule_thenReturnStatusOk() throws Exception
-// {
-// Training training = new Training(0L, false, "New Training", "Description of
-// new training", "", null);
-// ModuleDTO moduleDTO = new ModuleDTO(false, "New Module", "Description of new
-// module", training, null);
-// Module module = new Module(0L, false, "New Module", "Description of new
-// module", training, null);
-// when(moduleService.createModule(moduleDTO)).thenReturn(module);
+// void givenValidModule_whenCreateModule_thenReturnStatusCreated() throws
+// Exception {
+// ModuleDTO moduleDTO = ModuleDTO.builder()
+// .name("New Module")
+// .description("Description of new module")
+// .trainingID(0L)
+// .build();
+// ModuleDTO createdModule = ModuleDTO.builder()
+// .id(1L)
+// .name("New Module")
+// .description("Description of new module")
+// .trainingID(0L)
+// .active(false)
+// .build();
 
-// ResponseEntity<Module> response = moduleController.createModule(moduleDTO);
+// when(moduleService.createModule(moduleDTO)).thenReturn(createdModule);
 
-// assertEquals(HttpStatus.OK, response.getStatusCode());
+// ResponseEntity<?> response = moduleController.createModule(moduleDTO);
+
+// assertEquals(HttpStatus.CREATED, response.getStatusCode());
 // assertNotNull(response.getBody());
-// assertEquals(module, response.getBody());
+// assertEquals(createdModule, response.getBody());
 // verify(moduleService).createModule(moduleDTO);
 // }
 
 // @Test
 // void givenInvalidModule_whenCreateModule_thenReturnStatusBadRequest() throws
 // Exception {
-// ModuleDTO moduleDTO = new ModuleDTO(false, null, null, null, null);
+// ModuleDTO moduleDTO = ModuleDTO.builder().build();
 
-// when(moduleService.createModule(any(ModuleDTO.class)))
-// .thenThrow(new IllegalArgumentException("Invalid module data"));
+// // when(moduleService.createModule(any(ModuleDTO.class)))
+// // .thenThrow(new IllegalArgumentException("Invalid module data"));
 
-// ResponseEntity<Module> response = moduleController.createModule(moduleDTO);
+// ResponseEntity<?> response = moduleController.createModule(moduleDTO);
 
 // assertEquals(HttpStatus.BAD_REQUEST, response.getStatusCode());
-// assertNull(response.getBody());
 // verify(moduleService).createModule(any(ModuleDTO.class));
 // }
 
 // @Test
 // void givenValidModuleId_whenGetModule_thenReturnStatusOkAndModule() throws
 // Exception {
+// ModuleDTO expectedModule = ModuleDTO.builder()
+// .id(1L)
+// .name("Module 1")
+// .description("Description of Module 1")
+// .trainingID(0L)
+// .active(false)
+// .build();
 
-// long moduleId = 1L;
-// Training training = new Training("Training Name", "Description");
-// Module expectedModule = new Module(moduleId, false, "Module 1", "Description
-// of Module 1", training, null);
+// when(moduleService.getModuleDTO(1L)).thenReturn(expectedModule);
 
-// when(moduleService.getModule(moduleId)).thenReturn(expectedModule);
-
-// ResponseEntity<Module> response = moduleController.getModule(moduleId);
+// ResponseEntity<ModuleDTO> response = moduleController.getModule(1L);
 
 // assertEquals(HttpStatus.OK, response.getStatusCode());
 // assertEquals(expectedModule, response.getBody());
-// verify(moduleService).getModule(moduleId);
+// verify(moduleService).getModuleDTO(1L);
 // }
 
 // @Test
-// void givenInvalidModuleId_whenGetModule_thenReturnStatusNotFound() throws
-// Exception {
+// void givenInvalidModuleId_whenGetModule_thenReturnStatusInternalServerError()
+// throws Exception {
+// when(moduleService.getModuleDTO(999L)).thenThrow(new Exception("Module not
+// found"));
 
-// long moduleId = 999L;
-// when(moduleService.getModule(moduleId)).thenThrow(new
-// IllegalArgumentException("Module not found"));
-
-// ResponseEntity<Module> response = moduleController.getModule(moduleId);
+// ResponseEntity<ModuleDTO> response = moduleController.getModule(999L);
 
 // assertEquals(HttpStatus.INTERNAL_SERVER_ERROR, response.getStatusCode());
-// verify(moduleService).getModule(moduleId);
+// verify(moduleService).getModuleDTO(999L);
 // }
 
 // @Test
 // void
 // givenValidModuleId_whenUnexpectedErrorOccursInGetModule_thenReturnStatusInternalServerError()
 // throws Exception {
-
-// long moduleId = 1L;
-// when(moduleService.getModule(moduleId)).thenThrow(new
+// when(moduleService.getModuleDTO(1L)).thenThrow(new
 // RuntimeException("Unexpected error"));
 
-// ResponseEntity<Module> response = moduleController.getModule(moduleId);
+// ResponseEntity<ModuleDTO> response = moduleController.getModule(1L);
 
 // assertEquals(HttpStatus.INTERNAL_SERVER_ERROR, response.getStatusCode());
-// verify(moduleService).getModule(moduleId);
+// verify(moduleService).getModuleDTO(1L);
 // }
 
+// @Test
+// void givenValidModule_whenUpdateModule_thenReturnStatusOk() throws Exception
+// {
+// ModuleDTO moduleDTO = ModuleDTO.builder()
+// .id(1L)
+// .name("Updated Module")
+// .description("Updated description")
+// .trainingID(0L)
+// .active(true)
+// .build();
+// ModuleDTO updatedModule = ModuleDTO.builder()
+// .id(1L)
+// .name("Updated Module")
+// .description("Updated description")
+// .trainingID(0L)
+// .active(true)
+// .build();
+
+// when(moduleService.updateModule(moduleDTO)).thenReturn(updatedModule);
+
+// ResponseEntity<ModuleDTO> response =
+// moduleController.updateModule(moduleDTO);
+
+// assertEquals(HttpStatus.OK, response.getStatusCode());
+// assertNotNull(response.getBody());
+// assertEquals(updatedModule, response.getBody());
+// verify(moduleService).updateModule(moduleDTO);
+// }
+
+// @Test
+// void givenInvalidModule_whenUpdateModule_thenReturnStatusBadRequest() throws
+// Exception {
+// ModuleDTO moduleDTO = ModuleDTO.builder().build();
+
+// when(moduleService.updateModule(any(ModuleDTO.class)))
+// .thenThrow(new IllegalArgumentException("Invalid module data"));
+
+// ResponseEntity<ModuleDTO> response =
+// moduleController.updateModule(moduleDTO);
+
+// assertEquals(HttpStatus.BAD_REQUEST, response.getStatusCode());
+// verify(moduleService).updateModule(any(ModuleDTO.class));
+// }
 // }

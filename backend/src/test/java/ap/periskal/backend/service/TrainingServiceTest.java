@@ -1,28 +1,32 @@
-package ap.periskal.backend.service;
-// import static org.junit.jupiter.api.Assertions.assertEquals;
-// import static org.junit.jupiter.api.Assertions.assertNotNull;
-// import static org.junit.jupiter.api.Assertions.assertThrows;
-// import static org.junit.jupiter.api.Assertions.assertTrue;
+// package ap.periskal.backend.service;
+// // import static org.junit.jupiter.api.Assertions.assertEquals;
+// // import static org.junit.jupiter.api.Assertions.assertNotNull;
+// // import static org.junit.jupiter.api.Assertions.assertThrows;
+// // import static org.junit.jupiter.api.Assertions.assertTrue;
 
-// import java.io.IOException;
-// import java.nio.file.Files;
-// import java.nio.file.Path;
-// import java.nio.file.Paths;
-// import java.util.ArrayList;
-// import java.util.Base64;
-// import java.util.List;
-// import java.util.Optional;
+// // import java.io.IOException;
+// // import java.nio.file.Files;
+// // import java.nio.file.Path;
+// // import java.nio.file.Paths;
+// // import java.util.ArrayList;
+// // import java.util.Base64;
+// // import java.util.List;
+// // import java.util.Optional;
 
-// import org.junit.jupiter.api.BeforeEach;
-// import org.junit.jupiter.api.Test;
-// import org.mockito.MockedStatic;
-// import org.mockito.Mockito;
-// import org.springframework.boot.test.context.SpringBootTest;
-// import org.springframework.test.context.ActiveProfiles;
-// import org.springframework.test.context.TestConstructor;
+// // import org.junit.jupiter.api.BeforeEach;
+// // import org.junit.jupiter.api.Test;
+// // import org.mockito.MockedStatic;
+// // import org.mockito.Mockito;
+// // import org.springframework.boot.test.context.SpringBootTest;
+// // import org.springframework.test.context.ActiveProfiles;
+// // import org.springframework.test.context.TestConstructor;
+
+// // import org.springframework.web.multipart.MultipartFile;
 
 // import org.springframework.web.multipart.MultipartFile;
 
+// import ap.periskal.backend.dto.ComponentDTO;
+// import ap.periskal.backend.dto.ModuleDTO;
 // import ap.periskal.backend.dto.TrainingBannerDTO;
 // import ap.periskal.backend.dto.TrainingDTO;
 // import ap.periskal.backend.model.Component;
@@ -31,228 +35,249 @@ package ap.periskal.backend.service;
 // import ap.periskal.backend.repository.ModuleRepository;
 // import ap.periskal.backend.repository.TrainingRepository;
 
-import static org.mockito.Mockito.*;
+// import static org.mockito.Mockito.*;
 
-// @SpringBootTest
-// @ActiveProfiles("test")
-// @TestConstructor(autowireMode = TestConstructor.AutowireMode.ALL) // for
-// constructor injection in tests
-// public class TrainingServiceTest {
+// // @SpringBootTest
+// // @ActiveProfiles("test")
+// // @TestConstructor(autowireMode = TestConstructor.AutowireMode.ALL) // for
+// // constructor injection in tests
+// // public class TrainingServiceTest {
 
-// private TrainingRepository trainingRepository;
-// private TrainingService trainingService;
-// private ModuleRepository moduleRepository;
-// private MultipartFile mockFile;
+// // private TrainingRepository trainingRepository;
+// // private TrainingService trainingService;
+// // private ModuleRepository moduleRepository;
+// // private MultipartFile mockFile;
 
-// public TrainingServiceTest(TrainingRepository trainingRepository,
-// TrainingService trainingService,
-// ModuleRepository moduleRepository) {
-// this.trainingRepository = trainingRepository;
-// this.trainingService = trainingService;
-// this.moduleRepository = moduleRepository;
-// }
+// // public TrainingServiceTest(TrainingRepository trainingRepository,
+// // TrainingService trainingService,
+// // ModuleRepository moduleRepository) {
+// // this.trainingRepository = trainingRepository;
+// // this.trainingService = trainingService;
+// // this.moduleRepository = moduleRepository;
+// // }
 
-// @BeforeEach
-// void setUp() {
-// moduleRepository.deleteAll();
-// trainingRepository.deleteAll();
+// // @BeforeEach
+// // void setUp() {
+// // moduleRepository.deleteAll();
+// // trainingRepository.deleteAll();
 
-// Training training1 = new Training(null, false, "Training 1", "beschrijving
-// van training 1 van Periskal Academy",
-// "", null);
-// Training training2 = new Training(null, false, "Training 2", "beschrijving
-// van training 2 van Periskal Academy",
-// "", null);
+// // Training training1 = new Training(null, false, "Training 1", "beschrijving
+// // van training 1 van Periskal Academy",
+// // "", null);
+// // Training training2 = new Training(null, false, "Training 2", "beschrijving
+// // van training 2 van Periskal Academy",
+// // "", null);
 
-// trainingRepository.save(training1);
-// trainingRepository.save(training2);
+// // trainingRepository.save(training1);
+// // trainingRepository.save(training2);
 
-// mockFile = Mockito.mock(MultipartFile.class);
-// }
+// // mockFile = Mockito.mock(MultipartFile.class);
+// // }
 
-// @Test
-// void givenPopulatedDatabase_whenGetAllTraining_thenReturnCorrectSizeAndName()
-// {
+// // @Test
+// // void
+// givenPopulatedDatabase_whenGetAllTraining_thenReturnCorrectSizeAndName()
+// // {
 
-// List<TrainingBannerDTO> trainings = trainingService.getAllTraining();
+// // List<TrainingBannerDTO> trainings = trainingService.getAllTraining();
 
-// assertEquals(trainings.size(), 2);
-// assertEquals(trainings.get(0).getName(), "Training 1");
-// assertEquals(trainings.get(1).getName(), "Training 2");
+// // assertEquals(trainings.size(), 2);
+// // assertEquals(trainings.get(0).getName(), "Training 1");
+// // assertEquals(trainings.get(1).getName(), "Training 2");
 
-// }
+// // }
 
-// @Test
-// void givenEmptyDatabase_whenGetAllTraining_thenReturnEmptyList() {
+// // @Test
+// // void givenEmptyDatabase_whenGetAllTraining_thenReturnEmptyList() {
 
-// trainingRepository.deleteAll();
-// List<TrainingBannerDTO> trainings = trainingService.getAllTraining();
+// // trainingRepository.deleteAll();
+// // List<TrainingBannerDTO> trainings = trainingService.getAllTraining();
 
-// assertTrue(trainings.isEmpty());
+// // assertTrue(trainings.isEmpty());
 
-// }
+// // }
 
-// @Test
-// void givenValidId_whenGetTrainingById_thenReturnTraining() {
-// Training training = trainingRepository.findAll().get(0);
-// long id = training.getId();
-// TrainingBannerDTO result = trainingService.getTraining(id);
-// assertEquals(training.getId(), result.getId());
-// assertEquals(training.getName(), result.getName());
-// }
+// // @Test
+// // void givenValidId_whenGetTrainingById_thenReturnTraining() {
+// // Training training = trainingRepository.findAll().get(0);
+// // long id = training.getId();
+// // TrainingBannerDTO result = trainingService.getTraining(id);
+// // assertEquals(training.getId(), result.getId());
+// // assertEquals(training.getName(), result.getName());
+// // }
 
-// @Test
-// public void givenValidId_whenGetTraining_thenReturnTraining() {
-// long id = trainingRepository.findAll().get(0).getId();
-// TrainingBannerDTO result = trainingService.getTraining(id);
-// assertEquals("Training 1", result.getName());
+// // @Test
+// // public void givenValidId_whenGetTraining_thenReturnTraining() {
+// // long id = trainingRepository.findAll().get(0).getId();
+// // TrainingBannerDTO result = trainingService.getTraining(id);
+// // assertEquals("Training 1", result.getName());
 
-// }
+// // }
 
-// @Test
-// void
+// // @Test
+// // void
+// //
 // givenPopulatedDatabaseAndValidId_whenDeleteTraining_thenTrainingIsRemoved() {
-// List<Training> trainings = trainingRepository.findAll();
-// long id = trainings.get(0).getId();
-// trainingService.deleteTraining(id);
-// Optional<Training> deleted = trainingRepository.findById(id);
-// assertTrue(deleted.isEmpty());
-// }
+// // List<Training> trainings = trainingRepository.findAll();
+// // long id = trainings.get(0).getId();
+// // trainingService.deleteTraining(id);
+// // Optional<Training> deleted = trainingRepository.findById(id);
+// // assertTrue(deleted.isEmpty());
+// // }
 
-// @Test
-// void
+// // @Test
+// // void
+// //
 // givenPopulatedDatabaseAndNegativeId_whenDeleteTraining_thenThrowIllegalArgumentException()
-// {
-// long id = -1;
-// IllegalArgumentException ex = assertThrows(IllegalArgumentException.class, ()
-// -> {
-// trainingService.deleteTraining(id);
-// });
-// assertEquals("invalid trainingId: " + id, ex.getMessage());
-// }
+// // {
+// // long id = -1;
+// // IllegalArgumentException ex = assertThrows(IllegalArgumentException.class,
+// ()
+// // -> {
+// // trainingService.deleteTraining(id);
+// // });
+// // assertEquals("invalid trainingId: " + id, ex.getMessage());
+// // }
 
-// @Test
-// void
+// // @Test
+// // void
+// //
 // givenPopulatedDatabaseAndUnkownId_whenDeleteTraining_thenThrowIllegalArgumentException()
-// {
-// long id = 999;
-// IllegalArgumentException ex = assertThrows(IllegalArgumentException.class, ()
-// -> {
-// trainingService.deleteTraining(id);
-// });
-// assertEquals("cannot find training with id: " + id, ex.getMessage());
-// }
+// // {
+// // long id = 999;
+// // IllegalArgumentException ex = assertThrows(IllegalArgumentException.class,
+// ()
+// // -> {
+// // trainingService.deleteTraining(id);
+// // });
+// // assertEquals("cannot find training with id: " + id, ex.getMessage());
+// // }
 
-// @Test
-// void givenValidTrainingWithoutFile_whenSaveTraining_thenTrainingIsSaved()
-// throws Exception {
-// TrainingDTO trainingDTO = new TrainingDTO(false, "New Training", "Description
-// of new training", "", null);
+// // @Test
+// // void givenValidTrainingWithoutFile_whenSaveTraining_thenTrainingIsSaved()
+// // throws Exception {
+// // TrainingDTO trainingDTO = new TrainingDTO(false, "New Training",
+// "Description
+// // of new training", "", null);
 
-// Training savedTraining = trainingService.createTraining(trainingDTO, null);
+// // Training savedTraining = trainingService.createTraining(trainingDTO,
+// null);
 
-// assertNotNull(savedTraining.getId());
-// assertEquals("New Training", savedTraining.getName());
-// assertEquals("Description of new training", savedTraining.getDescription());
-// assertTrue(savedTraining.getBannerPath().isEmpty());
+// // assertNotNull(savedTraining.getId());
+// // assertEquals("New Training", savedTraining.getName());
+// // assertEquals("Description of new training",
+// savedTraining.getDescription());
+// // assertTrue(savedTraining.getBannerPath().isEmpty());
 
-// Optional<Training> foundTraining =
-// trainingRepository.findById(savedTraining.getId());
-// assertTrue(foundTraining.isPresent());
-// }
+// // Optional<Training> foundTraining =
+// // trainingRepository.findById(savedTraining.getId());
+// // assertTrue(foundTraining.isPresent());
+// // }
 
-// @Test
-// void
+// // @Test
+// // void
+// //
 // givenValidTrainingWithFile_whenSaveTraining_thenTrainingAndBannerAreSaved()
-// throws Exception {
-// TrainingDTO trainingDTO = new TrainingDTO(false, "New Training", "Description
-// of new training",
-// "uploads/test-image.jpg", null);
+// // throws Exception {
+// // TrainingDTO trainingDTO = new TrainingDTO(false, "New Training",
+// "Description
+// // of new training",
+// // "uploads/test-image.jpg", null);
 
-// when(mockFile.getOriginalFilename()).thenReturn("test-image.jpg");
-// when(mockFile.getBytes()).thenReturn("dummy image content".getBytes());
-// when(mockFile.isEmpty()).thenReturn(false);
+// // when(mockFile.getOriginalFilename()).thenReturn("test-image.jpg");
+// // when(mockFile.getBytes()).thenReturn("dummy image content".getBytes());
+// // when(mockFile.isEmpty()).thenReturn(false);
 
-// Training result = trainingService.createTraining(trainingDTO, mockFile);
+// // Training result = trainingService.createTraining(trainingDTO, mockFile);
 
-// assertNotNull(result.getId());
-// assertEquals("New Training", result.getName());
-// assertEquals("Description of new training", result.getDescription());
-// assertNotNull(result.getBannerPath());
-// assertTrue(result.getBannerPath().contains("test-image.jpg"));
+// // assertNotNull(result.getId());
+// // assertEquals("New Training", result.getName());
+// // assertEquals("Description of new training", result.getDescription());
+// // assertNotNull(result.getBannerPath());
+// // assertTrue(result.getBannerPath().contains("test-image.jpg"));
 
-// Optional<Training> foundTraining =
-// trainingRepository.findById(result.getId());
-// assertTrue(foundTraining.isPresent());
+// // Optional<Training> foundTraining =
+// // trainingRepository.findById(result.getId());
+// // assertTrue(foundTraining.isPresent());
 
-// String absolutePath = result.getBannerPath();
-// Path filePath = Paths.get(absolutePath);
-// Files.deleteIfExists(filePath);
-// }
+// // String absolutePath = result.getBannerPath();
+// // Path filePath = Paths.get(absolutePath);
+// // Files.deleteIfExists(filePath);
+// // }
 
-// @Test
-// void givenUnkownId_whenGetTraining_thenThrowIllegalArgumentException() {
-// long id = 999;
-// IllegalArgumentException ex = assertThrows(IllegalArgumentException.class, ()
-// -> {
-// trainingService.getTraining(id);
-// });
-// assertEquals("Cannot find training with id: " + id, ex.getMessage());
-// }
+// // @Test
+// // void givenUnkownId_whenGetTraining_thenThrowIllegalArgumentException() {
+// // long id = 999;
+// // IllegalArgumentException ex = assertThrows(IllegalArgumentException.class,
+// ()
+// // -> {
+// // trainingService.getTraining(id);
+// // });
+// // assertEquals("Cannot find training with id: " + id, ex.getMessage());
+// // }
 
-// @Test
-// void
+// // @Test
+// // void
+// //
 // givenValidTrainingWithModulesWithComponents_whenCreateTraining_thenReturnTraining_service()
-// throws Exception {
-// Component component1 = new Component(0L, false, "", "", "New Component 1",
-// null);
-// Component component2 = new Component(0L, false, "", "", "New Component 2",
-// null);
-// Component component3 = new Component(0L, false, "", "", "New Component 3",
-// null);
-// Component component4 = new Component(0L, false, "", "", "New Component 4",
-// null);
+// // throws Exception {
+// // Component component1 = new Component(0L, false, "", "", "New Component 1",
+// // null);
+// // Component component2 = new Component(0L, false, "", "", "New Component 2",
+// // null);
+// // Component component3 = new Component(0L, false, "", "", "New Component 3",
+// // null);
+// // Component component4 = new Component(0L, false, "", "", "New Component 4",
+// // null);
 
-// Module module1 = new Module(0L, false, "New Module 1", "New Module 1
-// Description", null,
-// new ArrayList<>(List.of(component1, component2)));
-// Module module2 = new Module(0L, false, "New Module 2", "New Module 2
-// Description", null,
-// new ArrayList<>(List.of(component3, component4)));
+// // Module module1 = new Module(0L, false, "New Module 1", "New Module 1
+// // Description", null,
+// // new ArrayList<>(List.of(component1, component2)));
+// // Module module2 = new Module(0L, false, "New Module 2", "New Module 2
+// // Description", null,
+// // new ArrayList<>(List.of(component3, component4)));
 
 // TrainingDTO trainingDTO = new TrainingDTO(false, "New Training", "Training
 // Description", "",
-// new ArrayList<>(List.of(module1, module2)));
+// new ArrayList<>(List.of(
+// new ModuleDTO(1L, module1.getActive(), module1.getName(),
+// module1.getDescription(), null,
+// new ArrayList<>()),
+// new ModuleDTO(2L, module2.getActive(), module2.getName(),
+// module2.getDescription(), null,
+// new ArrayList<>()))));
 
-// Training savedTraining = trainingService.createTraining(trainingDTO, null);
+// // Training savedTraining = trainingService.createTraining(trainingDTO,
+// null);
 
-// assertNotNull(savedTraining.getId());
-// assertEquals(trainingDTO.isActive(), savedTraining.getActive());
-// assertEquals(trainingDTO.getName(), savedTraining.getName());
-// assertEquals(trainingDTO.getDescription(), savedTraining.getDescription());
-// assertEquals(trainingDTO.getBannerPath(), savedTraining.getBannerPath());
+// // assertNotNull(savedTraining.getId());
+// // assertEquals(trainingDTO.isActive(), savedTraining.getActive());
+// // assertEquals(trainingDTO.getName(), savedTraining.getName());
+// // assertEquals(trainingDTO.getDescription(),
+// savedTraining.getDescription());
+// // assertEquals(trainingDTO.getBannerPath(), savedTraining.getBannerPath());
 
 // for (Module savedModule : savedTraining.getModules()) {
-// Module expectedModule = trainingDTO.getModules().stream()
+// ModuleDTO expectedModule = trainingDTO.getModules().stream()
 // .filter(m -> m.getName().equals(savedModule.getName()))
 // .findFirst()
 // .orElseThrow();
 
-// assertEquals(expectedModule.getActive(), savedModule.getActive());
+// assertEquals(expectedModule.isActive(), savedModule.getActive());
 // assertEquals(expectedModule.getName(), savedModule.getName());
 // assertEquals(expectedModule.getDescription(), savedModule.getDescription());
 // assertEquals(savedTraining, savedModule.getTraining());
 
-// assertEquals(expectedModule.getComponents().size(),
-// savedModule.getComponents().size());
+// // assertEquals(expectedModule.getComponents().size(),
+// // savedModule.getComponents().size());
 
 // for (Component savedComponent : savedModule.getComponents()) {
-// Component expectedComponent = expectedModule.getComponents().stream()
+// ComponentDTO expectedComponent = expectedModule.getComponents().stream()
 // .filter(c -> c.getText().equals(savedComponent.getText()))
 // .findFirst()
 // .orElseThrow();
 
-// assertEquals(expectedComponent.getActive(), savedComponent.getActive());
+// assertEquals(expectedComponent.isActive(), savedComponent.getActive());
 // assertEquals(expectedComponent.getText(), savedComponent.getText());
 // assertEquals(expectedComponent.getImagePath(),
 // savedComponent.getImagePath());
@@ -262,107 +287,116 @@ import static org.mockito.Mockito.*;
 // }
 // }
 
-// Optional<Training> foundTraining =
-// trainingRepository.findById(savedTraining.getId());
-// assertTrue(foundTraining.isPresent());
+// // Optional<Training> foundTraining =
+// // trainingRepository.findById(savedTraining.getId());
+// // assertTrue(foundTraining.isPresent());
 
-// trainingRepository.deleteById(savedTraining.getId());
-// }
+// // trainingRepository.deleteById(savedTraining.getId());
+// // }
 
-// @Test
-// void givenTrainingWithValidImage_whenGetTraining_thenReturnsCorrectDTO()
-// throws IOException {
+// // @Test
+// // void givenTrainingWithValidImage_whenGetTraining_thenReturnsCorrectDTO()
+// // throws IOException {
 
-// String validImagePath = "uploads/test-banner.jpg";
-// Training training = new Training(null, true, "Training Name", "Training
-// Description", validImagePath, null);
-// trainingRepository.save(training);
+// // String validImagePath = "uploads/test-banner.jpg";
+// // Training training = new Training(null, true, "Training Name", "Training
+// // Description", validImagePath, null);
+// // trainingRepository.save(training);
 
-// Long trainingId = training.getId();
-// assertNotNull(trainingId, "Training ID should not be null");
+// // Long trainingId = training.getId();
+// // assertNotNull(trainingId, "Training ID should not be null");
 
-// try (MockedStatic<Files> mockedFiles = mockStatic(Files.class)) {
-// byte[] dummyImageBytes = "dummy image content".getBytes();
-// mockedFiles.when(() ->
+// // try (MockedStatic<Files> mockedFiles = mockStatic(Files.class)) {
+// // byte[] dummyImageBytes = "dummy image content".getBytes();
+// // mockedFiles.when(() ->
+// //
 // Files.readAllBytes(Paths.get(validImagePath))).thenReturn(dummyImageBytes);
 
-// TrainingBannerDTO result = trainingService.getTraining(trainingId);
+// // TrainingBannerDTO result = trainingService.getTraining(trainingId);
 
-// assertNotNull(result.getBannerBase64(), "Banner base64 should not be null");
+// // assertNotNull(result.getBannerBase64(), "Banner base64 should not be
+// null");
+// //
 // assertTrue(result.getBannerBase64().startsWith("data:image/jpeg;base64,"));
 
-// String expectedBase64Content = "data:image/jpeg;base64,"
-// + Base64.getEncoder().encodeToString(dummyImageBytes);
-// assertEquals(expectedBase64Content, result.getBannerBase64());
-// }
-// }
+// // String expectedBase64Content = "data:image/jpeg;base64,"
+// // + Base64.getEncoder().encodeToString(dummyImageBytes);
+// // assertEquals(expectedBase64Content, result.getBannerBase64());
+// // }
+// // }
 
-// @Test
-// void
+// // @Test
+// // void
+// //
 // givenPopulatedDatabaseWithActiveTrainings_whenGetActiveTrainingForUser_thenReturnOnlyActiveTrainings()
-// {
-// Training activeTraining = new Training(null, true, "Active Training", "Active
-// Training Description", "", null);
-// Training inactiveTraining = new Training(null, false, "Inactive Training",
-// "Inactive Training Description", "",
-// null);
-// trainingRepository.save(activeTraining);
-// trainingRepository.save(inactiveTraining);
+// // {
+// // Training activeTraining = new Training(null, true, "Active Training",
+// "Active
+// // Training Description", "", null);
+// // Training inactiveTraining = new Training(null, false, "Inactive Training",
+// // "Inactive Training Description", "",
+// // null);
+// // trainingRepository.save(activeTraining);
+// // trainingRepository.save(inactiveTraining);
 
-// List<TrainingBannerDTO> activeTrainings =
-// trainingService.getActiveTrainingForUser();
+// // List<TrainingBannerDTO> activeTrainings =
+// // trainingService.getActiveTrainingForUser();
 
-// assertEquals(1, activeTrainings.size());
-// assertEquals("Active Training", activeTrainings.get(0).getName());
-// }
+// // assertEquals(1, activeTrainings.size());
+// // assertEquals("Active Training", activeTrainings.get(0).getName());
+// // }
 
-// @Test
-// void
+// // @Test
+// // void
+// //
 // givenPopulatedDatabaseWithoutActiveTrainings_whenGetActiveTrainingForUser_thenReturnEmptyList()
+// // {
+// // Training inactiveTraining = new Training(null, false, "Inactive Training",
+// // "Inactive Training Description", "",
+// // null);
+// // trainingRepository.save(inactiveTraining);
+
+// // List<TrainingBannerDTO> activeTrainings =
+// // trainingService.getActiveTrainingForUser();
+
+// // assertTrue(activeTrainings.isEmpty());
+// // }
+
+// // @Test
+// // void givenEmptyDatabase_whenGetActiveTrainingForUser_thenReturnEmptyList()
 // {
-// Training inactiveTraining = new Training(null, false, "Inactive Training",
-// "Inactive Training Description", "",
-// null);
-// trainingRepository.save(inactiveTraining);
+// // trainingRepository.deleteAll();
 
-// List<TrainingBannerDTO> activeTrainings =
-// trainingService.getActiveTrainingForUser();
+// // List<TrainingBannerDTO> activeTrainings =
+// // trainingService.getActiveTrainingForUser();
 
-// assertTrue(activeTrainings.isEmpty());
-// }
+// // assertTrue(activeTrainings.isEmpty());
+// // }
 
-// @Test
-// void givenEmptyDatabase_whenGetActiveTrainingForUser_thenReturnEmptyList() {
-// trainingRepository.deleteAll();
-
-// List<TrainingBannerDTO> activeTrainings =
-// trainingService.getActiveTrainingForUser();
-
-// assertTrue(activeTrainings.isEmpty());
-// }
-
-// @Test
-// void
+// // @Test
+// // void
+// //
 // givenPopulatedDatabaseWithoutActiveTrainings_whenGetActiveTrainingForUser_thenReturnEmptyList()
+// // {
+// // Training inactiveTraining = new Training(null, false, "Inactive Training",
+// // "Inactive Training Description", "", null);
+// // trainingRepository.save(inactiveTraining);
+
+// // List<TrainingBannerDTO> activeTrainings =
+// // trainingService.getActiveTrainingForUser();
+
+// // assertTrue(activeTrainings.isEmpty());
+// // }
+
+// // @Test
+// // void givenEmptyDatabase_whenGetActiveTrainingForUser_thenReturnEmptyList()
 // {
-// Training inactiveTraining = new Training(null, false, "Inactive Training",
-// "Inactive Training Description", "", null);
-// trainingRepository.save(inactiveTraining);
+// // trainingRepository.deleteAll();
 
-// List<TrainingBannerDTO> activeTrainings =
-// trainingService.getActiveTrainingForUser();
+// // List<TrainingBannerDTO> activeTrainings =
+// // trainingService.getActiveTrainingForUser();
 
-// assertTrue(activeTrainings.isEmpty());
-// }
+// // assertTrue(activeTrainings.isEmpty());
+// // }
 
-// @Test
-// void givenEmptyDatabase_whenGetActiveTrainingForUser_thenReturnEmptyList() {
-// trainingRepository.deleteAll();
-
-// List<TrainingBannerDTO> activeTrainings =
-// trainingService.getActiveTrainingForUser();
-
-// assertTrue(activeTrainings.isEmpty());
-// }
-
-// }
+// // }

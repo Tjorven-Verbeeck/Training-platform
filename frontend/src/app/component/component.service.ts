@@ -1,13 +1,13 @@
 import { Injectable } from '@angular/core';
 import { environment } from '../../environments/environment';
-import { HttpClient, HttpHeaders } from '@angular/common/http';
+import { HttpClient} from '@angular/common/http';
 import { ComponentDTO } from '../types';
 import { lastValueFrom, Observable } from 'rxjs';
-import { ModuleService } from '../module/module.service';
 
 @Injectable({
   providedIn: 'root'
 })
+
 export class ComponentService {
   private apiUrl = `${environment.apiUrl}/component`;
   private moduleComponentLists: ComponentDTO[][] = [];
@@ -15,18 +15,39 @@ export class ComponentService {
 
   constructor(private http: HttpClient) { }
 
-  async saveComponent(formData: FormData): Promise<ComponentDTO> {
+  async saveComponentMedia(formData: FormData): Promise<{ imagePath?: string, videoPath?: string}> {
       try {
-        return await lastValueFrom(this.http.post<ComponentDTO>(this.apiUrl, formData));
+        return await lastValueFrom(this.http.post<{ imagePath?: string; videoPath?: string }>(this.apiUrl, formData));
       } catch (error) {
-        console.error("Error saving component:", error)
-        throw new Error("Failed to save component")
+        console.error("Error saving media:", error)
+        throw new Error("Failed to save media")
       }
+  }
+
+  async createComponent(formData: FormData): Promise<ComponentDTO> {
+    try {
+      console.log("Creating component with form data for module");
+      return await lastValueFrom(this.http.post<ComponentDTO>(`${this.apiUrl}/create`, formData));
+    } catch (error) {
+      console.error("Error creating component:", error);
+      throw new Error("Failed to create component");
     }
+  }
+
+  async updateComponent(formData: FormData): Promise<ComponentDTO> {
+      try {
+        return await lastValueFrom(this.http.put<ComponentDTO>(this.apiUrl, formData, {
+        })
+        );
+      } catch (error) {
+        console.error("Error updating component:", error)
+        throw new Error("Failed to update component")
+      }
+  }
 
   addComponent(component: ComponentDTO) {
-    if (this.moduleComponentLists[this.moduleCounter] == null){
-      this.moduleComponentLists.push([])
+    if (!this.moduleComponentLists[this.moduleCounter]) {
+      this.moduleComponentLists[this.moduleCounter] = [];
     }
     this.moduleComponentLists[this.moduleCounter].push(component);
     console.log('Added component:', component);
@@ -39,7 +60,12 @@ export class ComponentService {
   clearComponents() {
     this.moduleComponentLists = [];
   }
+
   getComponentsForSpecificModule(id: number): Observable<ComponentDTO[]>{
-   return this.http.get<ComponentDTO[]>(this.apiUrl+"/" + id)
+   return this.http.get<ComponentDTO[]>(this.apiUrl+"/all/" + id)
+  }
+
+  async getSpecificComponent(id: number | undefined): Promise<ComponentDTO> {
+    return await lastValueFrom(this.http.get<ComponentDTO>(this.apiUrl + "/" + id))
   }
 }

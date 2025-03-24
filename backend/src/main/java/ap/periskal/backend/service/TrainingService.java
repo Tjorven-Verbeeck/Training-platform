@@ -10,15 +10,14 @@ import java.util.stream.Collectors;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
-
 import ap.periskal.backend.dto.TrainingBannerAdminDTO;
+import ap.periskal.backend.dto.ComponentDTO;
+import ap.periskal.backend.dto.ModuleDTO;
 import ap.periskal.backend.dto.TrainingBannerDTO;
 import ap.periskal.backend.dto.TrainingDTO;
 import ap.periskal.backend.model.Training;
 import ap.periskal.backend.model.Component;
 import ap.periskal.backend.model.Module;
-import ap.periskal.backend.repository.ComponentRepository;
-import ap.periskal.backend.repository.ModuleRepository;
 import ap.periskal.backend.repository.TrainingRepository;
 
 import java.nio.file.Files;
@@ -28,17 +27,12 @@ import java.nio.file.Path;
 public class TrainingService {
 
     private TrainingRepository trainingRepository;
-    private ModuleRepository moduleRepository;
-    private ComponentRepository componentRepository;
 
     @Value("${upload.dir}/training/banner")
     private String uploadDirBanner;
 
-    public TrainingService(TrainingRepository trainingRepository, ModuleRepository moduleRepository,
-            ComponentRepository componentRepository) {
+    public TrainingService(TrainingRepository trainingRepository) {
         this.trainingRepository = trainingRepository;
-        this.moduleRepository = moduleRepository;
-        this.componentRepository = componentRepository;
     }
 
     public Training createTraining(TrainingDTO trainingDTO, MultipartFile image) throws Exception {
@@ -60,22 +54,37 @@ public class TrainingService {
                 .modules(new ArrayList<>())
                 .build();
 
-        training = trainingRepository.save(training);
-
         if (trainingDTO.getModules() != null && trainingDTO.getModules().isEmpty() == false) {
-            for (Module module : trainingDTO.getModules()) {
-                module.setTraining(training);
-                moduleRepository.save(module);
+            List<Module> modules = new ArrayList<>();
+            for (ModuleDTO moduleDTO : trainingDTO.getModules()) {
+                Module module = Module.builder()
+                        .name(moduleDTO.getName())
+                        .description(moduleDTO.getDescription())
+                        .active(moduleDTO.isActive())
+                        .build();
 
-                if (module.getComponents() != null && module.getComponents().isEmpty() == false) {
-                    for (Component component : module.getComponents()) {
+                module.setTraining(training);
+
+                if (moduleDTO.getComponents() != null && moduleDTO.getComponents().isEmpty() == false) {
+                    List<Component> components = new ArrayList<>();
+                    for (ComponentDTO componentDTO : moduleDTO.getComponents()) {
+                        Component component = Component.builder()
+                                .text(componentDTO.getText())
+                                .active(componentDTO.isActive())
+                                .imagePath(componentDTO.getImagePath())
+                                .videoPath(componentDTO.getVideoPath())
+                                .build();
                         component.setModule(module);
+                        components.add(component);
                     }
-                    componentRepository.saveAll(module.getComponents());
+                    module.setComponents(components);
                 }
+                modules.add(module);
             }
+            training.setModules(modules);
         }
-        return training;
+
+        return trainingRepository.save(training);
     }
 
     public void deleteTraining(Long id) {

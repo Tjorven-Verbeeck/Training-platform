@@ -1,5 +1,6 @@
 {
     "CREATE_NEW_COMPONENT": "Neue Komponente Erstellen",
+    "EDIT_COMPONENT": "Komponente Bearbeiten",
     "COMPONENT_TEXT": "Komponententext",
     "COMPONENT_TEXT_PLACEHOLDER": "Komponententext Eingeben",
     "COMPONENT_IMAGE": "Komponentenbild",
@@ -9,5 +10,10 @@
     "SAVE_COMPONENT": "Komponente Speichern",
     "COMPONENT_CREATE_SUCCESS": "Komponente Erfolgreich Erstellt",
     "COMPONENT_CREATE_FAILURE": "Fehler Beim Erstellen Der Komponente",
-    "OPTIONAL": "Optional"
+    "OPTIONAL": "Optional",
+    "UPDATE_COMPONENT": "Komponente Aktualisieren",
+    "COMPONENT_UPDATE_SUCCESS": "Komponente Erfolgreich Aktualisiert",
+    "COMPONENT_UPDATE_FAILURE": "Fehler Beim Aktualisieren Der Komponente",
+    "MEDIA_UPLOAD_SUCCESS": "Medien erfolgreich hochgeladen.",
+    "MEDIA_UPLOAD_FAILURE": "Fehler beim Hochladen der Medien."
 }

@@ -29,7 +29,7 @@ export class AuthService {
   
   logout(): void {
     this.http.post(`${this.apiUrl}/logout`, {}, { responseType: 'text' }).subscribe({
-      next: (response) => {
+      next: () => {
         this.router.navigate(['/login']);
       },
       error: (err) => {

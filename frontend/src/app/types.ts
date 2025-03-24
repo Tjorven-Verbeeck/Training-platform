@@ -33,7 +33,7 @@ export interface ModuleDTO {
     name: string;
     description: string;
     active: boolean;
-    trainingId: number;
+    trainingID: number;
     components?: ComponentDTO[]
 }
 

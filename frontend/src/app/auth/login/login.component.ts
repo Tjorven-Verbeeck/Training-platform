@@ -46,7 +46,7 @@ export class LoginComponent {
       return;
     }
 
-    this.authService.authenticate(this.username, this.password).subscribe(
+    this.authService.authenticate(this.username.trim(), this.password).subscribe(
       (response) => {
         console.log('User authenticated', response); 
         

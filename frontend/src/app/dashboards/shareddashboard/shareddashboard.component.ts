@@ -1,4 +1,4 @@
-import { Component, Input, OnInit } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 import { TranslateService } from '@ngx-translate/core';
 import { SaveServiceService } from '../../save-service.service';
 import { RouterModule, RouterOutlet } from '@angular/router';
@@ -15,7 +15,6 @@ import { TrainingService } from '../../training/training.service';
 })
 export class SharedDashboardComponent implements OnInit {
   userData: any = [];
-  @Input() visibleUser: string = '';
 
   langsDict: Map<string, string> = new Map([
     ["English", "en"],

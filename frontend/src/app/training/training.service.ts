@@ -41,7 +41,7 @@ export class TrainingService {
 
   async updateTraining(id: number | undefined, formData: FormData): Promise<void> {
     try {
-      await lastValueFrom(this.http.put<void>(`${this.apiUrl}/${id}`, formData, { headers: this.getHeaders() }));
+      await lastValueFrom(this.http.put<void>(`${this.apiUrl}/${id}`, formData,{ headers: this.getHeaders() }));
     } catch (error) {
       console.error("Error updating training:", error);
       throw new Error("Failed to update training");
@@ -74,3 +74,4 @@ export class TrainingService {
     this.languageChanged.next(lang);
   }
 }
+

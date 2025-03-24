@@ -11,5 +11,8 @@
     "MODULE_CREATE_SUCCESS": "Modul Erfolgreich Erstellt",
     "MODULE_CREATE_FAILURE": "Fehler Beim Erstellen Des Moduls",
     "NO_COMPONENTS": "Noch Keine Komponenten Hinzugefügt.",
-    "ADD_COMPONENT": "Komponente Hinzufügen"
+    "ADD_COMPONENT": "Komponente Hinzufügen",
+    "UPDATE_MODULE": "Modul Aktualisieren",
+    "MODULE_UPDATE_SUCCESS": "Modul Erfolgreich Aktualisiert",
+    "MODULE_UPDATE_FAILURE": "Fehler Beim Aktualisieren Des Moduls"
 }

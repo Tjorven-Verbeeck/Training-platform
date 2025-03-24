@@ -2,18 +2,13 @@ package ap.periskal.backend.controller;
 
 import ap.periskal.backend.service.ModuleService;
 import ap.periskal.backend.dto.ModuleDTO;
-import ap.periskal.backend.model.Module;
 
 import java.util.List;
+import java.util.Map;
 
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
-
 import org.springframework.http.HttpStatus;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
 
 @RestController
 @RequestMapping("/module")
@@ -26,19 +21,33 @@ public class ModuleController {
     }
 
     @PostMapping()
-    public ResponseEntity<Module> createModule(@RequestBody ModuleDTO moduleDTO) {
+    public ResponseEntity<?> createModule(@RequestBody ModuleDTO moduleDTO) {
         try {
-            Module newModule = moduleService.createModule(moduleDTO);
-            return ResponseEntity.ok(newModule);
+            ModuleDTO createdModule = moduleService.createModule(moduleDTO);
+            return ResponseEntity.status(HttpStatus.CREATED).body(createdModule);
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.badRequest().body(Map.of("error", e.getMessage()));
+        } catch (Exception e) {
+            e.printStackTrace();
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .body(Map.of("error", "An unexpected error occurred: " + e.getMessage()));
+        }
+    }
+
+    @PutMapping()
+    public ResponseEntity<ModuleDTO> updateModule(@RequestBody ModuleDTO moduleDTO) {
+        try {
+            ModuleDTO updatedModule = moduleService.updateModule(moduleDTO);
+            return ResponseEntity.ok(updatedModule);
         } catch (Exception e) {
             return ResponseEntity.badRequest().body(null);
         }
     }
 
     @GetMapping("/all/{id}")
-    public ResponseEntity<List<Module>> getAllModuleForTraining(@PathVariable Long id) {
+    public ResponseEntity<List<ModuleDTO>> getAllModuleForTraining(@PathVariable Long id) {
         try {
-            List<Module> modules = moduleService.getModulesForTraining(id);
+            List<ModuleDTO> modules = moduleService.getModulesForTraining(id);
             return ResponseEntity.ok(modules);
         } catch (IllegalArgumentException e) {
             return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
@@ -48,12 +57,11 @@ public class ModuleController {
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<Module> getModule(@PathVariable Long id) {
+    public ResponseEntity<ModuleDTO> getModule(@PathVariable Long id) {
         try {
-            return ResponseEntity.ok(moduleService.getModule(id));
+            return ResponseEntity.ok(moduleService.getModuleDTO(id));
         } catch (Exception e) {
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
         }
-
     }
 }

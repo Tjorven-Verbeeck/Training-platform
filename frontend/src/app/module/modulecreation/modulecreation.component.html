@@ -114,10 +114,8 @@
         </div>
       </div>
       }
-
       <button
-        routerLink="/{{ userData.role?.toLowerCase() }}/component-creation"
-        routerLinkActive="active-link"
+        (click)="navigateToComponentCreation()"
         class="mt-4 px-4 py-2 bg-periskal-primary text-white rounded hover:bg-periskal-hover"
       >
         {{ "ADD_COMPONENT" | translate }}
