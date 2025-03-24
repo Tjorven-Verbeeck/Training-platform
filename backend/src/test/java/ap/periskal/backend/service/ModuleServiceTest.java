@@ -110,58 +110,58 @@ public class ModuleServiceTest {
         assertEquals("No modules found for training ID: " + invalidTrainingId, ex.getMessage());
     }
 
-    // @Test
-    // void givenValidModule_whenCreateModule_thenReturnModule_service() throws Exception {
-    //     ModuleDTO moduleDTO = new ModuleDTO(null, false, "New Module", "New Module Description", training1.getId(), null);
-    //     Module module = new Module(0L, false, "New Module", "New Module Description", training1, null);
+    @Test
+    void givenValidModule_whenCreateModule_thenReturnModule_service() throws Exception {
+        ModuleDTO moduleDTO = new ModuleDTO(null, false, "New Module", "New Module Description", training1.getId(), null);
+        Module module = new Module(0L, false, "New Module", "New Module Description", training1, null);
 
-    //     Module response = moduleService.saveModule(moduleDTO);
+        Module response = moduleService.saveModule(moduleDTO);
 
-    //     assertEquals(module.getName(), response.getName());
-    //     assertEquals(module.getDescription(), response.getDescription());
-    //     assertEquals(module.getActive(), response.getActive());
-    // }
+        assertEquals(module.getName(), response.getName());
+        assertEquals(module.getDescription(), response.getDescription());
+        assertEquals(module.getActive(), response.getActive());
+    }
 
-    // @Test
-    // void givenInValidNameModule_whenCreateModule_thenReturnModule_service() throws Exception {
-    //     ModuleDTO moduleDTO = new ModuleDTO(null, false, "", "New Module Description", training1.getId(), null);
+    @Test
+    void givenInValidNameModule_whenCreateModule_thenReturnModule_service() throws Exception {
+        ModuleDTO moduleDTO = new ModuleDTO(null, false, "", "New Module Description", training1.getId(), null);
 
-    //     IllegalArgumentException response = assertThrows(IllegalArgumentException.class,
-    //             () -> moduleService.saveModule(moduleDTO));
+        IllegalArgumentException response = assertThrows(IllegalArgumentException.class,
+                () -> moduleService.saveModule(moduleDTO));
 
-    //     assertEquals("Module name cannot be empty", response.getMessage());
-    // }
+        assertEquals("Module name cannot be empty", response.getMessage());
+    }
 
-    // @Test
-    // void givenInValidDescriptionModule_whenCreateModule_thenReturnModule_service() throws Exception {
-    //     ModuleDTO moduleDTO = new ModuleDTO(null, false, "New Module", "", training1.getId(), null);
+    @Test
+    void givenInValidDescriptionModule_whenCreateModule_thenReturnModule_service() throws Exception {
+        ModuleDTO moduleDTO = new ModuleDTO(null, false, "New Module", "", training1.getId(), null);
 
-    //     IllegalArgumentException response = assertThrows(IllegalArgumentException.class,
-    //             () -> moduleService.saveModule(moduleDTO));
+        IllegalArgumentException response = assertThrows(IllegalArgumentException.class,
+                () -> moduleService.saveModule(moduleDTO));
 
-    //     assertEquals("Module description cannot be empty", response.getMessage());
-    // }
+        assertEquals("Module description cannot be empty", response.getMessage());
+    }
 
-    // @Test
-    // void givenValidModuleId_whenGetModule_thenReturnModule() throws Exception {
+    @Test
+    void givenValidModuleId_whenGetModule_thenReturnModule() throws Exception {
 
-    //     Module id = moduleRepository.findAll().get(1);
-    //     Module result = moduleService.getModule(id.getId());
+        Module id = moduleRepository.findAll().get(1);
+        Module result = moduleService.getModule(id.getId());
 
-    //     assertNotNull(result);
-    //     assertEquals(id.getId(), result.getId());
-    //     assertEquals(id.getName(), result.getName());
-    //     assertEquals(id.getDescription(), result.getDescription());
-    // }
+        assertNotNull(result);
+        assertEquals(id.getId(), result.getId());
+        assertEquals(id.getName(), result.getName());
+        assertEquals(id.getDescription(), result.getDescription());
+    }
 
-    // @Test
-    // void givenInvalidModuleId_whenGetModule_thenThrowException() {
+    @Test
+    void givenInvalidModuleId_whenGetModule_thenThrowException() {
 
-    //     Exception exception = assertThrows(Exception.class, () -> {
-    //         moduleService.getModule(999L);
-    //     });
+        Exception exception = assertThrows(Exception.class, () -> {
+            moduleService.getModule(999L);
+        });
 
-    //     assertEquals("Training not found.", exception.getMessage());
-    // }
+        assertEquals("Training not found.", exception.getMessage());
+    }
 
 }

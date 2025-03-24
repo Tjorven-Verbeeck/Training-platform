@@ -2,7 +2,7 @@ import { Component } from '@angular/core';
 import { ComponentDTO, ModuleDTO } from '../../types';
 import { ModuleService } from '../module.service';
 import { NgClass } from '@angular/common';
-import { RouterModule } from '@angular/router';
+import { ActivatedRoute, RouterModule } from '@angular/router';
 import { Router } from '@angular/router';
 import { ComponentService } from '../../component/component.service';
 import { SharedModule } from '../../../shared/shared.module';
@@ -17,48 +17,104 @@ import { SaveServiceService } from '../../save-service.service';
 })
 
 export class ModulecreationComponent {
-    steps: string[] = ["BASIC_SETUP", "COMPONENTS", "PREVIEW"]
-    currentStep: number = 1
-    module : ModuleDTO = {} as ModuleDTO
-    saveMessage?: string
-    isSuccess?: boolean
+    steps: string[] = ["BASIC_SETUP", "COMPONENTS", "PREVIEW"];
+    currentStep: number = 1;
+    saveMessage?: string;
+    isSuccess?: boolean;
     loading: boolean = false;
-  
-    moduleComponents: ComponentDTO[] = [];
-  
-    constructor(private moduleService: ModuleService, private componentService: ComponentService, private router: Router,private saveService: SaveServiceService){}
-  
-    ngOnInit() {
-      this.moduleComponents = this.componentService.getComponents();
-      console.log('Components to attach:', this.moduleComponents);
-      this.module.name = this.saveService.getModuleName();
-      this.module.description = this.saveService.getModuleDescription();
-    }
-  
-    setStep(step: number){
-      this.currentStep = step
-      this.saveService.setModuleDetails(this.module.name,this.module.description)
-    }
-  
-    toggleActive(event: any): void {
-      this.module.active = event.target.checked;
-    }
-  
-    saveModule(){
-      if (!this.module.name || !this.module.description) {
-        this.isSuccess = false;
-        this.saveMessage = "TITLE_DESC_REQUIRED";
-        setTimeout(() => (this.saveMessage = undefined), 3000);
-        return;
-      }
-  
-      this.loading = true
-      this.saveMessage = undefined
+    trainingId?: number;
 
-      console.log(this.moduleComponents)
-      
-      this.module.components = this.moduleComponents;
-      this.moduleService.addModule(this.module)
-      setTimeout(()=> this.router.navigate(['/admin/training-creation']), 1000)
+    moduleComponents: ComponentDTO[] = [];
+
+    constructor(
+        private moduleService: ModuleService,
+        private componentService: ComponentService,
+        private router: Router,
+        private saveService: SaveServiceService,
+        private route: ActivatedRoute
+    ) {
+        this.route.queryParams.subscribe(params => {
+            this.trainingId = +params['trainingId'];
+            if (this.trainingId) {
+                const currentModule = this.moduleService.getCurrentModule();
+                if (currentModule) {
+                    currentModule.trainingID = this.trainingId;
+                }
+            }
+        });
+    }
+
+    ngOnInit() {
+        if (!this.moduleService.getCurrentModule()) {
+            this.moduleService.setCurrentModule({} as ModuleDTO);
+        }
+        this.moduleComponents = this.componentService.getComponents();
+        console.log('Components to attach:', this.moduleComponents);
+
+        const currentModule = this.moduleService.getCurrentModule();
+        if (currentModule) {
+            currentModule.name = this.saveService.getModuleName();
+            currentModule.description = this.saveService.getModuleDescription();
+        }
+    }
+
+    get module(): ModuleDTO {
+        return this.moduleService.getCurrentModule()!;
+    }
+
+    setStep(step: number) {
+        this.currentStep = step;
+        this.saveService.setModuleDetails(this.module.name, this.module.description);
+    }
+
+    toggleActive(event: any): void {
+        this.module.active = event.target.checked;
+    }
+
+    saveModule() {
+        if (!this.module.name || !this.module.description) {
+            this.isSuccess = false;
+            this.saveMessage = "TITLE_DESC_REQUIRED";
+            setTimeout(() => (this.saveMessage = undefined), 3000);
+            return;
+        }
+
+        this.loading = true;
+        this.saveMessage = undefined;
+
+        console.log(this.moduleComponents);
+
+        this.module.components = this.moduleComponents;
+
+        if (this.trainingId) {
+            this.module.trainingID = this.trainingId;
+            this.moduleService.createModule(this.module)
+                .then(() => {
+                    this.isSuccess = true;
+                    this.saveMessage = "MODULE_CREATE_SUCCESS";
+                    setTimeout(() => this.router.navigate([`/admin/edit-training/${this.trainingId}`]), 1000);
+                })
+                .catch(() => {
+                    this.isSuccess = false;
+                    this.saveMessage = "MODULE_CREATE_FAILURE";
+                })
+                .finally(() => {
+                    this.componentService.clearComponents();
+                    this.loading = false;
+                    setTimeout(() => (this.saveMessage = undefined), 3000);
+                });
+        } else {
+            this.moduleService.addModule(this.module);
+            setTimeout(() => this.router.navigate(['/admin/training-creation']), 1000);
+        }
+    }
+
+    navigateToComponentCreation() {
+        this.router.navigate(['/admin/component-creation'], { 
+            queryParams: { 
+                moduleId: this.module.id, 
+                trainingId: this.trainingId 
+            } 
+        });
     }
 }

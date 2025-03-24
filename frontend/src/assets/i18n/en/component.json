@@ -13,5 +13,7 @@
     "COMPONENT_CREATE_FAILURE": "Failed to create Component",
     "COMPONENT_UPDATE_SUCCESS": "Component updated successfully",
     "COMPONENT_UPDATE_FAILURE": "Failed to update Component",
+    "MEDIA_UPLOAD_SUCCESS": "Media uploaded successfully.",
+    "MEDIA_UPLOAD_FAILURE": "Failed to upload media.",
     "OPTIONAL": "Optional"
 }

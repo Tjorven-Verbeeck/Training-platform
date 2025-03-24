@@ -1,15 +1,19 @@
 {
-    "CREATE_NEW_MODULE": "Créer Un Nouveau Module",
-    "MODULE_TITLE": "Titre Du Module",
-    "MODULE_TITLE_PLACEHOLDER": "Entrez Le Titre Du Module",
+    "CREATE_NEW_MODULE": "Créer un nouveau module",
+    "EDIT_MODULE": "Modifier le module",
+    "MODULE_TITLE": "Titre du module",
+    "MODULE_TITLE_PLACEHOLDER": "Entrez le titre du module",
     "MODULE_DESCRIPTION": "Description",
-    "MODULE_DESCRIPTION_PLACEHOLDER": "Entrez La Description",
-    "MODULE_SETTINGS": "Paramètres Du Module",
-    "MODULE_STATUS": "Statut Du Module",
+    "MODULE_DESCRIPTION_PLACEHOLDER": "Entrez la description",
+    "MODULE_SETTINGS": "Paramètres du module",
+    "MODULE_STATUS": "Statut du module",
     "COMPONENTS": "Composants",
-    "SAVE_MODULE": "Enregistrer Le Module",
+    "SAVE_MODULE": "Enregistrer le module",
+    "UPDATE_MODULE": "Mettre à jour le module",
     "MODULE_CREATE_SUCCESS": "Module créé avec succès",
     "MODULE_CREATE_FAILURE": "Échec de la création du module",
+    "MODULE_UPDATE_SUCCESS": "Module mis à jour avec succès",
+    "MODULE_UPDATE_FAILURE": "Échec de la mise à jour du module",
     "NO_COMPONENTS": "Aucun composant ajouté pour le moment.",
-    "ADD_COMPONENT": "Ajouter Un Composant"
+    "ADD_COMPONENT": "Ajouter un composant"
 }

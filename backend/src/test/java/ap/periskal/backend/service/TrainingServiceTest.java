@@ -24,6 +24,8 @@ import org.springframework.test.context.TestConstructor;
 
 import org.springframework.web.multipart.MultipartFile;
 
+import ap.periskal.backend.dto.ComponentDTO;
+import ap.periskal.backend.dto.ModuleDTO;
 import ap.periskal.backend.dto.TrainingBannerDTO;
 import ap.periskal.backend.dto.TrainingDTO;
 import ap.periskal.backend.model.Component;
@@ -183,61 +185,63 @@ public class TrainingServiceTest {
         assertEquals("Cannot find training with id: " + id, ex.getMessage());
     }
 
-    // @Test
-    // void givenValidTrainingWithModulesWithComponents_whenCreateTraining_thenReturnTraining_service() throws Exception {
-    //     Component component1 = new Component(0L, false, "", "", "New Component 1", null);
-    //     Component component2 = new Component(0L, false, "", "", "New Component 2", null);
-    //     Component component3 = new Component(0L, false, "", "", "New Component 3", null);
-    //     Component component4 = new Component(0L, false, "", "", "New Component 4", null);
+    @Test
+    void givenValidTrainingWithModulesWithComponents_whenCreateTraining_thenReturnTraining_service() throws Exception {
+        Component component1 = new Component(0L, false, "", "", "New Component 1", null);
+        Component component2 = new Component(0L, false, "", "", "New Component 2", null);
+        Component component3 = new Component(0L, false, "", "", "New Component 3", null);
+        Component component4 = new Component(0L, false, "", "", "New Component 4", null);
 
-    //     Module module1 = new Module(0L, false, "New Module 1", "New Module 1 Description", null,
-    //             new ArrayList<>(List.of(component1, component2)));
-    //     Module module2 = new Module(0L, false, "New Module 2", "New Module 2 Description", null,
-    //             new ArrayList<>(List.of(component3, component4)));
+        Module module1 = new Module(0L, false, "New Module 1", "New Module 1 Description", null,
+                new ArrayList<>(List.of(component1, component2)));
+        Module module2 = new Module(0L, false, "New Module 2", "New Module 2 Description", null,
+                new ArrayList<>(List.of(component3, component4)));
 
-    //     TrainingDTO trainingDTO = new TrainingDTO(false, "New Training", "Training Description", "",
-    //             new ArrayList<>(List.of(module1, module2)));
+        TrainingDTO trainingDTO = new TrainingDTO(false, "New Training", "Training Description", "",
+                new ArrayList<>(List.of(
+                        new ModuleDTO(1l, module1.getActive(), module1.getName(), module1.getDescription(), null, null),
+                        new ModuleDTO(2l, module2.getActive(), module2.getName(), module2.getDescription(), null, null))));
 
-    //     Training savedTraining = trainingService.createTraining(trainingDTO, null);
+        Training savedTraining = trainingService.createTraining(trainingDTO, null);
 
-    //     assertNotNull(savedTraining.getId());
-    //     assertEquals(trainingDTO.isActive(), savedTraining.getActive());
-    //     assertEquals(trainingDTO.getName(), savedTraining.getName());
-    //     assertEquals(trainingDTO.getDescription(), savedTraining.getDescription());
-    //     assertEquals(trainingDTO.getBannerPath(), savedTraining.getBannerPath());
+        assertNotNull(savedTraining.getId());
+        assertEquals(trainingDTO.isActive(), savedTraining.getActive());
+        assertEquals(trainingDTO.getName(), savedTraining.getName());
+        assertEquals(trainingDTO.getDescription(), savedTraining.getDescription());
+        assertEquals(trainingDTO.getBannerPath(), savedTraining.getBannerPath());
 
-    //     for (Module savedModule : savedTraining.getModules()) {
-    //         Module expectedModule = trainingDTO.getModules().stream()
-    //                 .filter(m -> m.getName().equals(savedModule.getName()))
-    //                 .findFirst()
-    //                 .orElseThrow();
+        for (Module savedModule : savedTraining.getModules()) {
+            ModuleDTO expectedModule = trainingDTO.getModules().stream()
+                    .filter(m -> m.getName().equals(savedModule.getName()))
+                    .findFirst()
+                    .orElseThrow();
 
-    //         assertEquals(expectedModule.getActive(), savedModule.getActive());
-    //         assertEquals(expectedModule.getName(), savedModule.getName());
-    //         assertEquals(expectedModule.getDescription(), savedModule.getDescription());
-    //         assertEquals(savedTraining, savedModule.getTraining());
+            assertEquals(expectedModule.isActive(), savedModule.getActive());
+            assertEquals(expectedModule.getName(), savedModule.getName());
+            assertEquals(expectedModule.getDescription(), savedModule.getDescription());
+            assertEquals(savedTraining, savedModule.getTraining());
 
-    //         assertEquals(expectedModule.getComponents().size(), savedModule.getComponents().size());
+            assertEquals(expectedModule.getComponents().size(), savedModule.getComponents().size());
 
-    //         for (Component savedComponent : savedModule.getComponents()) {
-    //             Component expectedComponent = expectedModule.getComponents().stream()
-    //                     .filter(c -> c.getText().equals(savedComponent.getText()))
-    //                     .findFirst()
-    //                     .orElseThrow();
+            for (Component savedComponent : savedModule.getComponents()) {
+                ComponentDTO expectedComponent = expectedModule.getComponents().stream()
+                        .filter(c -> c.getText().equals(savedComponent.getText()))
+                        .findFirst()
+                        .orElseThrow();
 
-    //             assertEquals(expectedComponent.getActive(), savedComponent.getActive());
-    //             assertEquals(expectedComponent.getText(), savedComponent.getText());
-    //             assertEquals(expectedComponent.getImagePath(), savedComponent.getImagePath());
-    //             assertEquals(expectedComponent.getVideoPath(), savedComponent.getVideoPath());
-    //             assertEquals(savedModule, savedComponent.getModule());
-    //         }
-    //     }
+                assertEquals(expectedComponent.isActive(), savedComponent.getActive());
+                assertEquals(expectedComponent.getText(), savedComponent.getText());
+                assertEquals(expectedComponent.getImagePath(), savedComponent.getImagePath());
+                assertEquals(expectedComponent.getVideoPath(), savedComponent.getVideoPath());
+                assertEquals(savedModule, savedComponent.getModule());
+            }
+        }
 
-    //     Optional<Training> foundTraining = trainingRepository.findById(savedTraining.getId());
-    //     assertTrue(foundTraining.isPresent());
+        Optional<Training> foundTraining = trainingRepository.findById(savedTraining.getId());
+        assertTrue(foundTraining.isPresent());
 
-    //     trainingRepository.deleteById(savedTraining.getId());
-    // }
+        trainingRepository.deleteById(savedTraining.getId());
+    }
 
     @Test
     void givenTrainingWithValidImage_whenGetTraining_thenReturnsCorrectDTO() throws IOException {

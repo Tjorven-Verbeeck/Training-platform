@@ -39,139 +39,139 @@ public class ComponentServiceTest {
 
   
 
-    // @Test
-    // void givenValidTextComponent_whenCreateComponent_thenReturnComponent() throws Exception {
-    //     ComponentDTO componentDTO = new ComponentDTO(false, "", "", "New Component", module);
-    //     Component expectedComponent = new Component(0L, false, "", "", "New Component", module);
+    @Test
+    void givenValidTextComponent_whenCreateComponent_thenReturnComponent() throws Exception {
+        ComponentDTO componentDTO = new ComponentDTO(false, "", "", "New Component", module);
+        Component expectedComponent = new Component(0L, false, "", "", "New Component", module);
 
-    //     Component response = componentService.createComponent(componentDTO, null, null);
+        Component response = componentService.createComponent(componentDTO, null, null);
 
-    //     assertEquals(expectedComponent.getText(), response.getText());
-    //     assertEquals(expectedComponent.getImagePath(), response.getImagePath());
-    //     assertEquals(expectedComponent.getVideoPath(), response.getVideoPath());
-    //     assertEquals(expectedComponent.getActive(), response.getActive());
-    // }
+        assertEquals(expectedComponent.getText(), response.getText());
+        assertEquals(expectedComponent.getImagePath(), response.getImagePath());
+        assertEquals(expectedComponent.getVideoPath(), response.getVideoPath());
+        assertEquals(expectedComponent.getActive(), response.getActive());
+    }
 
-    // @Test
-    // void givenValidImageComponent_whenCreateComponent_thenReturnComponent() throws Exception {
-    //     ComponentDTO componentDTO = new ComponentDTO(false, "", "", "", module);
-    //     Component expectedComponent = new Component(0L, false, "", "/projectSoftware//component/imagetest-image.jpg",
-    //             "", module);
+    @Test
+    void givenValidImageComponent_whenCreateComponent_thenReturnComponent() throws Exception {
+        ComponentDTO componentDTO = new ComponentDTO(false, "", "", "", module);
+        Component expectedComponent = new Component(0L, false, "", "/projectSoftware//component/imagetest-image.jpg",
+                "", module);
 
-    //     when(mockImage.getOriginalFilename()).thenReturn("test-image.jpg");
-    //     when(mockImage.getBytes()).thenReturn("dummy image content".getBytes());
-    //     when(mockImage.isEmpty()).thenReturn(false);
+        when(mockImage.getOriginalFilename()).thenReturn("test-image.jpg");
+        when(mockImage.getBytes()).thenReturn("dummy image content".getBytes());
+        when(mockImage.isEmpty()).thenReturn(false);
 
-    //     Component response = componentService.createComponent(componentDTO, mockImage, null);
+        Component response = componentService.createComponent(componentDTO, mockImage, null);
 
-    //     assertNotNull(response.getImagePath());
-    //     assertEquals(expectedComponent.getText(), response.getText());
-    //     assertEquals(expectedComponent.getImagePath(), response.getImagePath());
-    //     assertEquals(expectedComponent.getVideoPath(), response.getVideoPath());
-    //     assertEquals(expectedComponent.getActive(), response.getActive());
-    // }
+        assertNotNull(response.getImagePath());
+        assertEquals(expectedComponent.getText(), response.getText());
+        assertEquals(expectedComponent.getImagePath(), response.getImagePath());
+        assertEquals(expectedComponent.getVideoPath(), response.getVideoPath());
+        assertEquals(expectedComponent.getActive(), response.getActive());
+    }
 
-    // @Test
-    // void givenInvalidImageComponent_whenCreateComponent_thenThrowException() throws Exception {
-    //     ComponentDTO componentDTO = new ComponentDTO(false, "", "", "", module);
+    @Test
+    void givenInvalidImageComponent_whenCreateComponent_thenThrowException() throws Exception {
+        ComponentDTO componentDTO = new ComponentDTO(false, "", "", "", module);
 
-    //     when(mockImage.getOriginalFilename()).thenReturn("test-image.wrong");
-    //     when(mockImage.getBytes()).thenReturn("dummy image content".getBytes());
-    //     when(mockImage.isEmpty()).thenReturn(false);
+        when(mockImage.getOriginalFilename()).thenReturn("test-image.wrong");
+        when(mockImage.getBytes()).thenReturn("dummy image content".getBytes());
+        when(mockImage.isEmpty()).thenReturn(false);
 
-    //     Exception exception = assertThrows(Exception.class,
-    //             () -> componentService.createComponent(componentDTO, mockImage, null));
+        Exception exception = assertThrows(Exception.class,
+                () -> componentService.createComponent(componentDTO, mockImage, null));
 
-    //     assertEquals("Invalid file type.", exception.getMessage());
-    // }
+        assertEquals("Invalid file type.", exception.getMessage());
+    }
 
-    // @Test
-    // void givenValidVideoComponent_whenCreateComponent_thenReturnComponent() throws Exception {
-    //     ComponentDTO componentDTO = new ComponentDTO(false, "", "", "", module);
-    //     Component expectedComponent = new Component(0L, false, "/projectSoftware//component/videotest-video.mp4", "",
-    //             "", module);
+    @Test
+    void givenValidVideoComponent_whenCreateComponent_thenReturnComponent() throws Exception {
+        ComponentDTO componentDTO = new ComponentDTO(false, "", "", "", module);
+        Component expectedComponent = new Component(0L, false, "/projectSoftware//component/videotest-video.mp4", "",
+                "", module);
 
-    //     when(mockVideo.getOriginalFilename()).thenReturn("test-video.mp4");
-    //     when(mockVideo.getBytes()).thenReturn("dummy video content".getBytes());
-    //     when(mockVideo.isEmpty()).thenReturn(false);
+        when(mockVideo.getOriginalFilename()).thenReturn("test-video.mp4");
+        when(mockVideo.getBytes()).thenReturn("dummy video content".getBytes());
+        when(mockVideo.isEmpty()).thenReturn(false);
 
-    //     Component response = componentService.createComponent(componentDTO, null, mockVideo);
+        Component response = componentService.createComponent(componentDTO, null, mockVideo);
 
-    //     assertNotNull(response.getVideoPath());
-    //     assertEquals(expectedComponent.getText(), response.getText());
-    //     assertEquals(expectedComponent.getImagePath(), response.getImagePath());
-    //     assertEquals(expectedComponent.getVideoPath(), response.getVideoPath());
-    //     assertEquals(expectedComponent.getActive(), response.getActive());
-    // }
+        assertNotNull(response.getVideoPath());
+        assertEquals(expectedComponent.getText(), response.getText());
+        assertEquals(expectedComponent.getImagePath(), response.getImagePath());
+        assertEquals(expectedComponent.getVideoPath(), response.getVideoPath());
+        assertEquals(expectedComponent.getActive(), response.getActive());
+    }
 
-    // @Test
-    // void givenInvalidVideoComponent_whenCreateComponent_thenThrowException() throws Exception {
-    //     ComponentDTO componentDTO = new ComponentDTO(false, "", "", "", module);
+    @Test
+    void givenInvalidVideoComponent_whenCreateComponent_thenThrowException() throws Exception {
+        ComponentDTO componentDTO = new ComponentDTO(false, "", "", "", module);
 
-    //     when(mockVideo.getOriginalFilename()).thenReturn("test-video.wrong");
-    //     when(mockVideo.getBytes()).thenReturn("dummy video content".getBytes());
-    //     when(mockVideo.isEmpty()).thenReturn(false);
+        when(mockVideo.getOriginalFilename()).thenReturn("test-video.wrong");
+        when(mockVideo.getBytes()).thenReturn("dummy video content".getBytes());
+        when(mockVideo.isEmpty()).thenReturn(false);
 
-    //     Exception exception = assertThrows(Exception.class,
-    //             () -> componentService.createComponent(componentDTO, null, mockVideo));
+        Exception exception = assertThrows(Exception.class,
+                () -> componentService.createComponent(componentDTO, null, mockVideo));
 
-    //     assertEquals("Invalid file type.", exception.getMessage());
-    // }
+        assertEquals("Invalid file type.", exception.getMessage());
+    }
 
-    // @Test
-    // void givenValidImageTextComponent_whenCreateComponent_thenReturnComponent() throws Exception {
-    //     ComponentDTO componentDTO = new ComponentDTO(false, "", "", "New Component", module);
-    //     Component expectedComponent = new Component(0L, false, "", "/projectSoftware//component/imagetest-image.jpg",
-    //             "New Component", module);
+    @Test
+    void givenValidImageTextComponent_whenCreateComponent_thenReturnComponent() throws Exception {
+        ComponentDTO componentDTO = new ComponentDTO(false, "", "", "New Component", module);
+        Component expectedComponent = new Component(0L, false, "", "/projectSoftware//component/imagetest-image.jpg",
+                "New Component", module);
 
-    //     when(mockImage.getOriginalFilename()).thenReturn("test-image.jpg");
-    //     when(mockImage.getBytes()).thenReturn("dummy image content".getBytes());
-    //     when(mockImage.isEmpty()).thenReturn(false);
+        when(mockImage.getOriginalFilename()).thenReturn("test-image.jpg");
+        when(mockImage.getBytes()).thenReturn("dummy image content".getBytes());
+        when(mockImage.isEmpty()).thenReturn(false);
 
-    //     Component response = componentService.createComponent(componentDTO, mockImage, null);
+        Component response = componentService.createComponent(componentDTO, mockImage, null);
 
-    //     assertNotNull(response.getImagePath());
-    //     assertEquals(expectedComponent.getText(), response.getText());
-    //     assertEquals(expectedComponent.getImagePath(), response.getImagePath());
-    //     assertEquals(expectedComponent.getVideoPath(), response.getVideoPath());
-    //     assertEquals(expectedComponent.getActive(), response.getActive());
-    // }
+        assertNotNull(response.getImagePath());
+        assertEquals(expectedComponent.getText(), response.getText());
+        assertEquals(expectedComponent.getImagePath(), response.getImagePath());
+        assertEquals(expectedComponent.getVideoPath(), response.getVideoPath());
+        assertEquals(expectedComponent.getActive(), response.getActive());
+    }
 
-    // @Test
-    // void givenValidVideoTextComponent_whenCreateComponent_thenReturnComponent() throws Exception {
-    //     ComponentDTO componentDTO = new ComponentDTO(false, "", "", "New Component", module);
-    //     Component expectedComponent = new Component(0L, false, "/projectSoftware//component/videotest-video.mp4", "",
-    //             "New Component", module);
+    @Test
+    void givenValidVideoTextComponent_whenCreateComponent_thenReturnComponent() throws Exception {
+        ComponentDTO componentDTO = new ComponentDTO(false, "", "", "New Component", module);
+        Component expectedComponent = new Component(0L, false, "/projectSoftware//component/videotest-video.mp4", "",
+                "New Component", module);
 
-    //     when(mockVideo.getOriginalFilename()).thenReturn("test-video.mp4");
-    //     when(mockVideo.getBytes()).thenReturn("dummy video content".getBytes());
-    //     when(mockVideo.isEmpty()).thenReturn(false);
+        when(mockVideo.getOriginalFilename()).thenReturn("test-video.mp4");
+        when(mockVideo.getBytes()).thenReturn("dummy video content".getBytes());
+        when(mockVideo.isEmpty()).thenReturn(false);
 
-    //     Component response = componentService.createComponent(componentDTO, null, mockVideo);
+        Component response = componentService.createComponent(componentDTO, null, mockVideo);
 
-    //     assertNotNull(response.getVideoPath());
-    //     assertEquals(expectedComponent.getText(), response.getText());
-    //     assertEquals(expectedComponent.getImagePath(), response.getImagePath());
-    //     assertEquals(expectedComponent.getVideoPath(), response.getVideoPath());
-    //     assertEquals(expectedComponent.getActive(), response.getActive());
-    // }
+        assertNotNull(response.getVideoPath());
+        assertEquals(expectedComponent.getText(), response.getText());
+        assertEquals(expectedComponent.getImagePath(), response.getImagePath());
+        assertEquals(expectedComponent.getVideoPath(), response.getVideoPath());
+        assertEquals(expectedComponent.getActive(), response.getActive());
+    }
 
-    // @Test
-    // void givenInvalidVideoImageComponent_whenCreateComponent_thenThrowException() throws Exception {
-    //     ComponentDTO componentDTO = new ComponentDTO(false, "", "", "", module);
+    @Test
+    void givenInvalidVideoImageComponent_whenCreateComponent_thenThrowException() throws Exception {
+        ComponentDTO componentDTO = new ComponentDTO(false, "", "", "", module.getId());
 
-    //     when(mockVideo.getOriginalFilename()).thenReturn("test-video.mp4");
-    //     when(mockVideo.getBytes()).thenReturn("dummy video content".getBytes());
-    //     when(mockVideo.isEmpty()).thenReturn(false);
-    //     when(mockImage.getOriginalFilename()).thenReturn("test-image.jpg");
-    //     when(mockImage.getBytes()).thenReturn("dummy image content".getBytes());
-    //     when(mockImage.isEmpty()).thenReturn(false);
+        when(mockVideo.getOriginalFilename()).thenReturn("test-video.mp4");
+        when(mockVideo.getBytes()).thenReturn("dummy video content".getBytes());
+        when(mockVideo.isEmpty()).thenReturn(false);
+        when(mockImage.getOriginalFilename()).thenReturn("test-image.jpg");
+        when(mockImage.getBytes()).thenReturn("dummy image content".getBytes());
+        when(mockImage.isEmpty()).thenReturn(false);
 
-    //     IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
-    //             () -> componentService.createComponent(componentDTO, mockImage, mockVideo));
+        IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
+                () -> componentService.createComponent(componentDTO, mockImage, mockVideo));
 
-    //     assertEquals("Module video and image cannot both be filled in at the same time", exception.getMessage());
-    // }
+        assertEquals("Module video and image cannot both be filled in at the same time", exception.getMessage());
+    }
 
     @Test
     void givenModuleId_whenGetComponents_thenReturnComponents() {

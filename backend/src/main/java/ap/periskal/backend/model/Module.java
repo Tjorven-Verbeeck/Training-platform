@@ -1,5 +1,6 @@
 package ap.periskal.backend.model;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import com.fasterxml.jackson.annotation.JsonBackReference;
@@ -46,7 +47,8 @@ public class Module {
     @JsonBackReference
     private Training training;
 
-    @OneToMany(mappedBy = "module", cascade = CascadeType.ALL)
+    @OneToMany(mappedBy = "module", cascade = CascadeType.ALL, orphanRemoval = true)
     @JsonManagedReference
-    private List<Component> components;
+    @Builder.Default
+    private List<Component> components = new ArrayList<>();
 }

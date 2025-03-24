@@ -1,5 +1,5 @@
 import { Component, OnInit } from '@angular/core';
-import { ActivatedRoute, Router } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { TrainingService } from '../training.service';
 import { Training } from '../../types';
 import { NgClass } from '@angular/common';
@@ -9,7 +9,7 @@ import { ModulelistComponent } from "../../module/modulelist/modulelist.componen
 @Component({
   selector: 'app-trainingedit',
   standalone: true,
-  imports: [NgClass, SharedModule, ModulelistComponent],
+  imports: [NgClass, SharedModule, ModulelistComponent, RouterLink],
   templateUrl: './training-edit.component.html',
   styleUrls: ['./training-edit.component.css']
 })

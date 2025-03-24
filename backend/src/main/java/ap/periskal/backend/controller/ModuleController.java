@@ -4,6 +4,7 @@ import ap.periskal.backend.service.ModuleService;
 import ap.periskal.backend.dto.ModuleDTO;
 
 import java.util.List;
+import java.util.Map;
 import java.util.stream.Collectors;
 
 import org.springframework.http.ResponseEntity;
@@ -18,6 +19,20 @@ public class ModuleController {
 
     public ModuleController(ModuleService moduleService) {
         this.moduleService = moduleService;
+    }
+
+    @PostMapping()
+    public ResponseEntity<?> createModule(@RequestBody ModuleDTO moduleDTO) {
+        try {
+            ModuleDTO createdModule = moduleService.createModule(moduleDTO);
+            return ResponseEntity.status(HttpStatus.CREATED).body(createdModule);
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.badRequest().body(Map.of("error", e.getMessage()));
+        } catch (Exception e) {
+            e.printStackTrace();
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .body(Map.of("error", "An unexpected error occurred: " + e.getMessage()));
+        }
     }
 
     @PutMapping()

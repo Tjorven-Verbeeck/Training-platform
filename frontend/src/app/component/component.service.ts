@@ -46,8 +46,8 @@ export class ComponentService {
   }
 
   addComponent(component: ComponentDTO) {
-    if (this.moduleComponentLists[this.moduleCounter] == null){
-      this.moduleComponentLists.push([])
+    if (!this.moduleComponentLists[this.moduleCounter]) {
+      this.moduleComponentLists[this.moduleCounter] = [];
     }
     this.moduleComponentLists[this.moduleCounter].push(component);
     console.log('Added component:', component);

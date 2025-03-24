@@ -1,6 +1,5 @@
 import { NgClass } from '@angular/common';
 import { Component } from '@angular/core';
-import { FormsModule } from '@angular/forms';
 import { Router, RouterModule, ActivatedRoute } from '@angular/router';
 import { ComponentDTO } from '../../types';
 import { ComponentService } from '../component.service';
@@ -26,10 +25,12 @@ export class ComponentcreationComponent {
     selectedVideo: File | null = null;
     previewUrl?: string;
     moduleId?: number;
+    trainingId?: number;
   
     constructor(private service: ComponentService, private router: Router, private route: ActivatedRoute) {
       this.route.queryParams.subscribe(params => {
         this.moduleId = +params['moduleId'];
+        this.trainingId = +params['trainingId']; // Capture trainingId if present
       });
     }
 
@@ -80,7 +81,8 @@ export class ComponentcreationComponent {
       savePromise
         .then(response => {
           if (isMediaSave) {
-            if (response.imagePath || response.videoPath) {
+            // Adjust logic to handle cases where no media is provided
+            if (response.imagePath || response.videoPath || (!this.selectedImage && !this.selectedVideo)) {
               this.component.imagePath = response.imagePath;
               this.component.videoPath = response.videoPath;
               this.isSuccess = true;
@@ -90,13 +92,19 @@ export class ComponentcreationComponent {
             }
           } else {
             this.isSuccess = true;
-            this.saveMessage = "COMPONENT_CREATION_SUCCESS";
-            setTimeout(() => this.router.navigate(['/admin/edit-module', this.moduleId]), 1000);
+            this.saveMessage = "COMPONENT_CREATE_SUCCESS";
+            setTimeout(() => {
+              if (this.trainingId) {
+                this.router.navigate(['/admin/module-creation'], { queryParams: { trainingId: this.trainingId } });
+              } else {
+                this.router.navigate(['/admin/module-creation']);
+              }
+            }, 1000);
           }
         })
         .catch(() => {
           this.isSuccess = false;
-          this.saveMessage = isMediaSave ? "MEDIA_UPLOAD_FAILURE" : "COMPONENT_CREATION_FAILURE";
+          this.saveMessage = isMediaSave ? "MEDIA_UPLOAD_FAILURE" : "COMPONENT_CREATE_FAILURE";
         })
         .finally(() => {
           this.loading = false;
@@ -105,7 +113,13 @@ export class ComponentcreationComponent {
     
       if (isMediaSave) {
         this.service.addComponent(this.component);
-        setTimeout(() => this.router.navigate(['/admin/module-creation']), 1000);
+        setTimeout(() => {
+          if (this.trainingId) {
+            this.router.navigate(['/admin/module-creation'], { queryParams: { trainingId: this.trainingId } });
+          } else {
+            this.router.navigate(['/admin/module-creation']);
+          }
+        }, 1000);
       }
     }
     

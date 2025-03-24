@@ -9,15 +9,19 @@ import ap.periskal.backend.dto.ModuleDTO;
 import ap.periskal.backend.model.Component;
 import ap.periskal.backend.model.Module;
 import ap.periskal.backend.repository.ModuleRepository;
+import ap.periskal.backend.repository.TrainingRepository;
+import ap.periskal.backend.model.Training;
 
 
 @Service
 public class ModuleService {
 
     private ModuleRepository moduleRepository;
+    private TrainingRepository trainingRepository;
 
-    public ModuleService(ModuleRepository moduleRepository) {
+    public ModuleService(ModuleRepository moduleRepository, TrainingRepository trainingRepository) {
         this.moduleRepository = moduleRepository;
+        this.trainingRepository = trainingRepository;
     }
 
     public ModuleDTO updateModule(ModuleDTO moduleDTO) throws Exception {
@@ -64,6 +68,44 @@ public class ModuleService {
             }
 
             module.setComponents(updatedComponents);
+        }
+
+        Module savedModule = moduleRepository.save(module);
+        return convertToDTO(savedModule);
+    }
+
+    public ModuleDTO createModule(ModuleDTO moduleDTO) throws Exception {
+        if (moduleDTO.getName() == null || moduleDTO.getName().isEmpty()) {
+            throw new IllegalArgumentException("Module name cannot be empty");
+        }
+        if (moduleDTO.getDescription() == null || moduleDTO.getDescription().isEmpty()) {
+            throw new IllegalArgumentException("Module description cannot be empty");
+        }
+        if (moduleDTO.getTrainingID() == null) {
+            throw new IllegalArgumentException("Training ID cannot be null");
+        }
+
+        Training training = trainingRepository.findById(moduleDTO.getTrainingID())
+            .orElseThrow(() -> new Exception("Training not found with ID: " + moduleDTO.getTrainingID()));
+
+        Module module = Module.builder()
+            .name(moduleDTO.getName())
+            .description(moduleDTO.getDescription())
+            .active(moduleDTO.isActive())
+            .training(training)
+            .build();
+
+        if (moduleDTO.getComponents() != null && !moduleDTO.getComponents().isEmpty()) {
+            List<Component> components = moduleDTO.getComponents().stream()
+                .map(componentDTO -> Component.builder()
+                    .text(componentDTO.getText())
+                    .active(componentDTO.isActive())
+                    .imagePath(componentDTO.getImagePath())
+                    .videoPath(componentDTO.getVideoPath())
+                    .module(module)
+                    .build())
+                .collect(Collectors.toList());
+            module.setComponents(components);
         }
 
         Module savedModule = moduleRepository.save(module);
