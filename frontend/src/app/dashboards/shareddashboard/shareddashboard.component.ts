@@ -17,13 +17,13 @@ export class SharedDashboardComponent implements OnInit {
   userData: any = [];
 
   langsDict: Map<string, string> = new Map([
-    ["English", "en"],
-    ["French", "fr"],
-    ["Dutch", "nl"],
-    ["German", "de"]
+    ['English', 'en'],
+    ['French', 'fr'],
+    ['Dutch', 'nl'],
+    ['German', 'de']
   ]);
 
-  selectedLang: string = 'en';  // Default to 'en'
+  selectedLang: string = 'English';  
 
   constructor(
     private translate: TranslateService,
@@ -31,11 +31,11 @@ export class SharedDashboardComponent implements OnInit {
     private authService: AuthService,
     private trainingService: TrainingService
   ) {
-    this.translate.setDefaultLang('en'); // Set default language to English
+    this.translate.setDefaultLang('en'); 
   }
 
   async ngOnInit() {
-    // Fetch user data
+    
     try {
       this.userData = await this.authService.getUserData();
     } catch (error) {
@@ -43,36 +43,35 @@ export class SharedDashboardComponent implements OnInit {
       this.userData = null;
     }
 
-    // Initialize the selected language from localStorage or default to 'en'
+    
     const storedLang = localStorage.getItem('selectedLang') || 'en';
-    this.selectedLang = storedLang;  // Update selectedLang from storage
-    this.translate.use(this.selectedLang);  // Apply the language to the translation service
+    this.selectedLang = this.getLanguageName(storedLang);  
+    this.translate.use(storedLang);  
 
-    // Subscribe to language changes in the TrainingService and reload the training data when the language changes
+    
     this.trainingService.languageChanged.subscribe(lang => {
-      this.translate.use(lang);  // Use the new language in TranslateService
-      this.selectedLang = lang;  // Update the selected language in the component
-      this.reloadTrainingData(lang);  // Reload training data in the new language
+      this.translate.use(lang);  
+      this.selectedLang = this.getLanguageName(lang);  
+      localStorage.setItem('selectedLang', lang);  
     });
   }
 
-  changeLanguage(lang: string) {
-    const languageCode = this.langsDict.get(lang) || 'en';  // Default to 'en' if not found
-    this.trainingService.updateLanguage(languageCode);  // Update the language globally in the service
-
-    // Update selectedLang to reflect the new language
-    this.selectedLang = languageCode;
+  
+  getLanguageName(langCode: string): string {
+    for (let [lang, code] of this.langsDict) {
+      if (code === langCode) {
+        return lang;
+      }
+    }
+    return 'English';  
   }
 
-  reloadTrainingData(language: string) {
-    this.trainingService.getActiveTrainingForUser().subscribe(
-      (trainings) => {
-        console.log('Training data updated in new language:', trainings);
-      },
-      (error) => {
-        console.error('Error fetching training data in new language:', error);
-      }
-    );
+  
+  changeLanguage(lang: string) {
+    const languageCode = this.langsDict.get(lang) || 'en';
+    this.trainingService.updateLanguage(languageCode);
+    this.selectedLang = lang;  
+    localStorage.setItem('selectedLang', languageCode);  
   }
 
   resetTraining() {

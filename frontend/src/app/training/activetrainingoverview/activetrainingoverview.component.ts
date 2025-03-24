@@ -19,9 +19,9 @@ export class ActivetrainingoverviewComponent implements OnInit {
   constructor(private service: TrainingService) {}
 
   ngOnInit(): void {
-    this.fetchTrainingData(); // ✅ Fetch on component load
+    this.fetchTrainingData(); 
 
-    // ✅ Listen for language changes
+    
     window.addEventListener('languageChanged', () => {
       console.log("Language changed, fetching training data again...");
       this.fetchTrainingData();

@@ -14,7 +14,6 @@
       [routerLinkActive]="['is-active']"
     >
       <div class="flex p-4">
-        <!-- Image on the left  -->
         @if (item.bannerBase64) {
         <div
           class="w-16 h-16 bg-cover bg-center rounded-2xl mr-4"
@@ -24,7 +23,6 @@
 
         <!-- Title and status -->
         <div class="flex-1">
-          <!-- change -->
           <h3
             [appShowIfRole]="['Administrator', 'Support']"
             class="font-semibold text-lg text-gray-700"
@@ -50,7 +48,6 @@
       <!-- Content Section -->
       <div class="flex-1 overflow-y-auto">
         <div class="px-4 pb-4">
-          <!-- change -->
           <p
             [appShowIfRole]="['Administrator', 'Support']"
             class="text-sm text-gray-600"
@@ -86,7 +83,6 @@
         </svg>
       </button>
 
-      <!-- Language Labels -->
       <div
         [appShowIfRole]="['Administrator', 'Support']"
         class="flex justify-evenly p-2 space-x-2"

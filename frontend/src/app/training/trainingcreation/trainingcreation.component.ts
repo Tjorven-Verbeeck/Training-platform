@@ -138,7 +138,7 @@ export class TrainingcreationComponent {
   isLanguageFilled(lang: string): boolean {
     const nameField = this.training[this.getLanguageField('name', lang)];
     const descriptionField = this.training[this.getLanguageField('description', lang)];
-    return !!(nameField && descriptionField);  // Returns true if both are filled
+    return !!(nameField && descriptionField);  
   }
   
   getLanguageField(fieldName: string, language?: string): string {

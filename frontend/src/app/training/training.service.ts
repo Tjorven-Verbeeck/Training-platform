@@ -11,7 +11,7 @@ import { switchMap } from 'rxjs/operators';
 export class TrainingService {
   private apiUrl = `${environment.apiUrl}/training`;
 
-  // Observable to listen for language changes
+  
   languageChanged = new BehaviorSubject<string>(localStorage.getItem('selectedLang') || 'en');
 
   constructor(private http: HttpClient) {}
@@ -61,14 +61,14 @@ export class TrainingService {
     return this.http.get<Training>(`${this.apiUrl}/${id}`, { headers: this.getHeaders() });
   }
 
-  // Automatically update trainings when language changes
+  
   getActiveTrainingForUser(): Observable<Training[]> {
     return this.languageChanged.pipe(
       switchMap((lang) => this.http.get<Training[]>(`${this.apiUrl}/active`, { headers: this.getHeaders() }))
     );
   }
 
-  // Method to update language and trigger training refresh
+  
   updateLanguage(lang: string) {
     localStorage.setItem('selectedLang', lang);
     this.languageChanged.next(lang);
