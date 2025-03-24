@@ -123,10 +123,10 @@ public class TrainingService {
         return trainingRepository.save(existingTraining);
     }
 
-    public TrainingBannerDTO getTraining(Long id, String lang) {
+    public TrainingBannerAdminDTO getTraining(Long id ) {
         Training training = trainingRepository.findById(id)
                 .orElseThrow(() -> new IllegalArgumentException("Cannot find training with id: " + id));
-        return convertToDTO(training, lang);
+        return convertToAdminBannerDTO(training);
     }
 
     private TrainingBannerDTO convertToDTO(Training training, String lang) {

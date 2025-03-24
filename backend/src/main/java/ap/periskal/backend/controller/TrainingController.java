@@ -67,10 +67,10 @@ public class TrainingController {
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<TrainingBannerDTO> getTraining(@PathVariable long id,
-            @RequestHeader("Accept-Language") String language) {
+    public ResponseEntity<TrainingBannerAdminDTO> getTraining(@PathVariable long id,
+            String language) {
         try {
-            TrainingBannerDTO result = trainingService.getTraining(id, language);
+            TrainingBannerAdminDTO result = trainingService.getTraining(id);
             return ResponseEntity.ok(result);
         } catch (IllegalArgumentException e) {
             return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
