@@ -11,6 +11,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
+import ap.periskal.backend.dto.TrainingBannerAdminDTO;
 import ap.periskal.backend.dto.TrainingBannerDTO;
 import ap.periskal.backend.dto.TrainingDTO;
 import ap.periskal.backend.model.Training;
@@ -87,10 +88,10 @@ public class TrainingService {
         ;
     }
 
-    public List<TrainingBannerDTO> getAllTraining() {
+    public List<TrainingBannerAdminDTO> getAllTraining() {
         return trainingRepository.findAll()
                 .stream()
-                .map(training -> convertToDTO(training, "en"))
+                .map(training -> convertToAdminBannerDTO(training))
                 .collect(Collectors.toList());
     }
 
@@ -149,6 +150,22 @@ public class TrainingService {
                 training.getActive(), name,
                 description,
                 loadBase64Image(bannerPath));
+    }
+
+    private TrainingBannerAdminDTO convertToAdminBannerDTO(Training training) {
+
+        return new TrainingBannerAdminDTO(
+                training.getId(),
+                training.getActive(),
+                training.getNameEnglish(),
+                training.getDescriptionEnglish(),
+                training.getNameDutch(),
+                training.getDescriptionDutch(),
+                training.getNameGerman(),
+                training.getDescriptionGerman(),
+                training.getNameFrench(),
+                training.getDescriptionFrench(),
+                loadBase64Image(training.getBannerPath()));
     }
 
     private String loadBase64Image(String path) {

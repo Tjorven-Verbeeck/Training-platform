@@ -1,6 +1,10 @@
 export interface Training {
     id: number; 
     active: boolean; 
+    name:string;
+    description:string;
+
+    
     nameEnglish: string; 
     descriptionEnglish: string; 
 

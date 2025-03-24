@@ -13,6 +13,7 @@ import ap.periskal.backend.service.TrainingService;
 
 import java.util.List;
 
+import ap.periskal.backend.dto.TrainingBannerAdminDTO;
 import ap.periskal.backend.dto.TrainingBannerDTO;
 import ap.periskal.backend.dto.TrainingDTO;
 import ap.periskal.backend.model.Training;
@@ -56,9 +57,9 @@ public class TrainingController {
     }
 
     @GetMapping()
-    public ResponseEntity<List<TrainingBannerDTO>> getAllTraining() {
+    public ResponseEntity<List<TrainingBannerAdminDTO>> getAllTraining() {
         try {
-            List<TrainingBannerDTO> result = trainingService.getAllTraining();
+            List<TrainingBannerAdminDTO> result = trainingService.getAllTraining();
             return ResponseEntity.ok(result);
         } catch (Exception e) {
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();

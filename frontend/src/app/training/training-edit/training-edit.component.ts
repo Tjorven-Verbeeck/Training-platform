@@ -28,7 +28,7 @@ export class TrainingEditComponent implements OnInit {
   ngOnInit(): void {
     const trainingId = +this.route.snapshot.paramMap.get('id')!;
     //change
-  from(this.service.getTrainingById(trainingId,"en")).subscribe(
+  from(this.service.getTrainingById(trainingId)).subscribe(
     (training: Training) => {
       this.training = training;
       console.log(this.training.id);

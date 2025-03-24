@@ -20,7 +20,7 @@ export class TrainingdetailComponent implements OnInit{
   constructor(private service: TrainingService){}
 //aanpassen
   ngOnInit(): void {
-    this.service.getTraining(this.id,"en").subscribe(p=>{
+    this.service.getTraining(this.id).subscribe(p=>{
       this.training = p;
     })
   }

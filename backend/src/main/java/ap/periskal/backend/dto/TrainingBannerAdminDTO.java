@@ -1,0 +1,23 @@
+package ap.periskal.backend.dto;
+
+import lombok.AllArgsConstructor;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+
+@Data
+@AllArgsConstructor
+@NoArgsConstructor
+public class TrainingBannerAdminDTO {
+    private Long id;
+    private Boolean active;
+    private String nameEnglish;
+    private String descriptionEnglish;
+    private String nameDutch;
+    private String descriptionDutch;
+    private String nameGerman;
+    private String descriptionGerman;
+    private String nameFrench;
+    private String descriptionFrench;
+    private String bannerBase64;
+
+}

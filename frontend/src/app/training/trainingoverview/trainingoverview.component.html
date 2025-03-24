@@ -65,6 +65,46 @@
           />
         </svg>
       </button>
+
+      <!-- Language Labels -->
+      <div class="flex justify-evenly p-2 space-x-2">
+        <span
+          [ngClass]="{
+            'bg-green-100 text-green-800': item.nameEnglish,
+            'bg-red-100 text-red-800': !item.nameEnglish
+          }"
+          class="text-sm font-medium py-1 px-3 rounded-full"
+        >
+          {{ "ENGLISH" | translate }}
+        </span>
+        <span
+          [ngClass]="{
+            'bg-green-100 text-green-800': item.nameDutch,
+            'bg-red-100 text-red-800': !item.nameDutch
+          }"
+          class="text-sm font-medium py-1 px-3 rounded-full"
+        >
+          {{ "DUTCH" | translate }}
+        </span>
+        <span
+          [ngClass]="{
+            'bg-green-100 text-green-800': item.nameGerman,
+            'bg-red-100 text-red-800': !item.nameGerman
+          }"
+          class="text-sm font-medium py-1 px-3 rounded-full"
+        >
+          {{ "GERMAN" | translate }}
+        </span>
+        <span
+          [ngClass]="{
+            'bg-green-100 text-green-800': item.nameFrench,
+            'bg-red-100 text-red-800': !item.nameFrench
+          }"
+          class="text-sm font-medium py-1 px-3 rounded-full"
+        >
+          {{ "FRENCH" | translate }}
+        </span>
+      </div>
     </div>
     }
   </div>
