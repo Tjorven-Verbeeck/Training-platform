@@ -27,11 +27,9 @@ public class ComponentController {
     private final ComponentService componentService;
     private final GlobalService globalService;
 
-    @Value("${upload.dir}/component/video")
-    private String uploadDirVideo;
+    @Value("${upload.dir}/component/video") String uploadDirVideo;
 
-    @Value("${upload.dir}/component/image")
-    private String uploadDirImage;
+    @Value("${upload.dir}/component/image") String uploadDirImage;
 
     public ComponentController(ComponentService componentService, GlobalService globalService) {
         this.componentService = componentService;

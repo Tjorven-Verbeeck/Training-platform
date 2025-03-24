@@ -199,8 +199,10 @@ public class TrainingServiceTest {
 
         TrainingDTO trainingDTO = new TrainingDTO(false, "New Training", "Training Description", "",
                 new ArrayList<>(List.of(
-                        new ModuleDTO(1l, module1.getActive(), module1.getName(), module1.getDescription(), null, null),
-                        new ModuleDTO(2l, module2.getActive(), module2.getName(), module2.getDescription(), null, null))));
+                        new ModuleDTO(1L, module1.getActive(), module1.getName(), module1.getDescription(), null,
+                                new ArrayList<>()),
+                        new ModuleDTO(2L, module2.getActive(), module2.getName(), module2.getDescription(), null,
+                                new ArrayList<>()))));
 
         Training savedTraining = trainingService.createTraining(trainingDTO, null);
 
@@ -271,32 +273,34 @@ public class TrainingServiceTest {
     @Test
     void givenPopulatedDatabaseWithActiveTrainings_whenGetActiveTrainingForUser_thenReturnOnlyActiveTrainings() {
         Training activeTraining = new Training(null, true, "Active Training", "Active Training Description", "", null);
-        Training inactiveTraining = new Training(null, false, "Inactive Training", "Inactive Training Description", "", null);
+        Training inactiveTraining = new Training(null, false, "Inactive Training", "Inactive Training Description", "",
+                null);
         trainingRepository.save(activeTraining);
         trainingRepository.save(inactiveTraining);
-    
+
         List<TrainingBannerDTO> activeTrainings = trainingService.getActiveTrainingForUser();
-    
+
         assertEquals(1, activeTrainings.size());
         assertEquals("Active Training", activeTrainings.get(0).getName());
     }
 
     @Test
     void givenPopulatedDatabaseWithoutActiveTrainings_whenGetActiveTrainingForUser_thenReturnEmptyList() {
-        Training inactiveTraining = new Training(null, false, "Inactive Training", "Inactive Training Description", "", null);
+        Training inactiveTraining = new Training(null, false, "Inactive Training", "Inactive Training Description", "",
+                null);
         trainingRepository.save(inactiveTraining);
-    
+
         List<TrainingBannerDTO> activeTrainings = trainingService.getActiveTrainingForUser();
-    
+
         assertTrue(activeTrainings.isEmpty());
     }
 
     @Test
     void givenEmptyDatabase_whenGetActiveTrainingForUser_thenReturnEmptyList() {
         trainingRepository.deleteAll();
-    
+
         List<TrainingBannerDTO> activeTrainings = trainingService.getActiveTrainingForUser();
-    
+
         assertTrue(activeTrainings.isEmpty());
     }
 

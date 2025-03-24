@@ -1,9 +1,12 @@
 package ap.periskal.backend.service;
+
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
+
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import ap.periskal.backend.dto.ComponentDTO;
 import ap.periskal.backend.dto.ModuleDTO;
 import ap.periskal.backend.model.Component;
@@ -11,7 +14,6 @@ import ap.periskal.backend.model.Module;
 import ap.periskal.backend.repository.ModuleRepository;
 import ap.periskal.backend.repository.TrainingRepository;
 import ap.periskal.backend.model.Training;
-
 
 @Service
 public class ModuleService {
@@ -54,7 +56,6 @@ public class ModuleService {
                     component.setImagePath(componentDTO.getImagePath());
                     component.setVideoPath(componentDTO.getVideoPath());
                     updatedComponents.add(component);
-
                 } else {
                     Component newComponent = Component.builder()
                         .text(componentDTO.getText())
@@ -112,12 +113,14 @@ public class ModuleService {
         return convertToDTO(savedModule);
     }
 
-    public List<Module> getModulesForTraining(Long id) {
+    public List<ModuleDTO> getModulesForTraining(Long id) {
         List<Module> modules = moduleRepository.findByTraining_id(id);
         if (modules == null || modules.isEmpty()) {
             throw new IllegalArgumentException("No modules found for training ID: " + id);
         }
-        return modules;
+        return modules.stream()
+                      .map(this::convertToDTO)
+                      .collect(Collectors.toList());
     }
 
     public ModuleDTO getModuleDTO(Long id) throws Exception {

@@ -2,7 +2,6 @@ package ap.periskal.backend.controller;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
 
@@ -16,8 +15,6 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 
 import ap.periskal.backend.dto.ModuleDTO;
-import ap.periskal.backend.model.Module;
-import ap.periskal.backend.model.Training;
 import ap.periskal.backend.service.ModuleService;
 
 public class ModuleControllerTest {
@@ -49,8 +46,7 @@ public class ModuleControllerTest {
                 .build();
         List<ModuleDTO> expectedModules = Arrays.asList(module1, module2);
 
-        when(moduleService.getModulesForTraining(0L))
-                .thenReturn(expectedModules.stream().map(moduleService::convertToDTO).toList());
+        when(moduleService.getModulesForTraining(0L)).thenReturn(expectedModules);
 
         ResponseEntity<List<ModuleDTO>> response = moduleController.getAllModuleForTraining(0L);
 

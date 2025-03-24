@@ -5,7 +5,6 @@ import ap.periskal.backend.dto.ModuleDTO;
 
 import java.util.List;
 import java.util.Map;
-import java.util.stream.Collectors;
 
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -48,10 +47,7 @@ public class ModuleController {
     @GetMapping("/all/{id}")
     public ResponseEntity<List<ModuleDTO>> getAllModuleForTraining(@PathVariable Long id) {
         try {
-            List<ModuleDTO> modules = moduleService.getModulesForTraining(id)
-                .stream()
-                .map(moduleService::convertToDTO)
-                .collect(Collectors.toList());
+            List<ModuleDTO> modules = moduleService.getModulesForTraining(id);
             return ResponseEntity.ok(modules);
         } catch (IllegalArgumentException e) {
             return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
