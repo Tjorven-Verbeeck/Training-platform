@@ -7,6 +7,7 @@ import { RouterModule } from '@angular/router';
 import { ComponentService } from '../../component/component.service';
 import { SharedModule } from '../../../shared/shared.module';
 import { SaveServiceService } from '../../save-service.service';
+import { AuthService } from '../../auth/auth.service';
 
 @Component({
   selector: 'app-trainingcreation',
@@ -61,6 +62,7 @@ export class TrainingcreationComponent {
     
     
     this.selectedFile = this.saveService.getTrainingImage();
+    this.training.active = this.saveService.getTrainingActive();
   }
 
   setStep(step: number) {
@@ -71,7 +73,7 @@ export class TrainingcreationComponent {
       this.training.nameEnglish, this.training.descriptionEnglish, 
       this.training.nameGerman, this.training.descriptionGerman, 
       this.training.nameFrench, this.training.descriptionFrench, 
-      this.training.nameDutch, this.training.descriptionDutch, 
+      this.training.nameDutch, this.training.descriptionDutch,this.training.active, 
       this.selectedFile 
     );
   }

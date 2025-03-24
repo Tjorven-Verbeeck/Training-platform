@@ -13,5 +13,5 @@ public class TrainingBannerDTO {
     private String name;
     private String description;
     private String bannerBase64;
-
+    private boolean active;
 }

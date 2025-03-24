@@ -45,10 +45,10 @@
 
 // TrainingBannerDTO training1 = new TrainingBannerDTO(0L, "Training 1",
 // "Bescrijving van Training 1 van Periskal Academy",
-// "");
+// "", false);
 // TrainingBannerDTO training2 = new TrainingBannerDTO(0L, "Training 2",
 // "Description van Training 2 van Periskal Academy",
-// "");
+// "", false);
 // List<TrainingBannerDTO> expectedTrainings = Arrays.asList(training1,
 // training2);
 
@@ -118,7 +118,7 @@
 // void givenValidId_whenGetTraining_thenReturnTrainingAndStatusOk() {
 // long id = 1;
 // TrainingBannerDTO training = new TrainingBannerDTO(id, "Training 1",
-// "Description", "");
+// "Description", "", false);
 
 // when(trainingService.getTraining(id)).thenReturn(training);
 
@@ -294,7 +294,7 @@
 // Long id = 1L;
 // TrainingBannerDTO existingTraining = new TrainingBannerDTO(0L, "Existing
 // Training",
-// "Existing Description", "");
+// "Existing Description", "", false);
 // when(trainingService.getTraining(id)).thenReturn(existingTraining);
 
 // ResponseEntity<TrainingBannerDTO> response =
@@ -323,9 +323,11 @@
 // givenActiveTraining_whenGetActiveTrainingForUser_thenReturnStatusOkAndActiveTrainingList()
 // {
 // TrainingBannerDTO training1 = new TrainingBannerDTO(0L, "Active Training 1",
-// "Description of Active Training 1", "");
+// "Description of Active Training 1",
+// "", false);
 // TrainingBannerDTO training2 = new TrainingBannerDTO(0L, "Active Training 2",
-// "Description of Active Training 2", "");
+// "Description of Active Training 2",
+// "", false);
 // List<TrainingBannerDTO> expectedTrainings = Arrays.asList(training1,
 // training2);
 

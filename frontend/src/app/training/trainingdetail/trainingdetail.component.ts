@@ -5,6 +5,7 @@ import { RouterLink, RouterLinkActive } from '@angular/router';
 import { ModulelistComponent } from "../../module/modulelist/modulelist.component";
 import { CommonModule } from '@angular/common';
 import { SharedModule } from '../../../shared/shared.module';
+import { AuthService } from '../../auth/auth.service';
 
 @Component({
   selector: 'app-trainingdetail',
@@ -16,6 +17,7 @@ import { SharedModule } from '../../../shared/shared.module';
 export class TrainingdetailComponent implements OnInit{
   @Input("id") id: number = 0;
   training?: Training
+  userData: any = [];
 
   constructor(private service: TrainingService){}
 //aanpassen

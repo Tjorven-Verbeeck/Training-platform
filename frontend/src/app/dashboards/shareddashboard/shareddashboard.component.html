@@ -10,7 +10,7 @@
         <div
           class="w-10 h-10 rounded-full bg-periskal-primary flex items-center justify-center text-white font-bold mr-3"
         >
-          A
+          {{ userData.username?.charAt(0).toUpperCase() }}
         </div>
         <div>
           <p class="text-sm font-semibold">{{ userData.username }}</p>
@@ -21,16 +21,16 @@
         <ul class="space-y-2">
           <li>
             <a
-              routerLink="/admin/training-overview"
+              routerLink="/{{ visibleUser.toLowerCase() }}/training-overview"
               routerLinkActive="active-link"
               class="block px-2 py-2 rounded hover:bg-gray-100 text-gray-700 font-bold"
             >
               {{ "TRAINING_OVERVIEW" | translate }}
             </a>
           </li>
-          <li>
+          <li [appShowIfRole]="['Administrator', 'Support']">
             <a
-              routerLink="/admin/training-creation"
+              routerLink="/{{ userData.role?.toLowerCase() }}/training-creation"
               routerLinkActive="active-link"
               class="block px-2 py-2 rounded hover:bg-gray-100 text-gray-700 font-bold"
               (click)="resetTraining()"

@@ -8,7 +8,9 @@
     <!-- Card  -->
     <div
       class="relative rounded-lg shadow-md bg-white overflow-hidden hover:shadow-lg transition-shadow cursor-pointer h-48 flex flex-col"
-      [routerLink]="['/admin/training-detail/', item.id]"
+      routerLink="/{{ userData.role?.toLowerCase() }}/training-detail/{{
+        item.id
+      }}"
       [routerLinkActive]="['is-active']"
     >
       <div class="flex p-4">
@@ -46,6 +48,7 @@
 
       <!-- Edit Button -->
       <button
+        [appShowIfRole]="['Administrator', 'Support']"
         class="absolute top-2 right-0 text-black px-3 py-1 rounded mr-2 hover:bg-gray-200"
         (click)="navigateToEdit(item.id)"
       >

@@ -1,7 +1,7 @@
 @if (modules.length > 0) { @for (item of modules; track $index) {
 <div
   class="p-4 rounded-lg shadow-inner bg-gray-50 mb-3"
-  [routerLink]="['/admin/module-detail/', item.id]"
+  [routerLink]="['/administrator/module-detail/', item.id]"
   [routerLinkActive]="['is-active']"
 >
   <div class="flex justify-between">
