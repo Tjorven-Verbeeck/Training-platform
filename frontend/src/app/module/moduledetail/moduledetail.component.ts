@@ -25,9 +25,6 @@ export class ModuledetailComponent implements OnInit {
           this.getComponentsForModule();
         }
       )
-
-      
-
     }
 
     getComponentsForModule(){

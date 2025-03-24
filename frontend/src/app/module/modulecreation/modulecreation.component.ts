@@ -8,6 +8,7 @@ import { Router } from '@angular/router';
 import { ComponentService } from '../../component/component.service';
 import { SharedModule } from '../../../shared/shared.module';
 import { SaveServiceService } from '../../save-service.service';
+import { AuthService } from '../../auth/auth.service';
 
 @Component({
   selector: 'app-modulecreation',
@@ -25,19 +26,27 @@ export class ModulecreationComponent {
     loading: boolean = false;
 
     moduleComponents: ComponentDTO[] = [];
+
+    userData: any = [];
   
-    constructor(private moduleService: ModuleService, private componentService: ComponentService, private router: Router,private saveService: SaveServiceService){}
+    constructor(private moduleService: ModuleService, private componentService: ComponentService, private router: Router,private saveService: SaveServiceService, private authService: AuthService){}
   
-    ngOnInit() {
+    async ngOnInit() {
       this.moduleComponents = this.componentService.getComponents();
       console.log('Components to attach:', this.moduleComponents);
       this.module.name = this.saveService.getModuleName();
       this.module.description = this.saveService.getModuleDescription();
+      try {
+        this.userData = await this.authService.getUserData();
+      } catch (error) {
+        console.error('Error fetching user data:', error);
+        this.userData = null;
+      }
     }
 
     setStep(step: number){
       this.currentStep = step
-      this.saveService.setModuleDetails(this.module.name,this.module.description)
+      this.saveService.setModuleDetails(this.module.name, this.module.description, this.module.active)
     }
   
     toggleActive(event: any): void {
@@ -73,6 +82,6 @@ export class ModulecreationComponent {
         })
 
       this.moduleService.addModule(this.module)
-      setTimeout(()=> this.router.navigate(['/admin/training-creation']), 1000)
+      setTimeout(()=> this.router.navigate(['/' + this.userData.role?.toLowerCase() + '/training-creation']), 1000)
     }
 }

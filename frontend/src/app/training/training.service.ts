@@ -44,11 +44,11 @@ export class TrainingService {
     return fetch(`${environment.apiUrl}/training/${id}`).then(res => res.json());
   }
 
-  getTraining(id: number): Observable<Training>{
-    return this.http.get<Training>(this.apiUrl +"/"+id)
+  getActiveTraining(): Observable<Training[]> {
+    return this.http.get<Training[]>(`${this.apiUrl}/active`);
   }
 
-  getActiveTrainingForUser(): Observable<Training[]> {
-    return this.http.get<Training[]>(`${this.apiUrl}/active`);
+  getTraining(id: number): Observable<Training>{
+    return this.http.get<Training>(this.apiUrl +"/"+id)
   }
 }

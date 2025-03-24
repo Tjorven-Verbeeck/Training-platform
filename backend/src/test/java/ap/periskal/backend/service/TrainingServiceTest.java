@@ -2,7 +2,6 @@ package ap.periskal.backend.service;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -33,11 +32,7 @@ import ap.periskal.backend.model.Training;
 import ap.periskal.backend.repository.ModuleRepository;
 import ap.periskal.backend.repository.TrainingRepository;
 
-import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
-import static org.junit.jupiter.api.Assertions.*;
-
-import java.nio.file.*;
 
 @SpringBootTest
 @ActiveProfiles("test")
@@ -272,32 +267,34 @@ public class TrainingServiceTest {
     @Test
     void givenPopulatedDatabaseWithActiveTrainings_whenGetActiveTrainingForUser_thenReturnOnlyActiveTrainings() {
         Training activeTraining = new Training(null, true, "Active Training", "Active Training Description", "", null);
-        Training inactiveTraining = new Training(null, false, "Inactive Training", "Inactive Training Description", "", null);
+        Training inactiveTraining = new Training(null, false, "Inactive Training", "Inactive Training Description", "",
+                null);
         trainingRepository.save(activeTraining);
         trainingRepository.save(inactiveTraining);
-    
+
         List<TrainingBannerDTO> activeTrainings = trainingService.getActiveTrainingForUser();
-    
+
         assertEquals(1, activeTrainings.size());
         assertEquals("Active Training", activeTrainings.get(0).getName());
     }
 
     @Test
     void givenPopulatedDatabaseWithoutActiveTrainings_whenGetActiveTrainingForUser_thenReturnEmptyList() {
-        Training inactiveTraining = new Training(null, false, "Inactive Training", "Inactive Training Description", "", null);
+        Training inactiveTraining = new Training(null, false, "Inactive Training", "Inactive Training Description", "",
+                null);
         trainingRepository.save(inactiveTraining);
-    
+
         List<TrainingBannerDTO> activeTrainings = trainingService.getActiveTrainingForUser();
-    
+
         assertTrue(activeTrainings.isEmpty());
     }
 
     @Test
     void givenEmptyDatabase_whenGetActiveTrainingForUser_thenReturnEmptyList() {
         trainingRepository.deleteAll();
-    
+
         List<TrainingBannerDTO> activeTrainings = trainingService.getActiveTrainingForUser();
-    
+
         assertTrue(activeTrainings.isEmpty());
     }
 
