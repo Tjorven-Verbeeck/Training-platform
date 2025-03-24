@@ -18,9 +18,9 @@ export class TrainingService {
   }
   
 
-  async saveTraining(formData: FormData): Promise<Training> {
+  async saveTraining(formData: FormData): Promise<Training> { 
     try {
-      return await lastValueFrom(this.http.post<Training>(this.apiUrl, formData, { headers: this.getHeaders() }));
+      return await lastValueFrom(this.http.post<Training>(this.apiUrl, formData));
     } catch (error) {
       console.error("Error saving training:", error);
       throw new Error("Failed to save training");

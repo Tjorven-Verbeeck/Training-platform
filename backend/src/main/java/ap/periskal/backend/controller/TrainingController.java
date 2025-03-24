@@ -35,7 +35,7 @@ public class TrainingController {
 
     @PostMapping(consumes = "multipart/form-data")
     public ResponseEntity<Training> createTraining(@RequestPart("training") TrainingDTO trainingdto,
-            @RequestPart(value = "imageFileEnglish", required = false) MultipartFile imageFile) {
+            @RequestPart(value = "imageFile", required = false) MultipartFile imageFile) {
         try {
             Training newTraining = trainingService.createTraining(trainingdto, imageFile);
             return ResponseEntity.ok(newTraining);
