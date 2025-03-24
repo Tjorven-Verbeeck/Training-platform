@@ -19,12 +19,18 @@ export class TrainingdetailComponent implements OnInit{
   training?: Training
   userData: any = [];
 
-  constructor(private service: TrainingService){}
+  constructor(private service: TrainingService, private authService: AuthService){}
 //aanpassen
-  ngOnInit(): void {
+  async ngOnInit(): Promise<void> {
+    try{
+    this.userData = await this.authService.getUserData();
     this.service.getTraining(this.id).subscribe(p=>{
       this.training = p;
     })
+  } catch (error) {
+    console.error('Error fetching user data:', error);
+    this.userData = null;
+  }
   }
   
 

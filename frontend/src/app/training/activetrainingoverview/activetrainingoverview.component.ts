@@ -19,6 +19,6 @@ export class ActivetrainingoverviewComponent {
   constructor(private service: TrainingService) {}
 
 ngOnInit(): void {
-  this.training$ = this.service.getActiveTraining();
+  this.training$ = this.service.getActiveTrainingForUser();
 }
 }
