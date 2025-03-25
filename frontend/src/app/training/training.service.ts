@@ -1,8 +1,9 @@
 import { Injectable } from '@angular/core';
 import { Training } from '../types';
-import { lastValueFrom, Observable } from 'rxjs';
+import { lastValueFrom, Observable, BehaviorSubject } from 'rxjs';
 import { environment } from '../../environments/environment';
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpHeaders } from '@angular/common/http';
+import { switchMap } from 'rxjs/operators';
 
 @Injectable({
   providedIn: 'root'
@@ -10,9 +11,18 @@ import { HttpClient } from '@angular/common/http';
 export class TrainingService {
   private apiUrl = `${environment.apiUrl}/training`;
 
-  constructor(private http: HttpClient) {}
+  
+  languageChanged = new BehaviorSubject<string>(localStorage.getItem('selectedLang') || 'en');
 
-  async saveTraining(formData: FormData): Promise<Training> {
+  constructor(private http: HttpClient) {}
+  private getHeaders(): HttpHeaders {
+    const lang = localStorage.getItem('selectedLang') || 'en';
+    return new HttpHeaders({ 'Accept-Language': lang });
+  }
+  
+  
+
+  async saveTraining(formData: FormData): Promise<Training> { 
     try {
       return await lastValueFrom(this.http.post<Training>(this.apiUrl, formData));
     } catch (error) {
@@ -21,17 +31,17 @@ export class TrainingService {
     }
   }
 
-  getAllTraining(): Observable<Training[]> {
-    return this.http.get<Training[]>(this.apiUrl);
+  getAllTraining(language: string): Observable<Training[]> {
+    return this.http.get<Training[]>(this.apiUrl, { headers: this.getHeaders() });
   }
 
   deleteTraining(id: number | undefined): Observable<void> {
-    return this.http.delete<void>(`${this.apiUrl}/${id}`);
+    return this.http.delete<void>(`${this.apiUrl}/${id}`, { headers: this.getHeaders() });
   }
 
   async updateTraining(id: number | undefined, formData: FormData): Promise<void> {
     try {
-      await lastValueFrom(this.http.put<void>(`${this.apiUrl}/${id}`, formData));
+      await lastValueFrom(this.http.put<void>(`${this.apiUrl}/${id}`, formData,{ headers: this.getHeaders() }));
     } catch (error) {
       console.error("Error updating training:", error);
       throw new Error("Failed to update training");
@@ -40,7 +50,7 @@ export class TrainingService {
 
   async getTrainingById(id: number | undefined): Promise<Training> {
     try {
-      return await lastValueFrom(this.http.get<Training>(`${this.apiUrl}/${id}`));
+      return await lastValueFrom(this.http.get<Training>(`${this.apiUrl}/${id}`, { headers: this.getHeaders() }));
     } catch (error) {
       console.error("Error fetching training by ID:", error);
       throw new Error("Failed to fetch training data");
@@ -48,11 +58,20 @@ export class TrainingService {
   }
 
   getTraining(id: number): Observable<Training> {
-    return this.http.get<Training>(`${this.apiUrl}/${id}`);
+    return this.http.get<Training>(`${this.apiUrl}/${id}`, { headers: this.getHeaders() });
   }
+
   
-  getActiveTraining(): Observable<Training[]> {
-    return this.http.get<Training[]>(`${this.apiUrl}/active`);
+  getActiveTrainingForUser(): Observable<Training[]> {
+    return this.languageChanged.pipe(
+      switchMap((lang) => this.http.get<Training[]>(`${this.apiUrl}/active`, { headers: this.getHeaders() }))
+    );
+  }
+
+  
+  updateLanguage(lang: string) {
+    localStorage.setItem('selectedLang', lang);
+    this.languageChanged.next(lang);
   }
 }
 

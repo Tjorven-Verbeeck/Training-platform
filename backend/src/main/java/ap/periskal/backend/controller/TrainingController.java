@@ -3,6 +3,7 @@ package ap.periskal.backend.controller;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestPart;
 import org.springframework.web.bind.annotation.RestController;
@@ -12,6 +13,7 @@ import ap.periskal.backend.service.TrainingService;
 
 import java.util.List;
 
+import ap.periskal.backend.dto.TrainingBannerAdminDTO;
 import ap.periskal.backend.dto.TrainingBannerDTO;
 import ap.periskal.backend.dto.TrainingDTO;
 import ap.periskal.backend.model.Training;
@@ -55,9 +57,9 @@ public class TrainingController {
     }
 
     @GetMapping()
-    public ResponseEntity<List<TrainingBannerDTO>> getAllTraining() {
+    public ResponseEntity<List<TrainingBannerAdminDTO>> getAllTraining() {
         try {
-            List<TrainingBannerDTO> result = trainingService.getAllTraining();
+            List<TrainingBannerAdminDTO> result = trainingService.getAllTraining();
             return ResponseEntity.ok(result);
         } catch (Exception e) {
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
@@ -65,9 +67,9 @@ public class TrainingController {
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<TrainingBannerDTO> getTraining(@PathVariable long id) {
+    public ResponseEntity<TrainingBannerAdminDTO> getTraining(@PathVariable long id) {
         try {
-            TrainingBannerDTO result = trainingService.getTraining(id);
+            TrainingBannerAdminDTO result = trainingService.getTraining(id);
             return ResponseEntity.ok(result);
         } catch (IllegalArgumentException e) {
             return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
@@ -89,9 +91,10 @@ public class TrainingController {
 
     // @PreAuthorize("hasRole('ROLE_USER')")
     @GetMapping("/active")
-    public ResponseEntity<List<TrainingBannerDTO>> getActiveTrainingForUser() {
+    public ResponseEntity<List<TrainingBannerDTO>> getActiveTrainingForUser(
+            @RequestHeader("Accept-Language") String language) {
         try {
-            List<TrainingBannerDTO> result = trainingService.getActiveTrainingForUser();
+            List<TrainingBannerDTO> result = trainingService.getActiveTrainingForUser(language);
             return ResponseEntity.ok(result);
         } catch (Exception e) {
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();

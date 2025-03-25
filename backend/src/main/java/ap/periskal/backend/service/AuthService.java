@@ -4,7 +4,6 @@ import ap.periskal.backend.model.AuthenticateResponse;
 import ap.periskal.backend.model.Credential;
 import ap.periskal.backend.model.User;
 
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.ResponseCookie;
 import org.springframework.stereotype.Service;
 
@@ -13,8 +12,6 @@ import jakarta.servlet.http.HttpServletResponse;
 
 @Service
 public class AuthService {
-    @Value("${security}")
-    private String security;
 
     private final SoapClient soapClient;
     private final JwtService jwtService;
@@ -25,7 +22,6 @@ public class AuthService {
     }
 
     public void authenticateAndSetCookie(Credential credentials, HttpServletResponse response) {
-        Boolean securityBoolean = Boolean.parseBoolean(security.trim());
         AuthenticateResponse authResponse = soapClient.authenticateUser(credentials);
 
         if (authResponse != null && authResponse.getAuthenticateResult() != null) {
@@ -37,7 +33,7 @@ public class AuthService {
 
             ResponseCookie jwtCookie = ResponseCookie.from("token", token)
                     .httpOnly(true)
-                    .secure(securityBoolean)
+                    .secure(true)
                     .path("/")
                     .maxAge(60 * 60)
                     .sameSite("None")
@@ -50,10 +46,9 @@ public class AuthService {
     }
 
     public void clearJwtCookie(HttpServletResponse response) {
-        Boolean securityBoolean = Boolean.parseBoolean(security.trim());
         ResponseCookie clearCookie = ResponseCookie.from("token", "")
                 .httpOnly(true)
-                .secure(securityBoolean)
+                .secure(true)
                 .path("/")
                 .maxAge(0)
                 .sameSite("None")

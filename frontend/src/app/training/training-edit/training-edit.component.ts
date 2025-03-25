@@ -57,8 +57,9 @@ export class TrainingEditComponent implements OnInit {
     this.training.active = event.target.checked;
   }
 
-  saveTraining(): void {
-    if (!this.training.name || !this.training.description) {
+  saveTraining() {
+    //change
+    if (!this.training.nameEnglish || !this.training.descriptionEnglish) {
       this.isSuccess = false;
       this.saveMessage = "TITLE_DESC_REQUIRED";
       setTimeout(() => (this.saveMessage = undefined), 3000);

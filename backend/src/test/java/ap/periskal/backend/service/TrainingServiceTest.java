@@ -26,6 +26,7 @@ import org.springframework.web.multipart.MultipartFile;
 
 import ap.periskal.backend.dto.ComponentDTO;
 import ap.periskal.backend.dto.ModuleDTO;
+import ap.periskal.backend.dto.TrainingBannerAdminDTO;
 import ap.periskal.backend.dto.TrainingBannerDTO;
 import ap.periskal.backend.dto.TrainingDTO;
 import ap.periskal.backend.model.Component;
@@ -38,7 +39,7 @@ import static org.mockito.Mockito.*;
 
 @SpringBootTest
 @ActiveProfiles("test")
-@TestConstructor(autowireMode = TestConstructor.AutowireMode.ALL) // for constructor injection in tests
+@TestConstructor(autowireMode = TestConstructor.AutowireMode.ALL)
 public class TrainingServiceTest {
 
     private TrainingRepository trainingRepository;
@@ -58,10 +59,16 @@ public class TrainingServiceTest {
         moduleRepository.deleteAll();
         trainingRepository.deleteAll();
 
-        Training training1 = new Training(null, false, "Training 1", "beschrijving van training 1 van Periskal Academy",
-                "", null);
-        Training training2 = new Training(null, false, "Training 2", "beschrijving van training 2 van Periskal Academy",
-                "", null);
+        Training training1 = new Training(null, false, "Training 1",
+                "Description of Training 1 in English", "Training 1 Nederlands",
+                "Beschrijving van Training 1 in het Nederlands", "Training 1 Deutsch",
+                "Beschreibung von Training 1 auf Deutsch", "Formation 1 Français",
+                "Description de la formation 1 en français", "", null);
+        Training training2 = new Training(null, false, "Training 2",
+                "Description of Training 2 in English", "Training 2 Nederlands",
+                "Beschrijving van Training 2 in het Nederlands", "Training 2 Deutsch",
+                "Beschreibung von Training 2 auf Deutsch", "Formation 2 Français",
+                "Description de la formation 1 en français", "", null);
 
         trainingRepository.save(training1);
         trainingRepository.save(training2);
@@ -72,11 +79,11 @@ public class TrainingServiceTest {
     @Test
     void givenPopulatedDatabase_whenGetAllTraining_thenReturnCorrectSizeAndName() {
 
-        List<TrainingBannerDTO> trainings = trainingService.getAllTraining();
+        List<TrainingBannerAdminDTO> trainings = trainingService.getAllTraining();
 
         assertEquals(trainings.size(), 2);
-        assertEquals(trainings.get(0).getName(), "Training 1");
-        assertEquals(trainings.get(1).getName(), "Training 2");
+        assertEquals(trainings.get(0).getNameEnglish(), "Training 1");
+        assertEquals(trainings.get(1).getNameEnglish(), "Training 2");
 
     }
 
@@ -84,7 +91,7 @@ public class TrainingServiceTest {
     void givenEmptyDatabase_whenGetAllTraining_thenReturnEmptyList() {
 
         trainingRepository.deleteAll();
-        List<TrainingBannerDTO> trainings = trainingService.getAllTraining();
+        List<TrainingBannerAdminDTO> trainings = trainingService.getAllTraining();
 
         assertTrue(trainings.isEmpty());
 
@@ -94,16 +101,16 @@ public class TrainingServiceTest {
     void givenValidId_whenGetTrainingById_thenReturnTraining() {
         Training training = trainingRepository.findAll().get(0);
         long id = training.getId();
-        TrainingBannerDTO result = trainingService.getTraining(id);
+        TrainingBannerAdminDTO result = trainingService.getTraining(id);
         assertEquals(training.getId(), result.getId());
-        assertEquals(training.getName(), result.getName());
+        assertEquals(training.getNameEnglish(), result.getNameEnglish());
     }
 
     @Test
     public void givenValidId_whenGetTraining_thenReturnTraining() {
         long id = trainingRepository.findAll().get(0).getId();
-        TrainingBannerDTO result = trainingService.getTraining(id);
-        assertEquals("Training 1", result.getName());
+        TrainingBannerAdminDTO result = trainingService.getTraining(id);
+        assertEquals("Training 1", result.getNameEnglish());
 
     }
 
@@ -137,13 +144,14 @@ public class TrainingServiceTest {
     @Test
     void givenValidTrainingWithoutFile_whenSaveTraining_thenTrainingIsSaved()
             throws Exception {
-        TrainingDTO trainingDTO = new TrainingDTO(false, "New Training", "Description of new training", "", null);
+        TrainingDTO trainingDTO = new TrainingDTO(false, "New Training", "Description of new training", "", null, null,
+                null, null, null, null, null);
 
         Training savedTraining = trainingService.createTraining(trainingDTO, null);
 
         assertNotNull(savedTraining.getId());
-        assertEquals("New Training", savedTraining.getName());
-        assertEquals("Description of new training", savedTraining.getDescription());
+        assertEquals("New Training", savedTraining.getNameEnglish());
+        assertEquals("Description of new training", savedTraining.getDescriptionEnglish());
         assertTrue(savedTraining.getBannerPath().isEmpty());
 
         Optional<Training> foundTraining = trainingRepository.findById(savedTraining.getId());
@@ -154,7 +162,7 @@ public class TrainingServiceTest {
     void givenValidTrainingWithFile_whenSaveTraining_thenTrainingAndBannerAreSaved()
             throws Exception {
         TrainingDTO trainingDTO = new TrainingDTO(false, "New Training", "Description of new training",
-                "uploads/test-image.jpg", null);
+                "uploads/test-image.jpg", null, null, null, null, null, null, null);
 
         when(mockFile.getOriginalFilename()).thenReturn("test-image.jpg");
         when(mockFile.getBytes()).thenReturn("dummy image content".getBytes());
@@ -163,8 +171,8 @@ public class TrainingServiceTest {
         Training result = trainingService.createTraining(trainingDTO, mockFile);
 
         assertNotNull(result.getId());
-        assertEquals("New Training", result.getName());
-        assertEquals("Description of new training", result.getDescription());
+        assertEquals("New Training", result.getNameEnglish());
+        assertEquals("Description of new training", result.getDescriptionEnglish());
         assertNotNull(result.getBannerPath());
         assertTrue(result.getBannerPath().contains("test-image.jpg"));
 
@@ -186,30 +194,46 @@ public class TrainingServiceTest {
     }
 
     @Test
-    void givenValidTrainingWithModulesWithComponents_whenCreateTraining_thenReturnTraining_service() throws Exception {
-        Component component1 = new Component(0L, false, "", "", "New Component 1", null);
-        Component component2 = new Component(0L, false, "", "", "New Component 2", null);
-        Component component3 = new Component(0L, false, "", "", "New Component 3", null);
-        Component component4 = new Component(0L, false, "", "", "New Component 4", null);
+    void givenValidTrainingWithModulesWithComponents_whenCreateTraining_thenReturnTraining_service()
+            throws Exception {
+        Component component1 = new Component(0L, false, "", "", "New Component 1",
+                null);
+        Component component2 = new Component(0L, false, "", "", "New Component 2",
+                null);
+        Component component3 = new Component(0L, false, "", "", "New Component 3",
+                null);
+        Component component4 = new Component(0L, false, "", "", "New Component 4",
+                null);
 
-        Module module1 = new Module(0L, false, "New Module 1", "New Module 1 Description", null,
+        Module module1 = new Module(0L, false, "New Module 1", "New Module 1Description", null,
                 new ArrayList<>(List.of(component1, component2)));
-        Module module2 = new Module(0L, false, "New Module 2", "New Module 2 Description", null,
+        Module module2 = new Module(0L, false, "New Module 2", "New Module 2Description", null,
                 new ArrayList<>(List.of(component3, component4)));
 
-        TrainingDTO trainingDTO = new TrainingDTO(false, "New Training", "Training Description", "",
-                new ArrayList<>(List.of(
+        TrainingDTO trainingDTO = new TrainingDTO(
+                false,
+                "New Training English",
+                "Training description in English",
+                "",
+                "Nieuwe Training Nederlands",
+                "Trainingsbeschrijving in het Nederlands",
+                "Neue Schulung Deutsch",
+                "Schulungsbeschreibung auf Deutsch",
+                "Nouvelle Formation Français",
+                "Description de la formation en français",
+                List.of(
                         new ModuleDTO(1L, module1.getActive(), module1.getName(), module1.getDescription(), null,
                                 new ArrayList<>()),
                         new ModuleDTO(2L, module2.getActive(), module2.getName(), module2.getDescription(), null,
-                                new ArrayList<>()))));
+                                new ArrayList<>())));
 
         Training savedTraining = trainingService.createTraining(trainingDTO, null);
 
         assertNotNull(savedTraining.getId());
         assertEquals(trainingDTO.isActive(), savedTraining.getActive());
-        assertEquals(trainingDTO.getName(), savedTraining.getName());
-        assertEquals(trainingDTO.getDescription(), savedTraining.getDescription());
+        assertEquals(trainingDTO.getNameEnglish(), savedTraining.getNameEnglish());
+        assertEquals(trainingDTO.getDescriptionEnglish(),
+                savedTraining.getDescriptionEnglish());
         assertEquals(trainingDTO.getBannerPath(), savedTraining.getBannerPath());
 
         for (Module savedModule : savedTraining.getModules()) {
@@ -223,7 +247,8 @@ public class TrainingServiceTest {
             assertEquals(expectedModule.getDescription(), savedModule.getDescription());
             assertEquals(savedTraining, savedModule.getTraining());
 
-            assertEquals(expectedModule.getComponents().size(), savedModule.getComponents().size());
+            assertEquals(expectedModule.getComponents().size(),
+                    savedModule.getComponents().size());
 
             for (Component savedComponent : savedModule.getComponents()) {
                 ComponentDTO expectedComponent = expectedModule.getComponents().stream()
@@ -233,8 +258,10 @@ public class TrainingServiceTest {
 
                 assertEquals(expectedComponent.isActive(), savedComponent.getActive());
                 assertEquals(expectedComponent.getText(), savedComponent.getText());
-                assertEquals(expectedComponent.getImagePath(), savedComponent.getImagePath());
-                assertEquals(expectedComponent.getVideoPath(), savedComponent.getVideoPath());
+                assertEquals(expectedComponent.getImagePath(),
+                        savedComponent.getImagePath());
+                assertEquals(expectedComponent.getVideoPath(),
+                        savedComponent.getVideoPath());
                 assertEquals(savedModule, savedComponent.getModule());
             }
         }
@@ -249,7 +276,8 @@ public class TrainingServiceTest {
     void givenTrainingWithValidImage_whenGetTraining_thenReturnsCorrectDTO() throws IOException {
 
         String validImagePath = "uploads/test-banner.jpg";
-        Training training = new Training(null, true, "Training Name", "Training Description", validImagePath, null);
+        Training training = new Training(null, true, "Training Name", "Training Description", validImagePath, null,
+                validImagePath, validImagePath, validImagePath, validImagePath, validImagePath, null);
         trainingRepository.save(training);
 
         Long trainingId = training.getId();
@@ -259,7 +287,7 @@ public class TrainingServiceTest {
             byte[] dummyImageBytes = "dummy image content".getBytes();
             mockedFiles.when(() -> Files.readAllBytes(Paths.get(validImagePath))).thenReturn(dummyImageBytes);
 
-            TrainingBannerDTO result = trainingService.getTraining(trainingId);
+            TrainingBannerAdminDTO result = trainingService.getTraining(trainingId);
 
             assertNotNull(result.getBannerBase64(), "Banner base64 should not be null");
             assertTrue(result.getBannerBase64().startsWith("data:image/jpeg;base64,"));
@@ -272,13 +300,14 @@ public class TrainingServiceTest {
 
     @Test
     void givenPopulatedDatabaseWithActiveTrainings_whenGetActiveTrainingForUser_thenReturnOnlyActiveTrainings() {
-        Training activeTraining = new Training(null, true, "Active Training", "Active Training Description", "", null);
+        Training activeTraining = new Training(null, true, "Active Training", "Active Training Description", "", null,
+                null, null, null, null, null, null);
         Training inactiveTraining = new Training(null, false, "Inactive Training", "Inactive Training Description", "",
-                null);
+                null, null, null, null, null, null, null);
         trainingRepository.save(activeTraining);
         trainingRepository.save(inactiveTraining);
 
-        List<TrainingBannerDTO> activeTrainings = trainingService.getActiveTrainingForUser();
+        List<TrainingBannerDTO> activeTrainings = trainingService.getActiveTrainingForUser("en");
 
         assertEquals(1, activeTrainings.size());
         assertEquals("Active Training", activeTrainings.get(0).getName());
@@ -287,10 +316,10 @@ public class TrainingServiceTest {
     @Test
     void givenPopulatedDatabaseWithoutActiveTrainings_whenGetActiveTrainingForUser_thenReturnEmptyList() {
         Training inactiveTraining = new Training(null, false, "Inactive Training", "Inactive Training Description", "",
-                null);
+                null, null, null, null, null, null, null);
         trainingRepository.save(inactiveTraining);
 
-        List<TrainingBannerDTO> activeTrainings = trainingService.getActiveTrainingForUser();
+        List<TrainingBannerDTO> activeTrainings = trainingService.getActiveTrainingForUser("en");
 
         assertTrue(activeTrainings.isEmpty());
     }
@@ -299,9 +328,105 @@ public class TrainingServiceTest {
     void givenEmptyDatabase_whenGetActiveTrainingForUser_thenReturnEmptyList() {
         trainingRepository.deleteAll();
 
-        List<TrainingBannerDTO> activeTrainings = trainingService.getActiveTrainingForUser();
+        List<TrainingBannerDTO> activeTrainings = trainingService.getActiveTrainingForUser("en");
 
         assertTrue(activeTrainings.isEmpty());
+    }
+
+    @Test
+    void givenPopulatedDatabaseWithActiveTrainingsWithDutch_whenGetActiveTrainingForUser_thenReturnOnlyActiveTrainings() {
+        Training activeTraining = new Training(null, true, "Active Training", "Active Training Description", "",
+                "",
+                null, null, null, "dutch", "dutch", null);
+        Training inactiveTraining = new Training(null, false, "Inactive Training", "Inactive Training Description", "",
+                null, null, null, null, null, null, null);
+        trainingRepository.save(activeTraining);
+        trainingRepository.save(inactiveTraining);
+
+        List<TrainingBannerDTO> activeTrainings = trainingService.getActiveTrainingForUser("nl");
+
+        assertEquals(1, activeTrainings.size());
+        assertEquals("dutch", activeTrainings.get(0).getName());
+    }
+
+    @Test
+    void givenPopulatedDatabaseWithActiveTrainingsWithoutDutch_whenGetActiveTrainingForUser_thenReturnOnlyActiveTrainings() {
+        Training activeTraining = new Training(null, true, "Active Training", "Active Training Description", "",
+                "",
+                null, null, null, null, null, null);
+        Training inactiveTraining = new Training(null, false, "Inactive Training", "Inactive Training Description", "",
+                null, null, null, null, null, null, null);
+        trainingRepository.save(activeTraining);
+        trainingRepository.save(inactiveTraining);
+
+        List<TrainingBannerDTO> activeTrainings = trainingService.getActiveTrainingForUser("nl");
+
+        assertEquals(1, activeTrainings.size());
+        assertEquals("Active Training", activeTrainings.get(0).getName());
+    }
+
+    @Test
+    void givenPopulatedDatabaseWithActiveTrainingsWithGerman_whenGetActiveTrainingForUser_thenReturnOnlyActiveTrainings() {
+        Training activeTraining = new Training(null, true, "Active Training", "Active Training Description", "",
+                "german",
+                "german", null, null, "dutch", "dutch", null);
+        Training inactiveTraining = new Training(null, false, "Inactive Training", "Inactive Training Description", "",
+                null, null, null, null, null, null, null);
+        trainingRepository.save(activeTraining);
+        trainingRepository.save(inactiveTraining);
+
+        List<TrainingBannerDTO> activeTrainings = trainingService.getActiveTrainingForUser("de");
+
+        assertEquals(1, activeTrainings.size());
+        assertEquals("german", activeTrainings.get(0).getName());
+    }
+
+    @Test
+    void givenPopulatedDatabaseWithActiveTrainingsWithoutGerman_whenGetActiveTrainingForUser_thenReturnOnlyActiveTrainings() {
+        Training activeTraining = new Training(null, true, "Active Training", "Active Training Description", "",
+                "",
+                null, null, null, null, null, null);
+        Training inactiveTraining = new Training(null, false, "Inactive Training", "Inactive Training Description", "",
+                null, null, null, null, null, null, null);
+        trainingRepository.save(activeTraining);
+        trainingRepository.save(inactiveTraining);
+
+        List<TrainingBannerDTO> activeTrainings = trainingService.getActiveTrainingForUser("de");
+
+        assertEquals(1, activeTrainings.size());
+        assertEquals("Active Training", activeTrainings.get(0).getName());
+    }
+
+    @Test
+    void givenPopulatedDatabaseWithActiveTrainingsWithfrench_whenGetActiveTrainingForUser_thenReturnOnlyActiveTrainings() {
+        Training activeTraining = new Training(null, true, "Active Training", "Active Training Description", "",
+                "",
+                null, "french", "french", "dutch", "dutch", null);
+        Training inactiveTraining = new Training(null, false, "Inactive Training", "Inactive Training Description", "",
+                null, null, null, null, null, null, null);
+        trainingRepository.save(activeTraining);
+        trainingRepository.save(inactiveTraining);
+
+        List<TrainingBannerDTO> activeTrainings = trainingService.getActiveTrainingForUser("fr");
+
+        assertEquals(1, activeTrainings.size());
+        assertEquals("french", activeTrainings.get(0).getName());
+    }
+
+    @Test
+    void givenPopulatedDatabaseWithActiveTrainingsWithoutFrench_whenGetActiveTrainingForUser_thenReturnOnlyActiveTrainings() {
+        Training activeTraining = new Training(null, true, "Active Training", "Active Training Description", "",
+                "",
+                null, null, null, null, null, null);
+        Training inactiveTraining = new Training(null, false, "Inactive Training", "Inactive Training Description", "",
+                null, null, null, null, null, null, null);
+        trainingRepository.save(activeTraining);
+        trainingRepository.save(inactiveTraining);
+
+        List<TrainingBannerDTO> activeTrainings = trainingService.getActiveTrainingForUser("fr");
+
+        assertEquals(1, activeTrainings.size());
+        assertEquals("Active Training", activeTrainings.get(0).getName());
     }
 
 }

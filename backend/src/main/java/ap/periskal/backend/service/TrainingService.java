@@ -10,7 +10,7 @@ import java.util.stream.Collectors;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
-
+import ap.periskal.backend.dto.TrainingBannerAdminDTO;
 import ap.periskal.backend.dto.ComponentDTO;
 import ap.periskal.backend.dto.ModuleDTO;
 import ap.periskal.backend.dto.TrainingBannerDTO;
@@ -35,27 +35,33 @@ public class TrainingService {
         this.trainingRepository = trainingRepository;
     }
 
-    public Training createTraining(TrainingDTO trainingDTO, MultipartFile imageFile) throws Exception {
-        if (imageFile != null && !imageFile.isEmpty()) {
-            String bannerPath = GlobalService.createImage(imageFile, uploadDirBanner);
-            trainingDTO.setBannerPath(bannerPath);
+    public Training createTraining(TrainingDTO trainingDTO, MultipartFile image) throws Exception {
+        if (image != null && !image.isEmpty()) {
+            trainingDTO.setBannerPath(GlobalService.createImage(image, uploadDirBanner));
         }
 
         Training training = Training.builder()
                 .active(trainingDTO.isActive())
-                .name(trainingDTO.getName())
-                .description(trainingDTO.getDescription())
+                .nameEnglish(trainingDTO.getNameEnglish())
+                .descriptionEnglish(trainingDTO.getDescriptionEnglish())
                 .bannerPath(trainingDTO.getBannerPath())
+                .nameDutch(trainingDTO.getNameDutch())
+                .descriptionDutch(trainingDTO.getDescriptionDutch())
+                .nameGerman(trainingDTO.getNameGerman())
+                .descriptionGerman(trainingDTO.getDescriptionGerman())
+                .nameFrench(trainingDTO.getNameFrench())
+                .descriptionFrench(trainingDTO.getDescriptionFrench())
+                .modules(new ArrayList<>())
                 .build();
 
         if (trainingDTO.getModules() != null && trainingDTO.getModules().isEmpty() == false) {
             List<Module> modules = new ArrayList<>();
             for (ModuleDTO moduleDTO : trainingDTO.getModules()) {
                 Module module = Module.builder()
-                    .name(moduleDTO.getName())
-                    .description(moduleDTO.getDescription())
-                    .active(moduleDTO.isActive())
-                    .build();
+                        .name(moduleDTO.getName())
+                        .description(moduleDTO.getDescription())
+                        .active(moduleDTO.isActive())
+                        .build();
 
                 module.setTraining(training);
 
@@ -63,11 +69,11 @@ public class TrainingService {
                     List<Component> components = new ArrayList<>();
                     for (ComponentDTO componentDTO : moduleDTO.getComponents()) {
                         Component component = Component.builder()
-                            .text(componentDTO.getText())
-                            .active(componentDTO.isActive())
-                            .imagePath(componentDTO.getImagePath())
-                            .videoPath(componentDTO.getVideoPath())
-                            .build();
+                                .text(componentDTO.getText())
+                                .active(componentDTO.isActive())
+                                .imagePath(componentDTO.getImagePath())
+                                .videoPath(componentDTO.getVideoPath())
+                                .build();
                         component.setModule(module);
                         components.add(component);
                     }
@@ -91,10 +97,10 @@ public class TrainingService {
         ;
     }
 
-    public List<TrainingBannerDTO> getAllTraining() {
+    public List<TrainingBannerAdminDTO> getAllTraining() {
         return trainingRepository.findAll()
                 .stream()
-                .map(this::convertToDTO)
+                .map(training -> convertToAdminBannerDTO(training))
                 .collect(Collectors.toList());
     }
 
@@ -105,8 +111,8 @@ public class TrainingService {
         }
 
         Training existingTraining = trainingOptional.get();
-        existingTraining.setName(updatedTraining.getName());
-        existingTraining.setDescription(updatedTraining.getDescription());
+        existingTraining.setNameEnglish(updatedTraining.getNameEnglish());
+        existingTraining.setDescriptionEnglish(updatedTraining.getDescriptionEnglish());
         existingTraining.setActive(updatedTraining.getActive());
 
         if (imageFile != null && !imageFile.isEmpty()) {
@@ -117,38 +123,93 @@ public class TrainingService {
         return trainingRepository.save(existingTraining);
     }
 
-    public TrainingBannerDTO getTraining(Long id) {
+    public TrainingBannerAdminDTO getTraining(Long id) {
         Training training = trainingRepository.findById(id)
                 .orElseThrow(() -> new IllegalArgumentException("Cannot find training with id: " + id));
-        return convertToDTO(training);
+        return convertToAdminBannerDTO(training);
     }
 
-    public List<TrainingBannerDTO> getActiveTrainingForUser() {
-        return trainingRepository.findByActiveTrue()
-                .stream()
-                .map(this::convertToDTO)
-                .collect(Collectors.toList());
-    }
+    private TrainingBannerDTO convertToDTO(Training training, String lang) {
+        String name, description, bannerPath;
 
-    private TrainingBannerDTO convertToDTO(Training training) {
-        String base64Image = null;
+        switch (lang) {
+            case "nl":
+                if (training.getNameDutch() != null && !training.getNameDutch().isEmpty()) {
+                    name = training.getNameDutch();
+                    description = training.getDescriptionDutch();
+                } else {
+                    name = training.getNameEnglish();
+                    description = training.getDescriptionEnglish();
+                }
 
-        if (training.getBannerPath() != null) {
-            try {
-                Path filePath = Paths.get(training.getBannerPath()).normalize();
-                byte[] imageBytes = Files.readAllBytes(filePath);
-                base64Image = "data:image/jpeg;base64," + Base64.getEncoder().encodeToString(imageBytes);
-            } catch (Exception e) {
-                base64Image = null;
-            }
+                break;
+            case "de":
+                if (training.getNameGerman() != null && !training.getNameGerman().isEmpty()) {
+                    name = training.getNameGerman();
+                    description = training.getDescriptionGerman();
+                } else {
+                    name = training.getNameEnglish();
+                    description = training.getDescriptionEnglish();
+                }
+
+                break;
+            case "fr":
+                if (training.getNameFrench() != null && !training.getNameFrench().isEmpty()) {
+                    name = training.getNameFrench();
+                    description = training.getDescriptionFrench();
+                } else {
+                    name = training.getNameEnglish();
+                    description = training.getDescriptionEnglish();
+                }
+                break;
+            case "en":
+            default:
+                name = training.getNameEnglish();
+                description = training.getDescriptionEnglish();
+                break;
         }
 
+        bannerPath = training.getBannerPath();
         return new TrainingBannerDTO(
                 training.getId(),
-                training.getName(),
-                training.getDescription(),
-                base64Image,
-                training.getActive());
+                training.getActive(), name,
+                description,
+                loadBase64Image(bannerPath));
     }
 
+    private TrainingBannerAdminDTO convertToAdminBannerDTO(Training training) {
+
+        return new TrainingBannerAdminDTO(
+                training.getId(),
+                training.getActive(),
+                training.getNameEnglish(),
+                training.getDescriptionEnglish(),
+                training.getNameDutch(),
+                training.getDescriptionDutch(),
+                training.getNameGerman(),
+                training.getDescriptionGerman(),
+                training.getNameFrench(),
+                training.getDescriptionFrench(),
+                loadBase64Image(training.getBannerPath()));
+    }
+
+    private String loadBase64Image(String path) {
+        if (path == null) {
+            return null;
+        }
+        try {
+            Path filePath = Paths.get(path).normalize();
+            byte[] imageBytes = Files.readAllBytes(filePath);
+            return "data:image/jpeg;base64," + Base64.getEncoder().encodeToString(imageBytes);
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
+    public List<TrainingBannerDTO> getActiveTrainingForUser(String lang) {
+        return trainingRepository.findByActiveTrue()
+                .stream()
+                .map(training -> convertToDTO(training, lang))
+                .collect(Collectors.toList());
+    }
 }

@@ -21,7 +21,7 @@ import org.springframework.transaction.annotation.Transactional;
 @SpringBootTest
 @ActiveProfiles("test")
 @TestConstructor(autowireMode = TestConstructor.AutowireMode.ALL)
-@Transactional // Ensures that the persistence context remains open for lazy initialization
+@Transactional
 public class ModuleServiceTest {
 
     private ModuleRepository moduleRepository;
@@ -29,7 +29,7 @@ public class ModuleServiceTest {
     private ModuleService moduleService;
 
     public ModuleServiceTest(ModuleRepository moduleRepository, TrainingRepository trainingRepository,
-                             ModuleService moduleService) {
+            ModuleService moduleService) {
         this.moduleRepository = moduleRepository;
         this.trainingRepository = trainingRepository;
         this.moduleService = moduleService;
@@ -39,23 +39,24 @@ public class ModuleServiceTest {
     private Training training2;
 
     @BeforeEach
-void setUp() {
-    moduleRepository.deleteAll();
-    trainingRepository.deleteAll();
+    void setUp() {
+        moduleRepository.deleteAll();
+        trainingRepository.deleteAll();
 
-    training1 = new Training(null, false, "Training 1", "Description for Training 1", "", null);
-    training2 = new Training(null, false, "Training 2", "Description for Training 2", "", null);
+        training1 = new Training(null, false, "Training 1", "Description for Training 1", "", null, null, null, null,
+                null, null, null);
+        training2 = new Training(null, false, "Training 2", "Description for Training 2", "", null, null, null, null,
+                null, null, null);
 
-    trainingRepository.save(training1);
-    trainingRepository.save(training2);
+        trainingRepository.save(training1);
+        trainingRepository.save(training2);
 
-    // Provide an empty list for components instead of null
-    Module module1 = new Module(null, false, "Module 1", "Description of Module 1", training1, new ArrayList<>());
-    Module module2 = new Module(null, false, "Module 2", "Description of Module 2", training1, new ArrayList<>());
-    Module module3 = new Module(null, false, "Module 3", "Description of Module 3", training2, new ArrayList<>());
+        Module module1 = new Module(null, false, "Module 1", "Description of Module 1", training1, new ArrayList<>());
+        Module module2 = new Module(null, false, "Module 2", "Description of Module 2", training1, new ArrayList<>());
+        Module module3 = new Module(null, false, "Module 3", "Description of Module 3", training2, new ArrayList<>());
 
-    moduleRepository.saveAll(Arrays.asList(module1, module2, module3));
-}
+        moduleRepository.saveAll(Arrays.asList(module1, module2, module3));
+    }
 
     @Test
     void givenTrainingId_whenModulesFound_thenReturnModules() {
@@ -125,7 +126,6 @@ void setUp() {
 
         ModuleDTO response = moduleService.createModule(moduleDTO);
 
-        // Verify that the created module has been assigned an ID and the expected properties
         assertNotNull(response.getId());
         assertEquals("New Module", response.getName());
         assertEquals("New Module Description", response.getDescription());

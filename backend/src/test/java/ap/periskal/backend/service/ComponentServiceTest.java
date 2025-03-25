@@ -32,7 +32,8 @@ public class ComponentServiceTest {
     private Training training;
     private Module module;
 
-    public ComponentServiceTest(ComponentService componentService, ComponentRepository componentRepository, ModuleRepository moduleRepository, TrainingRepository trainingRepository) {
+    public ComponentServiceTest(ComponentService componentService, ComponentRepository componentRepository,
+            ModuleRepository moduleRepository, TrainingRepository trainingRepository) {
         this.componentService = componentService;
         this.componentRepository = componentRepository;
         this.moduleRepository = moduleRepository;
@@ -47,8 +48,8 @@ public class ComponentServiceTest {
         training = Training.builder()
                 .id(null)
                 .active(false)
-                .name("Test Training")
-                .description("Description of Test Training")
+                .nameEnglish("Test Training")
+                .descriptionEnglish("Description of Test Training")
                 .build();
 
         training = trainingRepository.save(training);

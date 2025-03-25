@@ -1,11 +1,31 @@
 export interface Training {
-    id: number;
-    active: boolean;
-    name: string;
-    description: string;
+    id: number; 
+    active: boolean; 
+    name:string;
+    description:string;
+
+    
+    nameEnglish: string; 
+    descriptionEnglish: string; 
+
+
+    nameGerman: string; 
+    descriptionGerman: string;  
+
+    nameFrench: string; 
+    descriptionFrench: string; 
+ 
+
+    nameDutch: string; 
+    descriptionDutch: string; 
+
+
+
+    bannerPath?: string; 
     bannerBase64?: string;
-    bannerPath?: string;
-    modules?: ModuleDTO[]
+
+    modules?: ModuleDTO[]; 
+    [key: string]: any;
 }
 
 export interface ModuleDTO {

@@ -7,6 +7,7 @@ import static org.mockito.Mockito.*;
 
 import java.util.Arrays;
 import java.util.List;
+import java.util.Map;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -193,4 +194,23 @@ public class ModuleControllerTest {
         assertEquals(HttpStatus.BAD_REQUEST, response.getStatusCode());
         verify(moduleService).updateModule(any(ModuleDTO.class));
     }
+
+    @Test
+    void givenValidModule_whenCreateModule_thenReturnStatusInternalServerError() throws Exception {
+        ModuleDTO moduleDTO = ModuleDTO.builder()
+                .name("New Module")
+                .description("Description of new module")
+                .trainingID(0L)
+                .build();
+
+        when(moduleService.createModule(moduleDTO)).thenThrow(new RuntimeException("Unexpected error"));
+
+        ResponseEntity<?> response = moduleController.createModule(moduleDTO);
+
+        assertEquals(HttpStatus.INTERNAL_SERVER_ERROR, response.getStatusCode());
+        assertNotNull(response.getBody());
+        assertEquals(Map.of("error", "An unexpected error occurred: Unexpected error"), response.getBody());
+        verify(moduleService).createModule(moduleDTO);
+    }
+
 }

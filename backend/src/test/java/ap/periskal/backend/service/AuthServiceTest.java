@@ -10,7 +10,6 @@ import org.junit.jupiter.api.Test;
 import org.springframework.http.HttpHeaders;
 import org.springframework.mock.web.MockHttpServletResponse;
 import org.springframework.test.context.ActiveProfiles;
-import org.springframework.test.util.ReflectionTestUtils;
 
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
@@ -29,7 +28,6 @@ public class AuthServiceTest {
         jwtServiceMock = mock(JwtService.class);
 
         authService = new AuthService(soapClientMock, jwtServiceMock);
-        ReflectionTestUtils.setField(authService, "security", "true");
     }
 
     @Test

@@ -23,21 +23,33 @@ export class LoginComponent {
     ['German', 'de']
   ]);
 
-  selectedLang: string = '';
+  selectedLang: string = 'English'; 
 
-  userData: any = []
+  userData: any = [];
 
   constructor(
     private authService: AuthService, 
     private router: Router, 
     private translateService: TranslateService
   ) {
-    this.translateService.setDefaultLang('en');
+    this.translateService.setDefaultLang('en'); 
   }
 
   ngOnInit() {
-    this.selectedLang = Array.from(this.langsDict.keys())[0]; 
-    this.translateService.use(this.langsDict.get(this.selectedLang)!);
+    
+    const storedLang = localStorage.getItem('selectedLang') || 'en';
+    this.selectedLang = this.getLanguageName(storedLang); 
+    this.translateService.use(storedLang); 
+  }
+
+  
+  getLanguageName(langCode: string): string {
+    for (let [lang, code] of this.langsDict) {
+      if (code === langCode) {
+        return lang;
+      }
+    }
+    return 'English'; 
   }
 
   onLogin() {
@@ -69,6 +81,9 @@ export class LoginComponent {
   }
 
   changeLanguage(lang: string) {
-    this.translateService.use(this.langsDict.get(lang)!);
+    const languageCode = this.langsDict.get(lang) || 'en';
+    this.translateService.use(languageCode); 
+    this.selectedLang = lang; 
+    localStorage.setItem('selectedLang', languageCode); 
   }
 }

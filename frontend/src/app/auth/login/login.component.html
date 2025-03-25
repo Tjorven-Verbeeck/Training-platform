@@ -7,9 +7,9 @@
       {{ "LOGIN_LOGIN" | translate }}
     </h2>
 
-    <label for="language" class="block text-sm font-medium text-gray-700">{{
-      "LOGIN_LANGUAGE" | translate
-    }}</label>
+    <label for="language" class="block text-sm font-medium text-gray-700">
+      {{ "LOGIN_LANGUAGE" | translate }}
+    </label>
     <select
       id="language"
       [(ngModel)]="selectedLang"
@@ -23,11 +23,9 @@
       }
     </select>
 
-    <label
-      for="username"
-      class="block mt-4 text-sm font-medium text-gray-700"
-      >{{ "LOGIN_USERNAME" | translate }}</label
-    >
+    <label for="username" class="block mt-4 text-sm font-medium text-gray-700">
+      {{ "LOGIN_USERNAME" | translate }}
+    </label>
     <input
       id="username"
       type="text"
@@ -35,11 +33,9 @@
       class="w-full mt-1 p-2 border border-gray-300 rounded-md shadow-sm focus:ring focus:ring-periskal-primary"
     />
 
-    <label
-      for="password"
-      class="block mt-4 text-sm font-medium text-gray-700"
-      >{{ "LOGIN_PASSWORD" | translate }}</label
-    >
+    <label for="password" class="block mt-4 text-sm font-medium text-gray-700">
+      {{ "LOGIN_PASSWORD" | translate }}
+    </label>
     <input
       id="password"
       type="password"
@@ -53,6 +49,7 @@
     >
       {{ "LOGIN_LOGIN" | translate }}
     </button>
+
     @if (errorMessage) {
     <div class="flex justify-center mt-4">
       <div class="text-red-500 text-sm mb-4">

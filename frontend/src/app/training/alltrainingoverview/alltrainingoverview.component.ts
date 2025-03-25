@@ -19,6 +19,6 @@ export class AlltrainingoverviewComponent {
   constructor(private service: TrainingService) {}
 
   ngOnInit(): void {
-    this.training$ = this.service.getAllTraining();
+    this.training$ = this.service.getAllTraining("en");
   }
 }
