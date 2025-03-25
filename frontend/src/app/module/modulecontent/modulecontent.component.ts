@@ -3,6 +3,7 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { ModuleService } from '../module.service';
 import { ComponentService } from '../../component/component.service';
 import { ComponentDTO, ModuleDTO } from '../../types';
+import { AuthService } from '../../auth/auth.service';
 
 @Component({
   selector: 'app-modulecontent',
@@ -19,15 +20,23 @@ export class ModuleContentComponent implements OnInit {
   trainingId!: number;
   modules?: ModuleDTO[];
   currentIndex!: number;
+  userData: any = [];
 
   constructor(
     private route: ActivatedRoute,
     private moduleService: ModuleService,
     private componentService: ComponentService,
-    private router: Router
+    private router: Router,
+    private authService: AuthService
   ) {}
 
-  ngOnInit(): void {
+  async ngOnInit() {
+    try {
+      this.userData = await this.authService.getUserData();
+    } catch (error) {
+      console.error('Error fetching user data:', error);
+      this.userData = null;
+    }
     this.route.params.subscribe(params => {
       this.moduleId = +params['moduleId'];
       this.trainingId = +params['id'];
@@ -92,9 +101,9 @@ export class ModuleContentComponent implements OnInit {
     this.currentIndex = this.modules!.findIndex(m => m.id === this.moduleId);
     const nextModule = this.modules![this.currentIndex + 1];
     if (nextModule) {
-      this.router.navigate([`skipper/training/${this.trainingId}/module/${nextModule.id}`]);
+      this.router.navigate([`${this.userData.role.toLowerCase()}/training/${this.trainingId}/module/${nextModule.id}`]);
     }
     console.log("NEXTMODULE going TO === ", nextModule);
-    console.log("WITH LINK PATH === ", `skipper/training/${this.trainingId}/module/${nextModule.id}`);
+    console.log("WITH LINK PATH === ", `${this.userData.role.toLowerCase()}/training/${this.trainingId}/module/${nextModule.id}`);
   }
 }
