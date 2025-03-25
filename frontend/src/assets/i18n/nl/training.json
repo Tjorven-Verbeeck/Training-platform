@@ -17,7 +17,7 @@
     "BACK": "Terug",
     "SAVE_TRAINING": "Training opslaan",
     "SAVING": "Opslaan...",
-    "TITLE_DESC_REQUIRED": "Titel en beschrijving zijn verplicht",
+    "TITLE_DESC_REQUIRED": "Titel en beschrijving in het Engels zijn vereist",
     "TRAINING_CREATE_SUCCESS": "Training succesvol aangemaakt",
     "TRAINING_CREATE_FAILURE": "Fout bij het aanmaken van de training",
     "TRAINING_UPDATE_SUCCESS": "Training succesvol bijgewerkt",

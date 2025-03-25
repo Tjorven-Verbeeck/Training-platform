@@ -17,7 +17,7 @@
     "BACK": "Retour",
     "SAVE_TRAINING": "Enregistrer la formation",
     "SAVING": "Enregistrement...",
-    "TITLE_DESC_REQUIRED": "Le titre et la description sont requis",
+    "TITLE_DESC_REQUIRED": "Le titre et la description doivent être rédigés en anglais",
     "TRAINING_CREATE_SUCCESS": "Formation créée avec succès",
     "TRAINING_CREATE_FAILURE": "Échec de la création de la formation",
     "TRAINING_UPDATE_SUCCESS": "Formation mise à jour avec succès",
