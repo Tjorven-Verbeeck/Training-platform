@@ -46,7 +46,8 @@ public class ComponentControllerTest {
                 mockVideo = Mockito.mock(MultipartFile.class);
                 training = new Training(0L, false, "New Training", "Description of new training", "", null, null, null,
                                 null, null, null, null);
-                module = new Module(0L, false, "New Module", "Description of new module", training, null);
+                module = new Module(0L, false, "New Module", "Description of new module", null, null, null, null, null,
+                                null, training, null);
         }
 
         @Test

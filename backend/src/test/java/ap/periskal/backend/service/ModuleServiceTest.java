@@ -51,9 +51,12 @@ public class ModuleServiceTest {
         trainingRepository.save(training1);
         trainingRepository.save(training2);
 
-        Module module1 = new Module(null, false, "Module 1", "Description of Module 1", training1, new ArrayList<>());
-        Module module2 = new Module(null, false, "Module 2", "Description of Module 2", training1, new ArrayList<>());
-        Module module3 = new Module(null, false, "Module 3", "Description of Module 3", training2, new ArrayList<>());
+        Module module1 = new Module(null, false, "Module 1", "Description of Module 1", null, null, null, null, null,
+                null, training1, new ArrayList<>());
+        Module module2 = new Module(null, false, "Module 2", "Description of Module 2", null, null, null, null, null,
+                null, training1, new ArrayList<>());
+        Module module3 = new Module(null, false, "Module 3", "Description of Module 3", null, null, null, null, null,
+                null, training2, new ArrayList<>());
 
         moduleRepository.saveAll(Arrays.asList(module1, module2, module3));
     }
@@ -66,8 +69,8 @@ public class ModuleServiceTest {
 
         assertNotNull(modules);
         assertEquals(2, modules.size());
-        assertTrue(modules.stream().anyMatch(module -> module.getName().equals("Module 1")));
-        assertTrue(modules.stream().anyMatch(module -> module.getName().equals("Module 2")));
+        assertTrue(modules.stream().anyMatch(module -> module.getNameEnglish().equals("Module 1")));
+        assertTrue(modules.stream().anyMatch(module -> module.getNameEnglish().equals("Module 2")));
     }
 
     @Test
@@ -89,7 +92,7 @@ public class ModuleServiceTest {
 
         assertNotNull(modules);
         assertEquals(1, modules.size());
-        assertTrue(modules.stream().anyMatch(module -> module.getName().equals("Module 3")));
+        assertTrue(modules.stream().anyMatch(module -> module.getNameEnglish().equals("Module 3")));
     }
 
     @Test
@@ -100,7 +103,7 @@ public class ModuleServiceTest {
 
         assertNotNull(modules);
         assertTrue(modules.size() > 0);
-        assertTrue(modules.stream().anyMatch(module -> module.getName().equals("Module 1")));
+        assertTrue(modules.stream().anyMatch(module -> module.getNameEnglish().equals("Module 1")));
     }
 
     @Test
@@ -118,8 +121,8 @@ public class ModuleServiceTest {
     void givenValidModule_whenCreateModule_thenReturnModule_service() throws Exception {
         ModuleDTO moduleDTO = ModuleDTO.builder()
                 .active(false)
-                .name("New Module")
-                .description("New Module Description")
+                .nameEnglish("New Module")
+                .descriptionEnglish("New Module Description")
                 .trainingID(training1.getId())
                 .components(null)
                 .build();
@@ -127,8 +130,8 @@ public class ModuleServiceTest {
         ModuleDTO response = moduleService.createModule(moduleDTO);
 
         assertNotNull(response.getId());
-        assertEquals("New Module", response.getName());
-        assertEquals("New Module Description", response.getDescription());
+        assertEquals("New Module", response.getNameEnglish());
+        assertEquals("New Module Description", response.getDescriptionEnglish());
         assertEquals(false, response.isActive());
     }
 
@@ -136,8 +139,8 @@ public class ModuleServiceTest {
     void givenInValidNameModule_whenCreateModule_thenThrowException() {
         ModuleDTO moduleDTO = ModuleDTO.builder()
                 .active(false)
-                .name("")
-                .description("New Module Description")
+                .nameEnglish("")
+                .descriptionEnglish("New Module Description")
                 .trainingID(training1.getId())
                 .components(null)
                 .build();
@@ -145,15 +148,15 @@ public class ModuleServiceTest {
         IllegalArgumentException response = assertThrows(IllegalArgumentException.class,
                 () -> moduleService.createModule(moduleDTO));
 
-        assertEquals("Module name cannot be empty", response.getMessage());
+        assertEquals("English module name cannot be empty", response.getMessage());
     }
 
     @Test
     void givenInValidDescriptionModule_whenCreateModule_thenThrowException() {
         ModuleDTO moduleDTO = ModuleDTO.builder()
                 .active(false)
-                .name("New Module")
-                .description("")
+                .nameEnglish("New Module")
+                .descriptionEnglish("")
                 .trainingID(training1.getId())
                 .components(null)
                 .build();
@@ -161,7 +164,7 @@ public class ModuleServiceTest {
         IllegalArgumentException response = assertThrows(IllegalArgumentException.class,
                 () -> moduleService.createModule(moduleDTO));
 
-        assertEquals("Module description cannot be empty", response.getMessage());
+        assertEquals("English module description cannot be empty", response.getMessage());
     }
 
     @Test
@@ -171,8 +174,8 @@ public class ModuleServiceTest {
 
         assertNotNull(result);
         assertEquals(module.getId(), result.getId());
-        assertEquals(module.getName(), result.getName());
-        assertEquals(module.getDescription(), result.getDescription());
+        assertEquals(module.getNameEnglish(), result.getNameEnglish());
+        assertEquals(module.getDescriptionEnglish(), result.getDescriptionEnglish());
     }
 
     @Test

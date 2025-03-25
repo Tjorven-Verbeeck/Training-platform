@@ -145,8 +145,12 @@ export class ModulecreationComponent {
     }
 
     isLanguageFilled(lang: string): boolean {
+      if (!this.module) {
+        return false;
+      }
       const nameField = this.module[this.getLanguageField('name', lang)];
       const descriptionField = this.module[this.getLanguageField('description', lang)];
+      console.log(!!(nameField && descriptionField))
       return !!(nameField && descriptionField);
     }
     
