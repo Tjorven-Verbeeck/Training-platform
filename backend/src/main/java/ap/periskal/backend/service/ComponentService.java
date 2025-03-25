@@ -1,5 +1,6 @@
 package ap.periskal.backend.service;
 
+import java.lang.reflect.Method;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
@@ -40,10 +41,10 @@ public class ComponentService {
         component = componentRepository.findById(componentDTO.getId())
                 .orElseThrow(() -> new Exception("Component not found with ID:" + componentDTO.getId()));
 
-        component.setText(componentDTO.getText());
+        component.setTextEnglish(componentDTO.getTextEnglish());
         component.setActive(componentDTO.isActive());
-        component.setImagePath(componentDTO.getImagePath());
-        component.setVideoPath(componentDTO.getVideoPath());
+        component.setImagePathEnglish(componentDTO.getImagePathEnglish());
+        component.setVideoPathEnglish(componentDTO.getVideoPathEnglish());
 
         return componentRepository.save(component);
     }
@@ -53,36 +54,75 @@ public class ComponentService {
                 .orElseThrow(() -> new Exception("Module not found with ID: " + componentDTO.getModuleId()));
 
         Component component = new Component();
-        component.setText(componentDTO.getText());
+        component.setTextEnglish(componentDTO.getTextEnglish());
         component.setActive(componentDTO.isActive());
-        component.setImagePath(componentDTO.getImagePath());
-        component.setVideoPath(componentDTO.getVideoPath());
+        component.setImagePathEnglish(componentDTO.getImagePathEnglish());
+        component.setVideoPathEnglish(componentDTO.getVideoPathEnglish());
+        component.setTextDutch(componentDTO.getTextDutch());
+        component.setImagePathDutch(componentDTO.getImagePathDutch());
+        component.setVideoPathDutch(componentDTO.getVideoPathDutch());
+        component.setTextGerman(componentDTO.getTextGerman());
+        component.setImagePathGerman(componentDTO.getImagePathGerman());
+        component.setVideoPathGerman(componentDTO.getVideoPathGerman());
+        component.setTextFrench(componentDTO.getTextFrench());
+        component.setImagePathFrench(componentDTO.getImagePathFrench());
+        component.setVideoPathFrench(componentDTO.getVideoPathFrench());
+
         component.setModule(module);
 
         return componentRepository.save(component);
     }
 
-    public List<ComponentShowDTO> getComponentsByModule(Long moduleId) {
+    public List<ComponentShowDTO> getComponentsByModule(Long moduleId, String language) {
         return componentRepository.findByModuleId(moduleId)
                 .stream()
-                .map(this::convertToDTO)
+                .map(component -> convertToDTO(component, language))
                 .collect(Collectors.toList());
     }
 
-    public ComponentShowDTO getComponent(Long id) throws Exception {
+    public ComponentShowDTO getComponent(Long id, String lang) throws Exception {
         Optional<Component> component = componentRepository.findById(id);
         if (component.isPresent()) {
-            return convertToDTO(component.get());
+            return convertToDTO(component.get(), lang);
         } else {
             throw new Exception("Component not found with ID: " + id);
         }
     }
 
-    private ComponentShowDTO convertToDTO(Component component) {
+    private ComponentShowDTO convertToDTO(Component component, String language) {
         String base64Media = null;
         String mediaType = null;
+        String text = null;
+        String mediaPath = null;
 
-        String mediaPath = component.getImagePath() != null ? component.getImagePath() : component.getVideoPath();
+        try {
+            // Dynamically get the text based on language
+            String textMethodName = "getText" + language;
+            Method textMethod = Component.class.getMethod(textMethodName);
+            text = (String) textMethod.invoke(component);
+        } catch (Exception e) {
+            text = component.getTextEnglish(); // Fallback to default text if language-specific method doesn't exist
+        }
+
+        try {
+            // Dynamically get the image path based on language
+            String imageMethodName = "getImagePath" + language;
+            Method imageMethod = Component.class.getMethod(imageMethodName);
+            mediaPath = (String) imageMethod.invoke(component);
+        } catch (Exception e) {
+            mediaPath = null; // If no language-specific image, keep it null
+        }
+
+        try {
+            if (mediaPath == null) { // If no image, try video path
+                String videoMethodName = "getVideoPath" + language;
+                Method videoMethod = Component.class.getMethod(videoMethodName);
+                mediaPath = (String) videoMethod.invoke(component);
+            }
+        } catch (Exception e) {
+            mediaPath = null; // If no language-specific video, keep it null
+        }
+
         if (mediaPath != null) {
             try {
                 Path filePath = Paths.get(mediaPath).normalize();
@@ -103,13 +143,13 @@ public class ComponentService {
         }
 
         return ComponentShowDTO.builder()
-            .id(component.getId())
-            .text(component.getText())
-            .active(component.getActive())
-            .moduleId(component.getModule().getId())
-            .mediaType(mediaType)
-            .base64Media(base64Media)
-            .build();
+                .id(component.getId())
+                .text(text)
+                .active(component.getActive())
+                .moduleId(component.getModule().getId())
+                .mediaType(mediaType)
+                .base64Media(base64Media)
+                .build();
     }
 
 }

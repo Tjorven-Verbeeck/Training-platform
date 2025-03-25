@@ -32,7 +32,7 @@ public class ModuleService {
         }
 
         Module module = moduleRepository.findById(moduleDTO.getId())
-            .orElseThrow(() -> new Exception("Module not found with ID: " + moduleDTO.getId()));
+                .orElseThrow(() -> new Exception("Module not found with ID: " + moduleDTO.getId()));
 
         module.setName(moduleDTO.getName());
         module.setActive(moduleDTO.isActive());
@@ -54,25 +54,34 @@ public class ModuleService {
         }
 
         Training training = trainingRepository.findById(moduleDTO.getTrainingID())
-            .orElseThrow(() -> new Exception("Training not found with ID: " + moduleDTO.getTrainingID()));
+                .orElseThrow(() -> new Exception("Training not found with ID: " + moduleDTO.getTrainingID()));
 
         Module module = Module.builder()
-            .name(moduleDTO.getName())
-            .description(moduleDTO.getDescription())
-            .active(moduleDTO.isActive())
-            .training(training)
-            .build();
+                .name(moduleDTO.getName())
+                .description(moduleDTO.getDescription())
+                .active(moduleDTO.isActive())
+                .training(training)
+                .build();
 
         if (moduleDTO.getComponents() != null && !moduleDTO.getComponents().isEmpty()) {
             List<Component> components = moduleDTO.getComponents().stream()
-                .map(componentDTO -> Component.builder()
-                    .text(componentDTO.getText())
-                    .active(componentDTO.isActive())
-                    .imagePath(componentDTO.getImagePath())
-                    .videoPath(componentDTO.getVideoPath())
-                    .module(module)
-                    .build())
-                .collect(Collectors.toList());
+                    .map(componentDTO -> Component.builder()
+                            .textEnglish(componentDTO.getTextEnglish())
+                            .active(componentDTO.isActive())
+                            .imagePathEnglish(componentDTO.getImagePathEnglish())
+                            .videoPathEnglish(componentDTO.getVideoPathEnglish())
+                            .textDutch(componentDTO.getTextDutch())
+                            .imagePathDutch(componentDTO.getImagePathDutch())
+                            .videoPathDutch(componentDTO.getVideoPathDutch())
+                            .textGerman(componentDTO.getTextGerman())
+                            .imagePathGerman(componentDTO.getImagePathGerman())
+                            .videoPathGerman(componentDTO.getVideoPathGerman())
+                            .textFrench(componentDTO.getTextFrench())
+                            .imagePathFrench(componentDTO.getImagePathFrench())
+                            .videoPathFrench(componentDTO.getVideoPathFrench())
+                            .module(module)
+                            .build())
+                    .collect(Collectors.toList());
             module.setComponents(components);
         }
 
@@ -86,32 +95,41 @@ public class ModuleService {
             throw new IllegalArgumentException("No modules found for training ID: " + id);
         }
         return modules.stream()
-                      .map(this::convertToDTO)
-                      .collect(Collectors.toList());
+                .map(this::convertToDTO)
+                .collect(Collectors.toList());
     }
 
     public ModuleDTO getModuleDTO(Long id) throws Exception {
         Module module = moduleRepository.findById(id)
-            .orElseThrow(() -> new Exception("Module not found."));
+                .orElseThrow(() -> new Exception("Module not found."));
         return convertToDTO(module);
     }
 
     public ModuleDTO convertToDTO(Module module) {
         return ModuleDTO.builder()
-            .id(module.getId())
-            .active(module.getActive())
-            .name(module.getName())
-            .description(module.getDescription())
-            .trainingID(module.getTraining().getId())
-            .components(module.getComponents().stream()
-                .map(component -> ComponentDTO.builder()
-                    .id(component.getId())
-                    .text(component.getText())
-                    .active(component.getActive())
-                    .imagePath(component.getImagePath())
-                    .videoPath(component.getVideoPath())
-                    .build())
-                .collect(Collectors.toList()))
-            .build();
+                .id(module.getId())
+                .active(module.getActive())
+                .name(module.getName())
+                .description(module.getDescription())
+                .trainingID(module.getTraining().getId())
+                .components(module.getComponents().stream()
+                        .map(component -> ComponentDTO.builder()
+                                .id(component.getId())
+                                .textEnglish(component.getTextEnglish())
+                                .active(component.getActive())
+                                .imagePathEnglish(component.getImagePathEnglish())
+                                .videoPathEnglish(component.getVideoPathEnglish())
+                                .textDutch(component.getTextDutch())
+                                .imagePathDutch(component.getImagePathDutch())
+                                .videoPathDutch(component.getVideoPathDutch())
+                                .textGerman(component.getTextGerman())
+                                .imagePathGerman(component.getImagePathGerman())
+                                .videoPathGerman(component.getVideoPathGerman())
+                                .textFrench(component.getTextFrench())
+                                .imagePathFrench(component.getImagePathFrench())
+                                .videoPathFrench(component.getVideoPathFrench())
+                                .build())
+                        .collect(Collectors.toList()))
+                .build();
     }
 }
