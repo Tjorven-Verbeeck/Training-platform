@@ -28,13 +28,13 @@ export class ModuleContentComponent implements OnInit {
   ) {}
 
   ngOnInit(): void {
-    // Get the module ID from the route parameters
     this.route.params.subscribe(params => {
       this.moduleId = +params['moduleId'];
       this.trainingId = +params['id'];
       this.fetchModuleComponents();
       this.fetchModule();
       this.fetchModuleData();
+      this.currentIndex = 0;
     });
   }
 
