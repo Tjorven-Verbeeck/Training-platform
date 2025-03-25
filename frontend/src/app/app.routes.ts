@@ -16,6 +16,7 @@ import { LoginComponent } from './auth/login/login.component';
 import { TrainingModulesComponent } from './training/trainingmodules/trainingmodules.component';
 import { NotfoundComponent } from './notfound/notfound.component';
 import { SharedDashboardComponent } from './dashboards/shareddashboard/shareddashboard.component';
+import { ModuleContentComponent } from './module/modulecontent/modulecontent.component';
 
 export const routes: Routes = [
     {path: 'administrator', component: SharedDashboardComponent, canActivate:[AuthGuard], data: { expectedRoles: ["Administrator"] }, children: [
@@ -49,6 +50,7 @@ export const routes: Routes = [
         {path:"training-detail/:id", component: TrainingdetailComponent},
         {path:"module-detail/:id", component: ModuledetailComponent},
         {path:"training/:id/modules", component: TrainingModulesComponent },
+        {path:"training/:id/modules/:moduleId", component: ModuleContentComponent },
         {path:"", redirectTo: 'training-overview', pathMatch: "full"},
         {path:"**", redirectTo: 'training-overview', pathMatch: "full"}
     ]},
@@ -57,6 +59,7 @@ export const routes: Routes = [
         {path:"training-detail/:id", component: TrainingdetailComponent},
         {path:"module-detail/:id", component: ModuledetailComponent},
         {path:"training/:id/modules", component: TrainingModulesComponent },
+        {path:"training/:id/modules/:moduleId", component: ModuleContentComponent },
         {path:"", redirectTo: 'training-overview', pathMatch: "full"},
         {path:"**", redirectTo: 'training-overview', pathMatch: "full"}
     ]},
