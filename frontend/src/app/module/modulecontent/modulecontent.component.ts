@@ -85,14 +85,16 @@ export class ModuleContentComponent implements OnInit {
   }
 
   goBack(): void {
-    this.router.navigate([`/training/${this.trainingId}/modules`]);
+    this.router.navigate([`skipper/training/${this.trainingId}/modules`]);
   }
 
   goToNextModule(): void {
     this.currentIndex = this.modules!.findIndex(m => m.id === this.moduleId);
     const nextModule = this.modules![this.currentIndex + 1];
     if (nextModule) {
-      this.router.navigate([`/training/${this.trainingId}/module/${nextModule.id}`]);
+      this.router.navigate([`skipper/training/${this.trainingId}/module/${nextModule.id}`]);
     }
+    console.log("NEXTMODULE going TO === ", nextModule);
+    console.log("WITH LINK PATH === ", `skipper/training/${this.trainingId}/module/${nextModule.id}`);
   }
 }
