@@ -88,7 +88,7 @@ export class ModuleContentComponent implements OnInit {
     this.moduleService.getSpecificTrainingModules(this.trainingId).subscribe({
       next: (modules: ModuleDTO[]) => {
         this.modules = modules;
-        console.log("ALL THE MODULES: ", modules);
+        
       }
     });
   }
@@ -103,7 +103,5 @@ export class ModuleContentComponent implements OnInit {
     if (nextModule) {
       this.router.navigate([`${this.userData.role.toLowerCase()}/training/${this.trainingId}/module/${nextModule.id}`]);
     }
-    console.log("NEXTMODULE going TO === ", nextModule);
-    console.log("WITH LINK PATH === ", `${this.userData.role.toLowerCase()}/training/${this.trainingId}/module/${nextModule.id}`);
   }
 }
