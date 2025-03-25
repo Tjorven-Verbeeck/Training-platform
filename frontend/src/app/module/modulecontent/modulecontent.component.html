@@ -12,6 +12,8 @@
 
 @if (!error && !loading) {
   <div class="grid gap-6">
+    <h1 class="text-4xl font-bold text-gray-900 mb-2"> {{ module?.name }} </h1>
+    <p class="text-lg text-gray-700 leading-relaxed"> {{ module?.description }} </p>
     @for (component of components; track $index) {
       <div class="bg-white p-6 rounded-lg shadow-md border hover:shadow-lg transition-shadow">
         <p class="text-gray-800 text-lg font-medium mb-3">
@@ -39,6 +41,15 @@
       </div>
     }
   </div>
+  <button (click)="goBack()" class="px-4 py-2 bg-gray-300 text-gray-900 rounded-lg hover:bg-gray-400">
+    ← Go Back
+  </button>
+    @if (modules!.length > 1 && currentIndex < modules!.length - 1) {
+        <button (click)="goToNextModule()"
+          class="px-4 py-2 bg-blue-500 text-white rounded-lg hover:bg-blue-600">
+        Next Module →
+        </button>
+    }
 }
   
 <p>modulecontent works!</p>

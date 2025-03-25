@@ -1,5 +1,5 @@
 import { Component, OnInit } from '@angular/core';
-import { ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { ModuleService } from '../module.service';
 import { ComponentService } from '../../component/component.service';
 import { ComponentDTO, ModuleDTO } from '../../types';
@@ -16,19 +16,25 @@ export class ModuleContentComponent implements OnInit {
   loading: boolean = true;
   error: string | null = null;
   module?: ModuleDTO;
+  trainingId!: number;
+  modules?: ModuleDTO[];
+  currentIndex!: number;
 
   constructor(
     private route: ActivatedRoute,
     private moduleService: ModuleService,
-    private componentService: ComponentService
+    private componentService: ComponentService,
+    private router: Router
   ) {}
 
   ngOnInit(): void {
     // Get the module ID from the route parameters
     this.route.params.subscribe(params => {
       this.moduleId = +params['moduleId'];
+      this.trainingId = +params['id'];
       this.fetchModuleComponents();
       this.fetchModule();
+      this.fetchModuleData();
     });
   }
 
@@ -37,7 +43,6 @@ export class ModuleContentComponent implements OnInit {
     this.loading = true;
     this.error = null;
 
-    // Fetch the components for this specific module
     this.componentService.getComponentsForSpecificModule(this.moduleId).subscribe({
       next: (components: ComponentDTO[]) => {
         this.components = components;
@@ -65,5 +70,29 @@ export class ModuleContentComponent implements OnInit {
         console.error('Error:', err);
       }
     });
+  }
+
+  fetchModuleData(): void {
+    this.loading = true;
+    this.error = null;
+
+    this.moduleService.getSpecificTrainingModules(this.trainingId).subscribe({
+      next: (modules: ModuleDTO[]) => {
+        this.modules = modules;
+        console.log("ALL THE MODULES: ", modules);
+      }
+    });
+  }
+
+  goBack(): void {
+    this.router.navigate([`/training/${this.trainingId}/modules`]);
+  }
+
+  goToNextModule(): void {
+    this.currentIndex = this.modules!.findIndex(m => m.id === this.moduleId);
+    const nextModule = this.modules![this.currentIndex + 1];
+    if (nextModule) {
+      this.router.navigate([`/training/${this.trainingId}/module/${nextModule.id}`]);
+    }
   }
 }
