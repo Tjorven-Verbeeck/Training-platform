@@ -1,0 +1,41 @@
+@if (loading) {
+    <div>
+        <p>Loading content...</p>
+    </div>
+}
+  
+@if (loading) {
+    <div>
+        <p>Loading content...</p>
+    </div>
+}
+
+  <div class="grid gap-6">
+    @for (component of components; track $index) {
+    <div class="bg-gray-50 p-6 rounded-lg shadow-md">
+      <p class="text-gray-800 text-lg font-medium mb-3">
+        {{ component.text }}
+      </p>
+
+      @if (component.mediaType === 'image/jpeg') {
+      <div class="overflow-hidden rounded-lg shadow-sm border">
+        <img
+          [src]="component.base64Media"
+          alt="Component Image"
+          class="w-full object-cover max-h-80"
+        />
+      </div>
+      } @if (component.mediaType === 'video/mp4') {
+      <div class="overflow-hidden rounded-lg shadow-sm border">
+        <video
+          controls
+          class="w-full rounded-lg"
+          [src]="component.base64Media"
+        ></video>
+      </div>
+      }
+    </div>
+    }
+  </div>
+  
+<p>modulecontent works!</p>
