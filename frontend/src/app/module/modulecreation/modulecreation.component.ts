@@ -18,7 +18,9 @@ import { AuthService } from '../../auth/auth.service';
 })
 
 export class ModulecreationComponent {
-    steps: string[] = ["BASIC_SETUP", "COMPONENTS", "PREVIEW"];
+  languages = ['English', 'Dutch', 'French', 'German'];
+  currentLanguage = 'English';  
+  steps: string[] = ["BASIC_SETUP", "COMPONENTS", "PREVIEW"];
     currentStep: number = 1;
     saveMessage?: string;
     isSuccess?: boolean;
@@ -47,6 +49,10 @@ export class ModulecreationComponent {
         });
     }
 
+    setLanguage(language: string) {
+      this.currentLanguage = language;
+    }
+
     async ngOnInit() {
         if (!this.moduleService.getCurrentModule()) {
             this.moduleService.setCurrentModule({} as ModuleDTO);
@@ -56,8 +62,14 @@ export class ModulecreationComponent {
 
         const currentModule = this.moduleService.getCurrentModule();
         if (currentModule) {
-            currentModule.name = this.saveService.getModuleName();
-            currentModule.description = this.saveService.getModuleDescription();
+            currentModule.nameEnglish = this.saveService.getModuleName('English');
+            currentModule.descriptionEnglish = this.saveService.getModuleDescription('English');
+            currentModule.nameGerman = this.saveService.getModuleName('German');
+            currentModule.descriptionGerman = this.saveService.getModuleDescription('German');
+            currentModule.nameFrench = this.saveService.getModuleName('French');
+            currentModule.descriptionFrench = this.saveService.getModuleDescription('French');
+            currentModule.nameDutch = this.saveService.getModuleName('Dutch');
+            currentModule.descriptionDutch = this.saveService.getModuleDescription('Dutch');
         }
         try {
             this.userData = await this.authService.getUserData();
@@ -73,7 +85,12 @@ export class ModulecreationComponent {
 
     setStep(step: number) {
         this.currentStep = step;
-        this.saveService.setModuleDetails(this.module.name, this.module.description, this.module.active);
+        this.saveService.setModuleDetails(
+          this.module.nameEnglish, this.module.descriptionEnglish, 
+          this.module.nameGerman, this.module.descriptionGerman, 
+          this.module.nameFrench, this.module.descriptionFrench, 
+          this.module.nameDutch, this.module.descriptionDutch,
+          this.module.active,);
     }
 
     toggleActive(event: any): void {
@@ -81,7 +98,7 @@ export class ModulecreationComponent {
     }
 
     saveModule() {
-        if (!this.module.name || !this.module.description) {
+        if (!this.module.nameEnglish || !this.module.descriptionEnglish) {
             this.isSuccess = false;
             this.saveMessage = "TITLE_DESC_REQUIRED";
             setTimeout(() => (this.saveMessage = undefined), 3000);
@@ -125,5 +142,16 @@ export class ModulecreationComponent {
                 trainingId: this.trainingId 
             } 
         });
+    }
+
+    isLanguageFilled(lang: string): boolean {
+      const nameField = this.module[this.getLanguageField('name', lang)];
+      const descriptionField = this.module[this.getLanguageField('description', lang)];
+      return !!(nameField && descriptionField);
+    }
+    
+    getLanguageField(fieldName: string, language?: string): string {
+      const langKey = (language || this.currentLanguage).toLowerCase();
+      return `${fieldName}${langKey.charAt(0).toUpperCase() + langKey.slice(1)}`;
     }
 }

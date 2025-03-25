@@ -10,7 +10,6 @@ import { switchMap } from 'rxjs/operators';
 })
 export class TrainingService {
   private apiUrl = `${environment.apiUrl}/training`;
-
   
   languageChanged = new BehaviorSubject<string>(localStorage.getItem('selectedLang') || 'en');
 
@@ -20,8 +19,6 @@ export class TrainingService {
     return new HttpHeaders({ 'Accept-Language': lang });
   }
   
-  
-
   async saveTraining(formData: FormData): Promise<Training> { 
     try {
       return await lastValueFrom(this.http.post<Training>(this.apiUrl, formData));
