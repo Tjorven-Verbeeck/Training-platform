@@ -28,6 +28,7 @@ export class ModuleContentComponent implements OnInit {
     this.route.params.subscribe(params => {
       this.moduleId = +params['moduleId'];
       this.fetchModuleComponents();
+      this.fetchModule();
     });
   }
 
@@ -45,6 +46,21 @@ export class ModuleContentComponent implements OnInit {
       },
       error: (err: any) => {
         this.error = 'Error fetching components.';
+        this.loading = false;
+        console.error('Error:', err);
+      }
+    });
+  }
+
+  fetchModule(): void {
+    this.moduleService.getSpecificModule(this.moduleId).subscribe({
+      next: (module: ModuleDTO) => {
+        this.module = module;
+        console.log('Fetched module:', this.module);
+        this.loading = false;
+      },
+      error: (err: any) => {
+        this.error = 'Error fetching module.';
         this.loading = false;
         console.error('Error:', err);
       }
