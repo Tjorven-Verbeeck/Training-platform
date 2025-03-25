@@ -153,10 +153,13 @@
           </div>
           <p class="text-sm text-gray-600">{{ module.description }}</p>
         </div>
-        <p *ngIf="trainingModules.length == 0" class="text-gray-500">
+        @if (trainingModules.length == 0) {
+        <p class="text-gray-500">
           {{ "NO_MODULES" | translate }} {{ "CLICK" | translate }}
           <span class="font-semibold">{{ "ADD_MODULE" | translate }}</span>
         </p>
+        }
+
         <button
           routerLink="/administrator/module-creation"
           routerLinkActive="active-link"
@@ -217,7 +220,6 @@
     </button>
     } @if (currentStep != steps.length) {
     <button
-      *ngIf="currentStep != steps.length"
       class="px-4 py-2 rounded cursor-pointer bg-periskal-primary text-white hover:bg-periskal-hover"
       (click)="setStep(currentStep + 1)"
     >
@@ -225,7 +227,6 @@
     </button>
     } @if (currentStep == steps.length) {
     <button
-      *ngIf="currentStep == steps.length"
       class="px-4 py-2 rounded cursor-pointer text-white transition-all duration-200"
       [ngClass]="{
         'bg-periskal-primary hover:bg-periskal-hover': !loading,
@@ -234,8 +235,10 @@
       [disabled]="loading"
       (click)="saveTraining()"
     >
-      <span *ngIf="!loading">{{ "SAVE_TRAINING" | translate }}</span>
-      <span *ngIf="loading" class="flex items-center">
+      @if (!loading) {
+      <span>{{ "SAVE_TRAINING" | translate }}</span>
+      } @if (loading) {
+      <span class="flex items-center">
         <svg class="animate-spin h-5 w-5 mr-2 text-white" viewBox="0 0 24 24">
           <circle
             class="opacity-25"
@@ -253,6 +256,7 @@
         </svg>
         {{ "LOADING" | translate }}
       </span>
+      }
     </button>
     }
   </div>

@@ -15,14 +15,31 @@ export class ComponentService {
 
   constructor(private http: HttpClient) { }
 
-  async saveComponentMedia(formData: FormData): Promise<{ imagePath?: string, videoPath?: string}> {
-      try {
-        return await lastValueFrom(this.http.post<{ imagePath?: string; videoPath?: string }>(this.apiUrl, formData));
-      } catch (error) {
-        console.error("Error saving media:", error)
-        throw new Error("Failed to save media")
-      }
-  }
+  async saveComponentMedia(formData: FormData): Promise<{ 
+    imagePathEnglish?: string, videoPathEnglish?: string, 
+    imagePathDutch?: string, videoPathDutch?: string, 
+    imagePathGerman?: string, videoPathGerman?: string 
+}> {
+    try {
+        // Send the formData containing all the media files for each language
+        const response = await lastValueFrom(this.http.post<{ 
+            imagePathEnglish?: string, videoPathEnglish?: string, 
+            imagePathDutch?: string, videoPathDutch?: string, 
+            imagePathGerman?: string, videoPathGerman?: string 
+        }>(this.apiUrl, formData));
+
+        // Check if the response contains the media paths for each language
+        if (response) {
+            return response; // return the response directly if it contains all the paths
+        } else {
+            throw new Error("No media paths returned from backend");
+        }
+    } catch (error) {
+        console.error("Error saving media:", error);
+        throw new Error("Failed to save media");
+    }
+}
+
 
   async createComponent(formData: FormData): Promise<ComponentDTO> {
     try {
