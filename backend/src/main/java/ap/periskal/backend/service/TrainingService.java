@@ -123,7 +123,7 @@ public class TrainingService {
         return trainingRepository.save(existingTraining);
     }
 
-    public TrainingBannerAdminDTO getTraining(Long id ) {
+    public TrainingBannerAdminDTO getTraining(Long id) {
         Training training = trainingRepository.findById(id)
                 .orElseThrow(() -> new IllegalArgumentException("Cannot find training with id: " + id));
         return convertToAdminBannerDTO(training);
@@ -212,5 +212,4 @@ public class TrainingService {
                 .map(training -> convertToDTO(training, lang))
                 .collect(Collectors.toList());
     }
-
 }

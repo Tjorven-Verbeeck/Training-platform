@@ -67,8 +67,7 @@ public class TrainingController {
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<TrainingBannerAdminDTO> getTraining(@PathVariable long id,
-            String language) {
+    public ResponseEntity<TrainingBannerAdminDTO> getTraining(@PathVariable long id) {
         try {
             TrainingBannerAdminDTO result = trainingService.getTraining(id);
             return ResponseEntity.ok(result);
