@@ -7,10 +7,8 @@
         <img src="/periskalLogo.png" />
       </div>
 
-      <div
-        *ngIf="userData"
-        class="p-4 flex items-center border-b border-gray-200"
-      >
+      @if (userData) {
+      <div class="p-4 flex items-center border-b border-gray-200">
         <div
           class="w-10 h-10 rounded-full bg-periskal-primary flex items-center justify-center text-white font-bold mr-3"
         >
@@ -21,6 +19,7 @@
           <p class="text-xs text-gray-500">{{ userData.role }}</p>
         </div>
       </div>
+      }
 
       <nav class="flex-1 p-4">
         <ul class="space-y-2">
