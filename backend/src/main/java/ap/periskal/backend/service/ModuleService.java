@@ -31,21 +31,27 @@ public class ModuleService {
             throw new IllegalArgumentException("English module description cannot be empty");
         }
         if (!isLanguageFieldsValid(moduleDTO.getNameDutch(), moduleDTO.getDescriptionDutch())) {
-            throw new IllegalArgumentException("Both name and description must be filled or both empty for Dutch.");
+            throw new IllegalArgumentException("Both name and description must be filled or both empty for Dutch");
         }
         if (!isLanguageFieldsValid(moduleDTO.getNameGerman(), moduleDTO.getDescriptionGerman())) {
-            throw new IllegalArgumentException("Both name and description must be filled or both empty for German.");
+            throw new IllegalArgumentException("Both name and description must be filled or both empty for German");
         }
         if (!isLanguageFieldsValid(moduleDTO.getNameFrench(), moduleDTO.getDescriptionFrench())) {
-            throw new IllegalArgumentException("Both name and description must be filled or both empty for French.");
+            throw new IllegalArgumentException("Both name and description must be filled or both empty for French");
         }
 
         Module module = moduleRepository.findById(moduleDTO.getId())
                 .orElseThrow(() -> new Exception("Module not found with ID: " + moduleDTO.getId()));
 
         module.setNameEnglish(moduleDTO.getNameEnglish());
-        module.setActive(moduleDTO.isActive());
         module.setDescriptionEnglish(moduleDTO.getDescriptionEnglish());
+        module.setNameDutch(moduleDTO.getNameDutch());
+        module.setDescriptionDutch(moduleDTO.getDescriptionDutch());
+        module.setNameGerman(moduleDTO.getNameGerman());
+        module.setDescriptionGerman(moduleDTO.getDescriptionGerman());
+        module.setNameFrench(moduleDTO.getNameFrench());
+        module.setDescriptionFrench(moduleDTO.getDescriptionFrench());
+        module.setActive(moduleDTO.isActive());
 
         Module savedModule = moduleRepository.save(module);
         return convertToDTO(savedModule);

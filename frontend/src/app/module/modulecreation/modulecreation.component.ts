@@ -118,7 +118,7 @@ export class ModulecreationComponent {
                 .then(() => {
                     this.isSuccess = true;
                     this.saveMessage = "MODULE_CREATE_SUCCESS";
-                    setTimeout(() => this.router.navigate([`/${this.userData.role?.toLowerCase()}/edit-training/${this.trainingId}`]), 1000);
+                    setTimeout(() => this.router.navigate([`/${this.userData.role?.toLowerCase()}/training-creation`]), 1000);
                 })
                 .catch(() => {
                     this.isSuccess = false;
@@ -150,7 +150,6 @@ export class ModulecreationComponent {
       }
       const nameField = this.module[this.getLanguageField('name', lang)];
       const descriptionField = this.module[this.getLanguageField('description', lang)];
-      console.log(!!(nameField && descriptionField))
       return !!(nameField && descriptionField);
     }
     

@@ -3,7 +3,7 @@ import { TrainingService } from '../training.service';
 import { ModuleService } from '../../module/module.service';
 import { NgClass } from '@angular/common';
 import { ModuleDTO, Training } from '../../types';
-import { RouterModule } from '@angular/router';
+import { Router, RouterModule } from '@angular/router';
 import { ComponentService } from '../../component/component.service';
 import { SharedModule } from '../../../shared/shared.module';
 import { SaveServiceService } from '../../save-service.service';
@@ -28,13 +28,17 @@ export class TrainingcreationComponent {
   loading: boolean = false;
   selectedFile?: File;
   trainingModules: ModuleDTO[] = [];
+
+  userData: any = [];
   
 
   constructor(
     private trainingService: TrainingService, 
     private moduleService: ModuleService, 
     private componentService: ComponentService, 
-    private saveService: SaveServiceService
+    private saveService: SaveServiceService,
+    private router: Router,
+    private authService: AuthService
   ) {}
 
   setLanguage(language: string) {
@@ -42,15 +46,13 @@ export class TrainingcreationComponent {
   }
    
 
-  ngOnInit() {
+  async ngOnInit() {
     this.componentService.moduleCounter++;  
     console.log(this.componentService.moduleCounter);
-    
     
     this.trainingModules = this.moduleService.getModules();
     console.log('Modules to attach:', this.trainingModules);
 
-    
     this.training.nameEnglish = this.saveService.getTrainingName('English');
     this.training.descriptionEnglish = this.saveService.getTrainingDescription('English');
     this.training.nameGerman = this.saveService.getTrainingName('German');
@@ -60,9 +62,15 @@ export class TrainingcreationComponent {
     this.training.nameDutch = this.saveService.getTrainingName('Dutch');
     this.training.descriptionDutch = this.saveService.getTrainingDescription('Dutch');
     
-    
     this.selectedFile = this.saveService.getTrainingImage();
     this.training.active = this.saveService.getTrainingActive();
+
+    try {
+      this.userData = await this.authService.getUserData();
+    } catch (error) {
+      console.error('Error fetching user data:', error);
+      this.userData = null;
+  }
   }
 
   setStep(step: number) {
@@ -124,6 +132,7 @@ export class TrainingcreationComponent {
         this.selectedFile = undefined;  
         this.isSuccess = true;  
         this.saveMessage = this.messages[1];  
+        this.router.navigate([`/${this.userData.role?.toLowerCase()}/training-overview`])
       })
       .catch(() => {
         this.isSuccess = false;  
@@ -135,6 +144,7 @@ export class TrainingcreationComponent {
         this.moduleService.clearModules();  
       });
   }
+  
   isLanguageFilled(lang: string): boolean {
     const nameField = this.training[this.getLanguageField('name', lang)];
     const descriptionField = this.training[this.getLanguageField('description', lang)];
@@ -145,6 +155,4 @@ export class TrainingcreationComponent {
     const langKey = (language || this.currentLanguage).toLowerCase();
     return `${fieldName}${langKey.charAt(0).toUpperCase() + langKey.slice(1)}`;
   }
-  
-  
 }
