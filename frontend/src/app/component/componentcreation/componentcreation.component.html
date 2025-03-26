@@ -142,17 +142,29 @@
           {{ component.text }}
         </p>
 
-        @if (selectedImage) {
-        <div class="overflow-hidden rounded-lg shadow-sm border">
-          <img
-            [src]="previewUrl"
-            alt="Component Image"
-            class="w-full object-cover max-h-80"
-          />
+        <!-- Image Preview for the current language -->
+        @if (imagePreviewUrls[currentLanguage]) {
+        <div>
+          <div class="overflow-hidden rounded-lg shadow-sm border">
+            <img
+              [src]="imagePreviewUrls[currentLanguage]"
+              alt="Component Image"
+              class="w-full object-cover max-h-80"
+            />
+          </div>
         </div>
-        } @if (selectedVideo) {
-        <div class="overflow-hidden rounded-lg shadow-sm border">
-          <video controls class="w-full rounded-lg" [src]="previewUrl"></video>
+        }
+
+        <!-- Video Preview for the current language -->
+        @if (videoPreviewUrls[currentLanguage]) {
+        <div>
+          <div class="overflow-hidden rounded-lg shadow-sm border">
+            <video
+              controls
+              class="w-full rounded-lg"
+              [src]="videoPreviewUrls[currentLanguage]"
+            ></video>
+          </div>
         </div>
         }
       </div>

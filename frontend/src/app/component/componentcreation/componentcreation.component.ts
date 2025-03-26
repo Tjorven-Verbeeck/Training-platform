@@ -23,7 +23,8 @@ export class ComponentcreationComponent {
   selectedFile: File | null = null;
   selectedImage: File | null = null;
   selectedVideo: File | null = null;
-  previewUrl?: string;
+  imagePreviewUrls: { [key: string]: string } = {};
+videoPreviewUrls: { [key: string]: string } = {};
   moduleId?: number;
   trainingId?: number;
   userData: any = [];
@@ -70,21 +71,21 @@ export class ComponentcreationComponent {
   onImageFileSelected(event: any): void {
     const file = event.target.files[0];
     if (file) {
-      this.componentVideos[this.currentLanguage] = null; 
-      this.componentImages[this.currentLanguage] = file;
-      this.generatePreview(file);
+      this.selectedImage = file;
+      this.selectedVideo = null; 
+      this.generatePreview(file, this.currentLanguage, 'image'); 
     }
   }
-
   
   onVideoFileSelected(event: any): void {
     const file = event.target.files[0];
     if (file) {
-      this.componentImages[this.currentLanguage] = null;
-      this.componentVideos[this.currentLanguage] = file;
-      this.generatePreview(file);
+      this.selectedVideo = file;
+      this.selectedImage = null; 
+      this.generatePreview(file, this.currentLanguage, 'video'); 
     }
   }
+  
 
   
   onTextChange(event: any): void {
@@ -188,15 +189,20 @@ export class ComponentcreationComponent {
   }
 
 
-  generatePreview(file: File | null): void {
+  generatePreview(file: File | null, language: string, type: 'image' | 'video'): void {
     if (file) {
       const reader = new FileReader();
       reader.readAsDataURL(file);
       reader.onload = () => {
-        this.previewUrl = reader.result as string;
+        if (type === 'image') {
+          this.imagePreviewUrls[language] = reader.result as string;
+        } else if (type === 'video') {
+          this.videoPreviewUrls[language] = reader.result as string;
+        }
       };
     }
   }
+  
 
 
   setLanguage(language: string) {
