@@ -67,24 +67,31 @@ videoPreviewUrls: { [key: string]: string } = {};
     this.component.active = event.target.checked;
   }
 
-  
   onImageFileSelected(event: any): void {
     const file = event.target.files[0];
     if (file) {
-      this.selectedImage = file;
-      this.selectedVideo = null; 
-      this.generatePreview(file, this.currentLanguage, 'image'); 
+      this.componentImages[this.currentLanguage] = file; 
+      this.componentVideos[this.currentLanguage] = null; 
+      this.generatePreview(file, this.currentLanguage, 'image');
+  
+      
+      event.target.value = '';
     }
   }
   
   onVideoFileSelected(event: any): void {
     const file = event.target.files[0];
     if (file) {
-      this.selectedVideo = file;
-      this.selectedImage = null; 
-      this.generatePreview(file, this.currentLanguage, 'video'); 
+      this.componentVideos[this.currentLanguage] = file; 
+      this.componentImages[this.currentLanguage] = null; 
+      this.generatePreview(file, this.currentLanguage, 'video');
+  
+      
+      event.target.value = '';
     }
   }
+  
+  
   
 
   
@@ -200,14 +207,26 @@ videoPreviewUrls: { [key: string]: string } = {};
           this.videoPreviewUrls[language] = reader.result as string;
         }
       };
+    } else {
+      if (type === 'image') {
+        this.imagePreviewUrls[language] = '';
+      } else {
+        this.videoPreviewUrls[language] = '';
+      }
     }
   }
   
+  
 
-
-  setLanguage(language: string) {
+  setLanguage(language: string): void {
     this.currentLanguage = language;
+
+    setTimeout(() => {
+      const fileInputs = document.querySelectorAll('input[type="file"]') as NodeListOf<HTMLInputElement>;
+      fileInputs.forEach(input => input.value = '');
+    }, 0);
   }
+  
 
   isLanguageFilled(lang: string): boolean {
     const textField = this.componentTexts[lang];
