@@ -10,7 +10,9 @@ import org.springframework.stereotype.Service;
 
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import lombok.extern.slf4j.Slf4j;
 
+@Slf4j
 @Service
 public class AuthService {
     @Value("${security}")
@@ -29,6 +31,8 @@ public class AuthService {
         AuthenticateResponse authResponse = soapClient.authenticateUser(credentials);
 
         if (authResponse != null && authResponse.getAuthenticateResult() != null) {
+            log.info("SOAP authentication successful for user '{}'", credentials.getUsername());
+
             String userId = authResponse.getAuthenticateResult().getId();
             String role = authResponse.getAuthenticateResult().getRole();
             String name = authResponse.getAuthenticateResult().getFirstname() + " "
@@ -44,6 +48,8 @@ public class AuthService {
                     .build();
 
             response.setHeader("Set-Cookie", jwtCookie.toString());
+            log.info("JWT cookie set for user '{}'", userId);
+
         } else {
             throw new RuntimeException("Authentication failed: Invalid credentials.");
         }
@@ -60,6 +66,8 @@ public class AuthService {
                 .build();
 
         response.setHeader("Set-Cookie", clearCookie.toString());
+        log.info("JWT cookie cleared");
+
     }
 
     public User getUserFromRequest(HttpServletRequest request) throws Exception {
