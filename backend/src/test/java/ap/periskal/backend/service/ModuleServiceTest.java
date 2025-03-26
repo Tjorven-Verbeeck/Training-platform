@@ -237,4 +237,87 @@ public class ModuleServiceTest {
 
         assertEquals("Module not found.", exception.getMessage());
     }
+
+    @Test
+    void givenInValidEnglishNameModule_whenEditModule_thenThrowException() {
+        ModuleDTO moduleDTO = ModuleDTO.builder()
+                .active(false)
+                .nameEnglish("")
+                .descriptionEnglish("New Module Description")
+                .trainingID(training1.getId())
+                .components(null)
+                .build();
+
+        IllegalArgumentException response = assertThrows(IllegalArgumentException.class,
+                () -> moduleService.updateModule(moduleDTO));
+
+        assertEquals("English module name cannot be empty", response.getMessage());
+    }
+
+    @Test
+    void givenInValidEnglishDescriptionModule_whenEditModule_thenThrowException() {
+        ModuleDTO moduleDTO = ModuleDTO.builder()
+                .active(false)
+                .nameEnglish("New Module")
+                .descriptionEnglish("")
+                .trainingID(training1.getId())
+                .components(null)
+                .build();
+
+        IllegalArgumentException response = assertThrows(IllegalArgumentException.class,
+                () -> moduleService.updateModule(moduleDTO));
+
+        assertEquals("English module description cannot be empty", response.getMessage());
+    }
+
+    @Test
+    void givenInValidDutchModule_whenEditModule_thenThrowException() {
+        ModuleDTO moduleDTO = ModuleDTO.builder()
+                .active(false)
+                .nameEnglish("New Module Name")
+                .descriptionEnglish("New Module Description")
+                .nameDutch("Nieuwe Module naam")
+                .trainingID(training1.getId())
+                .components(null)
+                .build();
+
+        IllegalArgumentException response = assertThrows(IllegalArgumentException.class,
+                () -> moduleService.updateModule(moduleDTO));
+
+        assertEquals("Both name and description must be filled or both empty for Dutch", response.getMessage());
+    }
+
+    @Test
+    void givenInValidGermanModule_whenEditModule_thenThrowException() {
+        ModuleDTO moduleDTO = ModuleDTO.builder()
+                .active(false)
+                .nameEnglish("New Module Name")
+                .descriptionEnglish("New Module Description")
+                .nameGerman("Neuer Modulname")
+                .trainingID(training1.getId())
+                .components(null)
+                .build();
+
+        IllegalArgumentException response = assertThrows(IllegalArgumentException.class,
+                () -> moduleService.updateModule(moduleDTO));
+
+        assertEquals("Both name and description must be filled or both empty for German", response.getMessage());
+    }
+
+    @Test
+    void givenInValidFrenchModule_whenEditModule_thenThrowException() {
+        ModuleDTO moduleDTO = ModuleDTO.builder()
+                .active(false)
+                .nameEnglish("New Module Name")
+                .descriptionEnglish("New Module Description")
+                .nameFrench("Nouveau nom du module")
+                .trainingID(training1.getId())
+                .components(null)
+                .build();
+
+        IllegalArgumentException response = assertThrows(IllegalArgumentException.class,
+                () -> moduleService.updateModule(moduleDTO));
+
+        assertEquals("Both name and description must be filled or both empty for French", response.getMessage());
+    }
 }
