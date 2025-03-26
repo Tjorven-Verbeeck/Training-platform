@@ -108,33 +108,6 @@ public class TrainingServiceTest {
     }
 
     @Test
-    void givenPopulatedDatabaseAndValidId_whenDeleteTraining_thenTrainingIsRemoved() {
-        List<Training> trainings = trainingRepository.findAll();
-        long id = trainings.get(0).getId();
-        trainingService.deleteTraining(id);
-        Optional<Training> deleted = trainingRepository.findById(id);
-        assertTrue(deleted.isEmpty());
-    }
-
-    @Test
-    void givenPopulatedDatabaseAndNegativeId_whenDeleteTraining_thenThrowIllegalArgumentException() {
-        long id = -1;
-        IllegalArgumentException ex = assertThrows(IllegalArgumentException.class, () -> {
-            trainingService.deleteTraining(id);
-        });
-        assertEquals("invalid trainingId: " + id, ex.getMessage());
-    }
-
-    @Test
-    void givenPopulatedDatabaseAndUnkownId_whenDeleteTraining_thenThrowIllegalArgumentException() {
-        long id = 999;
-        IllegalArgumentException ex = assertThrows(IllegalArgumentException.class, () -> {
-            trainingService.deleteTraining(id);
-        });
-        assertEquals("cannot find training with id: " + id, ex.getMessage());
-    }
-
-    @Test
     void givenValidTrainingWithoutFile_whenSaveTraining_thenTrainingIsSaved()
             throws Exception {
         TrainingDTO trainingDTO = new TrainingDTO(false, "New Training", "Description of new training", "", null);

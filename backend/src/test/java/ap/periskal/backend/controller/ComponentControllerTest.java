@@ -62,7 +62,7 @@ public class ComponentControllerTest {
 
         when(componentService.createComponent(componentDTO)).thenReturn(component);
 
-        ResponseEntity<Component> response = componentController.createComponent(componentDTO, null, null);
+        ResponseEntity<?> response = componentController.createComponent(componentDTO, null, null);
 
         assertEquals(HttpStatus.OK, response.getStatusCode());
         assertNotNull(response.getBody());
@@ -86,7 +86,7 @@ public class ComponentControllerTest {
         when(GlobalService.saveMedia(mockImage, null, "...", "...")).thenReturn(Map.of("imagePath", "imagePath"));
         when(componentService.createComponent(componentDTO)).thenReturn(component);
 
-        ResponseEntity<Component> response = componentController.createComponent(componentDTO, mockImage, null);
+        ResponseEntity<?> response = componentController.createComponent(componentDTO, mockImage, null);
 
         assertEquals(HttpStatus.OK, response.getStatusCode());
         assertNotNull(response.getBody());
@@ -110,7 +110,7 @@ public class ComponentControllerTest {
         when(GlobalService.saveMedia(null, mockVideo, "...", "...")).thenReturn(Map.of("videoPath", "videoPath"));
         when(componentService.createComponent(componentDTO)).thenReturn(component);
 
-        ResponseEntity<Component> response = componentController.createComponent(componentDTO, null, mockVideo);
+        ResponseEntity<?> response = componentController.createComponent(componentDTO, null, mockVideo);
 
         assertEquals(HttpStatus.OK, response.getStatusCode());
         assertNotNull(response.getBody());
@@ -136,7 +136,7 @@ public class ComponentControllerTest {
         when(GlobalService.saveMedia(mockImage, mockVideo, "...", "...")).thenReturn(Map.of());
         when(componentService.updateComponent(componentDTO)).thenReturn(updatedComponent);
 
-        ResponseEntity<Component> response = componentController.updateComponent(componentDTO, mockImage, mockVideo);
+        ResponseEntity<?> response = componentController.updateComponent(componentDTO, mockImage, mockVideo);
 
         assertEquals(HttpStatus.OK, response.getStatusCode());
         assertNotNull(response.getBody());
@@ -150,7 +150,7 @@ public class ComponentControllerTest {
         when(GlobalService.saveMedia(mockImage, mockVideo, componentController.uploadDirImage, componentController.uploadDirVideo))
                 .thenReturn(mediaPaths);
 
-        ResponseEntity<Map<String, String>> response = componentController.createComponentMedia(mockImage, mockVideo);
+        ResponseEntity<?> response = componentController.createComponentMedia(mockImage, mockVideo);
 
         assertEquals(HttpStatus.OK, response.getStatusCode());
         assertNotNull(response.getBody());
@@ -166,7 +166,7 @@ public class ComponentControllerTest {
 
         when(componentService.getComponentsByModule(module.getId())).thenReturn(componentShowDTOs);
 
-        ResponseEntity<List<ComponentShowDTO>> response = componentController.getComponentsByModule(module.getId());
+        ResponseEntity<?> response = componentController.getComponentsByModule(module.getId());
 
         assertEquals(HttpStatus.OK, response.getStatusCode());
         assertNotNull(response.getBody());
@@ -178,7 +178,7 @@ public class ComponentControllerTest {
     void givenInvalidModuleId_whenGetComponentsByModule_thenReturnNoContent() {
         when(componentService.getComponentsByModule(module.getId())).thenReturn(List.of());
 
-        ResponseEntity<List<ComponentShowDTO>> response = componentController.getComponentsByModule(module.getId());
+        ResponseEntity<?> response = componentController.getComponentsByModule(module.getId());
 
         assertEquals(HttpStatus.NO_CONTENT, response.getStatusCode());
         assertNull(response.getBody());

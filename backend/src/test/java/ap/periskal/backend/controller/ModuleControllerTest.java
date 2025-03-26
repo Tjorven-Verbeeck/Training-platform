@@ -48,7 +48,7 @@ public class ModuleControllerTest {
 
         when(moduleService.getModulesForTraining(0L)).thenReturn(expectedModules);
 
-        ResponseEntity<List<ModuleDTO>> response = moduleController.getAllModuleForTraining(0L);
+        ResponseEntity<?> response = moduleController.getAllModuleForTraining(0L);
 
         assertEquals(HttpStatus.OK, response.getStatusCode());
         assertEquals(expectedModules, response.getBody());
@@ -60,7 +60,7 @@ public class ModuleControllerTest {
         when(moduleService.getModulesForTraining(1L))
                 .thenThrow(new IllegalArgumentException("No modules found for training ID: 1"));
 
-        ResponseEntity<List<ModuleDTO>> response = moduleController.getAllModuleForTraining(1L);
+        ResponseEntity<?> response = moduleController.getAllModuleForTraining(1L);
 
         assertEquals(HttpStatus.NOT_FOUND, response.getStatusCode());
         verify(moduleService).getModulesForTraining(1L);
@@ -70,7 +70,7 @@ public class ModuleControllerTest {
     void givenTrainingId_whenUnexpectedErrorOccurs_thenReturnStatusInternalServerError() {
         when(moduleService.getModulesForTraining(1L)).thenThrow(new RuntimeException("Unexpected error"));
 
-        ResponseEntity<List<ModuleDTO>> response = moduleController.getAllModuleForTraining(1L);
+        ResponseEntity<?> response = moduleController.getAllModuleForTraining(1L);
 
         assertEquals(HttpStatus.INTERNAL_SERVER_ERROR, response.getStatusCode());
         verify(moduleService).getModulesForTraining(1L);
@@ -126,7 +126,7 @@ public class ModuleControllerTest {
 
         when(moduleService.getModuleDTO(1L)).thenReturn(expectedModule);
 
-        ResponseEntity<ModuleDTO> response = moduleController.getModule(1L);
+        ResponseEntity<?> response = moduleController.getModule(1L);
 
         assertEquals(HttpStatus.OK, response.getStatusCode());
         assertEquals(expectedModule, response.getBody());
@@ -137,7 +137,7 @@ public class ModuleControllerTest {
     void givenInvalidModuleId_whenGetModule_thenReturnStatusInternalServerError() throws Exception {
         when(moduleService.getModuleDTO(999L)).thenThrow(new Exception("Module not found"));
 
-        ResponseEntity<ModuleDTO> response = moduleController.getModule(999L);
+        ResponseEntity<?> response = moduleController.getModule(999L);
 
         assertEquals(HttpStatus.INTERNAL_SERVER_ERROR, response.getStatusCode());
         verify(moduleService).getModuleDTO(999L);
@@ -148,7 +148,7 @@ public class ModuleControllerTest {
             throws Exception {
         when(moduleService.getModuleDTO(1L)).thenThrow(new RuntimeException("Unexpected error"));
 
-        ResponseEntity<ModuleDTO> response = moduleController.getModule(1L);
+        ResponseEntity<?> response = moduleController.getModule(1L);
 
         assertEquals(HttpStatus.INTERNAL_SERVER_ERROR, response.getStatusCode());
         verify(moduleService).getModuleDTO(1L);
@@ -173,7 +173,7 @@ public class ModuleControllerTest {
 
         when(moduleService.updateModule(moduleDTO)).thenReturn(updatedModule);
 
-        ResponseEntity<ModuleDTO> response = moduleController.updateModule(moduleDTO);
+        ResponseEntity<?> response = moduleController.updateModule(moduleDTO);
 
         assertEquals(HttpStatus.OK, response.getStatusCode());
         assertNotNull(response.getBody());
@@ -188,7 +188,7 @@ public class ModuleControllerTest {
         when(moduleService.updateModule(any(ModuleDTO.class)))
                 .thenThrow(new IllegalArgumentException("Invalid module data"));
 
-        ResponseEntity<ModuleDTO> response = moduleController.updateModule(moduleDTO);
+        ResponseEntity<?> response = moduleController.updateModule(moduleDTO);
 
         assertEquals(HttpStatus.BAD_REQUEST, response.getStatusCode());
         verify(moduleService).updateModule(any(ModuleDTO.class));

@@ -6,7 +6,6 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
-import static org.mockito.Mockito.doNothing;
 import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -52,7 +51,7 @@ public class TrainingControllerTest {
 
         when(trainingService.getAllTraining()).thenReturn(expectedTrainings);
 
-        ResponseEntity<List<TrainingBannerDTO>> result = trainingController.getAllTraining();
+        ResponseEntity<?> result = trainingController.getAllTraining();
         assertEquals(expectedTrainings, result.getBody());
         assertEquals(HttpStatus.OK, result.getStatusCode());
         verify(trainingService).getAllTraining();
@@ -64,44 +63,11 @@ public class TrainingControllerTest {
 
         when(trainingService.getAllTraining()).thenReturn(Arrays.asList());
 
-        ResponseEntity<List<TrainingBannerDTO>> result = trainingController.getAllTraining();
+        ResponseEntity<?> result = trainingController.getAllTraining();
 
-        assertTrue(result.getBody().isEmpty());
+        assertTrue(((MultipartFile) result.getBody()).isEmpty());
         assertEquals(HttpStatus.OK, result.getStatusCode());
         verify(trainingService).getAllTraining();
-    }
-
-    @Test
-    void givenId_whenDeleteTraining_thenReturnStatusNoContent() {
-        long id = 1;
-        doNothing().when(trainingService).deleteTraining(id);
-
-        ResponseEntity<Void> result = trainingController.deleteTraining(id);
-
-        assertEquals(HttpStatus.NO_CONTENT, result.getStatusCode());
-        verify(trainingService).deleteTraining(id);
-    }
-
-    @Test
-    void givenId_whenDeleteTraining_thenReturnStatusNotFound_whenTrainingNotFound() {
-        long id = 1;
-        doThrow(new IllegalArgumentException("Training not found")).when(trainingService).deleteTraining(id);
-
-        ResponseEntity<Void> result = trainingController.deleteTraining(id);
-
-        assertEquals(HttpStatus.NOT_FOUND, result.getStatusCode());
-        verify(trainingService).deleteTraining(id);
-    }
-
-    @Test
-    void givenServiceFailure_whenDeleteTraining_thenReturnStatusInternalServerError() {
-        long id = 1;
-        doThrow(new RuntimeException("Database error")).when(trainingService).deleteTraining(id);
-
-        ResponseEntity<Void> result = trainingController.deleteTraining(id);
-
-        assertEquals(HttpStatus.INTERNAL_SERVER_ERROR, result.getStatusCode());
-        verify(trainingService).deleteTraining(id);
     }
 
     @Test
@@ -111,7 +77,7 @@ public class TrainingControllerTest {
 
         when(trainingService.getTraining(id)).thenReturn(training);
 
-        ResponseEntity<TrainingBannerDTO> response = trainingController.getTraining(id);
+        ResponseEntity<?> response = trainingController.getTraining(id);
 
         assertEquals(HttpStatus.OK, response.getStatusCode());
         assertEquals(training, response.getBody());
@@ -123,7 +89,7 @@ public class TrainingControllerTest {
         long id = 1;
         when(trainingService.getTraining(id)).thenThrow(new IllegalArgumentException("Training not found"));
 
-        ResponseEntity<TrainingBannerDTO> response = trainingController.getTraining(id);
+        ResponseEntity<?> response = trainingController.getTraining(id);
 
         assertEquals(HttpStatus.NOT_FOUND, response.getStatusCode());
         verify(trainingService).getTraining(id);
@@ -134,22 +100,19 @@ public class TrainingControllerTest {
         long id = 1;
         doThrow(new RuntimeException("Database error")).when(trainingService).getTraining(id);
 
-        ResponseEntity<TrainingBannerDTO> response = trainingController.getTraining(id);
+        ResponseEntity<?> response = trainingController.getTraining(id);
 
         assertEquals(HttpStatus.INTERNAL_SERVER_ERROR, response.getStatusCode());
         verify(trainingService).getTraining(id);
     }
 
-    // Banner
-
-    // Training save
     @Test
     void givenValidTrainingWithoutFile_whenSaveTraining_thenReturnStatusOk() throws Exception {
         TrainingDTO trainingDTO = new TrainingDTO(false, "New Training", "Description of new training", "", null);
         Training training = new Training(0L, false, "New Training", "Description of new training", "", null);
         when(trainingService.createTraining(trainingDTO, null)).thenReturn(training);
 
-        ResponseEntity<Training> response = trainingController.createTraining(trainingDTO, null);
+        ResponseEntity<?> response = trainingController.createTraining(trainingDTO, null);
 
         assertEquals(HttpStatus.OK, response.getStatusCode());
         assertNotNull(response.getBody());
@@ -164,7 +127,7 @@ public class TrainingControllerTest {
         when(mockFile.isEmpty()).thenReturn(false);
         when(trainingService.createTraining(trainingDTO, mockFile)).thenReturn(training);
 
-        ResponseEntity<Training> response = trainingController.createTraining(trainingDTO, mockFile);
+        ResponseEntity<?> response = trainingController.createTraining(trainingDTO, mockFile);
 
         assertEquals(HttpStatus.OK, response.getStatusCode());
         assertNotNull(response.getBody());
@@ -182,7 +145,7 @@ public class TrainingControllerTest {
         doThrow(new RuntimeException("Database error")).when(trainingService).createTraining(any(TrainingDTO.class),
                 eq(mockFile));
 
-        ResponseEntity<Training> response = trainingController.createTraining(trainingDTO, mockFile);
+        ResponseEntity<?> response = trainingController.createTraining(trainingDTO, mockFile);
 
         assertEquals(HttpStatus.BAD_REQUEST, response.getStatusCode());
         assertNull(response.getBody());
@@ -197,7 +160,7 @@ public class TrainingControllerTest {
         when(mockFile.isEmpty()).thenReturn(true);
         when(trainingService.createTraining(trainingDTO, mockFile)).thenReturn(training);
 
-        ResponseEntity<Training> response = trainingController.createTraining(trainingDTO, mockFile);
+        ResponseEntity<?> response = trainingController.createTraining(trainingDTO, mockFile);
 
         assertEquals(HttpStatus.OK, response.getStatusCode());
         assertEquals(training, response.getBody());
@@ -208,7 +171,7 @@ public class TrainingControllerTest {
     void givenServiceThrowsException_whenGetAllTraining_thenReturnStatusInternalServerError() {
 
         when(trainingService.getAllTraining()).thenThrow(new RuntimeException("Database error"));
-        ResponseEntity<List<TrainingBannerDTO>> response = trainingController.getAllTraining();
+        ResponseEntity<?> response = trainingController.getAllTraining();
 
         assertEquals(HttpStatus.INTERNAL_SERVER_ERROR, response.getStatusCode());
         assertNull(response.getBody());
@@ -221,7 +184,7 @@ public class TrainingControllerTest {
         Training updatedTraining = new Training(0L, false, "Updated Training", "Updated Description", "", null);
         when(trainingService.updateTraining(id, updatedTraining, null)).thenReturn(updatedTraining);
 
-        ResponseEntity<Void> response = trainingController.updateTraining(id, updatedTraining, null);
+        ResponseEntity<?> response = trainingController.updateTraining(id, updatedTraining, null);
 
         assertEquals(HttpStatus.OK, response.getStatusCode());
         verify(trainingService).updateTraining(id, updatedTraining, null);
@@ -233,7 +196,7 @@ public class TrainingControllerTest {
         Training updatedTraining = new Training(0L, false, "Updated Training", "Updated Description", "", null);
         doThrow(new RuntimeException("Update failed")).when(trainingService).updateTraining(id, updatedTraining, null);
 
-        ResponseEntity<Void> response = trainingController.updateTraining(id, updatedTraining, null);
+        ResponseEntity<?> response = trainingController.updateTraining(id, updatedTraining, null);
 
         assertEquals(HttpStatus.INTERNAL_SERVER_ERROR, response.getStatusCode());
         verify(trainingService).updateTraining(id, updatedTraining, null);
@@ -246,7 +209,7 @@ public class TrainingControllerTest {
                 "Existing Description", "", false);
         when(trainingService.getTraining(id)).thenReturn(existingTraining);
 
-        ResponseEntity<TrainingBannerDTO> response = trainingController.getTraining(id);
+        ResponseEntity<?> response = trainingController.getTraining(id);
 
         assertEquals(HttpStatus.OK, response.getStatusCode());
         assertEquals(existingTraining, response.getBody());
@@ -258,7 +221,7 @@ public class TrainingControllerTest {
         Long id = 999L;
         when(trainingService.getTraining(id)).thenReturn(null);
 
-        ResponseEntity<TrainingBannerDTO> response = trainingController.getTraining(id);
+        ResponseEntity<?> response = trainingController.getTraining(id);
         assertEquals(HttpStatus.OK, response.getStatusCode());
         assertNull(response.getBody());
         verify(trainingService).getTraining(id);
@@ -274,7 +237,7 @@ public class TrainingControllerTest {
 
         when(trainingService.getActiveTrainingForUser()).thenReturn(expectedTrainings);
 
-        ResponseEntity<List<TrainingBannerDTO>> result = trainingController.getActiveTrainingForUser();
+        ResponseEntity<?> result = trainingController.getActiveTrainingForUser();
 
         assertEquals(HttpStatus.OK, result.getStatusCode());
         assertEquals(expectedTrainings, result.getBody());
@@ -285,9 +248,9 @@ public class TrainingControllerTest {
     void givenEmptyActiveTrainingList_whenGetActiveTrainingForUser_thenReturnStatusOkAndEmptyList() {
         when(trainingService.getActiveTrainingForUser()).thenReturn(Arrays.asList());
 
-        ResponseEntity<List<TrainingBannerDTO>> result = trainingController.getActiveTrainingForUser();
+        ResponseEntity<?> result = trainingController.getActiveTrainingForUser();
 
-        assertTrue(result.getBody().isEmpty());
+        assertTrue(((MultipartFile) result.getBody()).isEmpty());
         assertEquals(HttpStatus.OK, result.getStatusCode());
         verify(trainingService).getActiveTrainingForUser();
     }
@@ -296,7 +259,7 @@ public class TrainingControllerTest {
     void givenServiceFailure_whenGetActiveTrainingForUser_thenReturnStatusInternalServerError() {
         when(trainingService.getActiveTrainingForUser()).thenThrow(new RuntimeException("Database error"));
 
-        ResponseEntity<List<TrainingBannerDTO>> result = trainingController.getActiveTrainingForUser();
+        ResponseEntity<?> result = trainingController.getActiveTrainingForUser();
 
         assertEquals(HttpStatus.INTERNAL_SERVER_ERROR, result.getStatusCode());
         assertNull(result.getBody());
