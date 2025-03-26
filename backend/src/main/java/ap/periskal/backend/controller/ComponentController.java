@@ -1,16 +1,11 @@
 package ap.periskal.backend.controller;
 
-import java.util.List;
+import java.io.IOException;
 import java.util.Map;
 
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestPart;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
 import ap.periskal.backend.dto.ComponentDTO;
@@ -18,93 +13,101 @@ import ap.periskal.backend.dto.ComponentShowDTO;
 import ap.periskal.backend.model.Component;
 import ap.periskal.backend.service.ComponentService;
 import ap.periskal.backend.service.GlobalService;
+import jakarta.persistence.EntityNotFoundException;
+import lombok.extern.slf4j.Slf4j;
 
-import org.springframework.web.bind.annotation.PutMapping;
-
+@Slf4j
 @RestController
 @RequestMapping("/component")
 public class ComponentController {
+
     private final ComponentService componentService;
 
-    @Value("${upload.dir}/component/video") String uploadDirVideo;
+    @Value("${upload.dir}/component/video")
+    private String uploadDirVideo;
 
-    @Value("${upload.dir}/component/image") String uploadDirImage;
+    @Value("${upload.dir}/component/image")
+    private String uploadDirImage;
 
     public ComponentController(ComponentService componentService) {
         this.componentService = componentService;
     }
 
     @PostMapping(consumes = "multipart/form-data")
-    public ResponseEntity<Map<String, String>> createComponentMedia(
+    public ResponseEntity<?> createComponentMedia(
             @RequestPart(value = "imageFile", required = false) MultipartFile imageFile,
             @RequestPart(value = "videoFile", required = false) MultipartFile videoFile) {
         try {
             Map<String, String> mediaPaths = GlobalService.saveMedia(imageFile, videoFile, uploadDirImage,
                     uploadDirVideo);
             return ResponseEntity.ok(mediaPaths);
-        } catch (Exception e) {
-            return ResponseEntity.badRequest().body(null);
+
+        } catch (EntityNotFoundException e) {
+            log.error("Module not found: {}", e.getMessage());
+            return ResponseEntity.notFound().build();
+        } catch (IOException e) {
+            log.error("Error saving media: {}", e.getMessage());
+            return ResponseEntity.internalServerError().body(Map.of("error", "Failed to save media"));
         }
     }
 
     @PutMapping(consumes = "multipart/form-data")
-    public ResponseEntity<Component> updateComponent(
+    public ResponseEntity<?> updateComponent(
             @RequestPart("component") ComponentDTO componentDTO,
             @RequestPart(value = "imageFile", required = false) MultipartFile imageFile,
             @RequestPart(value = "videoFile", required = false) MultipartFile videoFile) {
-        try {
-            Map<String, String> mediaPaths = GlobalService.saveMedia(imageFile, videoFile, uploadDirImage,
-                    uploadDirVideo);
-            if (mediaPaths.containsKey("imagePath")) {
-                componentDTO.setImagePath(mediaPaths.get("imagePath"));
-            }
-            if (mediaPaths.containsKey("videoPath")) {
-                componentDTO.setVideoPath(mediaPaths.get("videoPath"));
-            }
 
+        try {
+            componentService.applyMediaPaths(componentDTO, imageFile, videoFile);
             Component updatedComponent = componentService.updateComponent(componentDTO);
             return ResponseEntity.ok(updatedComponent);
+
+        } catch (EntityNotFoundException e) {
+            log.error("Component not found: {}", e.getMessage());
+            return ResponseEntity.notFound().build();
+        } catch (IOException e) {
+            log.error("IO error while updating component: {}", e.getMessage());
+            return ResponseEntity.internalServerError().body(Map.of("error", "Failed to process media files"));
         } catch (Exception e) {
-            return ResponseEntity.badRequest().body(null);
+            log.error("Unexpected error updating component: {}", e.getMessage());
+            return ResponseEntity.internalServerError().body(Map.of("error", "Unexpected server error"));
         }
     }
 
-    @PostMapping(value="/create", consumes = "multipart/form-data")
-    public ResponseEntity<Component> createComponent(
+    @PostMapping(value = "/create", consumes = "multipart/form-data")
+    public ResponseEntity<?> createComponent(
             @RequestPart("component") ComponentDTO componentDTO,
             @RequestPart(value = "imageFile", required = false) MultipartFile imageFile,
             @RequestPart(value = "videoFile", required = false) MultipartFile videoFile) {
         try {
-            Map<String, String> mediaPaths = GlobalService.saveMedia(imageFile, videoFile, uploadDirImage, uploadDirVideo);
-            if (mediaPaths.containsKey("imagePath")) {
-                componentDTO.setImagePath(mediaPaths.get("imagePath"));
-            }
-            if (mediaPaths.containsKey("videoPath")) {
-                componentDTO.setVideoPath(mediaPaths.get("videoPath"));
-            }
-
+            componentService.applyMediaPaths(componentDTO, imageFile, videoFile);
             Component createdComponent = componentService.createComponent(componentDTO);
             return ResponseEntity.ok(createdComponent);
-        } catch (Exception e) {
-            return ResponseEntity.badRequest().body(null);
-        }
-    }
 
-    @GetMapping("/all/{id}")
-    public ResponseEntity<List<ComponentShowDTO>> getComponentsByModule(@PathVariable Long id) {
-        List<ComponentShowDTO> components = componentService.getComponentsByModule(id);
-        if (components.isEmpty()) {
-            return ResponseEntity.noContent().build();
+        } catch (IllegalArgumentException e) {
+            log.error("Invalid media data: {}", e.getMessage());
+            return ResponseEntity.badRequest().body(Map.of("error", e.getMessage()));
+        } catch (IOException e) {
+            log.error("IO error while creating componentData: {}", e.getMessage());
+            return ResponseEntity.internalServerError().body(Map.of("error", "Failed to process media files"));
+        } catch (Exception e) {
+            log.error("Unexpected error creating componentData: {}", e.getMessage());
+            return ResponseEntity.internalServerError().body(Map.of("error", "Unexpected server error"));
         }
-        return ResponseEntity.ok(components);
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<ComponentShowDTO> getComponent(@PathVariable Long id) {
+    public ResponseEntity<?> getComponent(@PathVariable Long id) {
         try {
-            return ResponseEntity.ok(componentService.getComponent(id));
+            ComponentShowDTO component = componentService.getComponent(id);
+            return ResponseEntity.ok(component);
+
+        } catch (EntityNotFoundException e) {
+            log.error("Component not found with id {}: {}", id, e.getMessage());
+            return ResponseEntity.notFound().build();
         } catch (Exception e) {
-            return ResponseEntity.badRequest().body(null);
+            log.error("Unexpected error retrieving component: {}", e.getMessage());
+            return ResponseEntity.internalServerError().body(Map.of("error", "Unexpected server error"));
         }
     }
 }

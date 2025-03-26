@@ -1,26 +1,20 @@
 package ap.periskal.backend.controller;
 
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.PutMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestPart;
-import org.springframework.web.bind.annotation.RestController;
-import org.springframework.web.multipart.MultipartFile;
-
-import ap.periskal.backend.service.TrainingService;
-
-import java.util.List;
-
 import ap.periskal.backend.dto.TrainingBannerDTO;
 import ap.periskal.backend.dto.TrainingDTO;
 import ap.periskal.backend.model.Training;
+import ap.periskal.backend.service.TrainingService;
+import jakarta.persistence.EntityNotFoundException;
+import lombok.extern.slf4j.Slf4j;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.DeleteMapping;
-import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
+import java.util.List;
+import java.util.Map;
 
+@Slf4j
 @RestController
 @RequestMapping("/training")
 public class TrainingController {
@@ -32,70 +26,89 @@ public class TrainingController {
     }
 
     @PostMapping(consumes = "multipart/form-data")
-    public ResponseEntity<Training> createTraining(@RequestPart("training") TrainingDTO trainingdto,
+    public ResponseEntity<?> createTraining(@RequestPart("training") TrainingDTO trainingDTO,
             @RequestPart(value = "imageFile", required = false) MultipartFile imageFile) {
         try {
-            Training newTraining = trainingService.createTraining(trainingdto, imageFile);
-            return ResponseEntity.ok(newTraining);
-        } catch (Exception e) {
-            return ResponseEntity.badRequest().body(null);
-        }
-    }
-
-    @DeleteMapping("/{id}")
-    public ResponseEntity<Void> deleteTraining(@PathVariable long id) {
-        try {
-            trainingService.deleteTraining(id);
-            return ResponseEntity.noContent().build();
+            Training newTraining = trainingService.createTraining(trainingDTO, imageFile);
+            return ResponseEntity.status(HttpStatus.CREATED).body(newTraining);
+            
         } catch (IllegalArgumentException e) {
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
+            log.error("Invalid training data: {}", e.getMessage());
+            return ResponseEntity.badRequest().body(Map.of("error", e.getMessage()));
+        } catch (EntityNotFoundException e) {
+            log.error("Entity not found in createTraining: {}", e.getMessage());
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(Map.of("error", e.getMessage()));
         } catch (Exception e) {
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
+            log.error("Unexpected error creating training: {}", e.getMessage(), e);
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .body(Map.of("error", "An unexpected error occurred: " + e.getMessage()));
         }
     }
 
     @GetMapping()
-    public ResponseEntity<List<TrainingBannerDTO>> getAllTraining() {
+    public ResponseEntity<?> getAllTraining() {
         try {
             List<TrainingBannerDTO> result = trainingService.getAllTraining();
             return ResponseEntity.ok(result);
+        } catch (EntityNotFoundException e) {
+            log.warn("No trainings found: {}", e.getMessage());
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(Map.of("error", e.getMessage()));
         } catch (Exception e) {
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
+            log.error("Unexpected error retrieving all trainings: {}", e.getMessage(), e);
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .body(Map.of("error", "An unexpected error occurred"));
         }
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<TrainingBannerDTO> getTraining(@PathVariable long id) {
+    public ResponseEntity<?> getTraining(@PathVariable long id) {
         try {
             TrainingBannerDTO result = trainingService.getTraining(id);
             return ResponseEntity.ok(result);
-        } catch (IllegalArgumentException e) {
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
+
+        } catch (EntityNotFoundException e) {
+            log.error("Training not found: {}", e.getMessage());
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(Map.of("error", e.getMessage()));
         } catch (Exception e) {
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
+            log.error("Unexpected error retrieving training with id {}: {}", id, e.getMessage(), e);
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .body(Map.of("error", "An unexpected error occurred"));
         }
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<Void> updateTraining(@PathVariable Long id, @RequestPart("training") Training training,
+    public ResponseEntity<?> updateTraining(@PathVariable Long id,
+            @RequestPart("training") Training training,
             @RequestPart(value = "imageFile", required = false) MultipartFile imageFile) {
         try {
-            trainingService.updateTraining(id, training, imageFile);
-            return ResponseEntity.ok().build();
+            Training updated = trainingService.updateTraining(id, training, imageFile);
+            return ResponseEntity.ok(updated);
+
+        } catch (IllegalArgumentException e) {
+            log.error("Invalid training data for update: {}", e.getMessage());
+            return ResponseEntity.badRequest().body(Map.of("error", e.getMessage()));
+        } catch (EntityNotFoundException e) {
+            log.error("Training not found in updateTraining: {}", e.getMessage());
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(Map.of("error", e.getMessage()));
         } catch (Exception e) {
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
+            log.error("Unexpected error updating training with id {}: {}", id, e.getMessage(), e);
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .body(Map.of("error", "An unexpected error occurred"));
         }
     }
 
-    // @PreAuthorize("hasRole('ROLE_USER')")
     @GetMapping("/active")
-    public ResponseEntity<List<TrainingBannerDTO>> getActiveTrainingForUser() {
+    public ResponseEntity<?> getActiveTrainingForUser() {
         try {
             List<TrainingBannerDTO> result = trainingService.getActiveTrainingForUser();
             return ResponseEntity.ok(result);
+        } catch (EntityNotFoundException e) {
+            log.warn("No active trainings found: {}", e.getMessage());
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(Map.of("error", e.getMessage()));
         } catch (Exception e) {
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
+            log.error("Unexpected error retrieving active trainings: {}", e.getMessage(), e);
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .body(Map.of("error", "An unexpected error occurred"));
         }
     }
-
 }

@@ -88,11 +88,10 @@ export class ComponentcreationComponent {
       const savePromise = isMediaSave
         ? this.service.saveComponentMedia(formData)
         : this.service.createComponent(formData);
-    
+        
       savePromise
         .then(response => {
           if (isMediaSave) {
-            // Adjust logic to handle cases where no media is provided
             if (response.imagePath || response.videoPath || (!this.selectedImage && !this.selectedVideo)) {
               this.component.imagePath = response.imagePath;
               this.component.videoPath = response.videoPath;
@@ -106,9 +105,9 @@ export class ComponentcreationComponent {
             this.saveMessage = "COMPONENT_CREATE_SUCCESS";
             setTimeout(() => {
               if (this.trainingId) {
-                this.router.navigate(['/admin/module-creation'], { queryParams: { trainingId: this.trainingId } });
+                this.router.navigate([`/${this.userData.role?.toLowerCase()}/module-creation`], { queryParams: { trainingId: this.trainingId } });
               } else {
-                this.router.navigate(['/admin/module-creation']);
+                this.router.navigate([`/${this.userData.role?.toLowerCase()}/module-creation`]);
               }
             }, 1000);
           }

@@ -5,13 +5,15 @@ import java.io.IOException;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
-
 import org.springframework.web.multipart.MultipartFile;
+import lombok.extern.slf4j.Slf4j;
 
+@Slf4j
 public final class GlobalService {
 
-    public static Map<String, String> saveMedia(MultipartFile imageFile, MultipartFile videoFile, 
-                                                String uploadDirImage, String uploadDirVideo) throws IllegalArgumentException, IOException {
+
+    public static Map<String, String> saveMedia(MultipartFile imageFile, MultipartFile videoFile,
+            String uploadDirImage, String uploadDirVideo) throws IllegalArgumentException, IOException {
         if (imageFile != null && videoFile != null) {
             throw new IllegalArgumentException("Video and Image cannot both be uploaded at the same time.");
         }
@@ -38,10 +40,16 @@ public final class GlobalService {
         return createFile(videoFile, uploadDir, allowedExtensions);
     }
 
-    private static String createFile(MultipartFile file, String uploadDir, String[] allowedExtensions) throws IOException {
+    private static String createFile(MultipartFile file, String uploadDir, String[] allowedExtensions)
+            throws IOException {
         String originalFileName = file.getOriginalFilename();
+        if (originalFileName != null) {
+            originalFileName = originalFileName.trim();
+        }
         if (originalFileName == null || !isValidFileType(originalFileName, allowedExtensions)) {
-            throw new IllegalArgumentException("Invalid file type: " + originalFileName);
+            String error = "Invalid file type: " + originalFileName;
+            log.error(error);
+            throw new IllegalArgumentException(error);
         }
 
         String fileExtension = originalFileName.substring(originalFileName.lastIndexOf("."));
@@ -49,12 +57,15 @@ public final class GlobalService {
 
         File uploadFolder = new File(uploadDir);
         if (!uploadFolder.exists() && !uploadFolder.mkdirs()) {
-            throw new IOException("Failed to create upload directory: " + uploadDir);
+            String error = "Failed to create upload directory: " + uploadDir;
+            log.error(error);
+            throw new IOException(error);
         }
 
         String filePath = uploadDir + File.separator + newFileName;
         File dest = new File(filePath);
         file.transferTo(dest);
+        log.info("File saved to {}", filePath);
 
         return filePath;
     }

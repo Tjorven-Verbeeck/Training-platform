@@ -2,37 +2,39 @@ package ap.periskal.backend.service;
 
 import java.util.List;
 import java.util.stream.Collectors;
+import jakarta.persistence.EntityNotFoundException;
+import lombok.extern.slf4j.Slf4j;
 
 import org.springframework.stereotype.Service;
 import ap.periskal.backend.dto.ComponentDTO;
 import ap.periskal.backend.dto.ModuleDTO;
 import ap.periskal.backend.model.Component;
 import ap.periskal.backend.model.Module;
+import ap.periskal.backend.model.Training;
 import ap.periskal.backend.repository.ModuleRepository;
 import ap.periskal.backend.repository.TrainingRepository;
-import ap.periskal.backend.model.Training;
 
+@Slf4j
 @Service
 public class ModuleService {
 
-    private ModuleRepository moduleRepository;
-    private TrainingRepository trainingRepository;
+    private final ModuleRepository moduleRepository;
+    private final TrainingRepository trainingRepository;
 
     public ModuleService(ModuleRepository moduleRepository, TrainingRepository trainingRepository) {
         this.moduleRepository = moduleRepository;
         this.trainingRepository = trainingRepository;
     }
 
-    public ModuleDTO updateModule(ModuleDTO moduleDTO) throws Exception {
-        if (moduleDTO.getName() == null) {
-            throw new IllegalArgumentException("Module name cannot be empty");
-        }
-        if (moduleDTO.getDescription() == null) {
-            throw new IllegalArgumentException("Module description cannot be empty");
-        }
+    public ModuleDTO updateModule(ModuleDTO moduleDTO) {
+        validateModuleDTO(moduleDTO);
 
         Module module = moduleRepository.findById(moduleDTO.getId())
-            .orElseThrow(() -> new Exception("Module not found with ID: " + moduleDTO.getId()));
+            .orElseThrow(() -> {
+                String message = "Module not found with ID: " + moduleDTO.getId();
+                log.error(message);
+                return new EntityNotFoundException(message);
+            });
 
         module.setName(moduleDTO.getName());
         module.setActive(moduleDTO.isActive());
@@ -42,19 +44,20 @@ public class ModuleService {
         return convertToDTO(savedModule);
     }
 
-    public ModuleDTO createModule(ModuleDTO moduleDTO) throws Exception {
-        if (moduleDTO.getName() == null || moduleDTO.getName().isEmpty()) {
-            throw new IllegalArgumentException("Module name cannot be empty");
-        }
-        if (moduleDTO.getDescription() == null || moduleDTO.getDescription().isEmpty()) {
-            throw new IllegalArgumentException("Module description cannot be empty");
-        }
+    public ModuleDTO createModule(ModuleDTO moduleDTO) {
+        validateModuleDTO(moduleDTO);
+
         if (moduleDTO.getTrainingID() == null) {
+            log.warn("Training ID is null");
             throw new IllegalArgumentException("Training ID cannot be null");
         }
 
         Training training = trainingRepository.findById(moduleDTO.getTrainingID())
-            .orElseThrow(() -> new Exception("Training not found with ID: " + moduleDTO.getTrainingID()));
+            .orElseThrow(() -> {
+                String message = "Training not found with ID: " + moduleDTO.getTrainingID();
+                log.error(message);
+                return new EntityNotFoundException(message);
+            });
 
         Module module = Module.builder()
             .name(moduleDTO.getName())
@@ -83,20 +86,26 @@ public class ModuleService {
     public List<ModuleDTO> getModulesForTraining(Long id) {
         List<Module> modules = moduleRepository.findByTraining_id(id);
         if (modules == null || modules.isEmpty()) {
-            throw new IllegalArgumentException("No modules found for training ID: " + id);
+            String message = "No modules found for training ID: " + id;
+            log.warn(message);
+            throw new EntityNotFoundException(message);
         }
         return modules.stream()
                       .map(this::convertToDTO)
                       .collect(Collectors.toList());
     }
 
-    public ModuleDTO getModuleDTO(Long id) throws Exception {
+    public ModuleDTO getModuleDTO(Long id) {
         Module module = moduleRepository.findById(id)
-            .orElseThrow(() -> new Exception("Module not found."));
+            .orElseThrow(() -> {
+                String message = "Module not found with ID: " + id;
+                log.error(message);
+                return new EntityNotFoundException(message);
+            });
         return convertToDTO(module);
     }
 
-    public ModuleDTO convertToDTO(Module module) {
+    private ModuleDTO convertToDTO(Module module) {
         return ModuleDTO.builder()
             .id(module.getId())
             .active(module.getActive())
@@ -113,5 +122,16 @@ public class ModuleService {
                     .build())
                 .collect(Collectors.toList()))
             .build();
+    }
+
+    private void validateModuleDTO(ModuleDTO moduleDTO) {
+        if (moduleDTO.getName() == null || moduleDTO.getName().isEmpty()) {
+            log.warn("Module name is empty");
+            throw new IllegalArgumentException("Module name cannot be empty");
+        }
+        if (moduleDTO.getDescription() == null || moduleDTO.getDescription().isEmpty()) {
+            log.warn("Module description is empty");
+            throw new IllegalArgumentException("Module description cannot be empty");
+        }
     }
 }

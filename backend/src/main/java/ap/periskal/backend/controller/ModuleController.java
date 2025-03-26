@@ -1,15 +1,17 @@
 package ap.periskal.backend.controller;
 
-import ap.periskal.backend.service.ModuleService;
 import ap.periskal.backend.dto.ModuleDTO;
+import ap.periskal.backend.service.ModuleService;
+import jakarta.persistence.EntityNotFoundException;
+import lombok.extern.slf4j.Slf4j;
 
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
 import java.util.List;
 import java.util.Map;
 
-import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.*;
-import org.springframework.http.HttpStatus;
-
+@Slf4j
 @RestController
 @RequestMapping("/module")
 public class ModuleController {
@@ -25,43 +27,65 @@ public class ModuleController {
         try {
             ModuleDTO createdModule = moduleService.createModule(moduleDTO);
             return ResponseEntity.status(HttpStatus.CREATED).body(createdModule);
+            
         } catch (IllegalArgumentException e) {
+            log.error("Invalid module data: {}", e.getMessage());
             return ResponseEntity.badRequest().body(Map.of("error", e.getMessage()));
+        } catch (EntityNotFoundException e) {
+            log.error("Training not found: {}", e.getMessage());
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(Map.of("error", e.getMessage()));
         } catch (Exception e) {
-            e.printStackTrace();
+            log.error("Unexpected error creating module: {}", e.getMessage(), e);
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
                     .body(Map.of("error", "An unexpected error occurred: " + e.getMessage()));
         }
     }
 
     @PutMapping()
-    public ResponseEntity<ModuleDTO> updateModule(@RequestBody ModuleDTO moduleDTO) {
+    public ResponseEntity<?> updateModule(@RequestBody ModuleDTO moduleDTO) {
         try {
             ModuleDTO updatedModule = moduleService.updateModule(moduleDTO);
             return ResponseEntity.ok(updatedModule);
+        } catch (IllegalArgumentException e) {
+            log.error("Invalid module data: {}", e.getMessage());
+            return ResponseEntity.badRequest().body(Map.of("error", e.getMessage()));
+        } catch (EntityNotFoundException e) {
+            log.error("Module not found: {}", e.getMessage());
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(Map.of("error", e.getMessage()));
         } catch (Exception e) {
-            return ResponseEntity.badRequest().body(null);
+            log.error("Unexpected error updating module: {}", e.getMessage(), e);
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .body(Map.of("error", "An unexpected error occurred: " + e.getMessage()));
         }
     }
 
     @GetMapping("/all/{id}")
-    public ResponseEntity<List<ModuleDTO>> getAllModuleForTraining(@PathVariable Long id) {
+    public ResponseEntity<?> getAllModuleForTraining(@PathVariable Long id) {
         try {
             List<ModuleDTO> modules = moduleService.getModulesForTraining(id);
             return ResponseEntity.ok(modules);
-        } catch (IllegalArgumentException e) {
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
+        } catch (EntityNotFoundException e) {
+            log.error("Modules not found for training id {}: {}", id, e.getMessage());
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(Map.of("error", e.getMessage()));
         } catch (Exception e) {
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
+            log.error("Unexpected error retrieving modules for training id {}: {}", id, e.getMessage(), e);
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .body(Map.of("error", "An unexpected error occurred"));
         }
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<ModuleDTO> getModule(@PathVariable Long id) {
+    public ResponseEntity<?> getModule(@PathVariable Long id) {
         try {
-            return ResponseEntity.ok(moduleService.getModuleDTO(id));
+            ModuleDTO module = moduleService.getModuleDTO(id);
+            return ResponseEntity.ok(module);
+        } catch (EntityNotFoundException e) {
+            log.error("Module not found with id {}: {}", id, e.getMessage());
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(Map.of("error", e.getMessage()));
         } catch (Exception e) {
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
+            log.error("Unexpected error retrieving module with id {}: {}", id, e.getMessage(), e);
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .body(Map.of("error", "An unexpected error occurred"));
         }
     }
 }

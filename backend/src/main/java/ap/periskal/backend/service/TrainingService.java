@@ -1,10 +1,11 @@
 package ap.periskal.backend.service;
 
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.Base64;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Optional;
 import java.util.stream.Collectors;
 
 import org.springframework.beans.factory.annotation.Value;
@@ -19,14 +20,14 @@ import ap.periskal.backend.model.Training;
 import ap.periskal.backend.model.Component;
 import ap.periskal.backend.model.Module;
 import ap.periskal.backend.repository.TrainingRepository;
+import jakarta.persistence.EntityNotFoundException;
+import lombok.extern.slf4j.Slf4j;
 
-import java.nio.file.Files;
-import java.nio.file.Path;
-
+@Slf4j
 @Service
 public class TrainingService {
 
-    private TrainingRepository trainingRepository;
+    private final TrainingRepository trainingRepository;
 
     @Value("${upload.dir}/training/banner")
     private String uploadDirBanner;
@@ -48,7 +49,7 @@ public class TrainingService {
                 .bannerPath(trainingDTO.getBannerPath())
                 .build();
 
-        if (trainingDTO.getModules() != null && trainingDTO.getModules().isEmpty() == false) {
+        if (trainingDTO.getModules() != null && !trainingDTO.getModules().isEmpty()) {
             List<Module> modules = new ArrayList<>();
             for (ModuleDTO moduleDTO : trainingDTO.getModules()) {
                 Module module = Module.builder()
@@ -59,7 +60,7 @@ public class TrainingService {
 
                 module.setTraining(training);
 
-                if (moduleDTO.getComponents() != null && moduleDTO.getComponents().isEmpty() == false) {
+                if (moduleDTO.getComponents() != null && !moduleDTO.getComponents().isEmpty()) {
                     List<Component> components = new ArrayList<>();
                     for (ComponentDTO componentDTO : moduleDTO.getComponents()) {
                         Component component = Component.builder()
@@ -81,30 +82,27 @@ public class TrainingService {
         return trainingRepository.save(training);
     }
 
-    public void deleteTraining(Long id) {
-        if (id < 0) {
-            throw new IllegalArgumentException("invalid trainingId: " + id);
-        } else if (trainingRepository.findById(id).isEmpty()) {
-            throw new IllegalArgumentException("cannot find training with id: " + id);
-        }
-        trainingRepository.deleteById(id);
-        ;
-    }
-
     public List<TrainingBannerDTO> getAllTraining() {
-        return trainingRepository.findAll()
+        List<TrainingBannerDTO> trainings = trainingRepository.findAll()
                 .stream()
                 .map(this::convertToDTO)
                 .collect(Collectors.toList());
+        if (trainings.isEmpty()) {
+            String message = "No trainings found.";
+            log.error(message);
+            throw new EntityNotFoundException(message);
+        }
+        return trainings;
     }
 
     public Training updateTraining(Long id, Training updatedTraining, MultipartFile imageFile) throws Exception {
-        Optional<Training> trainingOptional = trainingRepository.findById(id);
-        if (trainingOptional.isEmpty()) {
-            throw new Exception("Training not found.");
-        }
+        Training existingTraining = trainingRepository.findById(id)
+            .orElseThrow(() -> {
+                String message = "Training not found with id: " + id;
+                log.error(message);
+                return new EntityNotFoundException(message);
+            });
 
-        Training existingTraining = trainingOptional.get();
         existingTraining.setName(updatedTraining.getName());
         existingTraining.setDescription(updatedTraining.getDescription());
         existingTraining.setActive(updatedTraining.getActive());
@@ -119,15 +117,25 @@ public class TrainingService {
 
     public TrainingBannerDTO getTraining(Long id) {
         Training training = trainingRepository.findById(id)
-                .orElseThrow(() -> new IllegalArgumentException("Cannot find training with id: " + id));
+                .orElseThrow(() -> {
+                    String message = "Cannot find training with id: " + id;
+                    log.error(message);
+                    return new EntityNotFoundException(message);
+                });
         return convertToDTO(training);
     }
 
     public List<TrainingBannerDTO> getActiveTrainingForUser() {
-        return trainingRepository.findByActiveTrue()
+        List<TrainingBannerDTO> activeTrainings = trainingRepository.findByActiveTrue()
                 .stream()
                 .map(this::convertToDTO)
                 .collect(Collectors.toList());
+        if (activeTrainings.isEmpty()) {
+            String message = "No active trainings found.";
+            log.warn(message);
+            throw new EntityNotFoundException(message);
+        }
+        return activeTrainings;
     }
 
     private TrainingBannerDTO convertToDTO(Training training) {
@@ -139,6 +147,7 @@ public class TrainingService {
                 byte[] imageBytes = Files.readAllBytes(filePath);
                 base64Image = "data:image/jpeg;base64," + Base64.getEncoder().encodeToString(imageBytes);
             } catch (Exception e) {
+                log.error("Error converting image at {}: {}", training.getBannerPath(), e.getMessage(), e);
                 base64Image = null;
             }
         }
@@ -150,5 +159,4 @@ public class TrainingService {
                 base64Image,
                 training.getActive());
     }
-
 }
