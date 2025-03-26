@@ -1,17 +1,28 @@
 package ap.periskal.backend.controller;
 
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestHeader;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestPart;
+import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.multipart.MultipartFile;
+
+import ap.periskal.backend.service.TrainingService;
+
+import java.util.List;
+
+import ap.periskal.backend.dto.TrainingBannerAdminDTO;
 import ap.periskal.backend.dto.TrainingBannerDTO;
 import ap.periskal.backend.dto.TrainingDTO;
 import ap.periskal.backend.model.Training;
-import ap.periskal.backend.service.TrainingService;
 import jakarta.persistence.EntityNotFoundException;
 import lombok.extern.slf4j.Slf4j;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
-import org.springframework.web.multipart.MultipartFile;
-import java.util.List;
 import java.util.Map;
 
 @Slf4j
@@ -48,7 +59,7 @@ public class TrainingController {
     @GetMapping()
     public ResponseEntity<?> getAllTraining() {
         try {
-            List<TrainingBannerDTO> result = trainingService.getAllTraining();
+            List<TrainingBannerAdminDTO> result = trainingService.getAllTraining();
             return ResponseEntity.ok(result);
         } catch (EntityNotFoundException e) {
             log.warn("No trainings found: {}", e.getMessage());
@@ -63,7 +74,7 @@ public class TrainingController {
     @GetMapping("/{id}")
     public ResponseEntity<?> getTraining(@PathVariable long id) {
         try {
-            TrainingBannerDTO result = trainingService.getTraining(id);
+            TrainingBannerAdminDTO result = trainingService.getTraining(id);
             return ResponseEntity.ok(result);
 
         } catch (EntityNotFoundException e) {
@@ -100,7 +111,7 @@ public class TrainingController {
     @GetMapping("/active")
     public ResponseEntity<?> getActiveTrainingForUser() {
         try {
-            List<TrainingBannerDTO> result = trainingService.getActiveTrainingForUser();
+            List<TrainingBannerDTO> result = trainingService.getActiveTrainingForUser(language);
             return ResponseEntity.ok(result);
         } catch (EntityNotFoundException e) {
             log.warn("No active trainings found: {}", e.getMessage());

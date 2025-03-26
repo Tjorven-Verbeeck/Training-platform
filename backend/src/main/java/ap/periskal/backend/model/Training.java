@@ -10,7 +10,9 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.Lob;
 import jakarta.persistence.OneToMany;
+import jakarta.persistence.Table;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
@@ -23,6 +25,7 @@ import lombok.Setter;
 @Getter
 @Setter
 @Builder
+@Table(name = "training")
 public class Training {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -33,19 +36,36 @@ public class Training {
     private Boolean active = false;
 
     @Column
-    private String name;
+    private String nameEnglish;
 
+    @Lob
     @Column
-    private String description;
+    private String descriptionEnglish;
 
     @Column
     @Builder.Default
     private String bannerPath = null;
 
-    public Training(String name, String description) {
-        this.name = name;
-        this.description = description;
-    }
+    @Column
+    private String nameGerman;
+
+    @Lob
+    @Column
+    private String descriptionGerman;
+
+    @Column
+    private String nameFrench;
+
+    @Lob
+    @Column
+    private String descriptionFrench;
+
+    @Column
+    private String nameDutch;
+
+    @Lob
+    @Column
+    private String descriptionDutch;
 
     @OneToMany(mappedBy = "training", cascade = CascadeType.ALL)
     @JsonManagedReference

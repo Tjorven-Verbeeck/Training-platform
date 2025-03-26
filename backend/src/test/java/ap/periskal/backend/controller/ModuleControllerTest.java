@@ -7,6 +7,7 @@ import static org.mockito.Mockito.*;
 
 import java.util.Arrays;
 import java.util.List;
+import java.util.Map;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -33,15 +34,15 @@ public class ModuleControllerTest {
         ModuleDTO module1 = ModuleDTO.builder()
                 .id(1L)
                 .active(false)
-                .name("Module 1")
-                .description("Description of Module 1")
+                .nameEnglish("Module 1")
+                .descriptionEnglish("Description of Module 1")
                 .trainingID(0L)
                 .build();
         ModuleDTO module2 = ModuleDTO.builder()
                 .id(2L)
                 .active(false)
-                .name("Module 2")
-                .description("Description of Module 2")
+                .nameEnglish("Module 2")
+                .descriptionEnglish("Description of Module 2")
                 .trainingID(0L)
                 .build();
         List<ModuleDTO> expectedModules = Arrays.asList(module1, module2);
@@ -79,14 +80,14 @@ public class ModuleControllerTest {
     @Test
     void givenValidModule_whenCreateModule_thenReturnStatusCreated() throws Exception {
         ModuleDTO moduleDTO = ModuleDTO.builder()
-                .name("New Module")
-                .description("Description of new module")
+                .nameEnglish("New Module")
+                .descriptionEnglish("Description of new module")
                 .trainingID(0L)
                 .build();
         ModuleDTO createdModule = ModuleDTO.builder()
                 .id(1L)
-                .name("New Module")
-                .description("Description of new module")
+                .nameEnglish("New Module")
+                .descriptionEnglish("Description of new module")
                 .trainingID(0L)
                 .active(false)
                 .build();
@@ -118,8 +119,8 @@ public class ModuleControllerTest {
     void givenValidModuleId_whenGetModule_thenReturnStatusOkAndModule() throws Exception {
         ModuleDTO expectedModule = ModuleDTO.builder()
                 .id(1L)
-                .name("Module 1")
-                .description("Description of Module 1")
+                .nameEnglish("Module 1")
+                .descriptionEnglish("Description of Module 1")
                 .trainingID(0L)
                 .active(false)
                 .build();
@@ -158,15 +159,15 @@ public class ModuleControllerTest {
     void givenValidModule_whenUpdateModule_thenReturnStatusOk() throws Exception {
         ModuleDTO moduleDTO = ModuleDTO.builder()
                 .id(1L)
-                .name("Updated Module")
-                .description("Updated description")
+                .nameEnglish("Updated Module")
+                .descriptionEnglish("Updated description")
                 .trainingID(0L)
                 .active(true)
                 .build();
         ModuleDTO updatedModule = ModuleDTO.builder()
                 .id(1L)
-                .name("Updated Module")
-                .description("Updated description")
+                .nameEnglish("Updated Module")
+                .descriptionEnglish("Updated description")
                 .trainingID(0L)
                 .active(true)
                 .build();
@@ -193,4 +194,23 @@ public class ModuleControllerTest {
         assertEquals(HttpStatus.BAD_REQUEST, response.getStatusCode());
         verify(moduleService).updateModule(any(ModuleDTO.class));
     }
+
+    @Test
+    void givenValidModule_whenCreateModule_thenReturnStatusInternalServerError() throws Exception {
+        ModuleDTO moduleDTO = ModuleDTO.builder()
+                .nameEnglish("New Module")
+                .descriptionEnglish("Description of new module")
+                .trainingID(0L)
+                .build();
+
+        when(moduleService.createModule(moduleDTO)).thenThrow(new RuntimeException("Unexpected error"));
+
+        ResponseEntity<?> response = moduleController.createModule(moduleDTO);
+
+        assertEquals(HttpStatus.INTERNAL_SERVER_ERROR, response.getStatusCode());
+        assertNotNull(response.getBody());
+        assertEquals(Map.of("error", "An unexpected error occurred: Unexpected error"), response.getBody());
+        verify(moduleService).createModule(moduleDTO);
+    }
+
 }

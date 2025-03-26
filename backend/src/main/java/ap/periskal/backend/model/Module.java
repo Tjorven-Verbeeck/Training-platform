@@ -13,6 +13,7 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
+import jakarta.persistence.Lob;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.OneToMany;
 import lombok.AllArgsConstructor;
@@ -37,10 +38,32 @@ public class Module {
     private Boolean active = false;
 
     @Column
-    private String name;
+    private String nameEnglish;
+
+    @Lob
+    @Column
+    private String descriptionEnglish;
 
     @Column
-    private String description;
+    private String nameGerman;
+
+    @Lob
+    @Column
+    private String descriptionGerman;
+
+    @Column
+    private String nameFrench;
+
+    @Lob
+    @Column
+    private String descriptionFrench;
+
+    @Column
+    private String nameDutch;
+
+    @Lob
+    @Column
+    private String descriptionDutch;
 
     @ManyToOne
     @JoinColumn(name = "training_id")

@@ -14,10 +14,16 @@ import lombok.Setter;
 @Setter
 @Builder
 public class ModuleDTO {
-    Long id;
-    boolean active;
-    String name;
-    String description;
-    Long trainingID;
-    List<ComponentDTO> components;
+    private Long id;
+    private boolean active;
+    private String nameEnglish;
+    private String descriptionEnglish;
+    private String nameDutch;
+    private String descriptionDutch;
+    private String nameGerman;
+    private String descriptionGerman;
+    private String nameFrench;
+    private String descriptionFrench;
+    private Long trainingID;
+    private List<ComponentDTO> components;
 }

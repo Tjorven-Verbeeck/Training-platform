@@ -1,5 +1,5 @@
 import { Component, OnInit } from '@angular/core';
-import { ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, RouterLink } from '@angular/router';
 import { TrainingService } from '../training.service';
 import { ModuleDTO, Training } from '../../types';
 import { SharedModule } from '../../../shared/shared.module';
@@ -12,7 +12,8 @@ import { ModuleService } from '../../module/module.service';
   styleUrls: ['./trainingmodules.component.css'],
   imports: [
     CommonModule,
-    SharedModule
+    SharedModule,
+    RouterLink
 ],
   standalone: true
 })
@@ -34,6 +35,7 @@ export class TrainingModulesComponent implements OnInit {
     this.route.params.subscribe(params => {
       this.trainingId = +params['id']; 
       this.fetchModules();
+      //change
       this.trainingService.getTraining(this.trainingId).subscribe(p=>{
         this.training = p;
       })

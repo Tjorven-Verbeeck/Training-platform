@@ -13,7 +13,8 @@ public final class GlobalService {
 
 
     public static Map<String, String> saveMedia(MultipartFile imageFile, MultipartFile videoFile,
-            String uploadDirImage, String uploadDirVideo) throws IllegalArgumentException, IOException {
+            String uploadDirImage, String uploadDirVideo,
+            String language) throws IllegalArgumentException, IOException {
         if (imageFile != null && videoFile != null) {
             throw new IllegalArgumentException("Video and Image cannot both be uploaded at the same time.");
         }
@@ -21,10 +22,10 @@ public final class GlobalService {
         Map<String, String> mediaPaths = new HashMap<>();
 
         if (imageFile != null && !imageFile.isEmpty()) {
-            mediaPaths.put("imagePath", createImage(imageFile, uploadDirImage));
+            mediaPaths.put("imagePath" + language, createImage(imageFile, uploadDirImage));
         }
         if (videoFile != null && !videoFile.isEmpty()) {
-            mediaPaths.put("videoPath", createVideo(videoFile, uploadDirVideo));
+            mediaPaths.put("videoPath" + language, createVideo(videoFile, uploadDirVideo));
         }
 
         return mediaPaths;

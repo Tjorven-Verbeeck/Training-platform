@@ -14,7 +14,6 @@
       [routerLinkActive]="['is-active']"
     >
       <div class="flex p-4">
-        <!-- Image on the left  -->
         @if (item.bannerBase64) {
         <div
           class="w-16 h-16 bg-cover bg-center rounded-2xl mr-4"
@@ -24,7 +23,18 @@
 
         <!-- Title and status -->
         <div class="flex-1">
-          <h3 class="font-semibold text-lg text-gray-700">{{ item.name }}</h3>
+          <h3
+            [appShowIfRole]="['Administrator', 'Support']"
+            class="font-semibold text-lg text-gray-700"
+          >
+            {{ item.nameEnglish }}
+          </h3>
+          <h3
+            [appShowIfRole]="['Fleetmanager']"
+            class="font-semibold text-lg text-gray-700"
+          >
+            {{ item.name }}
+          </h3>
           <div class="flex items-center">
             @if (item.active) {
             <p class="text-green-500 text-sm">{{ "ACTIVE" | translate }}</p>
@@ -38,7 +48,15 @@
       <!-- Content Section -->
       <div class="flex-1 overflow-y-auto">
         <div class="px-4 pb-4">
-          <p class="text-sm text-gray-600">{{ item.description }}</p>
+          <p
+            [appShowIfRole]="['Administrator', 'Support']"
+            class="text-sm text-gray-600"
+          >
+            {{ item.descriptionEnglish }}
+          </p>
+          <p [appShowIfRole]="['Fleetmanager']" class="text-sm text-gray-600">
+            {{ item.description }}
+          </p>
         </div>
       </div>
 
@@ -64,6 +82,48 @@
           />
         </svg>
       </button>
+
+      <div
+        [appShowIfRole]="['Administrator', 'Support']"
+        class="flex justify-evenly p-2 space-x-2"
+      >
+        <span
+          [ngClass]="{
+            'bg-green-100 text-green-800': item.nameEnglish,
+            'bg-red-100 text-red-800': !item.nameEnglish
+          }"
+          class="text-sm font-medium py-1 px-3 rounded-full"
+        >
+          {{ "ENGLISH" | translate }}
+        </span>
+        <span
+          [ngClass]="{
+            'bg-green-100 text-green-800': item.nameDutch,
+            'bg-red-100 text-red-800': !item.nameDutch
+          }"
+          class="text-sm font-medium py-1 px-3 rounded-full"
+        >
+          {{ "DUTCH" | translate }}
+        </span>
+        <span
+          [ngClass]="{
+            'bg-green-100 text-green-800': item.nameGerman,
+            'bg-red-100 text-red-800': !item.nameGerman
+          }"
+          class="text-sm font-medium py-1 px-3 rounded-full"
+        >
+          {{ "GERMAN" | translate }}
+        </span>
+        <span
+          [ngClass]="{
+            'bg-green-100 text-green-800': item.nameFrench,
+            'bg-red-100 text-red-800': !item.nameFrench
+          }"
+          class="text-sm font-medium py-1 px-3 rounded-full"
+        >
+          {{ "FRENCH" | translate }}
+        </span>
+      </div>
     </div>
     }
   </div>

@@ -65,7 +65,7 @@ public class WebSecurityConfig {
                 org.springframework.web.cors.CorsConfiguration config = new org.springframework.web.cors.CorsConfiguration();
                 config.setAllowedOrigins(List.of("http://localhost:4200"));
                 config.setAllowedMethods(List.of("GET", "POST", "PUT", "DELETE", "OPTIONS"));
-                config.setAllowedHeaders(List.of("Content-Type", "Authorization"));
+                config.setAllowedHeaders(List.of("Content-Type", "Accept-Language"));
                 config.setAllowCredentials(true);
                 log.info("CORS configured for allowed origins: {}", config.getAllowedOrigins());
 

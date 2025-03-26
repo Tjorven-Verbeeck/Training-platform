@@ -8,6 +8,7 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
+import jakarta.persistence.Lob;
 import jakarta.persistence.ManyToOne;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -32,15 +33,54 @@ public class Component {
 
     @Column
     @Builder.Default
-    private String videoPath = null;
+    private String videoPathEnglish = null;
 
     @Column
     @Builder.Default
-    private String imagePath = null;
+    private String imagePathEnglish = null;
+
+    @Lob
+    @Column
+    @Builder.Default
+    private String textEnglish = null;
 
     @Column
     @Builder.Default
-    private String text = null;
+    private String videoPathDutch = null;
+
+    @Column
+    @Builder.Default
+    private String imagePathDutch = null;
+
+    @Lob
+    @Column
+    @Builder.Default
+    private String textDutch = null;
+
+    @Column
+    @Builder.Default
+    private String videoPathGerman = null;
+
+    @Column
+    @Builder.Default
+    private String imagePathGerman = null;
+
+    @Lob
+    @Column
+    @Builder.Default
+    private String textGerman = null;
+    @Column
+    @Builder.Default
+    private String videoPathFrench = null;
+
+    @Column
+    @Builder.Default
+    private String imagePathFrench = null;
+
+    @Lob
+    @Column
+    @Builder.Default
+    private String textFrench = null;
 
     @ManyToOne
     @JoinColumn(name = "module_id")

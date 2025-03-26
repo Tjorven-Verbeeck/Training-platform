@@ -20,6 +20,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.multipart.MultipartFile;
 
+import ap.periskal.backend.dto.TrainingBannerAdminDTO;
 import ap.periskal.backend.dto.TrainingBannerDTO;
 import ap.periskal.backend.dto.TrainingDTO;
 import ap.periskal.backend.model.Training;
@@ -41,13 +42,18 @@ public class TrainingControllerTest {
     @Test
     void givenTrainingList_whenGetAllTraining_thenReturnStatusOkAndTrainingList() {
 
-        TrainingBannerDTO training1 = new TrainingBannerDTO(0L, "Training 1",
-                "Bescrijving van Training 1 van Periskal Academy",
-                "", false);
-        TrainingBannerDTO training2 = new TrainingBannerDTO(0L, "Training 2",
-                "Description van Training 2 van Periskal Academy",
-                "", false);
-        List<TrainingBannerDTO> expectedTrainings = Arrays.asList(training1, training2);
+        TrainingBannerAdminDTO training1 = new TrainingBannerAdminDTO(1L, true, "Training 1 English",
+                "Description of Training 1 in English", "Training 1 Nederlands",
+                "Beschrijving van Training 1 in het Nederlands", "Training 1 Deutsch",
+                "Beschreibung von Training 1 auf Deutsch", "Formation 1 Français",
+                "Description de la formation 1 en français", "");
+
+        TrainingBannerAdminDTO training2 = new TrainingBannerAdminDTO(2L, true, "Training 2 English",
+                "Description of Training 2 in English", "Training 2 Nederlands",
+                "Beschrijving van Training 2 in het Nederlands", "Training 2 Deutsch",
+                "Beschreibung von Training 2 auf Deutsch", "Formation 2 Français",
+                "Description de la formation 2 en français", "");
+        List<TrainingBannerAdminDTO> expectedTrainings = Arrays.asList(training1, training2);
 
         when(trainingService.getAllTraining()).thenReturn(expectedTrainings);
 
@@ -73,7 +79,11 @@ public class TrainingControllerTest {
     @Test
     void givenValidId_whenGetTraining_thenReturnTrainingAndStatusOk() {
         long id = 1;
-        TrainingBannerDTO training = new TrainingBannerDTO(id, "Training 1", "Description", "", false);
+        TrainingBannerAdminDTO training = new TrainingBannerAdminDTO(id, true, "Training 1 English",
+                "Description of Training 1 in English", "Training 1 Nederlands",
+                "Beschrijving van Training 1 in het Nederlands", "Training 1 Deutsch",
+                "Beschreibung von Training 1 auf Deutsch", "Formation 1 Français",
+                "Description de la formation 1 en français", "");
 
         when(trainingService.getTraining(id)).thenReturn(training);
 
@@ -108,8 +118,10 @@ public class TrainingControllerTest {
 
     @Test
     void givenValidTrainingWithoutFile_whenSaveTraining_thenReturnStatusOk() throws Exception {
-        TrainingDTO trainingDTO = new TrainingDTO(false, "New Training", "Description of new training", "", null);
-        Training training = new Training(0L, false, "New Training", "Description of new training", "", null);
+        TrainingDTO trainingDTO = new TrainingDTO(false, "New Training", "Description of new training", "", null, null,
+                null, null, null, null, null);
+        Training training = new Training(0L, false, "New Training", "Description of new training", "", null, null, null,
+                null, null, null, null);
         when(trainingService.createTraining(trainingDTO, null)).thenReturn(training);
 
         ResponseEntity<?> response = trainingController.createTraining(trainingDTO, null);
@@ -122,8 +134,10 @@ public class TrainingControllerTest {
 
     @Test
     void givenValidTrainingWithFile_whenSaveTraining_thenReturnStatusOk() throws Exception {
-        TrainingDTO trainingDTO = new TrainingDTO(false, "New Training", "Description of new training", "", null);
-        Training training = new Training(0L, false, "New Training", "Description of new training", "", null);
+        TrainingDTO trainingDTO = new TrainingDTO(false, "New Training", "Description of new training", "", null, null,
+                null, null, null, null, null);
+        Training training = new Training(0L, false, "New Training", "Description of new training", "", null, null, null,
+                null, null, null, null);
         when(mockFile.isEmpty()).thenReturn(false);
         when(trainingService.createTraining(trainingDTO, mockFile)).thenReturn(training);
 
@@ -137,7 +151,8 @@ public class TrainingControllerTest {
 
     @Test
     void givenServiceFailure_whenSaveTraining_thenReturnStatusInternalServiceError() throws Exception {
-        TrainingDTO trainingDTO = new TrainingDTO(false, "New Training", "Description of new training", "", null);
+        TrainingDTO trainingDTO = new TrainingDTO(false, "New Training", "Description of new training", "", null, null,
+                null, null, null, null, null);
         when(mockFile.isEmpty()).thenReturn(false);
         doThrow(new RuntimeException("Database error")).when(trainingService).createTraining(trainingDTO, mockFile);
 
@@ -155,8 +170,10 @@ public class TrainingControllerTest {
     @Test
     void givenEmptyFile_whenSaveTraining_thenReturnStatusOk() throws Exception {
 
-        TrainingDTO trainingDTO = new TrainingDTO(false, "New Training", "Description of new training", "", null);
-        Training training = new Training(0L, false, "New Training", "Description of new training", "", null);
+        TrainingDTO trainingDTO = new TrainingDTO(false, "New Training", "Description of new training", "", null, null,
+                null, null, null, null, null);
+        Training training = new Training(0L, false, "New Training", "Description of new training", "", null, null, null,
+                null, null, null, null);
         when(mockFile.isEmpty()).thenReturn(true);
         when(trainingService.createTraining(trainingDTO, mockFile)).thenReturn(training);
 
@@ -181,7 +198,8 @@ public class TrainingControllerTest {
     @Test
     void givenValidTraining_whenUpdateTraining_thenReturnStatusOk() throws Exception {
         Long id = 1L;
-        Training updatedTraining = new Training(0L, false, "Updated Training", "Updated Description", "", null);
+        Training updatedTraining = new Training(0L, false, "Updated Training", "Updated Description", "", null, null,
+                null, null, null, null, null);
         when(trainingService.updateTraining(id, updatedTraining, null)).thenReturn(updatedTraining);
 
         ResponseEntity<?> response = trainingController.updateTraining(id, updatedTraining, null);
@@ -193,7 +211,8 @@ public class TrainingControllerTest {
     @Test
     void givenServiceFailure_whenUpdateTraining_thenReturnStatusInternalServerError() throws Exception {
         Long id = 1L;
-        Training updatedTraining = new Training(0L, false, "Updated Training", "Updated Description", "", null);
+        Training updatedTraining = new Training(0L, false, "Updated Training", "Updated Description", "", null, null,
+                null, null, null, null, null);
         doThrow(new RuntimeException("Update failed")).when(trainingService).updateTraining(id, updatedTraining, null);
 
         ResponseEntity<?> response = trainingController.updateTraining(id, updatedTraining, null);
@@ -205,8 +224,12 @@ public class TrainingControllerTest {
     @Test
     void givenExistingId_whenGetTrainingById_thenReturnTrainingAndStatusOk() {
         Long id = 1L;
-        TrainingBannerDTO existingTraining = new TrainingBannerDTO(0L, "Existing Training",
-                "Existing Description", "", false);
+
+        TrainingBannerAdminDTO existingTraining = new TrainingBannerAdminDTO(id, true, "Training 1 English",
+                "Description of Training 1 in English", "Training 1 Nederlands",
+                "Beschrijving van Training 1 in het Nederlands", "Training 1 Deutsch",
+                "Beschreibung von Training 1 auf Deutsch", "Formation 1 Français",
+                "Description de la formation 1 en français", "");
         when(trainingService.getTraining(id)).thenReturn(existingTraining);
 
         ResponseEntity<?> response = trainingController.getTraining(id);
@@ -229,41 +252,43 @@ public class TrainingControllerTest {
 
     @Test
     void givenActiveTraining_whenGetActiveTrainingForUser_thenReturnStatusOkAndActiveTrainingList() {
-        TrainingBannerDTO training1 = new TrainingBannerDTO(0L, "Active Training 1", "Description of Active Training 1",
-                "", false);
-        TrainingBannerDTO training2 = new TrainingBannerDTO(0L, "Active Training 2", "Description of Active Training 2",
-                "", false);
+
+        TrainingBannerDTO training1 = new TrainingBannerDTO(1L, true, "Training 1 English",
+                "Description of Training 1 in English", "");
+
+        TrainingBannerDTO training2 = new TrainingBannerDTO(2L, true, "Training 2 English",
+                "Description of Training 2 in English", "");
         List<TrainingBannerDTO> expectedTrainings = Arrays.asList(training1, training2);
 
-        when(trainingService.getActiveTrainingForUser()).thenReturn(expectedTrainings);
+        when(trainingService.getActiveTrainingForUser("en")).thenReturn(expectedTrainings);
 
         ResponseEntity<?> result = trainingController.getActiveTrainingForUser();
 
         assertEquals(HttpStatus.OK, result.getStatusCode());
         assertEquals(expectedTrainings, result.getBody());
-        verify(trainingService).getActiveTrainingForUser();
+        verify(trainingService).getActiveTrainingForUser("en");
     }
 
     @Test
     void givenEmptyActiveTrainingList_whenGetActiveTrainingForUser_thenReturnStatusOkAndEmptyList() {
-        when(trainingService.getActiveTrainingForUser()).thenReturn(Arrays.asList());
+        when(trainingService.getActiveTrainingForUser("en")).thenReturn(Arrays.asList());
 
         ResponseEntity<?> result = trainingController.getActiveTrainingForUser();
 
         assertTrue(((MultipartFile) result.getBody()).isEmpty());
         assertEquals(HttpStatus.OK, result.getStatusCode());
-        verify(trainingService).getActiveTrainingForUser();
+        verify(trainingService).getActiveTrainingForUser("en");
     }
 
     @Test
     void givenServiceFailure_whenGetActiveTrainingForUser_thenReturnStatusInternalServerError() {
-        when(trainingService.getActiveTrainingForUser()).thenThrow(new RuntimeException("Database error"));
+        when(trainingService.getActiveTrainingForUser("en")).thenThrow(new RuntimeException("Database error"));
 
         ResponseEntity<?> result = trainingController.getActiveTrainingForUser();
 
         assertEquals(HttpStatus.INTERNAL_SERVER_ERROR, result.getStatusCode());
         assertNull(result.getBody());
-        verify(trainingService).getActiveTrainingForUser();
+        verify(trainingService).getActiveTrainingForUser("en");
     }
 
 }

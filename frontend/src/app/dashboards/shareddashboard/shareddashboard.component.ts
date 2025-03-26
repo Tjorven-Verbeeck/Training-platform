@@ -4,48 +4,81 @@ import { SaveServiceService } from '../../save-service.service';
 import { RouterModule, RouterOutlet } from '@angular/router';
 import { SharedModule } from '../../../shared/shared.module';
 import { AuthService } from '../../auth/auth.service';
+import { TrainingService } from '../../training/training.service';
 
 @Component({
   selector: 'app-shareddashboard',
   standalone: true,
   imports: [RouterOutlet, RouterModule, SharedModule],
   templateUrl: './shareddashboard.component.html',
-  styleUrl: './shareddashboard.component.css'
+  styleUrls: ['./shareddashboard.component.css']
 })
-export class SharedDashboardComponent implements OnInit{
+export class SharedDashboardComponent implements OnInit {
   userData: any = [];
 
-  langsDict : Map<string, string> = new Map([
-      ["English", "en"],
-      ["French", "fr"],
-      ["Dutch", "nl"],
-      ["German", "de"]
-    ])
-  
-    selectedLang: string = this.langsDict.keys().next().value!
-  
-    constructor(private translate: TranslateService, private saveService: SaveServiceService, private authService: AuthService){
-      this.translate.setDefaultLang("en")
+  langsDict: Map<string, string> = new Map([
+    ['English', 'en'],
+    ['French', 'fr'],
+    ['Dutch', 'nl'],
+    ['German', 'de']
+  ]);
+
+  selectedLang: string = 'English';  
+
+  constructor(
+    private translate: TranslateService,
+    private saveService: SaveServiceService,
+    private authService: AuthService,
+    private trainingService: TrainingService
+  ) {
+    this.translate.setDefaultLang('en'); 
+  }
+
+  async ngOnInit() {
+    
+    try {
+      this.userData = await this.authService.getUserData();
+    } catch (error) {
+      console.error('Error fetching user data:', error);
+      this.userData = null;
     }
 
-    async ngOnInit() {
-      try {
-        this.userData = await this.authService.getUserData();
-      } catch (error) {
-        console.error('Error fetching user data:', error);
-        this.userData = null;
+    
+    const storedLang = localStorage.getItem('selectedLang') || 'en';
+    this.selectedLang = this.getLanguageName(storedLang);  
+    this.translate.use(storedLang);  
+
+    
+    this.trainingService.languageChanged.subscribe(lang => {
+      this.translate.use(lang);  
+      this.selectedLang = this.getLanguageName(lang);  
+      localStorage.setItem('selectedLang', lang);  
+    });
+  }
+
+  
+  getLanguageName(langCode: string): string {
+    for (let [lang, code] of this.langsDict) {
+      if (code === langCode) {
+        return lang;
       }
     }
-    
+    return 'English';  
+  }
 
-    changeLanguage(lang: string){
-      this.translate.use(this.langsDict.get(lang)!)
-    }
-    resetTraining(){
-      this.saveService.resetAll()
-    }
+  
+  changeLanguage(lang: string) {
+    const languageCode = this.langsDict.get(lang) || 'en';
+    this.trainingService.updateLanguage(languageCode);
+    this.selectedLang = lang;  
+    localStorage.setItem('selectedLang', languageCode);  
+  }
 
-    logout(){
-      this.authService.logout()
-    }
+  resetTraining() {
+    this.saveService.resetAll();
+  }
+
+  logout() {
+    this.authService.logout();
+  }
 }

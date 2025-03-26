@@ -27,6 +27,7 @@ export class ModulelistComponent implements OnChanges {
       this.service.getSpecificTrainingModules(this.training?.id).subscribe({
         next: (p) => {
           this.modules = p || [];
+          console.log(this.modules)
         },
         error: () => {
           this.modules = [];

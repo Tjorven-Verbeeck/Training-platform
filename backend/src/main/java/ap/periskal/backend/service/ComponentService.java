@@ -1,6 +1,7 @@
 package ap.periskal.backend.service;
 
 import java.io.IOException;
+import java.lang.reflect.Method;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
@@ -48,10 +49,10 @@ public class ComponentService {
                     throw new EntityNotFoundException(message);
                 });
 
-        component.setText(componentDTO.getText());
+        component.setTextEnglish(componentDTO.getTextEnglish());
         component.setActive(componentDTO.isActive());
-        component.setImagePath(componentDTO.getImagePath());
-        component.setVideoPath(componentDTO.getVideoPath());
+        component.setImagePathEnglish(componentDTO.getImagePathEnglish());
+        component.setVideoPathEnglish(componentDTO.getVideoPathEnglish());
 
         return componentRepository.save(component);
     }
@@ -65,19 +66,28 @@ public class ComponentService {
                 });
 
         Component component = new Component();
-        component.setText(componentDTO.getText());
+        component.setTextEnglish(componentDTO.getTextEnglish());
         component.setActive(componentDTO.isActive());
-        component.setImagePath(componentDTO.getImagePath());
-        component.setVideoPath(componentDTO.getVideoPath());
+        component.setImagePathEnglish(componentDTO.getImagePathEnglish());
+        component.setVideoPathEnglish(componentDTO.getVideoPathEnglish());
+        component.setTextDutch(componentDTO.getTextDutch());
+        component.setImagePathDutch(componentDTO.getImagePathDutch());
+        component.setVideoPathDutch(componentDTO.getVideoPathDutch());
+        component.setTextGerman(componentDTO.getTextGerman());
+        component.setImagePathGerman(componentDTO.getImagePathGerman());
+        component.setVideoPathGerman(componentDTO.getVideoPathGerman());
+        component.setTextFrench(componentDTO.getTextFrench());
+        component.setImagePathFrench(componentDTO.getImagePathFrench());
+        component.setVideoPathFrench(componentDTO.getVideoPathFrench());
         component.setModule(module);
 
         return componentRepository.save(component);
     }
 
-    public List<ComponentShowDTO> getComponentsByModule(Long moduleId) {
+    public List<ComponentShowDTO> getComponentsByModule(Long moduleId, String language) {
         List<ComponentShowDTO> components = componentRepository.findByModuleId(moduleId)
                 .stream()
-                .map(this::convertToDTO)
+                .map(component -> convertToDTO(component, language))
                 .collect(Collectors.toList());
 
         if (components.isEmpty()) {
@@ -89,21 +99,61 @@ public class ComponentService {
         return components;
     }
 
-    public ComponentShowDTO getComponent(Long id) {
+    public ComponentShowDTO getComponent(Long id, String lang) {
         Component component = componentRepository.findById(id)
                 .orElseThrow(() -> {
                     String message = "Component not found with ID: " + id;
                     log.error(message);
                     throw new EntityNotFoundException(message);
                 });
-        return convertToDTO(component);
+        return convertToDTO(component, lang);
     }
 
-    private ComponentShowDTO convertToDTO(Component component) {
+    private ComponentShowDTO convertToDTO(Component component, String lang) {
         String base64Media = null;
         String mediaType = null;
+        String text = null;
+        String mediaPath = null;
+        String language = "English";
 
-        String mediaPath = component.getImagePath() != null ? component.getImagePath() : component.getVideoPath();
+        if (lang == "en") {
+            language = "English";
+        } else if (lang == "de") {
+            language = "German";
+        } else if (lang == "nl") {
+            language = "Dutch";
+        } else if (lang == "fr") {
+            language = "French";
+        }
+
+        try {
+
+            String textMethodName = "getText" + language;
+            Method textMethod = Component.class.getMethod(textMethodName);
+            text = (String) textMethod.invoke(component);
+        } catch (Exception e) {
+            text = component.getTextEnglish();
+        }
+
+        try {
+
+            String imageMethodName = "getImagePath" + language;
+            Method imageMethod = Component.class.getMethod(imageMethodName);
+            mediaPath = (String) imageMethod.invoke(component);
+        } catch (Exception e) {
+            mediaPath = null;
+        }
+
+        try {
+            if (mediaPath == null) {
+                String videoMethodName = "getVideoPath" + language;
+                Method videoMethod = Component.class.getMethod(videoMethodName);
+                mediaPath = (String) videoMethod.invoke(component);
+            }
+        } catch (Exception e) {
+            mediaPath = null;
+        }
+
         if (mediaPath != null) {
             try {
                 Path filePath = Paths.get(mediaPath).normalize();
@@ -126,7 +176,7 @@ public class ComponentService {
 
         return ComponentShowDTO.builder()
                 .id(component.getId())
-                .text(component.getText())
+                .text(text)
                 .active(component.getActive())
                 .moduleId(component.getModule().getId())
                 .mediaType(mediaType)
@@ -134,14 +184,14 @@ public class ComponentService {
                 .build();
     }
 
-    public void applyMediaPaths(ComponentDTO componentDTO, MultipartFile imageFile, MultipartFile videoFile)
+    public void applyMediaPaths(ComponentDTO componentDTO, MultipartFile imageFile, MultipartFile videoFile, String language)
             throws IOException {
-        Map<String, String> mediaPaths = GlobalService.saveMedia(imageFile, videoFile, uploadDirImage, uploadDirVideo);
+        Map<String, String> mediaPaths = GlobalService.saveMedia(imageFile, videoFile, uploadDirImage, uploadDirVideo, language);
         if (mediaPaths.containsKey("imagePath")) {
-            componentDTO.setImagePath(mediaPaths.get("imagePath"));
+            componentDTO.setImagePathEnglish(mediaPaths.get("imagePath"));
         }
         if (mediaPaths.containsKey("videoPath")) {
-            componentDTO.setVideoPath(mediaPaths.get("videoPath"));
+            componentDTO.setVideoPathEnglish(mediaPaths.get("videoPath"));
         }
     }
 }

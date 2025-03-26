@@ -1,11 +1,23 @@
 export interface Training {
-    id: number;
-    active: boolean;
-    name: string;
-    description: string;
+    id: number; 
+    active: boolean; 
+    name:string;
+    description:string;
+
+    nameEnglish: string; 
+    descriptionEnglish: string; 
+    nameGerman: string; 
+    descriptionGerman: string;  
+    nameFrench: string; 
+    descriptionFrench: string; 
+    nameDutch: string; 
+    descriptionDutch: string; 
+
+    bannerPath?: string; 
     bannerBase64?: string;
-    bannerPath?: string;
-    modules?: ModuleDTO[]
+
+    modules?: ModuleDTO[]; 
+    [key: string]: any;
 }
 
 export interface ModuleDTO {
@@ -13,8 +25,19 @@ export interface ModuleDTO {
     name: string;
     description: string;
     active: boolean;
+
+    nameEnglish: string; 
+    descriptionEnglish: string; 
+    nameGerman: string; 
+    descriptionGerman: string;  
+    nameFrench: string; 
+    descriptionFrench: string; 
+    nameDutch: string; 
+    descriptionDutch: string; 
+
     trainingID: number;
     components?: ComponentDTO[]
+    [key: string]: any;
 }
 
 export interface ComponentDTO {
@@ -23,10 +46,35 @@ export interface ComponentDTO {
     text?: string;
     imagePath?: string;
     videoPath?: string
+    textEnglish?: string;
+    imagePathEnglish?: string;
+    videoPathEnglish?: string
+    textDutch?: string;
+    imagePathDutch?: string;
+    videoPathDutch?: string;
+    textGerman?: string;
+    imagePathGerman?: string;
+    videoPathGerman?: string;
+    textFrench?: string;
+    imagePathFrench?: string;
+    videoPathFrench?: string
+
+
     moduleId: number;
     
     mediaType: string|null;
     base64Media: string|null;
+
+    mediaTypeEnglish: string|null;
+    base64MediaEnglish: string|null;
+    mediaTypeDutch: string|null;
+    base64MediaDutch: string|null;
+    mediaTypeGerman: string|null;
+    base64MediaGerman: string|null;
+    mediaTypeFrench: string|null;
+    base64MediaFrench: string|null;
+    
+    [key: string]: any;
 }
 
 export interface ConfirmResult {

@@ -36,9 +36,15 @@ public class ModuleService {
                 return new EntityNotFoundException(message);
             });
 
-        module.setName(moduleDTO.getName());
+        module.setNameEnglish(moduleDTO.getNameEnglish());
+        module.setDescriptionEnglish(moduleDTO.getDescriptionEnglish());
+        module.setNameDutch(moduleDTO.getNameDutch());
+        module.setDescriptionDutch(moduleDTO.getDescriptionDutch());
+        module.setNameGerman(moduleDTO.getNameGerman());
+        module.setDescriptionGerman(moduleDTO.getDescriptionGerman());
+        module.setNameFrench(moduleDTO.getNameFrench());
+        module.setDescriptionFrench(moduleDTO.getDescriptionFrench());
         module.setActive(moduleDTO.isActive());
-        module.setDescription(moduleDTO.getDescription());
 
         Module savedModule = moduleRepository.save(module);
         return convertToDTO(savedModule);
@@ -60,22 +66,37 @@ public class ModuleService {
             });
 
         Module module = Module.builder()
-            .name(moduleDTO.getName())
-            .description(moduleDTO.getDescription())
-            .active(moduleDTO.isActive())
-            .training(training)
-            .build();
+                .nameEnglish(moduleDTO.getNameEnglish())
+                .descriptionEnglish(moduleDTO.getDescriptionEnglish())
+                .nameGerman(moduleDTO.getNameGerman())
+                .descriptionGerman(moduleDTO.getDescriptionGerman())
+                .nameFrench(moduleDTO.getNameFrench())
+                .descriptionFrench(moduleDTO.getDescriptionFrench())
+                .nameDutch(moduleDTO.getNameDutch())
+                .descriptionDutch(moduleDTO.getDescriptionDutch())
+                .active(moduleDTO.isActive())
+                .training(training)
+                .build();
 
         if (moduleDTO.getComponents() != null && !moduleDTO.getComponents().isEmpty()) {
             List<Component> components = moduleDTO.getComponents().stream()
-                .map(componentDTO -> Component.builder()
-                    .text(componentDTO.getText())
-                    .active(componentDTO.isActive())
-                    .imagePath(componentDTO.getImagePath())
-                    .videoPath(componentDTO.getVideoPath())
-                    .module(module)
-                    .build())
-                .collect(Collectors.toList());
+                    .map(componentDTO -> Component.builder()
+                            .textEnglish(componentDTO.getTextEnglish())
+                            .active(componentDTO.isActive())
+                            .imagePathEnglish(componentDTO.getImagePathEnglish())
+                            .videoPathEnglish(componentDTO.getVideoPathEnglish())
+                            .textDutch(componentDTO.getTextDutch())
+                            .imagePathDutch(componentDTO.getImagePathDutch())
+                            .videoPathDutch(componentDTO.getVideoPathDutch())
+                            .textGerman(componentDTO.getTextGerman())
+                            .imagePathGerman(componentDTO.getImagePathGerman())
+                            .videoPathGerman(componentDTO.getVideoPathGerman())
+                            .textFrench(componentDTO.getTextFrench())
+                            .imagePathFrench(componentDTO.getImagePathFrench())
+                            .videoPathFrench(componentDTO.getVideoPathFrench())
+                            .module(module)
+                            .build())
+                    .collect(Collectors.toList());
             module.setComponents(components);
         }
 
@@ -91,8 +112,8 @@ public class ModuleService {
             throw new EntityNotFoundException(message);
         }
         return modules.stream()
-                      .map(this::convertToDTO)
-                      .collect(Collectors.toList());
+                .map(this::convertToDTO)
+                .collect(Collectors.toList());
     }
 
     public ModuleDTO getModuleDTO(Long id) {
@@ -107,31 +128,60 @@ public class ModuleService {
 
     private ModuleDTO convertToDTO(Module module) {
         return ModuleDTO.builder()
-            .id(module.getId())
-            .active(module.getActive())
-            .name(module.getName())
-            .description(module.getDescription())
-            .trainingID(module.getTraining().getId())
-            .components(module.getComponents().stream()
-                .map(component -> ComponentDTO.builder()
-                    .id(component.getId())
-                    .text(component.getText())
-                    .active(component.getActive())
-                    .imagePath(component.getImagePath())
-                    .videoPath(component.getVideoPath())
-                    .build())
-                .collect(Collectors.toList()))
-            .build();
+                .id(module.getId())
+                .active(module.getActive())
+                .nameEnglish(module.getNameEnglish())
+                .descriptionEnglish(module.getDescriptionEnglish())
+                .nameGerman(module.getNameGerman())
+                .descriptionGerman(module.getDescriptionGerman())
+                .nameFrench(module.getNameFrench())
+                .descriptionFrench(module.getDescriptionFrench())
+                .nameDutch(module.getNameDutch())
+                .descriptionDutch(module.getDescriptionDutch())
+                .trainingID(module.getTraining().getId())
+                .components(module.getComponents().stream()
+                        .map(component -> ComponentDTO.builder()
+                                .id(component.getId())
+                                .textEnglish(component.getTextEnglish())
+                                .active(component.getActive())
+                                .imagePathEnglish(component.getImagePathEnglish())
+                                .videoPathEnglish(component.getVideoPathEnglish())
+                                .textDutch(component.getTextDutch())
+                                .imagePathDutch(component.getImagePathDutch())
+                                .videoPathDutch(component.getVideoPathDutch())
+                                .textGerman(component.getTextGerman())
+                                .imagePathGerman(component.getImagePathGerman())
+                                .videoPathGerman(component.getVideoPathGerman())
+                                .textFrench(component.getTextFrench())
+                                .imagePathFrench(component.getImagePathFrench())
+                                .videoPathFrench(component.getVideoPathFrench())
+                                .build())
+                        .collect(Collectors.toList()))
+                .build();
+
+    }
+
+    private boolean isLanguageFieldsValid(String name, String description) {
+        boolean isNameFilled = name != null && !name.isEmpty();
+        boolean isDescriptionFilled = description != null && !description.isEmpty();
+        return isNameFilled == isDescriptionFilled;
     }
 
     private void validateModuleDTO(ModuleDTO moduleDTO) {
-        if (moduleDTO.getName() == null || moduleDTO.getName().isEmpty()) {
-            log.warn("Module name is empty");
-            throw new IllegalArgumentException("Module name cannot be empty");
+        if (moduleDTO.getNameEnglish() == null || moduleDTO.getNameEnglish().isEmpty()) {
+            throw new IllegalArgumentException("English module name cannot be empty");
         }
-        if (moduleDTO.getDescription() == null || moduleDTO.getDescription().isEmpty()) {
-            log.warn("Module description is empty");
-            throw new IllegalArgumentException("Module description cannot be empty");
+        if (moduleDTO.getDescriptionEnglish() == null || moduleDTO.getDescriptionEnglish().isEmpty()) {
+            throw new IllegalArgumentException("English module description cannot be empty");
+        }
+        if (!isLanguageFieldsValid(moduleDTO.getNameDutch(), moduleDTO.getDescriptionDutch())) {
+            throw new IllegalArgumentException("Both name and description must be filled or both empty for Dutch");
+        }
+        if (!isLanguageFieldsValid(moduleDTO.getNameGerman(), moduleDTO.getDescriptionGerman())) {
+            throw new IllegalArgumentException("Both name and description must be filled or both empty for German");
+        }
+        if (!isLanguageFieldsValid(moduleDTO.getNameFrench(), moduleDTO.getDescriptionFrench())) {
+            throw new IllegalArgumentException("Both name and description must be filled or both empty for French");
         }
     }
 }
