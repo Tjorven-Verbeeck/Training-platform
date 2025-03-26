@@ -66,14 +66,20 @@ public class ComponentServiceTest {
 
                 Component component1 = Component.builder()
                                 .id(null)
-                                .text("Component 1")
+                                .textEnglish("Component 1")
+                                .textGerman("Component 1")
+                                .textFrench("Component 1")
+                                .textDutch("Component 1")
                                 .active(true)
                                 .module(module)
                                 .build();
 
                 Component component2 = Component.builder()
                                 .id(null)
-                                .text("Component 2")
+                                .textEnglish("Component 2")
+                                .textDutch("Component 2")
+                                .textFrench("Component 2")
+                                .textGerman("Component 2")
                                 .active(false)
                                 .module(module)
                                 .build();
@@ -84,7 +90,7 @@ public class ComponentServiceTest {
         @Test
         void givenValidTextComponent_whenCreateComponent_thenReturnComponent() throws Exception {
                 ComponentDTO componentDTO = ComponentDTO.builder()
-                                .text("New Component")
+                                .textEnglish("New Component")
                                 .active(true)
                                 .moduleId(module.getId())
                                 .build();
@@ -92,7 +98,7 @@ public class ComponentServiceTest {
                 Component response = componentService.createComponent(componentDTO);
 
                 assertNotNull(response);
-                assertEquals(componentDTO.getText(), response.getText());
+                assertEquals(componentDTO.getTextEnglish(), response.getTextEnglish());
                 assertEquals(componentDTO.isActive(), response.getActive());
                 assertEquals(module.getId(), response.getModule().getId());
         }
@@ -100,9 +106,9 @@ public class ComponentServiceTest {
         @Test
         void givenInvalidModuleId_whenCreateComponent_thenThrowException() {
                 ComponentDTO componentDTO = ComponentDTO.builder()
-                                .text("New Component")
+                                .textEnglish("New Component")
                                 .active(true)
-                                .moduleId(999L) // Invalid module ID
+                                .moduleId(999L)
                                 .build();
 
                 Exception exception = assertThrows(Exception.class,
@@ -112,12 +118,89 @@ public class ComponentServiceTest {
         }
 
         @Test
-        void givenModuleId_whenGetComponents_thenReturnComponents() {
-                List<ComponentShowDTO> components = componentService.getComponentsByModule(module.getId());
+        void givenModuleIdAndEnglish_whenGetComponents_thenReturnComponents() {
+                List<ComponentShowDTO> components = componentService.getComponentsByModule(module.getId(), "en");
 
                 assertNotNull(components);
                 assertEquals(2, components.size());
                 assertTrue(components.stream().anyMatch(c -> c.getText().equals("Component 1")));
                 assertTrue(components.stream().anyMatch(c -> c.getText().equals("Component 2")));
         }
+
+        @Test
+        void givenModuleIdAndFrench_whenGetComponents_thenReturnComponents() {
+                List<ComponentShowDTO> components = componentService.getComponentsByModule(module.getId(), "fr");
+
+                assertNotNull(components);
+                assertEquals(2, components.size());
+                assertTrue(components.stream().anyMatch(c -> c.getText().equals("Component 1")));
+                assertTrue(components.stream().anyMatch(c -> c.getText().equals("Component 2")));
+        }
+
+        @Test
+        void givenModuleIdAndGerman_whenGetComponents_thenReturnComponents() {
+                List<ComponentShowDTO> components = componentService.getComponentsByModule(module.getId(), "de");
+
+                assertNotNull(components);
+                assertEquals(2, components.size());
+                assertTrue(components.stream().anyMatch(c -> c.getText().equals("Component 1")));
+                assertTrue(components.stream().anyMatch(c -> c.getText().equals("Component 2")));
+        }
+
+        @Test
+        void givenModuleIdAndDutch_whenGetComponents_thenReturnComponents() {
+                List<ComponentShowDTO> components = componentService.getComponentsByModule(module.getId(), "nl");
+
+                assertNotNull(components);
+                assertEquals(2, components.size());
+                assertTrue(components.stream().anyMatch(c -> c.getText().equals("Component 1")));
+                assertTrue(components.stream().anyMatch(c -> c.getText().equals("Component 2")));
+        }
+
+        @Test
+        void givenInvalidComponentId_whenUpdateComponent_thenThrowException() {
+                ComponentDTO componentDTO = ComponentDTO.builder()
+                                .id(999L)
+                                .textEnglish("Updated Text")
+                                .active(true)
+                                .moduleId(module.getId())
+                                .build();
+
+                Exception exception = assertThrows(Exception.class,
+                                () -> componentService.updateComponent(componentDTO));
+                assertEquals("Component not found with ID:999", exception.getMessage());
+        }
+
+        @Test
+        void givenExistingComponentId_whenGetComponent_thenReturnComponent() throws Exception {
+
+                Component component = componentRepository.findAll().get(0);
+
+                ComponentShowDTO response = componentService.getComponent(component.getId(), "English");
+
+                assertNotNull(response);
+                assertEquals(component.getTextEnglish(), response.getText());
+        }
+
+        @Test
+        void givenNonExistingComponentId_whenGetComponent_thenThrowException() {
+
+                Long nonExistingId = 999L;
+
+                Exception exception = assertThrows(Exception.class,
+                                () -> componentService.getComponent(nonExistingId, "English"));
+
+                assertEquals("Component not found with ID: 999", exception.getMessage());
+        }
+
+        @Test
+        void givenModuleId_whenGetComponentsByModule_thenReturnComponentsInCorrectLanguage() {
+                List<ComponentShowDTO> components = componentService.getComponentsByModule(module.getId(), "English");
+
+                assertNotNull(components);
+                assertEquals(2, components.size());
+                assertTrue(components.stream().anyMatch(c -> "Component 1".equals(c.getText())));
+                assertTrue(components.stream().anyMatch(c -> "Component 2".equals(c.getText())));
+        }
+
 }

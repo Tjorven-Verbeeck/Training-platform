@@ -53,7 +53,6 @@ public class TrainingService {
                 .descriptionFrench(trainingDTO.getDescriptionFrench())
                 .modules(new ArrayList<>())
                 .build();
-
         if (trainingDTO.getModules() != null && trainingDTO.getModules().isEmpty() == false) {
             List<Module> modules = new ArrayList<>();
             for (ModuleDTO moduleDTO : trainingDTO.getModules()) {
@@ -75,10 +74,19 @@ public class TrainingService {
                     List<Component> components = new ArrayList<>();
                     for (ComponentDTO componentDTO : moduleDTO.getComponents()) {
                         Component component = Component.builder()
-                                .text(componentDTO.getText())
+                                .textEnglish(componentDTO.getTextEnglish())
                                 .active(componentDTO.isActive())
-                                .imagePath(componentDTO.getImagePath())
-                                .videoPath(componentDTO.getVideoPath())
+                                .imagePathEnglish(componentDTO.getImagePathEnglish())
+                                .videoPathEnglish(componentDTO.getVideoPathEnglish())
+                                .textDutch(componentDTO.getTextDutch())
+                                .imagePathDutch(componentDTO.getImagePathDutch())
+                                .videoPathDutch(componentDTO.getVideoPathDutch())
+                                .textGerman(componentDTO.getTextGerman())
+                                .imagePathGerman(componentDTO.getImagePathGerman())
+                                .videoPathGerman(componentDTO.getVideoPathGerman())
+                                .textFrench(componentDTO.getTextFrench())
+                                .imagePathFrench(componentDTO.getImagePathFrench())
+                                .videoPathFrench(componentDTO.getVideoPathFrench())
                                 .build();
                         component.setModule(module);
                         components.add(component);

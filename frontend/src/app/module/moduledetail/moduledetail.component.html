@@ -1,7 +1,9 @@
 <div class="bg-gray-100 min-h-screen p-6">
   <div class="max-w-5xl mx-auto bg-white shadow-xl rounded-2xl p-8">
     <div class="flex justify-between items-center border-b pb-4 mb-6">
-      <h2 class="text-2xl font-bold text-gray-800">{{ module?.name }}</h2>
+      <h2 class="text-2xl font-bold text-gray-800">
+        {{ module?.nameEnglish }}
+      </h2>
       <p class="text-sm font-medium">
         @if (module?.active) {
         <span class="text-green-600 bg-green-100 px-3 py-1 rounded-full">
@@ -16,7 +18,7 @@
     </div>
 
     <p class="text-gray-600 text-lg leading-relaxed mb-6">
-      {{ module?.description }}
+      {{ module?.descriptionEnglish }}
     </p>
 
     <!-- Components Section -->
