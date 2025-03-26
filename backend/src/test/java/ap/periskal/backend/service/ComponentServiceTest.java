@@ -1,28 +1,28 @@
-// package ap.periskal.backend.service;
+// // package ap.periskal.backend.service;
 
-// import static org.junit.jupiter.api.Assertions.*;
+// // import static org.junit.jupiter.api.Assertions.*;
 
-// import java.util.List;
+// // import java.util.List;
 
-// import org.junit.jupiter.api.BeforeEach;
-// import org.junit.jupiter.api.Test;
-// import org.springframework.boot.test.context.SpringBootTest;
-// import org.springframework.test.context.ActiveProfiles;
-// import org.springframework.test.context.TestConstructor;
+// // import org.junit.jupiter.api.BeforeEach;
+// // import org.junit.jupiter.api.Test;
+// // import org.springframework.boot.test.context.SpringBootTest;
+// // import org.springframework.test.context.ActiveProfiles;
+// // import org.springframework.test.context.TestConstructor;
 
-// import ap.periskal.backend.dto.ComponentDTO;
-// import ap.periskal.backend.dto.ComponentShowDTO;
-// import ap.periskal.backend.model.Component;
-// import ap.periskal.backend.model.Module;
-// import ap.periskal.backend.model.Training;
-// import ap.periskal.backend.repository.ComponentRepository;
-// import ap.periskal.backend.repository.ModuleRepository;
-// import ap.periskal.backend.repository.TrainingRepository;
+// // import ap.periskal.backend.dto.ComponentDTO;
+// // import ap.periskal.backend.dto.ComponentShowDTO;
+// // import ap.periskal.backend.model.Component;
+// // import ap.periskal.backend.model.Module;
+// // import ap.periskal.backend.model.Training;
+// // import ap.periskal.backend.repository.ComponentRepository;
+// // import ap.periskal.backend.repository.ModuleRepository;
+// // import ap.periskal.backend.repository.TrainingRepository;
 
-// @SpringBootTest
-// @ActiveProfiles("test")
-// @TestConstructor(autowireMode = TestConstructor.AutowireMode.ALL)
-// public class ComponentServiceTest {
+// // @SpringBootTest
+// // @ActiveProfiles("test")
+// // @TestConstructor(autowireMode = TestConstructor.AutowireMode.ALL)
+// // public class ComponentServiceTest {
 
 // private final ComponentService componentService;
 // private final ComponentRepository componentRepository;
@@ -58,8 +58,8 @@
 // module = Module.builder()
 // .id(null)
 // .active(true)
-// .name("Test Module")
-// .description("Description of Test Module")
+// .nameEnglish("Test Module")
+// .descriptionEnglish("Description of Test Module")
 // .training(training)
 // .build();
 
@@ -107,8 +107,8 @@
 // .moduleId(999L) // Invalid module ID
 // .build();
 
-// Exception exception = assertThrows(Exception.class, () ->
-// componentService.createComponent(componentDTO));
+// Exception exception = assertThrows(Exception.class,
+// () -> componentService.createComponent(componentDTO));
 
 // assertEquals("Module not found with ID: 999", exception.getMessage());
 // }

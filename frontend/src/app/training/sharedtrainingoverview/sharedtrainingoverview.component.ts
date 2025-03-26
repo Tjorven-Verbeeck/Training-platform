@@ -16,7 +16,6 @@ import { AuthService } from '../../auth/auth.service';
 })
 export class SharedtrainingoverviewComponent {
   @Input() training: Training[] | null = null;
-  @Input() visibleUser: string = '';
   userData: any = [];
 
     isConfirmOpen = false;

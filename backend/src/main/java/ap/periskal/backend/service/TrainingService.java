@@ -57,8 +57,14 @@ public class TrainingService {
             List<Module> modules = new ArrayList<>();
             for (ModuleDTO moduleDTO : trainingDTO.getModules()) {
                 Module module = Module.builder()
-                        .name(moduleDTO.getName())
-                        .description(moduleDTO.getDescription())
+                        .nameEnglish(moduleDTO.getNameEnglish())
+                        .descriptionEnglish(moduleDTO.getDescriptionEnglish())
+                        .nameDutch(moduleDTO.getNameDutch())
+                        .descriptionDutch(moduleDTO.getDescriptionDutch())
+                        .nameGerman(moduleDTO.getNameGerman())
+                        .descriptionGerman(moduleDTO.getDescriptionGerman())
+                        .nameFrench(moduleDTO.getNameFrench())
+                        .descriptionFrench(moduleDTO.getDescriptionFrench())
                         .active(moduleDTO.isActive())
                         .build();
 

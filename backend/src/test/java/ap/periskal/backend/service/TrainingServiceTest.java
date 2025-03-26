@@ -223,10 +223,12 @@
 // null);
 
 // Module module1 = new Module(0L, false, "New Module 1", "New Module
-// 1Description", null,
+// 1Description", null, null, null, null, null,
+// null, null,
 // new ArrayList<>(List.of(component1, component2)));
 // Module module2 = new Module(0L, false, "New Module 2", "New Module
-// 2Description", null,
+// 2Description", null, null, null, null, null,
+// null, null,
 // new ArrayList<>(List.of(component3, component4)));
 
 // TrainingDTO trainingDTO = new TrainingDTO(
@@ -241,11 +243,19 @@
 // "Nouvelle Formation Français",
 // "Description de la formation en français",
 // List.of(
-// new ModuleDTO(1L, module1.getActive(), module1.getName(),
-// module1.getDescription(), null,
+// new ModuleDTO(1L, module1.getActive(), module1.getNameEnglish(),
+// module1.getDescriptionEnglish(), module1.getNameDutch(),
+// module1.getDescriptionDutch(),
+// module1.getNameGerman(), module1.getDescriptionGerman(),
+// module1.getNameFrench(),
+// module1.getDescriptionFrench(), null,
 // new ArrayList<>()),
-// new ModuleDTO(2L, module2.getActive(), module2.getName(),
-// module2.getDescription(), null,
+// new ModuleDTO(2L, module2.getActive(), module1.getNameEnglish(),
+// module1.getDescriptionEnglish(), module1.getNameDutch(),
+// module1.getDescriptionDutch(),
+// module1.getNameGerman(), module1.getDescriptionGerman(),
+// module1.getNameFrench(),
+// module1.getDescriptionFrench(), null,
 // new ArrayList<>())));
 
 // Training savedTraining = trainingService.createTraining(trainingDTO, null);
@@ -259,13 +269,23 @@
 
 // for (Module savedModule : savedTraining.getModules()) {
 // ModuleDTO expectedModule = trainingDTO.getModules().stream()
-// .filter(m -> m.getName().equals(savedModule.getName()))
+// .filter(m -> m.getNameEnglish().equals(savedModule.getNameEnglish()))
 // .findFirst()
 // .orElseThrow();
 
 // assertEquals(expectedModule.isActive(), savedModule.getActive());
-// assertEquals(expectedModule.getName(), savedModule.getName());
-// assertEquals(expectedModule.getDescription(), savedModule.getDescription());
+// assertEquals(expectedModule.getNameEnglish(), savedModule.getNameEnglish());
+// assertEquals(expectedModule.getDescriptionEnglish(),
+// savedModule.getDescriptionEnglish());
+// assertEquals(expectedModule.getNameDutch(), savedModule.getNameDutch());
+// assertEquals(expectedModule.getDescriptionDutch(),
+// savedModule.getDescriptionDutch());
+// assertEquals(expectedModule.getNameGerman(), savedModule.getNameGerman());
+// assertEquals(expectedModule.getDescriptionGerman(),
+// savedModule.getDescriptionGerman());
+// assertEquals(expectedModule.getNameFrench(), savedModule.getNameFrench());
+// assertEquals(expectedModule.getDescriptionFrench(),
+// savedModule.getDescriptionFrench());
 // assertEquals(savedTraining, savedModule.getTraining());
 
 // assertEquals(expectedModule.getComponents().size(),

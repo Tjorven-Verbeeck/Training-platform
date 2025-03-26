@@ -4,22 +4,14 @@ export interface Training {
     name:string;
     description:string;
 
-    
     nameEnglish: string; 
     descriptionEnglish: string; 
-
-
     nameGerman: string; 
     descriptionGerman: string;  
-
     nameFrench: string; 
     descriptionFrench: string; 
- 
-
     nameDutch: string; 
     descriptionDutch: string; 
-
-
 
     bannerPath?: string; 
     bannerBase64?: string;
@@ -33,8 +25,19 @@ export interface ModuleDTO {
     name: string;
     description: string;
     active: boolean;
+
+    nameEnglish: string; 
+    descriptionEnglish: string; 
+    nameGerman: string; 
+    descriptionGerman: string;  
+    nameFrench: string; 
+    descriptionFrench: string; 
+    nameDutch: string; 
+    descriptionDutch: string; 
+
     trainingID: number;
     components?: ComponentDTO[]
+    [key: string]: any;
 }
 
 export interface ComponentDTO {

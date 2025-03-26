@@ -18,7 +18,7 @@ import { AuthService } from '../../auth/auth.service';
 })
 export class TrainingcreationComponent {
   languages = ['English', 'Dutch', 'French', 'German'];
-  currentLanguage = 'English';  
+  currentLanguage = 'English';
   steps: string[] = ["BASIC_SETUP", "MODULES", "EXAM", "PREVIEW"];
   messages: string[] = ["TITLE_DESC_REQUIRED", "TRAINING_CREATE_SUCCESS", "TRAINING_CREATE_FAILURE"];
   currentStep: number = 1;

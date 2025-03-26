@@ -17,7 +17,7 @@
     "BACK": "Back",
     "SAVE_TRAINING": "Save Training",
     "SAVING": "Saving...",
-    "TITLE_DESC_REQUIRED": "Title and description are required",
+    "TITLE_DESC_REQUIRED": "Title and description in English are required",
     "TRAINING_CREATE_SUCCESS": "Training created successfully",
     "TRAINING_CREATE_FAILURE": "Failed to create Training",
     "TRAINING_UPDATE_SUCCESS": "Training updated successfully",
