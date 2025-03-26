@@ -15,6 +15,8 @@ import { AuthService } from '../../auth/auth.service';
 
 export class ModuleEditComponent {
   @Input("id") id: string =""; 
+  languages = ['English', 'Dutch', 'French', 'German'];
+  currentLanguage = 'English';  
   steps: string[] = ["BASIC_SETUP", "COMPONENTS", "PREVIEW"]
   currentStep: number = 1
   module : ModuleDTO = {} as ModuleDTO
@@ -24,6 +26,10 @@ export class ModuleEditComponent {
   userData: any = [];
 
   constructor(private moduleService: ModuleService, private router: Router, private authService: AuthService){}
+
+  setLanguage(language: string) {
+    this.currentLanguage = language;
+  }
 
   async ngOnInit(): Promise<void> {
     this.moduleService.getSpecificModule(Number(this.id)).subscribe(
@@ -49,7 +55,7 @@ export class ModuleEditComponent {
   }
 
   updateModule(){
-    if (!this.module.name || !this.module.description) {
+    if (!this.module.nameEnglish || !this.module.descriptionEnglish) {
       this.isSuccess = false;
       this.saveMessage = "TITLE_DESC_REQUIRED";
       setTimeout(() => (this.saveMessage = undefined), 3000);
@@ -75,5 +81,19 @@ export class ModuleEditComponent {
         console.log("navigating to training " + this.module.trainingID)
         this.router.navigate([`/${this.userData.role?.toLowerCase()}/edit-training/${this.module.trainingID}`])
       })
+  }
+
+  isLanguageFilled(lang: string): boolean {
+    if (!this.module) {
+      return false;
+    }
+    const nameField = this.module[this.getLanguageField('name', lang)];
+    const descriptionField = this.module[this.getLanguageField('description', lang)];
+    return !!(nameField && descriptionField);
+  }
+  
+  getLanguageField(fieldName: string, language?: string): string {
+    const langKey = (language || this.currentLanguage).toLowerCase();
+    return `${fieldName}${langKey.charAt(0).toUpperCase() + langKey.slice(1)}`;
   }
 }

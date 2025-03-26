@@ -150,7 +150,6 @@ export class ModulecreationComponent {
       }
       const nameField = this.module[this.getLanguageField('name', lang)];
       const descriptionField = this.module[this.getLanguageField('description', lang)];
-      console.log(!!(nameField && descriptionField))
       return !!(nameField && descriptionField);
     }
     
