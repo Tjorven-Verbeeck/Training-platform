@@ -1,19 +1,19 @@
 package ap.periskal.backend.service;
 
 import java.io.File;
+import java.io.IOException;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.UUID;
 
-import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
-@Service
-public class GlobalService {
+public final class GlobalService {
 
-
-    public Map<String, String> saveMedia(MultipartFile imageFile, MultipartFile videoFile, String uploadDirImage, String uploadDirVideo) throws Exception {
+    public static Map<String, String> saveMedia(MultipartFile imageFile, MultipartFile videoFile, 
+                                                String uploadDirImage, String uploadDirVideo) throws IllegalArgumentException, IOException {
         if (imageFile != null && videoFile != null) {
-            throw new IllegalArgumentException("Video and Image cannot both be filled in at the same time");
+            throw new IllegalArgumentException("Video and Image cannot both be uploaded at the same time.");
         }
 
         Map<String, String> mediaPaths = new HashMap<>();
@@ -28,32 +28,31 @@ public class GlobalService {
         return mediaPaths;
     }
 
-    public static String createImage(MultipartFile imageFile, String uploadDir) throws Exception {
-
+    public static String createImage(MultipartFile imageFile, String uploadDir) throws IOException {
         String[] allowedExtensions = { ".jpg", ".jpeg", ".png", ".gif" };
-
         return createFile(imageFile, uploadDir, allowedExtensions);
     }
 
-    public static String createVideo(MultipartFile vidoeFile, String uploadDir) throws Exception {
-
+    public static String createVideo(MultipartFile videoFile, String uploadDir) throws IOException {
         String[] allowedExtensions = { ".mp4", ".mov", ".avi", ".wmv", ".avchd", ".webm", ".flv" };
-
-        return createFile(vidoeFile, uploadDir, allowedExtensions);
+        return createFile(videoFile, uploadDir, allowedExtensions);
     }
 
-    public static String createFile(MultipartFile file, String uploadDir, String[] allowedExtensions) throws Exception {
-        String fileName = file.getOriginalFilename();
-        if (!isValidFileType(fileName, allowedExtensions)) {
-            throw new Exception("Invalid file type.");
+    private static String createFile(MultipartFile file, String uploadDir, String[] allowedExtensions) throws IOException {
+        String originalFileName = file.getOriginalFilename();
+        if (originalFileName == null || !isValidFileType(originalFileName, allowedExtensions)) {
+            throw new IllegalArgumentException("Invalid file type: " + originalFileName);
         }
+
+        String fileExtension = originalFileName.substring(originalFileName.lastIndexOf("."));
+        String newFileName = UUID.randomUUID() + fileExtension;
 
         File uploadFolder = new File(uploadDir);
-        if (!uploadFolder.exists()) {
-            uploadFolder.mkdirs();
+        if (!uploadFolder.exists() && !uploadFolder.mkdirs()) {
+            throw new IOException("Failed to create upload directory: " + uploadDir);
         }
 
-        String filePath = uploadDir + fileName;
+        String filePath = uploadDir + File.separator + newFileName;
         File dest = new File(filePath);
         file.transferTo(dest);
 
@@ -61,8 +60,9 @@ public class GlobalService {
     }
 
     private static boolean isValidFileType(String fileName, String[] allowedExtensions) {
+        String lowerCaseFileName = fileName.toLowerCase();
         for (String extension : allowedExtensions) {
-            if (fileName.toLowerCase().endsWith(extension)) {
+            if (lowerCaseFileName.endsWith(extension)) {
                 return true;
             }
         }

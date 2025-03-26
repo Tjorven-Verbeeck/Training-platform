@@ -29,7 +29,6 @@ public class ComponentControllerTest {
 
     private ComponentController componentController;
     private ComponentService componentService;
-    private GlobalService globalService;
     private MultipartFile mockImage;
     private MultipartFile mockVideo;
     private Training training;
@@ -38,8 +37,7 @@ public class ComponentControllerTest {
     @BeforeEach
     public void setUp() {
         componentService = Mockito.mock(ComponentService.class);
-        globalService = Mockito.mock(GlobalService.class);
-        componentController = new ComponentController(componentService, globalService);
+        componentController = new ComponentController(componentService);
         componentController.uploadDirVideo = "component/video";
         componentController.uploadDirImage = "component/image"; 
         mockImage = Mockito.mock(MultipartFile.class);
@@ -85,7 +83,7 @@ public class ComponentControllerTest {
                 .module(module)
                 .build();
 
-        when(globalService.saveMedia(mockImage, null, "...", "...")).thenReturn(Map.of("imagePath", "imagePath"));
+        when(GlobalService.saveMedia(mockImage, null, "...", "...")).thenReturn(Map.of("imagePath", "imagePath"));
         when(componentService.createComponent(componentDTO)).thenReturn(component);
 
         ResponseEntity<Component> response = componentController.createComponent(componentDTO, mockImage, null);
@@ -109,7 +107,7 @@ public class ComponentControllerTest {
                 .module(module)
                 .build();
 
-        when(globalService.saveMedia(null, mockVideo, "...", "...")).thenReturn(Map.of("videoPath", "videoPath"));
+        when(GlobalService.saveMedia(null, mockVideo, "...", "...")).thenReturn(Map.of("videoPath", "videoPath"));
         when(componentService.createComponent(componentDTO)).thenReturn(component);
 
         ResponseEntity<Component> response = componentController.createComponent(componentDTO, null, mockVideo);
@@ -135,7 +133,7 @@ public class ComponentControllerTest {
                 .module(module)
                 .build();
 
-        when(globalService.saveMedia(mockImage, mockVideo, "...", "...")).thenReturn(Map.of());
+        when(GlobalService.saveMedia(mockImage, mockVideo, "...", "...")).thenReturn(Map.of());
         when(componentService.updateComponent(componentDTO)).thenReturn(updatedComponent);
 
         ResponseEntity<Component> response = componentController.updateComponent(componentDTO, mockImage, mockVideo);
@@ -149,7 +147,7 @@ public class ComponentControllerTest {
     @Test
     void givenValidFiles_whenCreateComponentMedia_thenReturnMediaPaths() throws Exception {
         Map<String, String> mediaPaths = Map.of("imagePath", "imagePath", "videoPath", "videoPath");
-        when(globalService.saveMedia(mockImage, mockVideo, componentController.uploadDirImage, componentController.uploadDirVideo))
+        when(GlobalService.saveMedia(mockImage, mockVideo, componentController.uploadDirImage, componentController.uploadDirVideo))
                 .thenReturn(mediaPaths);
 
         ResponseEntity<Map<String, String>> response = componentController.createComponentMedia(mockImage, mockVideo);
@@ -157,7 +155,7 @@ public class ComponentControllerTest {
         assertEquals(HttpStatus.OK, response.getStatusCode());
         assertNotNull(response.getBody());
         assertEquals(mediaPaths, response.getBody());
-        verify(globalService).saveMedia(mockImage, mockVideo, componentController.uploadDirImage, componentController.uploadDirVideo);
+        verify(GlobalService.saveMedia(mockImage, mockVideo, componentController.uploadDirImage, componentController.uploadDirVideo));
     }
 
     @Test

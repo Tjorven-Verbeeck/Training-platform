@@ -25,15 +25,13 @@ import org.springframework.web.bind.annotation.PutMapping;
 @RequestMapping("/component")
 public class ComponentController {
     private final ComponentService componentService;
-    private final GlobalService globalService;
 
     @Value("${upload.dir}/component/video") String uploadDirVideo;
 
     @Value("${upload.dir}/component/image") String uploadDirImage;
 
-    public ComponentController(ComponentService componentService, GlobalService globalService) {
+    public ComponentController(ComponentService componentService) {
         this.componentService = componentService;
-        this.globalService = globalService;
     }
 
     @PostMapping(consumes = "multipart/form-data")
@@ -41,7 +39,7 @@ public class ComponentController {
             @RequestPart(value = "imageFile", required = false) MultipartFile imageFile,
             @RequestPart(value = "videoFile", required = false) MultipartFile videoFile) {
         try {
-            Map<String, String> mediaPaths = globalService.saveMedia(imageFile, videoFile, uploadDirImage,
+            Map<String, String> mediaPaths = GlobalService.saveMedia(imageFile, videoFile, uploadDirImage,
                     uploadDirVideo);
             return ResponseEntity.ok(mediaPaths);
         } catch (Exception e) {
@@ -55,7 +53,7 @@ public class ComponentController {
             @RequestPart(value = "imageFile", required = false) MultipartFile imageFile,
             @RequestPart(value = "videoFile", required = false) MultipartFile videoFile) {
         try {
-            Map<String, String> mediaPaths = globalService.saveMedia(imageFile, videoFile, uploadDirImage,
+            Map<String, String> mediaPaths = GlobalService.saveMedia(imageFile, videoFile, uploadDirImage,
                     uploadDirVideo);
             if (mediaPaths.containsKey("imagePath")) {
                 componentDTO.setImagePath(mediaPaths.get("imagePath"));
@@ -77,7 +75,7 @@ public class ComponentController {
             @RequestPart(value = "imageFile", required = false) MultipartFile imageFile,
             @RequestPart(value = "videoFile", required = false) MultipartFile videoFile) {
         try {
-            Map<String, String> mediaPaths = globalService.saveMedia(imageFile, videoFile, uploadDirImage, uploadDirVideo);
+            Map<String, String> mediaPaths = GlobalService.saveMedia(imageFile, videoFile, uploadDirImage, uploadDirVideo);
             if (mediaPaths.containsKey("imagePath")) {
                 componentDTO.setImagePath(mediaPaths.get("imagePath"));
             }
