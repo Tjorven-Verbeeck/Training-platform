@@ -69,6 +69,7 @@ export class ModuleEditComponent {
       .then(()=>{
         this.isSuccess = true
         this.saveMessage = "MODULE_UPDATE_SUCCESS"
+        this.router.navigate([`/${this.userData.role?.toLowerCase()}/edit-training/${this.module.trainingID}`])
       })
       .catch((error)=> {
         console.error("Error updating module:", error)
@@ -78,8 +79,6 @@ export class ModuleEditComponent {
       .finally(()=>{
         this.loading = false;
         setTimeout(()=> this.saveMessage = undefined, 3000)
-        console.log("navigating to training " + this.module.trainingID)
-        this.router.navigate([`/${this.userData.role?.toLowerCase()}/edit-training/${this.module.trainingID}`])
       })
   }
 
