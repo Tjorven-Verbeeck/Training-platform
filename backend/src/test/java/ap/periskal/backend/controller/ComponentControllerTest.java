@@ -14,7 +14,6 @@ import java.util.Map;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
-import org.mockito.internal.matchers.Null;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.multipart.MultipartFile;
@@ -41,7 +40,7 @@ public class ComponentControllerTest {
         public void setUp() {
                 componentService = Mockito.mock(ComponentService.class);
                 globalService = Mockito.mock(GlobalService.class);
-                componentController = new ComponentController(componentService, globalService);
+                componentController = new ComponentController(componentService);
                 componentController.uploadDirVideo = "component/video";
                 componentController.uploadDirImage = "component/image";
                 mockImage = Mockito.mock(MultipartFile.class);
@@ -69,10 +68,11 @@ public class ComponentControllerTest {
 
                 when(componentService.createComponent(componentDTO)).thenReturn(component);
 
-                ResponseEntity<Map<String, Object>> response = componentController.createComponent(componentDTO, null,
+                ResponseEntity<?> response = componentController.createComponent(componentDTO, null,
                                 null, mockImage, mockImage, mockImage, mockImage, mockImage, mockImage);
 
-                Component actualComponent = (Component) response.getBody().get("component");
+                Map<String, Object> responseBody = (Map<String, Object>) response.getBody();
+                Component actualComponent = (Component) responseBody.get("component");
 
                 assertEquals(HttpStatus.OK, response.getStatusCode());
                 assertNotNull(response.getBody());
@@ -156,7 +156,7 @@ public class ComponentControllerTest {
                 when(globalService.saveMedia(mockImage, mockVideo, "...", "...", null)).thenReturn(Map.of());
                 when(componentService.updateComponent(componentDTO)).thenReturn(updatedComponent);
 
-                ResponseEntity<Component> response = componentController.updateComponent(componentDTO, mockImage,
+                ResponseEntity<Component> response = (ResponseEntity<Component>) componentController.updateComponent(componentDTO, mockImage,
                                 mockVideo);
 
                 assertEquals(HttpStatus.OK, response.getStatusCode());
@@ -172,7 +172,7 @@ public class ComponentControllerTest {
                                 componentController.uploadDirVideo, "English"))
                                 .thenReturn(mediaPaths);
 
-                ResponseEntity<Map<String, String>> response = componentController.createComponentMedia(mockImage,
+                ResponseEntity<Map<String, String>> response = (ResponseEntity<Map<String, String>>) componentController.createComponentMedia(mockImage,
                                 mockVideo, mockImage, mockImage, mockImage, mockImage, mockImage, mockImage);
 
                 assertEquals(HttpStatus.OK, response.getStatusCode());
@@ -190,7 +190,7 @@ public class ComponentControllerTest {
 
                 when(componentService.getComponentsByModule(module.getId(), "English")).thenReturn(componentShowDTOs);
 
-                ResponseEntity<List<ComponentShowDTO>> response = componentController
+                ResponseEntity<List<ComponentShowDTO>> response = (ResponseEntity<List<ComponentShowDTO>>) componentController
                                 .getComponentsByModule(module.getId(), "English");
 
                 assertEquals(HttpStatus.OK, response.getStatusCode());
@@ -203,7 +203,7 @@ public class ComponentControllerTest {
         void givenInvalidModuleId_whenGetComponentsByModule_thenReturnNoContent() {
                 when(componentService.getComponentsByModule(module.getId(), "English")).thenReturn(List.of());
 
-                ResponseEntity<List<ComponentShowDTO>> response = componentController
+                ResponseEntity<List<ComponentShowDTO>> response = (ResponseEntity<List<ComponentShowDTO>>) componentController
                                 .getComponentsByModule(module.getId(), "English");
 
                 assertEquals(HttpStatus.NO_CONTENT, response.getStatusCode());
@@ -220,7 +220,7 @@ public class ComponentControllerTest {
 
                 when(componentService.getComponent(componentId, "English")).thenReturn(componentShowDTO);
 
-                ResponseEntity<ComponentShowDTO> response = componentController.getComponent(componentId, "English");
+                ResponseEntity<ComponentShowDTO> response = (ResponseEntity<ComponentShowDTO>) componentController.getComponent(componentId, "English");
 
                 assertEquals(HttpStatus.OK, response.getStatusCode());
                 assertNotNull(response.getBody());
@@ -236,7 +236,7 @@ public class ComponentControllerTest {
                 when(componentService.getComponent(invalidComponentId, "English"))
                                 .thenThrow(new RuntimeException("Component not found"));
 
-                ResponseEntity<ComponentShowDTO> response = componentController.getComponent(invalidComponentId,
+                ResponseEntity<ComponentShowDTO> response = (ResponseEntity<ComponentShowDTO>) componentController.getComponent(invalidComponentId,
                                 "English");
 
                 assertEquals(HttpStatus.BAD_REQUEST, response.getStatusCode());
@@ -254,7 +254,7 @@ public class ComponentControllerTest {
                                 componentController.uploadDirVideo, "English"))
                                 .thenThrow(new RuntimeException("Error saving media"));
 
-                ResponseEntity<Map<String, String>> response = componentController.createComponentMedia(mockImage,
+                ResponseEntity<Map<String, String>> response = (ResponseEntity<Map<String, String>>) componentController.createComponentMedia(mockImage,
                                 mockVideo,
                                 mockImage, mockVideo, mockImage, mockVideo, mockImage, mockVideo);
 

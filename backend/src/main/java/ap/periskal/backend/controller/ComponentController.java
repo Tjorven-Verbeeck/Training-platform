@@ -93,7 +93,7 @@ public class ComponentController {
     }
 
     @PostMapping(value = "/create", consumes = "multipart/form-data")
-    public ResponseEntity<?> createComponent(
+    public ResponseEntity<Map<String, Object>> createComponent(
             @RequestPart("component") ComponentDTO componentDTO,
             @RequestPart(value = "imageFileEnglish", required = false) MultipartFile imageFileEnglish,
             @RequestPart(value = "videoFileEnglish", required = false) MultipartFile videoFileEnglish,

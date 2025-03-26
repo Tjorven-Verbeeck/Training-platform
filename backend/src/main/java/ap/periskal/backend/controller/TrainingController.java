@@ -3,7 +3,6 @@ package ap.periskal.backend.controller;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
-import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestPart;
 import org.springframework.web.bind.annotation.RestController;
@@ -111,7 +110,7 @@ public class TrainingController {
     @GetMapping("/active")
     public ResponseEntity<?> getActiveTrainingForUser() {
         try {
-            List<TrainingBannerDTO> result = trainingService.getActiveTrainingForUser(language);
+            List<TrainingBannerDTO> result = trainingService.getActiveTrainingForUser();
             return ResponseEntity.ok(result);
         } catch (EntityNotFoundException e) {
             log.warn("No active trainings found: {}", e.getMessage());
