@@ -90,11 +90,22 @@ public class ComponentService {
         }
     }
 
-    private ComponentShowDTO convertToDTO(Component component, String language) {
+    private ComponentShowDTO convertToDTO(Component component, String lang) {
         String base64Media = null;
         String mediaType = null;
         String text = null;
         String mediaPath = null;
+        String language = "English";
+
+        if (lang == "en") {
+            language = "English";
+        } else if (lang == "de") {
+            language = "German";
+        } else if (lang == "nl") {
+            language = "Dutch";
+        } else if (lang == "fr") {
+            language = "French";
+        }
 
         try {
 

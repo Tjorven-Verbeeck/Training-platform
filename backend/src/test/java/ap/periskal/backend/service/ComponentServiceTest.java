@@ -67,6 +67,9 @@ public class ComponentServiceTest {
                 Component component1 = Component.builder()
                                 .id(null)
                                 .textEnglish("Component 1")
+                                .textGerman("Component 1")
+                                .textFrench("Component 1")
+                                .textDutch("Component 1")
                                 .active(true)
                                 .module(module)
                                 .build();
@@ -74,6 +77,9 @@ public class ComponentServiceTest {
                 Component component2 = Component.builder()
                                 .id(null)
                                 .textEnglish("Component 2")
+                                .textDutch("Component 2")
+                                .textFrench("Component 2")
+                                .textGerman("Component 2")
                                 .active(false)
                                 .module(module)
                                 .build();
@@ -112,8 +118,38 @@ public class ComponentServiceTest {
         }
 
         @Test
-        void givenModuleId_whenGetComponents_thenReturnComponents() {
-                List<ComponentShowDTO> components = componentService.getComponentsByModule(module.getId(), "English");
+        void givenModuleIdAndEnglish_whenGetComponents_thenReturnComponents() {
+                List<ComponentShowDTO> components = componentService.getComponentsByModule(module.getId(), "en");
+
+                assertNotNull(components);
+                assertEquals(2, components.size());
+                assertTrue(components.stream().anyMatch(c -> c.getText().equals("Component 1")));
+                assertTrue(components.stream().anyMatch(c -> c.getText().equals("Component 2")));
+        }
+
+        @Test
+        void givenModuleIdAndFrench_whenGetComponents_thenReturnComponents() {
+                List<ComponentShowDTO> components = componentService.getComponentsByModule(module.getId(), "fr");
+
+                assertNotNull(components);
+                assertEquals(2, components.size());
+                assertTrue(components.stream().anyMatch(c -> c.getText().equals("Component 1")));
+                assertTrue(components.stream().anyMatch(c -> c.getText().equals("Component 2")));
+        }
+
+        @Test
+        void givenModuleIdAndGerman_whenGetComponents_thenReturnComponents() {
+                List<ComponentShowDTO> components = componentService.getComponentsByModule(module.getId(), "de");
+
+                assertNotNull(components);
+                assertEquals(2, components.size());
+                assertTrue(components.stream().anyMatch(c -> c.getText().equals("Component 1")));
+                assertTrue(components.stream().anyMatch(c -> c.getText().equals("Component 2")));
+        }
+
+        @Test
+        void givenModuleIdAndDutch_whenGetComponents_thenReturnComponents() {
+                List<ComponentShowDTO> components = componentService.getComponentsByModule(module.getId(), "nl");
 
                 assertNotNull(components);
                 assertEquals(2, components.size());
