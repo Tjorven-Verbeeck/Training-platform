@@ -44,8 +44,14 @@ public class ModuleService {
                 .orElseThrow(() -> new Exception("Module not found with ID: " + moduleDTO.getId()));
 
         module.setNameEnglish(moduleDTO.getNameEnglish());
-        module.setActive(moduleDTO.isActive());
         module.setDescriptionEnglish(moduleDTO.getDescriptionEnglish());
+        module.setNameDutch(moduleDTO.getNameDutch());
+        module.setDescriptionDutch(moduleDTO.getDescriptionDutch());
+        module.setNameGerman(moduleDTO.getNameGerman());
+        module.setDescriptionGerman(moduleDTO.getDescriptionGerman());
+        module.setNameFrench(moduleDTO.getNameFrench());
+        module.setDescriptionFrench(moduleDTO.getDescriptionFrench());
+        module.setActive(moduleDTO.isActive());
 
         Module savedModule = moduleRepository.save(module);
         return convertToDTO(savedModule);
