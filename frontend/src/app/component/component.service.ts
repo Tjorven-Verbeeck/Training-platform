@@ -18,19 +18,22 @@ export class ComponentService {
   async saveComponentMedia(formData: FormData): Promise<{ 
     imagePathEnglish?: string, videoPathEnglish?: string, 
     imagePathDutch?: string, videoPathDutch?: string, 
-    imagePathGerman?: string, videoPathGerman?: string 
+    imagePathGerman?: string, videoPathGerman?: string,
+    imagePathFrench?: string, videoPathFrench?: string 
 }> {
     try {
-        // Send the formData containing all the media files for each language
+        
         const response = await lastValueFrom(this.http.post<{ 
             imagePathEnglish?: string, videoPathEnglish?: string, 
             imagePathDutch?: string, videoPathDutch?: string, 
-            imagePathGerman?: string, videoPathGerman?: string 
+            imagePathGerman?: string, videoPathGerman?: string,
+            imagePathFrench?: string, videoPathFrench?: string 
         }>(this.apiUrl, formData));
 
-        // Check if the response contains the media paths for each language
+
         if (response) {
-            return response; // return the response directly if it contains all the paths
+          console.log(response);
+            return response; 
         } else {
             throw new Error("No media paths returned from backend");
         }

@@ -53,7 +53,6 @@ public class TrainingService {
                 .descriptionFrench(trainingDTO.getDescriptionFrench())
                 .modules(new ArrayList<>())
                 .build();
-
         if (trainingDTO.getModules() != null && trainingDTO.getModules().isEmpty() == false) {
             List<Module> modules = new ArrayList<>();
             for (ModuleDTO moduleDTO : trainingDTO.getModules()) {

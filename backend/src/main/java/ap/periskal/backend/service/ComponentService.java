@@ -69,6 +69,7 @@ public class ComponentService {
         component.setVideoPathFrench(componentDTO.getVideoPathFrench());
 
         component.setModule(module);
+        System.out.println("yoehoe " + component);
 
         return componentRepository.save(component);
     }
@@ -96,31 +97,31 @@ public class ComponentService {
         String mediaPath = null;
 
         try {
-            // Dynamically get the text based on language
+
             String textMethodName = "getText" + language;
             Method textMethod = Component.class.getMethod(textMethodName);
             text = (String) textMethod.invoke(component);
         } catch (Exception e) {
-            text = component.getTextEnglish(); // Fallback to default text if language-specific method doesn't exist
+            text = component.getTextEnglish();
         }
 
         try {
-            // Dynamically get the image path based on language
+
             String imageMethodName = "getImagePath" + language;
             Method imageMethod = Component.class.getMethod(imageMethodName);
             mediaPath = (String) imageMethod.invoke(component);
         } catch (Exception e) {
-            mediaPath = null; // If no language-specific image, keep it null
+            mediaPath = null;
         }
 
         try {
-            if (mediaPath == null) { // If no image, try video path
+            if (mediaPath == null) {
                 String videoMethodName = "getVideoPath" + language;
                 Method videoMethod = Component.class.getMethod(videoMethodName);
                 mediaPath = (String) videoMethod.invoke(component);
             }
         } catch (Exception e) {
-            mediaPath = null; // If no language-specific video, keep it null
+            mediaPath = null;
         }
 
         if (mediaPath != null) {

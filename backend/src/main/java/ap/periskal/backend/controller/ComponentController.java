@@ -48,23 +48,22 @@ public class ComponentController {
             @RequestPart(value = "imageFileDutch", required = false) MultipartFile imageFileDutch,
             @RequestPart(value = "videoFileDutch", required = false) MultipartFile videoFileDutch,
             @RequestPart(value = "imageFileGerman", required = false) MultipartFile imageFileGerman,
-            @RequestPart(value = "videoFileGerman", required = false) MultipartFile videoFileGerman) {
+            @RequestPart(value = "videoFileGerman", required = false) MultipartFile videoFileGerman,
+            @RequestPart(value = "imageFileFrench", required = false) MultipartFile imageFileFrench,
+            @RequestPart(value = "videoFileFrench", required = false) MultipartFile videoFileFrench) {
 
         try {
-            // Save media files using GlobalService
-            Map<String, String> mediaPathsEnglish = globalService.saveMedia(imageFileEnglish, videoFileEnglish,
-                    uploadDirImage, uploadDirVideo);
-            Map<String, String> mediaPathsDutch = globalService.saveMedia(imageFileDutch, videoFileDutch,
-                    uploadDirImage, uploadDirVideo);
-            Map<String, String> mediaPathsGerman = globalService.saveMedia(imageFileGerman, videoFileGerman,
-                    uploadDirImage, uploadDirVideo);
 
-            // Merge all media paths into a single response map
             Map<String, String> mediaPaths = new HashMap<>();
-            mediaPaths.putAll(mediaPathsEnglish);
-            mediaPaths.putAll(mediaPathsDutch);
-            mediaPaths.putAll(mediaPathsGerman);
-
+            mediaPaths.putAll(globalService.saveMedia(imageFileEnglish, videoFileEnglish, uploadDirImage,
+                    uploadDirVideo, "English"));
+            mediaPaths.putAll(
+                    globalService.saveMedia(imageFileDutch, videoFileDutch, uploadDirImage, uploadDirVideo, "Dutch"));
+            mediaPaths.putAll(globalService.saveMedia(imageFileGerman, videoFileGerman, uploadDirImage, uploadDirVideo,
+                    "German"));
+            mediaPaths.putAll(globalService.saveMedia(imageFileFrench, videoFileFrench, uploadDirImage, uploadDirVideo,
+                    "French"));
+            System.out.println("test: " + mediaPaths);
             return ResponseEntity.ok(mediaPaths);
         } catch (Exception e) {
             return ResponseEntity.badRequest()
@@ -79,7 +78,7 @@ public class ComponentController {
             @RequestPart(value = "videoFile", required = false) MultipartFile videoFile) {
         try {
             Map<String, String> mediaPaths = globalService.saveMedia(imageFile, videoFile, uploadDirImage,
-                    uploadDirVideo);
+                    uploadDirVideo, "English");
             if (mediaPaths.containsKey("imagePath")) {
                 componentDTO.setImagePathEnglish(mediaPaths.get("imagePath"));
             }
@@ -95,59 +94,51 @@ public class ComponentController {
     }
 
     @PostMapping(value = "/create", consumes = "multipart/form-data")
-    public ResponseEntity<Component> createComponent(
+    public ResponseEntity<Map<String, Object>> createComponent(
             @RequestPart("component") ComponentDTO componentDTO,
             @RequestPart(value = "imageFileEnglish", required = false) MultipartFile imageFileEnglish,
             @RequestPart(value = "videoFileEnglish", required = false) MultipartFile videoFileEnglish,
             @RequestPart(value = "imageFileDutch", required = false) MultipartFile imageFileDutch,
             @RequestPart(value = "videoFileDutch", required = false) MultipartFile videoFileDutch,
             @RequestPart(value = "imageFileGerman", required = false) MultipartFile imageFileGerman,
-            @RequestPart(value = "videoFileGerman", required = false) MultipartFile videoFileGerman) {
+            @RequestPart(value = "videoFileGerman", required = false) MultipartFile videoFileGerman,
+            @RequestPart(value = "imageFileFrench", required = false) MultipartFile imageFileFrench,
+            @RequestPart(value = "videoFileFrench", required = false) MultipartFile videoFileFrench) {
 
         try {
-            // Save media using the GlobalService and get the media paths
-            Map<String, String> mediaPathsEnglish = globalService.saveMedia(imageFileEnglish, videoFileEnglish,
-                    uploadDirImage, uploadDirVideo);
-            Map<String, String> mediaPathsDutch = globalService.saveMedia(imageFileDutch, videoFileDutch,
-                    uploadDirImage, uploadDirVideo);
-            Map<String, String> mediaPathsGerman = globalService.saveMedia(imageFileGerman, videoFileGerman,
-                    uploadDirImage, uploadDirVideo);
+            // Save media and collect paths
+            System.out.println("ik word gecalled");
+            Map<String, String> mediaPaths = new HashMap<>();
+            mediaPaths.putAll(globalService.saveMedia(imageFileEnglish, videoFileEnglish, uploadDirImage,
+                    uploadDirVideo, "English"));
+            mediaPaths.putAll(
+                    globalService.saveMedia(imageFileDutch, videoFileDutch, uploadDirImage, uploadDirVideo, "Dutch"));
+            mediaPaths.putAll(globalService.saveMedia(imageFileGerman, videoFileGerman, uploadDirImage, uploadDirVideo,
+                    "German"));
+            mediaPaths.putAll(globalService.saveMedia(imageFileFrench, videoFileFrench, uploadDirImage, uploadDirVideo,
+                    "French"));
+            System.out.println("kijken " + mediaPaths);
 
-            // Log the media paths
-            System.out.println("English Media Paths: " + mediaPathsEnglish);
-            System.out.println("Dutch Media Paths: " + mediaPathsDutch);
-            System.out.println("German Media Paths: " + mediaPathsGerman);
+            componentDTO.setImagePathEnglish(mediaPaths.get("imagePathEnglish"));
+            componentDTO.setVideoPathEnglish(mediaPaths.get("videoPathEnglish"));
+            componentDTO.setImagePathDutch(mediaPaths.get("imagePathDutch"));
+            componentDTO.setVideoPathDutch(mediaPaths.get("videoPathDutch"));
+            componentDTO.setImagePathGerman(mediaPaths.get("imagePathGerman"));
+            componentDTO.setVideoPathGerman(mediaPaths.get("videoPathGerman"));
+            componentDTO.setImagePathFrench(mediaPaths.get("imagePathFrench"));
+            componentDTO.setVideoPathFrench(mediaPaths.get("videoPathFrench"));
 
-            // Set the media paths on the componentDTO
-            if (mediaPathsEnglish.containsKey("imagePath")) {
-                componentDTO.setImagePathEnglish(mediaPathsEnglish.get("imagePath"));
-            }
-            if (mediaPathsEnglish.containsKey("videoPath")) {
-                componentDTO.setVideoPathEnglish(mediaPathsEnglish.get("videoPath"));
-            }
-
-            if (mediaPathsDutch.containsKey("imagePath")) {
-                componentDTO.setImagePathDutch(mediaPathsDutch.get("imagePath"));
-            }
-            if (mediaPathsDutch.containsKey("videoPath")) {
-                componentDTO.setVideoPathDutch(mediaPathsDutch.get("videoPath"));
-            }
-
-            if (mediaPathsGerman.containsKey("imagePath")) {
-                componentDTO.setImagePathGerman(mediaPathsGerman.get("imagePath"));
-            }
-            if (mediaPathsGerman.containsKey("videoPath")) {
-                componentDTO.setVideoPathGerman(mediaPathsGerman.get("videoPath"));
-            }
-
-            // Create the component with updated media paths
             Component createdComponent = componentService.createComponent(componentDTO);
-            System.out.println(createdComponent.toString());
-            return ResponseEntity.ok(createdComponent);
 
+            Map<String, Object> response = new HashMap<>();
+            response.put("component", createdComponent);
+            response.putAll(mediaPaths);
+
+            return ResponseEntity.ok(response);
         } catch (Exception e) {
-            e.printStackTrace(); // Add logging for the error
-            return ResponseEntity.badRequest().body(null);
+            e.printStackTrace();
+            return ResponseEntity.badRequest()
+                    .body(Collections.singletonMap("error", "Error creating component: " + e.getMessage()));
         }
     }
 
