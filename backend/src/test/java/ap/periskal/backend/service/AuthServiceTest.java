@@ -53,7 +53,7 @@ public class AuthServiceTest {
         assertTrue(cookie.contains("token="));
         assertTrue(cookie.contains("HttpOnly"));
         assertTrue(cookie.contains("Secure"));
-        assertTrue(cookie.contains("SameSite=None"));
+        assertTrue(cookie.contains("SameSite=Strict"));
     }
 
     @Test
