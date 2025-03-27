@@ -36,7 +36,7 @@ public class AuthService {
                     .secure(true)
                     .path("/")
                     .maxAge(60 * 60)
-                    .sameSite("None")
+                    .sameSite("Strict")
                     .build();
 
             response.setHeader("Set-Cookie", jwtCookie.toString());
@@ -51,7 +51,7 @@ public class AuthService {
                 .secure(true)
                 .path("/")
                 .maxAge(0)
-                .sameSite("None")
+                .sameSite("Strict")
                 .build();
 
         response.setHeader("Set-Cookie", clearCookie.toString());
