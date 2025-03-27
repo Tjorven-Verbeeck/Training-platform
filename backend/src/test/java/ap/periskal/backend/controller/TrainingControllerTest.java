@@ -262,7 +262,7 @@ public class TrainingControllerTest {
 
         when(trainingService.getActiveTrainingForUser("en")).thenReturn(expectedTrainings);
 
-        ResponseEntity<?> result = trainingController.getActiveTrainingForUser();
+        ResponseEntity<?> result = trainingController.getActiveTrainingForUser("en");
 
         assertEquals(HttpStatus.OK, result.getStatusCode());
         assertEquals(expectedTrainings, result.getBody());
@@ -273,7 +273,7 @@ public class TrainingControllerTest {
     void givenEmptyActiveTrainingList_whenGetActiveTrainingForUser_thenReturnStatusOkAndEmptyList() {
         when(trainingService.getActiveTrainingForUser("en")).thenReturn(Arrays.asList());
 
-        ResponseEntity<?> result = trainingController.getActiveTrainingForUser();
+        ResponseEntity<?> result = trainingController.getActiveTrainingForUser("en");
 
         assertTrue(((MultipartFile) result.getBody()).isEmpty());
         assertEquals(HttpStatus.OK, result.getStatusCode());
@@ -284,7 +284,7 @@ public class TrainingControllerTest {
     void givenServiceFailure_whenGetActiveTrainingForUser_thenReturnStatusInternalServerError() {
         when(trainingService.getActiveTrainingForUser("en")).thenThrow(new RuntimeException("Database error"));
 
-        ResponseEntity<?> result = trainingController.getActiveTrainingForUser();
+        ResponseEntity<?> result = trainingController.getActiveTrainingForUser("en");
 
         assertEquals(HttpStatus.INTERNAL_SERVER_ERROR, result.getStatusCode());
         assertNull(result.getBody());

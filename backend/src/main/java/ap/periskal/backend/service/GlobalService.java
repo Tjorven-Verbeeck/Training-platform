@@ -11,6 +11,7 @@ import lombok.extern.slf4j.Slf4j;
 @Slf4j
 public final class GlobalService {
 
+    private GlobalService() {}
 
     public static Map<String, String> saveMedia(MultipartFile imageFile, MultipartFile videoFile,
             String uploadDirImage, String uploadDirVideo,

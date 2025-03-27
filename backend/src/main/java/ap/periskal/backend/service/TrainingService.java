@@ -118,11 +118,11 @@ public class TrainingService {
 
     public Training updateTraining(Long id, Training updatedTraining, MultipartFile imageFile) throws Exception {
         Training existingTraining = trainingRepository.findById(id)
-            .orElseThrow(() -> {
-                String message = "Training not found with id: " + id;
-                log.error(message);
-                return new EntityNotFoundException(message);
-            });
+                .orElseThrow(() -> {
+                    String message = "Training not found with id: " + id;
+                    log.error(message);
+                    return new EntityNotFoundException(message);
+                });
 
         existingTraining.setNameEnglish(updatedTraining.getNameEnglish());
         existingTraining.setDescriptionEnglish(updatedTraining.getDescriptionEnglish());
@@ -144,19 +144,6 @@ public class TrainingService {
                     return new EntityNotFoundException(message);
                 });
         return convertToAdminBannerDTO(training);
-    }
-
-    public List<TrainingBannerDTO> getActiveTrainingForUser() {
-        List<TrainingBannerDTO> activeTrainings = trainingRepository.findByActiveTrue()
-                .stream()
-                .map(training -> convertToDTO(training, "en"))
-                .collect(Collectors.toList());
-        if (activeTrainings.isEmpty()) {
-            String message = "No active trainings found.";
-            log.warn(message);
-            throw new EntityNotFoundException(message);
-        }
-        return activeTrainings;
     }
 
     private TrainingBannerDTO convertToDTO(Training training, String lang) {
@@ -237,9 +224,15 @@ public class TrainingService {
     }
 
     public List<TrainingBannerDTO> getActiveTrainingForUser(String lang) {
-        return trainingRepository.findByActiveTrue()
+        List<TrainingBannerDTO> activeTrainings = trainingRepository.findByActiveTrue()
                 .stream()
                 .map(training -> convertToDTO(training, lang))
                 .collect(Collectors.toList());
+        if (activeTrainings.isEmpty()) {
+            String message = "No active trainings found.";
+            log.warn(message);
+            throw new EntityNotFoundException(message);
+        }
+        return activeTrainings;
     }
 }

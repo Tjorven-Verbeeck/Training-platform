@@ -1,11 +1,5 @@
 package ap.periskal.backend.controller;
 
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.PutMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestPart;
-import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 
 import ap.periskal.backend.service.TrainingService;
@@ -108,9 +102,10 @@ public class TrainingController {
     }
 
     @GetMapping("/active")
-    public ResponseEntity<?> getActiveTrainingForUser() {
+    public ResponseEntity<?> getActiveTrainingForUser(
+            @RequestHeader("Accept-Language") String language) {
         try {
-            List<TrainingBannerDTO> result = trainingService.getActiveTrainingForUser();
+            List<TrainingBannerDTO> result = trainingService.getActiveTrainingForUser(language);
             return ResponseEntity.ok(result);
         } catch (EntityNotFoundException e) {
             log.warn("No active trainings found: {}", e.getMessage());
