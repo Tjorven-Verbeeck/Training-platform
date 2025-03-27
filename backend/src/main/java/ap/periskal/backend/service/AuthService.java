@@ -33,10 +33,8 @@ public class AuthService {
 
             ResponseCookie jwtCookie = ResponseCookie.from("token", token)
                     .httpOnly(true)
-                    .secure(true)
                     .path("/")
                     .maxAge(60 * 60)
-                    .sameSite("Strict")
                     .build();
 
             response.setHeader("Set-Cookie", jwtCookie.toString());
@@ -48,10 +46,8 @@ public class AuthService {
     public void clearJwtCookie(HttpServletResponse response) {
         ResponseCookie clearCookie = ResponseCookie.from("token", "")
                 .httpOnly(true)
-                .secure(true)
                 .path("/")
                 .maxAge(0)
-                .sameSite("Strict")
                 .build();
 
         response.setHeader("Set-Cookie", clearCookie.toString());
