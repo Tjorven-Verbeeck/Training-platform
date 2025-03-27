@@ -1,85 +1,36 @@
-services:
-  traefik:
-    image: traefik:v2.10
-    command:
-      - "--api.insecure=false"
-      - "--providers.docker=true"
-      - "--entrypoints.web.address=:80"
-      - "--entrypoints.websecure.address=:443" # HTTPS voor later met domeinnaam
-    ports:
-      - "80:80"
-    volumes:
-      - /var/run/docker.sock:/var/run/docker.sock
-    networks:
-      - app-network
-  frontend:
-    build:
-      context: ./frontend
-      dockerfile: Dockerfile
-    image: $CI_REGISTRY_IMAGE/frontend:$IMAGE_TAG
-    labels:
-      - "traefik.enable=true"
-      - "traefik.http.routers.frontend.rule=PathPrefix(`/`) && !PathPrefix(`/api`)"
-      - "traefik.http.routers.frontend.entrypoints=web"
-      - "traefik.http.services.frontend.loadbalancer.server.port=80"
-    networks:
-      - app-network
-    depends_on:
-      - traefik
-      - backend
-  backend:
-    build:
-      context: ./backend
-      dockerfile: Dockerfile
-    image: $CI_REGISTRY_IMAGE/backend:$IMAGE_TAG
-    environment:
-      - SPRING_DATASOURCE_URL=jdbc:mysql://mysql:3306/${MYSQL_DATABASE}
-      - SPRING_DATASOURCE_USERNAME=${MYSQL_USER}
-      - SPRING_DATASOURCE_PASSWORD=${MYSQL_PASSWORD}
-    labels:
-      - "traefik.enable=true"
-      - "traefik.http.routers.backend.rule=PathPrefix(`/api`)"
-      - "traefik.http.routers.backend.entrypoints=web"
-      - "traefik.http.services.backend.loadbalancer.server.port=8080"
-    networks:
-      - app-network
-    depends_on:
-      mysql:
-        condition: service_healthy
-    restart: on-failure
-    volumes:
-      - project-photos:/projectSoftwarePhotos
-  mysql:
-    image: mysql:8.0
-    environment:
-      - MYSQL_ROOT_PASSWORD=${MYSQL_PASSWORD}
-      - MYSQL_DATABASE=${MYSQL_DATABASE}
-    volumes:
-      - mysql-data:/var/lib/mysql
-    networks:
-      - app-network
-    expose:
-      - "3306"
-    healthcheck:
-      test:
-        [
-          "CMD",
-          "mysqladmin",
-          "ping",
-          "-h",
-          "localhost",
-          "-u",
-          "root",
-          "--password=$${MYSQL_PASSWORD}",
-        ]
-      interval: 10s
-      timeout: 5s
-      retries: 5
+image: docker:latest
 
-networks:
-  app-network:
-    driver: bridge
+variables:
+  IMAGE_TAG: $CI_COMMIT_REF_NAME
+  MAIN_BRANCH: "main"
+  DOCKER_DRIVER: overlay2
 
-volumes:
-  mysql-data:
-  project-photos:
+stages:
+  - build
+  - deploy
+
+build:
+  stage: build
+  only:
+    - main
+  script:
+    - unset DOCKER_HOST
+    - export MYSQL_DATABASE=$MYSQL_DATABASE
+    - export MYSQL_USER=$MYSQL_USER
+    - export MYSQL_PASSWORD=$MYSQL_PASSWORD
+    - docker login -u "$CI_REGISTRY_USER" -p "$CI_REGISTRY_PASSWORD" "$CI_REGISTRY"
+    - git pull origin $CI_COMMIT_REF_NAME
+    - docker-compose -f docker-compose.yml build
+    - docker-compose -f docker-compose.yml push
+
+deploy:
+  stage: deploy
+  only:
+    - main
+  script:
+    - unset DOCKER_HOST
+    - docker login -u "$CI_REGISTRY_USER" -p "$CI_REGISTRY_PASSWORD" "$CI_REGISTRY"
+    - docker-compose -f docker-compose.yml pull
+    - docker-compose -f docker-compose.yml up -d --force-recreate
+  dependencies:
+    - build
