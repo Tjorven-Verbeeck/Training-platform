@@ -1,5 +1,7 @@
 package ap.periskal.backend.dto;
 
+import java.util.Map;
+
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
@@ -28,4 +30,15 @@ public class ComponentDTO {
     private String textFrench;
 
     private Long moduleId;
+
+    public void applyMediaPaths(Map<String, String> mediaPaths) {
+        this.imagePathEnglish = mediaPaths.get("imagePathEnglish");
+        this.videoPathEnglish = mediaPaths.get("videoPathEnglish");
+        this.imagePathDutch = mediaPaths.get("imagePathDutch");
+        this.videoPathDutch = mediaPaths.get("videoPathDutch");
+        this.imagePathGerman = mediaPaths.get("imagePathGerman");
+        this.videoPathGerman = mediaPaths.get("videoPathGerman");
+        this.imagePathFrench = mediaPaths.get("imagePathFrench");
+        this.videoPathFrench = mediaPaths.get("videoPathFrench");
+    }
 }

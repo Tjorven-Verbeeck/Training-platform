@@ -59,14 +59,9 @@ public class ComponentControllerTest {
                                 .textEnglish("New Component")
                                 .moduleId(module.getId())
                                 .build();
-                Component component = Component.builder()
-                                .id(0L)
-                                .active(false)
-                                .textEnglish("New Component")
-                                .module(module)
-                                .build();
 
-                when(componentService.createComponent(componentDTO)).thenReturn(component);
+
+                when(componentService.createComponent(componentDTO)).thenReturn(componentDTO);
 
                 ResponseEntity<?> response = componentController.createComponent(componentDTO, null,
                                 null, mockImage, mockImage, mockImage, mockImage, mockImage, mockImage);
@@ -116,14 +111,14 @@ public class ComponentControllerTest {
                                 .active(false)
                                 .moduleId(module.getId())
                                 .build();
-                Component component = Component.builder()
+                ComponentDTO component = ComponentDTO.builder()
                                 .id(0L)
                                 .active(false)
                                 .videoPathEnglish("videoPath")
-                                .module(module)
+                                .moduleId(module.getId())
                                 .build();
 
-                when(globalService.saveMedia(null, mockVideo, "...", "...", null))
+                when(GlobalService.saveMedia(null, mockVideo, "...", "...", null))
                                 .thenReturn(Map.of("videoPath", "videoPath"));
                 when(componentService.createComponent(componentDTO)).thenReturn(component);
 
