@@ -1,8 +1,8 @@
 package ap.periskal.backend.service;
 
+import ap.periskal.backend.dto.UserDTO;
 import ap.periskal.backend.model.AuthenticateResponse;
 import ap.periskal.backend.model.Credential;
-import ap.periskal.backend.model.User;
 import jakarta.servlet.http.HttpServletRequest;
 
 import org.junit.jupiter.api.BeforeEach;
@@ -92,7 +92,7 @@ public class AuthServiceTest {
 
         HttpServletRequest request = mock(HttpServletRequest.class);
 
-        User user = authService.getUserFromRequest(request);
+        UserDTO user = authService.getUserFromRequest(request);
 
         assertNotNull(user);
         assertEquals("John Doe", user.getUsername());

@@ -1,11 +1,11 @@
 package ap.periskal.backend.service;
 
+import ap.periskal.backend.dto.UserDTO;
 import ap.periskal.backend.exception.authentication.InvalidCredentialsException;
 import ap.periskal.backend.exception.authentication.InvalidTokenException;
 import ap.periskal.backend.exception.authentication.MissingTokenException;
 import ap.periskal.backend.model.AuthenticateResponse;
 import ap.periskal.backend.model.Credential;
-import ap.periskal.backend.model.User;
 
 import org.springframework.http.ResponseCookie;
 import org.springframework.stereotype.Service;
@@ -68,7 +68,7 @@ public class AuthService {
 
     }
 
-    public User getUserFromRequest(HttpServletRequest request) {
+    public UserDTO getUserFromRequest(HttpServletRequest request) {
         String token = jwtService.extractTokenFromRequest(request);
 
         if (token == null) {
@@ -82,6 +82,6 @@ public class AuthService {
             throw new InvalidTokenException("Invalid token.");
         }
 
-        return new User(userName, role);
+        return new UserDTO(userName, role);
     }
 }

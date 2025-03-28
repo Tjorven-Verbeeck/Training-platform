@@ -1,7 +1,7 @@
 package ap.periskal.backend.controller;
 
+import ap.periskal.backend.dto.UserDTO;
 import ap.periskal.backend.model.Credential;
-import ap.periskal.backend.model.User;
 import ap.periskal.backend.service.AuthService;
 import jakarta.servlet.http.HttpServletResponse;
 import org.junit.jupiter.api.BeforeEach;
@@ -64,7 +64,7 @@ public class AuthControllerTest {
     @Test
     void givenAuthenticatedUser_whenGetUserData_thenReturnStatusOkAndUserData() throws Exception {
 
-        User user = new User("john_doe", "ADMIN");
+        UserDTO user = new UserDTO("john_doe", "ADMIN");
         when(authService.getUserFromRequest(any())).thenReturn(user);
 
         ResponseEntity<?> responseEntity = authController.getUser(new MockHttpServletRequest());

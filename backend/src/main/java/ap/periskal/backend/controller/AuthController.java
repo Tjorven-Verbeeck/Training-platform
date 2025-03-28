@@ -1,7 +1,7 @@
 package ap.periskal.backend.controller;
 
+import ap.periskal.backend.dto.UserDTO;
 import ap.periskal.backend.model.Credential;
-import ap.periskal.backend.model.User;
 import ap.periskal.backend.service.AuthService;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
@@ -36,9 +36,9 @@ public class AuthController {
     }
 
     @GetMapping("/user")
-    public ResponseEntity<?> getUser(HttpServletRequest request) {
+    public ResponseEntity<UserDTO> getUser(HttpServletRequest request) {
         log.info("Retrieving user information from request");
-        User user = authService.getUserFromRequest(request);
+        UserDTO user = authService.getUserFromRequest(request);
         return ResponseEntity.ok(user);
     }
 }
