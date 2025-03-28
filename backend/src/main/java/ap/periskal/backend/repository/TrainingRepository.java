@@ -10,4 +10,5 @@ import ap.periskal.backend.model.Training;
 @Repository
 public interface TrainingRepository extends ListCrudRepository<Training, Long> {
     List<Training> findByActiveTrue();
+    boolean existsByName(String nameEnglish);
 }

@@ -4,7 +4,7 @@ import java.util.List;
 import java.util.stream.Collectors;
 import ap.periskal.backend.exception.notfound.ModuleNotFoundException;
 import ap.periskal.backend.exception.notfound.TrainingNotFoundException;
-import ap.periskal.backend.exception.validation.InvalidModuleDataException;
+import ap.periskal.backend.exception.validation.module.InvalidModuleDataException;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import ap.periskal.backend.dto.ComponentDTO;

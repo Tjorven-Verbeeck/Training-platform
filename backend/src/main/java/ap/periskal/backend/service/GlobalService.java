@@ -9,8 +9,8 @@ import org.springframework.web.multipart.MultipartFile;
 
 import ap.periskal.backend.exception.io.DirectoryCreationException;
 import ap.periskal.backend.exception.io.FileTransferException;
-import ap.periskal.backend.exception.validation.InvalidFileTypeException;
-import ap.periskal.backend.exception.validation.MediaUploadConflictException;
+import ap.periskal.backend.exception.validation.media.InvalidFileTypeException;
+import ap.periskal.backend.exception.validation.media.MediaUploadConflictException;
 import lombok.extern.slf4j.Slf4j;
 
 @Slf4j

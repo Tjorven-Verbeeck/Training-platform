@@ -16,11 +16,13 @@ import ap.periskal.backend.dto.ComponentDTO;
 import ap.periskal.backend.dto.ModuleDTO;
 import ap.periskal.backend.dto.TrainingBannerDTO;
 import ap.periskal.backend.dto.TrainingDTO;
+import ap.periskal.backend.exception.notfound.TrainingNotFoundException;
+import ap.periskal.backend.exception.validation.training.DuplicateTrainingException;
+import ap.periskal.backend.exception.validation.training.InvalidTrainingDataException;
 import ap.periskal.backend.model.Training;
 import ap.periskal.backend.model.Component;
 import ap.periskal.backend.model.Module;
 import ap.periskal.backend.repository.TrainingRepository;
-import jakarta.persistence.EntityNotFoundException;
 import lombok.extern.slf4j.Slf4j;
 
 @Slf4j
@@ -37,6 +39,12 @@ public class TrainingService {
     }
 
     public TrainingDTO createTraining(TrainingDTO trainingDTO, MultipartFile image) throws Exception {
+        validateTrainingDTO(trainingDTO);
+
+        if (trainingRepository.existsByName(trainingDTO.getNameEnglish())) {
+            throw new DuplicateTrainingException("Training with name '" + trainingDTO.getNameEnglish() + "' already exists");
+        }
+
         if (image != null && !image.isEmpty()) {
             trainingDTO.setBannerPath(GlobalService.createImage(image, uploadDirBanner));
         }
@@ -104,32 +112,27 @@ public class TrainingService {
         return convertToDTO(savedTraining);
     }
 
-    private TrainingDTO convertToDTO(Training training) {
-        return TrainingDTO.builder()
-                .active(training.getActive())
-                .nameEnglish(training.getNameEnglish())
-                .descriptionEnglish(training.getDescriptionEnglish())
-                .bannerPath(training.getBannerPath())
-                .nameDutch(training.getNameDutch())
-                .descriptionDutch(training.getDescriptionDutch())
-                .nameGerman(training.getNameGerman())
-                .descriptionGerman(training.getDescriptionGerman())
-                .nameFrench(training.getNameFrench())
-                .descriptionFrench(training.getDescriptionFrench())
-                .modules(training.getModules().stream()
-                        .map(module -> ModuleDTO.builder()
-                                .nameEnglish(module.getNameEnglish())
-                                .descriptionEnglish(module.getDescriptionEnglish())
-                                .nameDutch(module.getNameDutch())
-                                .descriptionDutch(module.getDescriptionDutch())
-                                .nameGerman(module.getNameGerman())
-                                .descriptionGerman(module.getDescriptionGerman())
-                                .nameFrench(module.getNameFrench())
-                                .descriptionFrench(module.getDescriptionFrench())
-                                .active(module.getActive())
-                                .build())
-                        .collect(Collectors.toList()))
-                .build();
+    public TrainingDTO updateTraining(Long id, TrainingDTO trainingDTO, MultipartFile imageFile) throws Exception {
+        validateTrainingDTO(trainingDTO);
+
+        Training existingTraining = trainingRepository.findById(id)
+                .orElseThrow(() -> new TrainingNotFoundException("Training not found with ID: " + id));
+
+        if (!existingTraining.getNameEnglish().equals(trainingDTO.getNameEnglish()) && trainingRepository.existsByName(trainingDTO.getNameEnglish())) {
+            throw new DuplicateTrainingException("Training with name '" + trainingDTO.getNameEnglish() + "' already exists");
+        }
+
+        existingTraining.setNameEnglish(trainingDTO.getNameEnglish());
+        existingTraining.setDescriptionEnglish(trainingDTO.getDescriptionEnglish());
+        existingTraining.setActive(trainingDTO.isActive());
+
+        if (imageFile != null && !imageFile.isEmpty()) {
+            String bannerPath = GlobalService.createImage(imageFile, uploadDirBanner);
+            existingTraining.setBannerPath(bannerPath);
+        }
+
+        Training updatedTraining = trainingRepository.save(existingTraining);
+        return convertToDTO(updatedTraining);
     }
 
     public List<TrainingBannerAdminDTO> getAllTraining() {
@@ -140,30 +143,9 @@ public class TrainingService {
         if (trainings.isEmpty()) {
             String message = "No trainings found.";
             log.error(message);
-            throw new EntityNotFoundException(message);
+            throw new TrainingNotFoundException(message);
         }
         return trainings;
-    }
-
-    //Negeer voor refactor
-    public Training updateTraining(Long id, Training updatedTraining, MultipartFile imageFile) throws Exception {
-        Training existingTraining = trainingRepository.findById(id)
-                .orElseThrow(() -> {
-                    String message = "Training not found with id: " + id;
-                    log.error(message);
-                    return new EntityNotFoundException(message);
-                });
-
-        existingTraining.setNameEnglish(updatedTraining.getNameEnglish());
-        existingTraining.setDescriptionEnglish(updatedTraining.getDescriptionEnglish());
-        existingTraining.setActive(updatedTraining.getActive());
-
-        if (imageFile != null && !imageFile.isEmpty()) {
-            String bannerPath = GlobalService.createImage(imageFile, uploadDirBanner);
-            existingTraining.setBannerPath(bannerPath);
-        }
-
-        return trainingRepository.save(existingTraining);
     }
 
     public TrainingBannerAdminDTO getTraining(Long id) {
@@ -171,9 +153,22 @@ public class TrainingService {
                 .orElseThrow(() -> {
                     String message = "Cannot find training with id: " + id;
                     log.error(message);
-                    return new EntityNotFoundException(message);
+                    return new TrainingNotFoundException(message);
                 });
         return convertToAdminBannerDTO(training);
+    }
+    
+    public List<TrainingBannerDTO> getActiveTrainingForUser(String lang) {
+        List<TrainingBannerDTO> activeTrainings = trainingRepository.findByActiveTrue()
+                .stream()
+                .map(training -> convertToTrainingBannerDTO(training, lang))
+                .collect(Collectors.toList());
+        if (activeTrainings.isEmpty()) {
+            String message = "No active trainings found.";
+            log.warn(message);
+            throw new TrainingNotFoundException(message);
+        }
+        return activeTrainings;
     }
 
     private TrainingBannerDTO convertToTrainingBannerDTO(Training training, String lang) {
@@ -224,6 +219,42 @@ public class TrainingService {
                 loadBase64Image(bannerPath));
     }
 
+    private void validateTrainingDTO(TrainingDTO trainingDTO) {
+        if (trainingDTO.getNameEnglish() == null || trainingDTO.getNameEnglish().trim().isEmpty()) {
+            throw new InvalidTrainingDataException("Training name cannot be null or empty");
+        }
+        if (trainingDTO.getDescriptionEnglish() == null || trainingDTO.getDescriptionEnglish().trim().isEmpty()) {
+            throw new InvalidTrainingDataException("Training description cannot be null or empty");
+        }
+    }
+
+    private TrainingDTO convertToDTO(Training training) {
+        return TrainingDTO.builder()
+                .active(training.getActive())
+                .nameEnglish(training.getNameEnglish())
+                .descriptionEnglish(training.getDescriptionEnglish())
+                .bannerPath(training.getBannerPath())
+                .nameDutch(training.getNameDutch())
+                .descriptionDutch(training.getDescriptionDutch())
+                .nameGerman(training.getNameGerman())
+                .descriptionGerman(training.getDescriptionGerman())
+                .nameFrench(training.getNameFrench())
+                .descriptionFrench(training.getDescriptionFrench())
+                .modules(training.getModules().stream()
+                        .map(module -> ModuleDTO.builder()
+                                .nameEnglish(module.getNameEnglish())
+                                .descriptionEnglish(module.getDescriptionEnglish())
+                                .nameDutch(module.getNameDutch())
+                                .descriptionDutch(module.getDescriptionDutch())
+                                .nameGerman(module.getNameGerman())
+                                .descriptionGerman(module.getDescriptionGerman())
+                                .nameFrench(module.getNameFrench())
+                                .descriptionFrench(module.getDescriptionFrench())
+                                .active(module.getActive())
+                                .build())
+                        .collect(Collectors.toList()))
+                .build();
+    }
 
     private TrainingBannerAdminDTO convertToAdminBannerDTO(Training training) {
         return new TrainingBannerAdminDTO(
@@ -251,18 +282,5 @@ public class TrainingService {
         } catch (Exception e) {
             return null;
         }
-    }
-
-    public List<TrainingBannerDTO> getActiveTrainingForUser(String lang) {
-        List<TrainingBannerDTO> activeTrainings = trainingRepository.findByActiveTrue()
-                .stream()
-                .map(training -> convertToTrainingBannerDTO(training, lang))
-                .collect(Collectors.toList());
-        if (activeTrainings.isEmpty()) {
-            String message = "No active trainings found.";
-            log.warn(message);
-            throw new EntityNotFoundException(message);
-        }
-        return activeTrainings;
     }
 }

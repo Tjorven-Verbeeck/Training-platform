@@ -21,8 +21,8 @@ import ap.periskal.backend.exception.io.FileReadException;
 import ap.periskal.backend.exception.notfound.ComponentNotFoundException;
 import ap.periskal.backend.exception.notfound.MediaFileNotFoundException;
 import ap.periskal.backend.exception.notfound.ModuleNotFoundException;
-import ap.periskal.backend.exception.validation.InvalidFileTypeException;
 import ap.periskal.backend.exception.validation.UnsupportedLanguageException;
+import ap.periskal.backend.exception.validation.media.InvalidFileTypeException;
 import ap.periskal.backend.model.Component;
 import ap.periskal.backend.model.Module;
 import ap.periskal.backend.repository.ComponentRepository;
@@ -225,7 +225,7 @@ public class ComponentService {
         return mediaPaths;
     }
 
-    // Negeerd voor refactor
+    // Negeerd voor refactor, zal binnenkort wegmoeten
     public void applyMediaPaths(ComponentDTO componentDTO, MultipartFile imageFile, MultipartFile videoFile, String language)
             {
         Map<String, String> mediaPaths = GlobalService.saveMedia(imageFile, videoFile, uploadDirImage, uploadDirVideo, language);

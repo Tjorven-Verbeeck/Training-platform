@@ -1,4 +1,6 @@
-package ap.periskal.backend.exception.validation;
+package ap.periskal.backend.exception.validation.module;
+
+import ap.periskal.backend.exception.validation.ValidationException;
 
 public class InvalidModuleDataException extends ValidationException {
     private static final long serialVersionUID = 1L;
