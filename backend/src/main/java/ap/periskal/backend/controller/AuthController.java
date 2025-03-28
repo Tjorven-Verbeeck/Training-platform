@@ -23,14 +23,9 @@ public class AuthController {
 
     @PostMapping("/login")
     public ResponseEntity<String> login(@RequestBody Credential credentials, HttpServletResponse response) {
-        try {
-            authService.authenticateAndSetCookie(credentials, response);
-            log.info("User '{}' successfully logged in", credentials.getUsername());
-            return ResponseEntity.ok("Login successful");
-        } catch (RuntimeException e) {
-            log.error("Authentication failed for user '{}': {}", credentials.getUsername(), e.getMessage());
-            return ResponseEntity.status(401).body("Authentication failed: " + e.getMessage());
-        }
+        authService.authenticateAndSetCookie(credentials, response);
+        log.info("User '{}' successfully logged in", credentials.getUsername());
+        return ResponseEntity.ok("Login successful");
     }
 
     @PostMapping("/logout")
@@ -42,12 +37,8 @@ public class AuthController {
 
     @GetMapping("/user")
     public ResponseEntity<?> getUser(HttpServletRequest request) {
-        log.debug("Retrieving user information from request");
-        try {
-            User user = authService.getUserFromRequest(request);
-            return ResponseEntity.ok(user);
-        } catch (Exception e) {
-            return ResponseEntity.status(401).body(e.getMessage());
-        }
+        log.info("Retrieving user information from request");
+        User user = authService.getUserFromRequest(request);
+        return ResponseEntity.ok(user);
     }
 }

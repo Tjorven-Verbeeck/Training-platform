@@ -1,4 +1,4 @@
-    package ap.periskal.backend.service;
+package ap.periskal.backend.service;
 
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jwts;
@@ -10,6 +10,9 @@ import lombok.extern.slf4j.Slf4j;
 
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
+
+import ap.periskal.backend.exception.authentication.InvalidTokenException;
+
 import java.security.Key;
 import java.util.*;
 import java.util.function.Function;
@@ -74,7 +77,7 @@ public class JwtService {
                     .getBody();
         } catch (Exception e) {
             log.error("Token validation failed: {}", e.getMessage());
-            throw new InvalidJwtException("Invalid JWT token", e);
+            throw new InvalidTokenException("Invalid JWT token");
         }
     }
 
@@ -100,11 +103,5 @@ public class JwtService {
             }
         }
         return null;
-    }
-
-    public static class InvalidJwtException extends RuntimeException {
-        public InvalidJwtException(String message, Throwable cause) {
-            super(message, cause);
-        }
     }
 }

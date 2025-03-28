@@ -5,10 +5,10 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 
+import ap.periskal.backend.exception.authentication.AuthenticationException;
 import ap.periskal.backend.exception.io.IOException;
 import ap.periskal.backend.exception.notfound.NotFoundException;
 import ap.periskal.backend.exception.validation.ValidationException;
-
 
 @ControllerAdvice
 public class GlobalExceptionHandler {
@@ -44,6 +44,15 @@ public class GlobalExceptionHandler {
         errorObject.setTimestamp(new java.util.Date());
 
         return new ResponseEntity<>(errorObject, HttpStatus.INTERNAL_SERVER_ERROR);
+    }
+
+    @ExceptionHandler(AuthenticationException.class)
+    public ResponseEntity<ErrorObject> handleAuthenticationException(AuthenticationException ex) {
+        ErrorObject errorObject = new ErrorObject();
+        errorObject.setStatusCode(HttpStatus.UNAUTHORIZED.value());
+        errorObject.setMessage(ex.getMessage());
+        errorObject.setTimestamp(new java.util.Date());
+        return new ResponseEntity<>(errorObject, HttpStatus.UNAUTHORIZED);
     }
 
 }

@@ -1,5 +1,8 @@
 package ap.periskal.backend.service;
 
+import ap.periskal.backend.exception.authentication.InvalidCredentialsException;
+import ap.periskal.backend.exception.authentication.InvalidTokenException;
+import ap.periskal.backend.exception.authentication.MissingTokenException;
 import ap.periskal.backend.model.AuthenticateResponse;
 import ap.periskal.backend.model.Credential;
 import ap.periskal.backend.model.User;
@@ -47,7 +50,7 @@ public class AuthService {
             log.info("JWT cookie set for user '{}'", userId);
 
         } else {
-            throw new RuntimeException("Authentication failed: Invalid credentials.");
+            throw new InvalidCredentialsException("Invalid credentials provided.");
         }
     }
 
@@ -65,18 +68,18 @@ public class AuthService {
 
     }
 
-    public User getUserFromRequest(HttpServletRequest request) throws Exception {
+    public User getUserFromRequest(HttpServletRequest request) {
         String token = jwtService.extractTokenFromRequest(request);
 
         if (token == null) {
-            throw new Exception("No token found");
+            throw new MissingTokenException("No token found in the request.");
         }
 
         String userName = jwtService.extractName(token);
         String role = jwtService.extractRole(token);
 
         if (userName == null || role == null) {
-            throw new Exception("Invalid token");
+            throw new InvalidTokenException("Invalid token.");
         }
 
         return new User(userName, role);
