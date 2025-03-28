@@ -2,9 +2,10 @@ package ap.periskal.backend.service;
 
 import java.util.List;
 import java.util.stream.Collectors;
-import jakarta.persistence.EntityNotFoundException;
+import ap.periskal.backend.exception.notfound.ModuleNotFoundException;
+import ap.periskal.backend.exception.notfound.TrainingNotFoundException;
+import ap.periskal.backend.exception.validation.InvalidModuleDataException;
 import lombok.extern.slf4j.Slf4j;
-
 import org.springframework.stereotype.Service;
 import ap.periskal.backend.dto.ComponentDTO;
 import ap.periskal.backend.dto.ModuleDTO;
@@ -33,7 +34,7 @@ public class ModuleService {
             .orElseThrow(() -> {
                 String message = "Module not found with ID: " + moduleDTO.getId();
                 log.error(message);
-                return new EntityNotFoundException(message);
+                return new ModuleNotFoundException(message);
             });
 
         module.setNameEnglish(moduleDTO.getNameEnglish());
@@ -55,14 +56,14 @@ public class ModuleService {
 
         if (moduleDTO.getTrainingID() == null) {
             log.warn("Training ID is null");
-            throw new IllegalArgumentException("Training ID cannot be null");
+            throw new TrainingNotFoundException("Training ID cannot be null");
         }
 
         Training training = trainingRepository.findById(moduleDTO.getTrainingID())
             .orElseThrow(() -> {
                 String message = "Training not found with ID: " + moduleDTO.getTrainingID();
                 log.error(message);
-                return new EntityNotFoundException(message);
+                return new TrainingNotFoundException(message);
             });
 
         Module module = Module.builder()
@@ -109,7 +110,7 @@ public class ModuleService {
         if (modules == null || modules.isEmpty()) {
             String message = "No modules found for training ID: " + id;
             log.warn(message);
-            throw new EntityNotFoundException(message);
+            throw new ModuleNotFoundException(message);
         }
         return modules.stream()
                 .map(this::convertToDTO)
@@ -121,7 +122,7 @@ public class ModuleService {
             .orElseThrow(() -> {
                 String message = "Module not found with ID: " + id;
                 log.error(message);
-                return new EntityNotFoundException(message);
+                return new ModuleNotFoundException(message);
             });
         return convertToDTO(module);
     }
@@ -162,26 +163,30 @@ public class ModuleService {
     }
 
     private boolean isLanguageFieldsValid(String name, String description) {
-        boolean isNameFilled = name != null && !name.isEmpty();
-        boolean isDescriptionFilled = description != null && !description.isEmpty();
+        boolean isNameFilled = !isBlank(name);
+        boolean isDescriptionFilled = !isBlank(description);
         return isNameFilled == isDescriptionFilled;
     }
 
     private void validateModuleDTO(ModuleDTO moduleDTO) {
-        if (moduleDTO.getNameEnglish() == null || moduleDTO.getNameEnglish().isEmpty()) {
-            throw new IllegalArgumentException("English module name cannot be empty");
+        if (isBlank(moduleDTO.getNameEnglish())) {
+            throw new InvalidModuleDataException("English module name cannot be empty");
         }
-        if (moduleDTO.getDescriptionEnglish() == null || moduleDTO.getDescriptionEnglish().isEmpty()) {
-            throw new IllegalArgumentException("English module description cannot be empty");
+        if (isBlank(moduleDTO.getDescriptionEnglish())) {
+            throw new InvalidModuleDataException("English module description cannot be empty");
         }
         if (!isLanguageFieldsValid(moduleDTO.getNameDutch(), moduleDTO.getDescriptionDutch())) {
-            throw new IllegalArgumentException("Both name and description must be filled or both empty for Dutch");
+            throw new InvalidModuleDataException("Both name and description must be filled or both empty for Dutch");
         }
         if (!isLanguageFieldsValid(moduleDTO.getNameGerman(), moduleDTO.getDescriptionGerman())) {
-            throw new IllegalArgumentException("Both name and description must be filled or both empty for German");
+            throw new InvalidModuleDataException("Both name and description must be filled or both empty for German");
         }
         if (!isLanguageFieldsValid(moduleDTO.getNameFrench(), moduleDTO.getDescriptionFrench())) {
-            throw new IllegalArgumentException("Both name and description must be filled or both empty for French");
+            throw new InvalidModuleDataException("Both name and description must be filled or both empty for French");
         }
+    }
+
+    private boolean isBlank(String str) {
+        return str == null || str.trim().isEmpty();
     }
 }

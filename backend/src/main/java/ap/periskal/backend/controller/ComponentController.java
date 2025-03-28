@@ -1,6 +1,5 @@
 package ap.periskal.backend.controller;
 
-import java.io.IOException;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -41,7 +40,8 @@ public class ComponentController {
             @RequestPart(value = "imageFileGerman", required = false) MultipartFile imageFileGerman,
             @RequestPart(value = "videoFileGerman", required = false) MultipartFile videoFileGerman,
             @RequestPart(value = "imageFileFrench", required = false) MultipartFile imageFileFrench,
-            @RequestPart(value = "videoFileFrench", required = false) MultipartFile videoFileFrench) throws IOException {
+            @RequestPart(value = "videoFileFrench", required = false) MultipartFile videoFileFrench) {
+
         Map<String, String> mediaPaths = componentService.saveComponentMedia(imageFileEnglish, videoFileEnglish,
                 imageFileDutch, videoFileDutch, imageFileGerman, videoFileGerman, imageFileFrench, videoFileFrench);
         return ResponseEntity.ok(mediaPaths);
@@ -52,6 +52,7 @@ public class ComponentController {
             @RequestPart("component") ComponentDTO componentDTO,
             @RequestPart(value = "imageFile", required = false) MultipartFile imageFile,
             @RequestPart(value = "videoFile", required = false) MultipartFile videoFile) {
+
         componentService.applyMediaPaths(componentDTO, imageFile, videoFile, "English");
         ComponentDTO updatedComponent = componentService.updateComponent(componentDTO);
         return ResponseEntity.ok(updatedComponent);
@@ -68,6 +69,7 @@ public class ComponentController {
             @RequestPart(value = "videoFileGerman", required = false) MultipartFile videoFileGerman,
             @RequestPart(value = "imageFileFrench", required = false) MultipartFile imageFileFrench,
             @RequestPart(value = "videoFileFrench", required = false) MultipartFile videoFileFrench) {
+
         Map<String, String> mediaPaths = componentService.saveComponentMedia(imageFileEnglish, videoFileEnglish,
                 imageFileDutch, videoFileDutch, imageFileGerman, videoFileGerman, imageFileFrench, videoFileFrench);
         componentDTO.applyMediaPaths(mediaPaths);
@@ -83,6 +85,7 @@ public class ComponentController {
     @GetMapping("/all/{id}")
     public ResponseEntity<List<ComponentShowDTO>> getComponentsByModule(@PathVariable Long id,
             @RequestHeader("Accept-Language") String lang) {
+
         List<ComponentShowDTO> components = componentService.getComponentsByModule(id, lang);
         return ResponseEntity.ok(components);
     }
@@ -90,6 +93,7 @@ public class ComponentController {
     @GetMapping("/{id}")
     public ResponseEntity<ComponentShowDTO> getComponent(@PathVariable Long id,
             @RequestHeader("Accept-Language") String lang) throws FileReadException {
+
         ComponentShowDTO component = componentService.getComponent(id, lang);
         return ResponseEntity.ok(component);
     }
