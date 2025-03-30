@@ -297,35 +297,35 @@ public class TrainingControllerTest {
                 "Description of Training 2 in English", "");
         List<TrainingBannerDTO> expectedTrainings = Arrays.asList(training1, training2);
 
-        when(trainingService.getActiveTrainingForUser("en")).thenReturn(expectedTrainings);
+        when(trainingService.getAllActiveTrainingForUser("en")).thenReturn(expectedTrainings);
 
-        ResponseEntity<List<TrainingBannerDTO>> result = trainingController.getActiveTrainingForUser("en");
+        ResponseEntity<List<TrainingBannerDTO>> result = trainingController.getAllActiveTrainingForUser("en");
 
         assertEquals(HttpStatus.OK, result.getStatusCode());
         assertEquals(expectedTrainings, result.getBody());
-        verify(trainingService).getActiveTrainingForUser("en");
+        verify(trainingService).getAllActiveTrainingForUser("en");
     }
 
     @Test
     void givenEmptyActiveTrainingList_whenGetActiveTrainingForUser_thenReturnStatusOkAndEmptyList() {
-        when(trainingService.getActiveTrainingForUser("en")).thenReturn(Arrays.asList());
+        when(trainingService.getAllActiveTrainingForUser("en")).thenReturn(Arrays.asList());
 
-        ResponseEntity<List<TrainingBannerDTO>> result = trainingController.getActiveTrainingForUser("en");
+        ResponseEntity<List<TrainingBannerDTO>> result = trainingController.getAllActiveTrainingForUser("en");
 
         assertTrue(result.getBody().isEmpty());
         assertEquals(HttpStatus.OK, result.getStatusCode());
-        verify(trainingService).getActiveTrainingForUser("en");
+        verify(trainingService).getAllActiveTrainingForUser("en");
     }
 
     @Test
     void givenServiceFailure_whenGetActiveTrainingForUser_thenReturnStatusInternalServerError() {
-        when(trainingService.getActiveTrainingForUser("en")).thenThrow(new RuntimeException("Database error"));
+        when(trainingService.getAllActiveTrainingForUser("en")).thenThrow(new RuntimeException("Database error"));
 
-        ResponseEntity<List<TrainingBannerDTO>> result = trainingController.getActiveTrainingForUser("en");
+        ResponseEntity<List<TrainingBannerDTO>> result = trainingController.getAllActiveTrainingForUser("en");
 
         assertEquals(HttpStatus.INTERNAL_SERVER_ERROR, result.getStatusCode());
         assertNull(result.getBody());
-        verify(trainingService).getActiveTrainingForUser("en");
+        verify(trainingService).getAllActiveTrainingForUser("en");
     }
 
 }

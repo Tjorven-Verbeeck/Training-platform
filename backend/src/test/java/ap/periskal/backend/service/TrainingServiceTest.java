@@ -332,7 +332,7 @@ public class TrainingServiceTest {
                 trainingRepository.save(activeTraining);
                 trainingRepository.save(inactiveTraining);
 
-                List<TrainingBannerDTO> activeTrainings = trainingService.getActiveTrainingForUser("en");
+                List<TrainingBannerDTO> activeTrainings = trainingService.getAllActiveTrainingForUser("en");
 
                 assertEquals(1, activeTrainings.size());
                 assertEquals("Active Training", activeTrainings.get(0).getName());
@@ -345,7 +345,7 @@ public class TrainingServiceTest {
                                 null, null, null, null, null, null, null);
                 trainingRepository.save(inactiveTraining);
 
-                List<TrainingBannerDTO> activeTrainings = trainingService.getActiveTrainingForUser("en");
+                List<TrainingBannerDTO> activeTrainings = trainingService.getAllActiveTrainingForUser("en");
 
                 assertTrue(activeTrainings.isEmpty());
         }
@@ -354,7 +354,7 @@ public class TrainingServiceTest {
         void givenEmptyDatabase_whenGetActiveTrainingForUser_thenReturnEmptyList() {
                 trainingRepository.deleteAll();
 
-                List<TrainingBannerDTO> activeTrainings = trainingService.getActiveTrainingForUser("en");
+                List<TrainingBannerDTO> activeTrainings = trainingService.getAllActiveTrainingForUser("en");
 
                 assertTrue(activeTrainings.isEmpty());
         }
@@ -370,7 +370,7 @@ public class TrainingServiceTest {
                 trainingRepository.save(activeTraining);
                 trainingRepository.save(inactiveTraining);
 
-                List<TrainingBannerDTO> activeTrainings = trainingService.getActiveTrainingForUser("nl");
+                List<TrainingBannerDTO> activeTrainings = trainingService.getAllActiveTrainingForUser("nl");
 
                 assertEquals(1, activeTrainings.size());
                 assertEquals("dutch", activeTrainings.get(0).getName());
@@ -387,7 +387,7 @@ public class TrainingServiceTest {
                 trainingRepository.save(activeTraining);
                 trainingRepository.save(inactiveTraining);
 
-                List<TrainingBannerDTO> activeTrainings = trainingService.getActiveTrainingForUser("nl");
+                List<TrainingBannerDTO> activeTrainings = trainingService.getAllActiveTrainingForUser("nl");
 
                 assertEquals(1, activeTrainings.size());
                 assertEquals("Active Training", activeTrainings.get(0).getName());
@@ -404,7 +404,7 @@ public class TrainingServiceTest {
                 trainingRepository.save(activeTraining);
                 trainingRepository.save(inactiveTraining);
 
-                List<TrainingBannerDTO> activeTrainings = trainingService.getActiveTrainingForUser("de");
+                List<TrainingBannerDTO> activeTrainings = trainingService.getAllActiveTrainingForUser("de");
 
                 assertEquals(1, activeTrainings.size());
                 assertEquals("german", activeTrainings.get(0).getName());
@@ -421,7 +421,7 @@ public class TrainingServiceTest {
                 trainingRepository.save(activeTraining);
                 trainingRepository.save(inactiveTraining);
 
-                List<TrainingBannerDTO> activeTrainings = trainingService.getActiveTrainingForUser("de");
+                List<TrainingBannerDTO> activeTrainings = trainingService.getAllActiveTrainingForUser("de");
 
                 assertEquals(1, activeTrainings.size());
                 assertEquals("Active Training", activeTrainings.get(0).getName());
@@ -438,7 +438,7 @@ public class TrainingServiceTest {
                 trainingRepository.save(activeTraining);
                 trainingRepository.save(inactiveTraining);
 
-                List<TrainingBannerDTO> activeTrainings = trainingService.getActiveTrainingForUser("fr");
+                List<TrainingBannerDTO> activeTrainings = trainingService.getAllActiveTrainingForUser("fr");
 
                 assertEquals(1, activeTrainings.size());
                 assertEquals("french", activeTrainings.get(0).getName());
@@ -455,7 +455,7 @@ public class TrainingServiceTest {
                 trainingRepository.save(activeTraining);
                 trainingRepository.save(inactiveTraining);
 
-                List<TrainingBannerDTO> activeTrainings = trainingService.getActiveTrainingForUser("fr");
+                List<TrainingBannerDTO> activeTrainings = trainingService.getAllActiveTrainingForUser("fr");
 
                 assertEquals(1, activeTrainings.size());
                 assertEquals("Active Training", activeTrainings.get(0).getName());

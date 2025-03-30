@@ -91,14 +91,24 @@ public class TrainingController {
 
     // @PreAuthorize("hasRole('ROLE_USER')")
     @GetMapping("/active")
-    public ResponseEntity<List<TrainingBannerDTO>> getActiveTrainingForUser(
+    public ResponseEntity<List<TrainingBannerDTO>> getAllActiveTrainingForUser(
             @RequestHeader("Accept-Language") String language) {
         try {
-            List<TrainingBannerDTO> result = trainingService.getActiveTrainingForUser(language);
+            List<TrainingBannerDTO> result = trainingService.getAllActiveTrainingForUser(language);
             return ResponseEntity.ok(result);
         } catch (Exception e) {
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
         }
     }
 
+    @GetMapping("/active/{id}")
+    public ResponseEntity<TrainingBannerDTO> getActiveTrainingForUser(@PathVariable Long id,
+            @RequestHeader("Accept-Language") String language) {
+        try {
+            TrainingBannerDTO result = trainingService.getActiveTrainingForUser(id, language);
+            return ResponseEntity.ok(result);
+        } catch (Exception e) {
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
+        }
+    }
 }

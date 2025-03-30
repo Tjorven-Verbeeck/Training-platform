@@ -220,10 +220,15 @@ public class TrainingService {
         }
     }
 
-    public List<TrainingBannerDTO> getActiveTrainingForUser(String lang) {
+    public List<TrainingBannerDTO> getAllActiveTrainingForUser(String lang) {
         return trainingRepository.findByActiveTrue()
                 .stream()
                 .map(training -> convertToDTO(training, lang))
                 .collect(Collectors.toList());
+    }
+
+    public TrainingBannerDTO getActiveTrainingForUser(Long id, String lang) {
+        return trainingRepository.findByIdAndActiveTrue(id)
+                .map(training -> convertToDTO(training, lang)).orElse(null);
     }
 }

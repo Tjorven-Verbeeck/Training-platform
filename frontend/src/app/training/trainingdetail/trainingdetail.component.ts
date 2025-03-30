@@ -24,8 +24,8 @@ export class TrainingdetailComponent implements OnInit {
   async ngOnInit(): Promise<void> {
     try{
     this.userData = await this.authService.getUserData();
-    this.service.getTraining(this.id).subscribe(p=>{
-      this.training = p;
+    this.service.getTraining(this.id).then((training)=>{
+      this.training = training;
     })
   } catch (error) {
     console.error('Error fetching user data:', error);
