@@ -156,6 +156,7 @@ public class ModuleService {
                                 .textFrench(component.getTextFrench())
                                 .imagePathFrench(component.getImagePathFrench())
                                 .videoPathFrench(component.getVideoPathFrench())
+                                .moduleId(module.getId())
                                 .build())
                         .collect(Collectors.toList()))
                 .build();

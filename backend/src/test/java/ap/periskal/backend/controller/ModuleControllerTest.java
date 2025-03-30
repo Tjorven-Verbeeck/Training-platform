@@ -1,216 +1,281 @@
 package ap.periskal.backend.controller;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
 import java.util.Arrays;
 import java.util.List;
-import java.util.Map;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.mockito.Mockito;
-import org.springframework.http.HttpStatus;
-import org.springframework.http.ResponseEntity;
+import org.springframework.http.MediaType;
+import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.ResultActions;
+import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
 import ap.periskal.backend.dto.ModuleDTO;
+import ap.periskal.backend.exception.GlobalExceptionHandler;
+import ap.periskal.backend.exception.notfound.ModuleNotFoundException;
+import ap.periskal.backend.exception.notfound.TrainingNotFoundException;
+import ap.periskal.backend.exception.validation.module.InvalidModuleDataException;
 import ap.periskal.backend.service.ModuleService;
+import com.fasterxml.jackson.databind.ObjectMapper;
 
 public class ModuleControllerTest {
 
-    private ModuleController moduleController;
+    private MockMvc mockMvc;
     private ModuleService moduleService;
+    private final ObjectMapper objectMapper = new ObjectMapper();
 
     @BeforeEach
     public void setUp() {
-        moduleService = Mockito.mock(ModuleService.class);
-        moduleController = new ModuleController(moduleService);
+        moduleService = mock(ModuleService.class);
+        ModuleController moduleController = new ModuleController(moduleService);
+        mockMvc = MockMvcBuilders.standaloneSetup(moduleController)
+        .setControllerAdvice(new GlobalExceptionHandler())
+        .build();
     }
 
+    // Test GET /module/all/{id} - Success Case
     @Test
-    void givenTrainingId_whenGetModulesForTraining_thenReturnStatusOkAndModulesList() {
+    void givenTrainingId_whenGetModulesForTraining_thenReturnStatusOkAndModulesList() throws Exception {
+        // Arrange
         ModuleDTO module1 = ModuleDTO.builder()
                 .id(1L)
-                .active(false)
                 .nameEnglish("Module 1")
-                .descriptionEnglish("Description of Module 1")
-                .trainingID(0L)
+                .descriptionEnglish("Description 1")
+                .trainingID(1L)
+                .active(false)
                 .build();
         ModuleDTO module2 = ModuleDTO.builder()
                 .id(2L)
-                .active(false)
                 .nameEnglish("Module 2")
-                .descriptionEnglish("Description of Module 2")
-                .trainingID(0L)
+                .descriptionEnglish("Description 2")
+                .trainingID(1L)
+                .active(false)
                 .build();
-        List<ModuleDTO> expectedModules = Arrays.asList(module1, module2);
+        List<ModuleDTO> modules = Arrays.asList(module1, module2);
+        when(moduleService.getModulesForTraining(1L)).thenReturn(modules);
 
-        when(moduleService.getModulesForTraining(0L)).thenReturn(expectedModules);
+        // Act
+        ResultActions result = mockMvc.perform(get("/module/all/1"));
 
-        ResponseEntity<?> response = moduleController.getAllModuleForTraining(0L);
-
-        assertEquals(HttpStatus.OK, response.getStatusCode());
-        assertEquals(expectedModules, response.getBody());
-        verify(moduleService).getModulesForTraining(0L);
+        // Assert
+        result.andExpect(status().isOk())
+              .andExpect(content().contentType(MediaType.APPLICATION_JSON))
+              .andExpect(jsonPath("$[0].id").value(1))
+              .andExpect(jsonPath("$[0].nameEnglish").value("Module 1"))
+              .andExpect(jsonPath("$[1].id").value(2))
+              .andExpect(jsonPath("$[1].nameEnglish").value("Module 2"));
+        verify(moduleService).getModulesForTraining(1L);
     }
 
+    // Test GET /module/all/{id} - Not Found Case
     @Test
-    void givenTrainingId_whenNoModulesFound_thenReturnStatusNotFound() {
+    void givenTrainingId_whenNoModulesFound_thenReturnStatusNotFound() throws Exception {
+        // Arrange
         when(moduleService.getModulesForTraining(1L))
-                .thenThrow(new IllegalArgumentException("No modules found for training ID: 1"));
+                .thenThrow(new ModuleNotFoundException("No modules found for training ID: 1"));
 
-        ResponseEntity<?> response = moduleController.getAllModuleForTraining(1L);
+        // Act
+        ResultActions result = mockMvc.perform(get("/module/all/1"));
 
-        assertEquals(HttpStatus.NOT_FOUND, response.getStatusCode());
+        // Assert
+        result.andExpect(status().isNotFound());
         verify(moduleService).getModulesForTraining(1L);
     }
 
+    // Test GET /module/{id} - Success Case
     @Test
-    void givenTrainingId_whenUnexpectedErrorOccurs_thenReturnStatusInternalServerError() {
-        when(moduleService.getModulesForTraining(1L)).thenThrow(new RuntimeException("Unexpected error"));
+    void givenModuleId_whenGetModule_thenReturnStatusOkAndModule() throws Exception {
+        // Arrange
+        ModuleDTO module = ModuleDTO.builder()
+                .id(1L)
+                .nameEnglish("Module 1")
+                .descriptionEnglish("Description 1")
+                .trainingID(1L)
+                .active(false)
+                .build();
+        when(moduleService.getModuleDTO(1L)).thenReturn(module);
 
-        ResponseEntity<?> response = moduleController.getAllModuleForTraining(1L);
+        // Act
+        ResultActions result = mockMvc.perform(get("/module/1"));
 
-        assertEquals(HttpStatus.INTERNAL_SERVER_ERROR, response.getStatusCode());
-        verify(moduleService).getModulesForTraining(1L);
+        // Assert
+        result.andExpect(status().isOk())
+              .andExpect(content().contentType(MediaType.APPLICATION_JSON))
+              .andExpect(jsonPath("$.id").value(1))
+              .andExpect(jsonPath("$.nameEnglish").value("Module 1"));
+        verify(moduleService).getModuleDTO(1L);
     }
 
+    // Test GET /module/{id} - Not Found Case
+    @Test
+    void givenInvalidModuleId_whenGetModule_thenReturnStatusNotFound() throws Exception {
+        // Arrange
+        when(moduleService.getModuleDTO(1L))
+                .thenThrow(new ModuleNotFoundException("Module not found with ID: 1"));
+
+        // Act
+        ResultActions result = mockMvc.perform(get("/module/1"));
+
+        // Assert
+        result.andExpect(status().isNotFound());
+        verify(moduleService).getModuleDTO(1L);
+    }
+
+    // Test POST /module - Success Case
     @Test
     void givenValidModule_whenCreateModule_thenReturnStatusCreated() throws Exception {
-        ModuleDTO moduleDTO = ModuleDTO.builder()
+        // Arrange
+        ModuleDTO inputModule = ModuleDTO.builder()
                 .nameEnglish("New Module")
-                .descriptionEnglish("Description of new module")
-                .trainingID(0L)
+                .descriptionEnglish("New Description")
+                .trainingID(1L)
+                .active(false)
                 .build();
         ModuleDTO createdModule = ModuleDTO.builder()
                 .id(1L)
                 .nameEnglish("New Module")
-                .descriptionEnglish("Description of new module")
-                .trainingID(0L)
+                .descriptionEnglish("New Description")
+                .trainingID(1L)
                 .active(false)
                 .build();
+        when(moduleService.createModule(any(ModuleDTO.class))).thenReturn(createdModule);
 
-        when(moduleService.createModule(moduleDTO)).thenReturn(createdModule);
+        // Act
+        ResultActions result = mockMvc.perform(post("/module")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(inputModule)));
 
-        ResponseEntity<?> response = moduleController.createModule(moduleDTO);
-
-        assertEquals(HttpStatus.CREATED, response.getStatusCode());
-        assertNotNull(response.getBody());
-        assertEquals(createdModule, response.getBody());
-        verify(moduleService).createModule(moduleDTO);
-    }
-
-    @Test
-    void givenInvalidModule_whenCreateModule_thenReturnStatusBadRequest() throws Exception {
-        ModuleDTO moduleDTO = ModuleDTO.builder().build();
-
-        when(moduleService.createModule(any(ModuleDTO.class)))
-                .thenThrow(new IllegalArgumentException("Invalid module data"));
-
-        ResponseEntity<?> response = moduleController.createModule(moduleDTO);
-
-        assertEquals(HttpStatus.BAD_REQUEST, response.getStatusCode());
+        // Assert
+        result.andExpect(status().isCreated())
+              .andExpect(content().contentType(MediaType.APPLICATION_JSON))
+              .andExpect(jsonPath("$.id").value(1))
+              .andExpect(jsonPath("$.nameEnglish").value("New Module"));
         verify(moduleService).createModule(any(ModuleDTO.class));
     }
 
+    // Test POST /module - Invalid Data Case
     @Test
-    void givenValidModuleId_whenGetModule_thenReturnStatusOkAndModule() throws Exception {
-        ModuleDTO expectedModule = ModuleDTO.builder()
-                .id(1L)
-                .nameEnglish("Module 1")
-                .descriptionEnglish("Description of Module 1")
-                .trainingID(0L)
-                .active(false)
+    void givenInvalidModule_whenCreateModule_thenReturnStatusBadRequest() throws Exception {
+        // Arrange
+        ModuleDTO invalidModule = ModuleDTO.builder()
+                .descriptionEnglish("Description")
+                .trainingID(1L)
+                .build(); // Missing nameEnglish
+        when(moduleService.createModule(any(ModuleDTO.class)))
+                .thenThrow(new InvalidModuleDataException("English module name cannot be empty"));
+
+        // Act
+        ResultActions result = mockMvc.perform(post("/module")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(invalidModule)));
+
+        // Assert
+        result.andExpect(status().isBadRequest());
+        verify(moduleService).createModule(any(ModuleDTO.class));
+    }
+
+    // Test POST /module - Training Not Found Case
+    @Test
+    void givenInvalidTrainingId_whenCreateModule_thenReturnStatusNotFound() throws Exception {
+        // Arrange
+        ModuleDTO module = ModuleDTO.builder()
+                .nameEnglish("New Module")
+                .descriptionEnglish("Description")
+                .trainingID(999L)
                 .build();
+        when(moduleService.createModule(any(ModuleDTO.class)))
+                .thenThrow(new TrainingNotFoundException("Training not found with ID: 999"));
 
-        when(moduleService.getModuleDTO(1L)).thenReturn(expectedModule);
+        // Act
+        ResultActions result = mockMvc.perform(post("/module")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(module)));
 
-        ResponseEntity<?> response = moduleController.getModule(1L);
-
-        assertEquals(HttpStatus.OK, response.getStatusCode());
-        assertEquals(expectedModule, response.getBody());
-        verify(moduleService).getModuleDTO(1L);
+        // Assert
+        result.andExpect(status().isNotFound());
+        verify(moduleService).createModule(any(ModuleDTO.class));
     }
 
-    @Test
-    void givenInvalidModuleId_whenGetModule_thenReturnStatusInternalServerError() throws Exception {
-        when(moduleService.getModuleDTO(999L)).thenThrow(new Exception("Module not found"));
-
-        ResponseEntity<?> response = moduleController.getModule(999L);
-
-        assertEquals(HttpStatus.INTERNAL_SERVER_ERROR, response.getStatusCode());
-        verify(moduleService).getModuleDTO(999L);
-    }
-
-    @Test
-    void givenValidModuleId_whenUnexpectedErrorOccursInGetModule_thenReturnStatusInternalServerError()
-            throws Exception {
-        when(moduleService.getModuleDTO(1L)).thenThrow(new RuntimeException("Unexpected error"));
-
-        ResponseEntity<?> response = moduleController.getModule(1L);
-
-        assertEquals(HttpStatus.INTERNAL_SERVER_ERROR, response.getStatusCode());
-        verify(moduleService).getModuleDTO(1L);
-    }
-
+    // Test PUT /module - Success Case
     @Test
     void givenValidModule_whenUpdateModule_thenReturnStatusOk() throws Exception {
-        ModuleDTO moduleDTO = ModuleDTO.builder()
+        // Arrange
+        ModuleDTO inputModule = ModuleDTO.builder()
                 .id(1L)
                 .nameEnglish("Updated Module")
-                .descriptionEnglish("Updated description")
-                .trainingID(0L)
+                .descriptionEnglish("Updated Description")
+                .trainingID(1L)
                 .active(true)
                 .build();
         ModuleDTO updatedModule = ModuleDTO.builder()
                 .id(1L)
                 .nameEnglish("Updated Module")
-                .descriptionEnglish("Updated description")
-                .trainingID(0L)
+                .descriptionEnglish("Updated Description")
+                .trainingID(1L)
                 .active(true)
                 .build();
+        when(moduleService.updateModule(any(ModuleDTO.class))).thenReturn(updatedModule);
 
-        when(moduleService.updateModule(moduleDTO)).thenReturn(updatedModule);
+        // Act
+        ResultActions result = mockMvc.perform(put("/module")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(inputModule)));
 
-        ResponseEntity<?> response = moduleController.updateModule(moduleDTO);
-
-        assertEquals(HttpStatus.OK, response.getStatusCode());
-        assertNotNull(response.getBody());
-        assertEquals(updatedModule, response.getBody());
-        verify(moduleService).updateModule(moduleDTO);
-    }
-
-    @Test
-    void givenInvalidModule_whenUpdateModule_thenReturnStatusBadRequest() throws Exception {
-        ModuleDTO moduleDTO = ModuleDTO.builder().build();
-
-        when(moduleService.updateModule(any(ModuleDTO.class)))
-                .thenThrow(new IllegalArgumentException("Invalid module data"));
-
-        ResponseEntity<?> response = moduleController.updateModule(moduleDTO);
-
-        assertEquals(HttpStatus.BAD_REQUEST, response.getStatusCode());
+        // Assert
+        result.andExpect(status().isOk())
+              .andExpect(content().contentType(MediaType.APPLICATION_JSON))
+              .andExpect(jsonPath("$.id").value(1))
+              .andExpect(jsonPath("$.nameEnglish").value("Updated Module"));
         verify(moduleService).updateModule(any(ModuleDTO.class));
     }
 
+    // Test PUT /module - Not Found Case
     @Test
-    void givenValidModule_whenCreateModule_thenReturnStatusInternalServerError() throws Exception {
-        ModuleDTO moduleDTO = ModuleDTO.builder()
-                .nameEnglish("New Module")
-                .descriptionEnglish("Description of new module")
-                .trainingID(0L)
+    void givenInvalidModuleId_whenUpdateModule_thenReturnStatusNotFound() throws Exception {
+        // Arrange
+        ModuleDTO module = ModuleDTO.builder()
+                .id(999L)
+                .nameEnglish("Updated Module")
+                .descriptionEnglish("Description")
+                .trainingID(1L)
                 .build();
+        when(moduleService.updateModule(any(ModuleDTO.class)))
+                .thenThrow(new ModuleNotFoundException("Module not found with ID: 999"));
 
-        when(moduleService.createModule(moduleDTO)).thenThrow(new RuntimeException("Unexpected error"));
+        // Act
+        ResultActions result = mockMvc.perform(put("/module")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(module)));
 
-        ResponseEntity<?> response = moduleController.createModule(moduleDTO);
-
-        assertEquals(HttpStatus.INTERNAL_SERVER_ERROR, response.getStatusCode());
-        assertNotNull(response.getBody());
-        assertEquals(Map.of("error", "An unexpected error occurred: Unexpected error"), response.getBody());
-        verify(moduleService).createModule(moduleDTO);
+        // Assert
+        result.andExpect(status().isNotFound());
+        verify(moduleService).updateModule(any(ModuleDTO.class));
     }
 
+    // Test PUT /module - Invalid Data Case
+    @Test
+    void givenInvalidModuleData_whenUpdateModule_thenReturnStatusBadRequest() throws Exception {
+        // Arrange
+        ModuleDTO invalidModule = ModuleDTO.builder()
+                .id(1L)
+                .descriptionEnglish("Description")
+                .trainingID(1L)
+                .build(); // Missing nameEnglish
+        when(moduleService.updateModule(any(ModuleDTO.class)))
+                .thenThrow(new InvalidModuleDataException("English module name cannot be empty"));
+
+        // Act
+        ResultActions result = mockMvc.perform(put("/module")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(invalidModule)));
+
+        // Assert
+        result.andExpect(status().isBadRequest());
+        verify(moduleService).updateModule(any(ModuleDTO.class));
+    }
 }

@@ -1,206 +1,190 @@
 package ap.periskal.backend.service;
 
-import static org.junit.jupiter.api.Assertions.*;
-
-import java.util.List;
-
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Test;
-import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.test.context.ActiveProfiles;
-import org.springframework.test.context.TestConstructor;
-
 import ap.periskal.backend.dto.ComponentDTO;
 import ap.periskal.backend.dto.ComponentShowDTO;
+import ap.periskal.backend.exception.notfound.ComponentNotFoundException;
+import ap.periskal.backend.exception.notfound.ModuleNotFoundException;
 import ap.periskal.backend.model.Component;
 import ap.periskal.backend.model.Module;
 import ap.periskal.backend.model.Training;
 import ap.periskal.backend.repository.ComponentRepository;
 import ap.periskal.backend.repository.ModuleRepository;
 import ap.periskal.backend.repository.TrainingRepository;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.test.context.ActiveProfiles;
+import org.springframework.test.context.TestConstructor;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.util.List;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 @SpringBootTest
 @ActiveProfiles("test")
 @TestConstructor(autowireMode = TestConstructor.AutowireMode.ALL)
+@Transactional
 public class ComponentServiceTest {
 
-        private final ComponentService componentService;
-        private final ComponentRepository componentRepository;
-        private final ModuleRepository moduleRepository;
-        private final TrainingRepository trainingRepository;
+    private final ComponentService componentService;
+    private final ComponentRepository componentRepository;
+    private final ModuleRepository moduleRepository;
+    private final TrainingRepository trainingRepository;
 
-        private Training training;
-        private Module module;
+    private Training training;
+    private Module module;
 
-        public ComponentServiceTest(ComponentService componentService, ComponentRepository componentRepository,
-                        ModuleRepository moduleRepository, TrainingRepository trainingRepository) {
-                this.componentService = componentService;
-                this.componentRepository = componentRepository;
-                this.moduleRepository = moduleRepository;
-                this.trainingRepository = trainingRepository;
-        }
+    public ComponentServiceTest(ComponentService componentService, ComponentRepository componentRepository,
+                                ModuleRepository moduleRepository, TrainingRepository trainingRepository) {
+        this.componentService = componentService;
+        this.componentRepository = componentRepository;
+        this.moduleRepository = moduleRepository;
+        this.trainingRepository = trainingRepository;
+    }
 
-        @BeforeEach
-        void setUp() {
-                componentRepository.deleteAll();
-                moduleRepository.deleteAll();
+    @BeforeEach
+    void setUp() {
+        componentRepository.deleteAll();
+        moduleRepository.deleteAll();
+        trainingRepository.deleteAll();
 
-                training = Training.builder()
-                                .id(null)
-                                .active(false)
-                                .nameEnglish("Test Training")
-                                .descriptionEnglish("Description of Test Training")
-                                .build();
+        training = createTraining("Test Training", "Description of Test Training");
+        training = trainingRepository.save(training);
 
-                training = trainingRepository.save(training);
+        module = createModule("Test Module", "Description of Test Module", training);
+        module = moduleRepository.save(module);
 
-                module = Module.builder()
-                                .id(null)
-                                .active(true)
-                                .nameEnglish("Test Module")
-                                .descriptionEnglish("Description of Test Module")
-                                .training(training)
-                                .build();
+        componentRepository.saveAll(List.of(
+                createComponent("Component 1 EN", "Component 1 NL", "Component 1 DE", "Component 1 FR", true, module),
+                createComponent("Component 2 EN", "Component 2 NL", "Component 2 DE", "Component 2 FR", false, module)
+        ));
+    }
 
-                module = moduleRepository.save(module);
+    @Test
+    void givenValidComponentData_whenCreateComponent_thenReturnCreatedComponent() {
+        ComponentDTO componentDTO = ComponentDTO.builder()
+                .textEnglish("New Component")
+                .active(true)
+                .moduleId(module.getId())
+                .build();
 
-                Component component1 = Component.builder()
-                                .id(null)
-                                .textEnglish("Component 1")
-                                .textGerman("Component 1")
-                                .textFrench("Component 1")
-                                .textDutch("Component 1")
-                                .active(true)
-                                .module(module)
-                                .build();
+        ComponentDTO response = componentService.createComponent(componentDTO);
 
-                Component component2 = Component.builder()
-                                .id(null)
-                                .textEnglish("Component 2")
-                                .textDutch("Component 2")
-                                .textFrench("Component 2")
-                                .textGerman("Component 2")
-                                .active(false)
-                                .module(module)
-                                .build();
+        assertThat(response).isNotNull();
+        assertThat(response.getId()).isNotNull();
+        assertThat(response.getTextEnglish()).isEqualTo("New Component");
+        assertThat(response.isActive()).isTrue();
+        assertThat(response.getModuleId()).isEqualTo(module.getId());
+    }
 
-                componentRepository.saveAll(List.of(component1, component2));
-        }
+    @Test
+    void givenInvalidModuleId_whenCreateComponent_thenThrowModuleNotFoundException() {
+        ComponentDTO componentDTO = ComponentDTO.builder()
+                .textEnglish("New Component")
+                .active(true)
+                .moduleId(999L)
+                .build();
 
-        @Test
-        void givenValidTextComponent_whenCreateComponent_thenReturnComponent() throws Exception {
-                ComponentDTO componentDTO = ComponentDTO.builder()
-                                .textEnglish("New Component")
-                                .active(true)
-                                .moduleId(module.getId())
-                                .build();
+        assertThatThrownBy(() -> componentService.createComponent(componentDTO))
+                .isInstanceOf(ModuleNotFoundException.class)
+                .hasMessage("Module not found with ID: 999");
+    }
 
-                Component response = componentService.createComponent(componentDTO);
+    @ParameterizedTest
+    @ValueSource(strings = {"en", "nl", "de", "fr"})
+    void givenModuleIdAndLanguageCode_whenGetComponentsByModule_thenReturnComponentsInCorrectLanguage(String langCode) {
+        String expectedText1 = switch (langCode) {
+            case "en" -> "Component 1 EN";
+            case "nl" -> "Component 1 NL";
+            case "de" -> "Component 1 DE";
+            case "fr" -> "Component 1 FR";
+            default -> throw new IllegalArgumentException("Unsupported language code: " + langCode);
+        };
+        String expectedText2 = switch (langCode) {
+            case "en" -> "Component 2 EN";
+            case "nl" -> "Component 2 NL";
+            case "de" -> "Component 2 DE";
+            case "fr" -> "Component 2 FR";
+            default -> throw new IllegalArgumentException("Unsupported language code: " + langCode);
+        };
 
-                assertNotNull(response);
-                assertEquals(componentDTO.getTextEnglish(), response.getTextEnglish());
-                assertEquals(componentDTO.isActive(), response.getActive());
-                assertEquals(module.getId(), response.getModule().getId());
-        }
+        List<ComponentShowDTO> components = componentService.getComponentsByModule(module.getId(), langCode);
 
-        @Test
-        void givenInvalidModuleId_whenCreateComponent_thenThrowException() {
-                ComponentDTO componentDTO = ComponentDTO.builder()
-                                .textEnglish("New Component")
-                                .active(true)
-                                .moduleId(999L)
-                                .build();
+        assertThat(components).hasSize(2);
+        assertThat(components).extracting(ComponentShowDTO::getText)
+                .containsExactlyInAnyOrder(expectedText1, expectedText2);
+    }
 
-                Exception exception = assertThrows(Exception.class,
-                                () -> componentService.createComponent(componentDTO));
+    @Test
+    void givenInvalidComponentId_whenUpdateComponent_thenThrowComponentNotFoundException() {
+        ComponentDTO componentDTO = ComponentDTO.builder()
+                .id(999L)
+                .textEnglish("Updated Text")
+                .active(true)
+                .moduleId(module.getId())
+                .build();
 
-                assertEquals("Module not found with ID: 999", exception.getMessage());
-        }
+        assertThatThrownBy(() -> componentService.updateComponent(componentDTO))
+                .isInstanceOf(ComponentNotFoundException.class)
+                .hasMessage("Component not found with ID: 999");
+    }
 
-        @Test
-        void givenModuleIdAndEnglish_whenGetComponents_thenReturnComponents() {
-                List<ComponentShowDTO> components = componentService.getComponentsByModule(module.getId(), "en");
+    @Test
+    void givenExistingComponentIdAndLanguageCode_whenGetComponent_thenReturnComponent() {
+        Component existingComponent = componentRepository.findAll().get(0);
+        String langCode = "en";
+        String expectedText = "Component 1 EN";
 
-                assertNotNull(components);
-                assertEquals(2, components.size());
-                assertTrue(components.stream().anyMatch(c -> c.getText().equals("Component 1")));
-                assertTrue(components.stream().anyMatch(c -> c.getText().equals("Component 2")));
-        }
+        ComponentShowDTO response = componentService.getComponent(existingComponent.getId(), langCode);
 
-        @Test
-        void givenModuleIdAndFrench_whenGetComponents_thenReturnComponents() {
-                List<ComponentShowDTO> components = componentService.getComponentsByModule(module.getId(), "fr");
+        assertThat(response).isNotNull();
+        assertThat(response.getId()).isEqualTo(existingComponent.getId());
+        assertThat(response.getText()).isEqualTo(expectedText);
+        assertThat(response.getModuleId()).isEqualTo(module.getId());
+    }
 
-                assertNotNull(components);
-                assertEquals(2, components.size());
-                assertTrue(components.stream().anyMatch(c -> c.getText().equals("Component 1")));
-                assertTrue(components.stream().anyMatch(c -> c.getText().equals("Component 2")));
-        }
+    @Test
+    void givenNonExistingComponentIdAndLanguageCode_whenGetComponent_thenThrowComponentNotFoundException() {
+        Long nonExistingId = 999L;
+        String langCode = "en";
 
-        @Test
-        void givenModuleIdAndGerman_whenGetComponents_thenReturnComponents() {
-                List<ComponentShowDTO> components = componentService.getComponentsByModule(module.getId(), "de");
+        assertThatThrownBy(() -> componentService.getComponent(nonExistingId, langCode))
+                .isInstanceOf(ComponentNotFoundException.class)
+                .hasMessage("Component not found with ID: 999");
+    }
 
-                assertNotNull(components);
-                assertEquals(2, components.size());
-                assertTrue(components.stream().anyMatch(c -> c.getText().equals("Component 1")));
-                assertTrue(components.stream().anyMatch(c -> c.getText().equals("Component 2")));
-        }
+    
 
-        @Test
-        void givenModuleIdAndDutch_whenGetComponents_thenReturnComponents() {
-                List<ComponentShowDTO> components = componentService.getComponentsByModule(module.getId(), "nl");
+    private Training createTraining(String nameEnglish, String descriptionEnglish) {
+        return Training.builder()
+                .active(false)
+                .nameEnglish(nameEnglish)
+                .descriptionEnglish(descriptionEnglish)
+                .build();
+    }
 
-                assertNotNull(components);
-                assertEquals(2, components.size());
-                assertTrue(components.stream().anyMatch(c -> c.getText().equals("Component 1")));
-                assertTrue(components.stream().anyMatch(c -> c.getText().equals("Component 2")));
-        }
+    private Module createModule(String nameEnglish, String descriptionEnglish, Training training) {
+        return Module.builder()
+                .active(true)
+                .nameEnglish(nameEnglish)
+                .descriptionEnglish(descriptionEnglish)
+                .training(training)
+                .build();
+    }
 
-        @Test
-        void givenInvalidComponentId_whenUpdateComponent_thenThrowException() {
-                ComponentDTO componentDTO = ComponentDTO.builder()
-                                .id(999L)
-                                .textEnglish("Updated Text")
-                                .active(true)
-                                .moduleId(module.getId())
-                                .build();
-
-                Exception exception = assertThrows(Exception.class,
-                                () -> componentService.updateComponent(componentDTO));
-                assertEquals("Component not found with ID:999", exception.getMessage());
-        }
-
-        @Test
-        void givenExistingComponentId_whenGetComponent_thenReturnComponent() throws Exception {
-
-                Component component = componentRepository.findAll().get(0);
-
-                ComponentShowDTO response = componentService.getComponent(component.getId(), "English");
-
-                assertNotNull(response);
-                assertEquals(component.getTextEnglish(), response.getText());
-        }
-
-        @Test
-        void givenNonExistingComponentId_whenGetComponent_thenThrowException() {
-
-                Long nonExistingId = 999L;
-
-                Exception exception = assertThrows(Exception.class,
-                                () -> componentService.getComponent(nonExistingId, "English"));
-
-                assertEquals("Component not found with ID: 999", exception.getMessage());
-        }
-
-        @Test
-        void givenModuleId_whenGetComponentsByModule_thenReturnComponentsInCorrectLanguage() {
-                List<ComponentShowDTO> components = componentService.getComponentsByModule(module.getId(), "English");
-
-                assertNotNull(components);
-                assertEquals(2, components.size());
-                assertTrue(components.stream().anyMatch(c -> "Component 1".equals(c.getText())));
-                assertTrue(components.stream().anyMatch(c -> "Component 2".equals(c.getText())));
-        }
-
+    private Component createComponent(String textEnglish, String textDutch, String textGerman, String textFrench,
+                                      boolean active, Module module) {
+        return Component.builder()
+                .textEnglish(textEnglish)
+                .textDutch(textDutch)
+                .textGerman(textGerman)
+                .textFrench(textFrench)
+                .active(active)
+                .module(module)
+                .build();
+    }
 }

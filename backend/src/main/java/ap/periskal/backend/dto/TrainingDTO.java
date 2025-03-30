@@ -14,6 +14,8 @@ import lombok.Setter;
 @Setter
 @Builder
 public class TrainingDTO {
+    
+    private Long id;
     private boolean active;
     private String nameEnglish;
     private String descriptionEnglish;

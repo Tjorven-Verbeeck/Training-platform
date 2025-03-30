@@ -50,7 +50,7 @@ public class AuthService {
             log.info("JWT cookie set for user '{}'", userId);
 
         } else {
-            throw new InvalidCredentialsException("Invalid credentials provided.");
+            throw new InvalidCredentialsException("Invalid credentials provided");
         }
     }
 
@@ -63,7 +63,7 @@ public class AuthService {
                 .sameSite("None")
                 .build();
 
-        response.setHeader("Set-Cookie", clearCookie.toString());
+        response.addHeader("Set-Cookie", clearCookie.toString());
         log.info("JWT cookie cleared");
 
     }
@@ -72,14 +72,14 @@ public class AuthService {
         String token = jwtService.extractTokenFromRequest(request);
 
         if (token == null) {
-            throw new MissingTokenException("No token found in the request.");
+            throw new MissingTokenException("No token found");
         }
 
         String userName = jwtService.extractName(token);
         String role = jwtService.extractRole(token);
 
         if (userName == null || role == null) {
-            throw new InvalidTokenException("Invalid token.");
+            throw new InvalidTokenException("Invalid token");
         }
 
         return new UserDTO(userName, role);

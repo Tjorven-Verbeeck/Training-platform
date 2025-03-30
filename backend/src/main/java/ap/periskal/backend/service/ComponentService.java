@@ -19,7 +19,6 @@ import ap.periskal.backend.dto.ComponentDTO;
 import ap.periskal.backend.dto.ComponentShowDTO;
 import ap.periskal.backend.exception.io.FileReadException;
 import ap.periskal.backend.exception.notfound.ComponentNotFoundException;
-import ap.periskal.backend.exception.notfound.MediaFileNotFoundException;
 import ap.periskal.backend.exception.notfound.ModuleNotFoundException;
 import ap.periskal.backend.exception.validation.UnsupportedLanguageException;
 import ap.periskal.backend.exception.validation.media.InvalidFileTypeException;
@@ -148,34 +147,30 @@ public class ComponentService {
             mediaPath = getComponentField(component, "getVideoPath" + language, null);
         }
 
-        if (mediaPath == null) {
-            String message = "No media file found for component ID: " + component.getId() + " and language: " + lang;
-            log.error(message);
-            throw new MediaFileNotFoundException(message);
-        }
-
         String base64Media = null;
         String mediaType = null;
 
-        try {
-            Path filePath = Paths.get(mediaPath).normalize();
-            byte[] mediaBytes = Files.readAllBytes(filePath);
-            base64Media = Base64.getEncoder().encodeToString(mediaBytes);
+        if (mediaPath != null) {
+            try {
+                Path filePath = Paths.get(mediaPath).normalize();
+                byte[] mediaBytes = Files.readAllBytes(filePath);
+                base64Media = Base64.getEncoder().encodeToString(mediaBytes);
 
-            if (mediaPath.endsWith(".mp4")) {
-                mediaType = "video/mp4";
-                base64Media = "data:video/mp4;base64," + base64Media;
-            } else if (mediaPath.endsWith(".jpg") || mediaPath.endsWith(".jpeg") || mediaPath.endsWith(".png")) {
-                mediaType = "image/jpeg";
-                base64Media = "data:image/jpeg;base64," + base64Media;
-            } else {
-                String message = "Unsupported media format for file: " + mediaPath;
-                log.error(message);
-                throw new InvalidFileTypeException(message);
+                if (mediaPath.endsWith(".mp4")) {
+                    mediaType = "video/mp4";
+                    base64Media = "data:video/mp4;base64," + base64Media;
+                } else if (mediaPath.endsWith(".jpg") || mediaPath.endsWith(".jpeg") || mediaPath.endsWith(".png")) {
+                    mediaType = "image/jpeg";
+                    base64Media = "data:image/jpeg;base64," + base64Media;
+                } else {
+                    String message = "Unsupported media format for file: " + mediaPath;
+                    log.error(message);
+                    throw new InvalidFileTypeException(message);
+                }
+            } catch (IOException e) {
+                log.error("Error reading media file at {}: {}", mediaPath, e.getMessage());
+                throw new FileReadException("Error reading media file: " + mediaPath);
             }
-        } catch (IOException e) {
-            log.error("Error reading media file at {}: {}", mediaPath, e.getMessage());
-            throw new FileReadException("Error reading media file: " + mediaPath);
         }
 
         return ComponentShowDTO.builder()

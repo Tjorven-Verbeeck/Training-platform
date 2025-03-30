@@ -31,8 +31,7 @@ public class TrainingService {
 
     private final TrainingRepository trainingRepository;
 
-    @Value("${upload.dir}/training/banner")
-    private String uploadDirBanner;
+    @Value("${upload.dir}/training/banner") String uploadDirBanner;
 
     public TrainingService(TrainingRepository trainingRepository) {
         this.trainingRepository = trainingRepository;
@@ -41,7 +40,7 @@ public class TrainingService {
     public TrainingDTO createTraining(TrainingDTO trainingDTO, MultipartFile image) throws Exception {
         validateTrainingDTO(trainingDTO);
 
-        if (trainingRepository.existsByName(trainingDTO.getNameEnglish())) {
+        if (trainingRepository.existsByNameEnglish(trainingDTO.getNameEnglish())) {
             throw new DuplicateTrainingException("Training with name '" + trainingDTO.getNameEnglish() + "' already exists");
         }
 
@@ -109,6 +108,8 @@ public class TrainingService {
         }
 
         Training savedTraining = trainingRepository.save(training);
+        log.info("Saved training with ID: {}", savedTraining.getId());
+
         return convertToDTO(savedTraining);
     }
 
@@ -118,7 +119,7 @@ public class TrainingService {
         Training existingTraining = trainingRepository.findById(id)
                 .orElseThrow(() -> new TrainingNotFoundException("Training not found with ID: " + id));
 
-        if (!existingTraining.getNameEnglish().equals(trainingDTO.getNameEnglish()) && trainingRepository.existsByName(trainingDTO.getNameEnglish())) {
+        if (!existingTraining.getNameEnglish().equals(trainingDTO.getNameEnglish()) && trainingRepository.existsByNameEnglish(trainingDTO.getNameEnglish())) {
             throw new DuplicateTrainingException("Training with name '" + trainingDTO.getNameEnglish() + "' already exists");
         }
 
@@ -229,7 +230,8 @@ public class TrainingService {
     }
 
     private TrainingDTO convertToDTO(Training training) {
-        return TrainingDTO.builder()
+                return TrainingDTO.builder()
+                .id(training.getId())
                 .active(training.getActive())
                 .nameEnglish(training.getNameEnglish())
                 .descriptionEnglish(training.getDescriptionEnglish())
@@ -251,6 +253,23 @@ public class TrainingService {
                                 .nameFrench(module.getNameFrench())
                                 .descriptionFrench(module.getDescriptionFrench())
                                 .active(module.getActive())
+                                .components(module.getComponents().stream()
+                                        .map(component -> ComponentDTO.builder()
+                                                .textEnglish(component.getTextEnglish())
+                                                .active(component.getActive())
+                                                .imagePathEnglish(component.getImagePathEnglish())
+                                                .videoPathEnglish(component.getVideoPathEnglish())
+                                                .textDutch(component.getTextDutch())
+                                                .imagePathDutch(component.getImagePathDutch())
+                                                .videoPathDutch(component.getVideoPathDutch())
+                                                .textGerman(component.getTextGerman())
+                                                .imagePathGerman(component.getImagePathGerman())
+                                                .videoPathGerman(component.getVideoPathGerman())
+                                                .textFrench(component.getTextFrench())
+                                                .imagePathFrench(component.getImagePathFrench())
+                                                .videoPathFrench(component.getVideoPathFrench())
+                                                .build())
+                                        .collect(Collectors.toList()))
                                 .build())
                         .collect(Collectors.toList()))
                 .build();

@@ -1,19 +1,22 @@
 package ap.periskal.backend.service;
 
 import ap.periskal.backend.dto.UserDTO;
+import ap.periskal.backend.exception.authentication.InvalidCredentialsException;
+import ap.periskal.backend.exception.authentication.InvalidTokenException;
+import ap.periskal.backend.exception.authentication.MissingTokenException;
 import ap.periskal.backend.model.AuthenticateResponse;
 import ap.periskal.backend.model.Credential;
 import jakarta.servlet.http.HttpServletRequest;
-
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.HttpHeaders;
 import org.springframework.mock.web.MockHttpServletResponse;
 import org.springframework.test.context.ActiveProfiles;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
-import static org.junit.jupiter.api.Assertions.*;
 
 @ActiveProfiles("test")
 public class AuthServiceTest {
@@ -26,16 +29,14 @@ public class AuthServiceTest {
     void setUp() {
         soapClientMock = mock(SoapClient.class);
         jwtServiceMock = mock(JwtService.class);
-
         authService = new AuthService(soapClientMock, jwtServiceMock);
     }
 
     @Test
-    void testAuthenticateAndSetCookie_Success() {
+    void givenValidCredentials_whenAuthenticateAndSetCookie_thenSetJwtCookie() {
         Credential credential = new Credential("username", "password");
         AuthenticateResponse authenticateResponse = mock(AuthenticateResponse.class);
         AuthenticateResponse.AuthenticateResult result = mock(AuthenticateResponse.AuthenticateResult.class);
-
         when(soapClientMock.authenticateUser(credential)).thenReturn(authenticateResponse);
         when(authenticateResponse.getAuthenticateResult()).thenReturn(result);
         when(result.getId()).thenReturn("12345");
@@ -43,89 +44,78 @@ public class AuthServiceTest {
         when(result.getFirstname()).thenReturn("John");
         when(result.getLastname()).thenReturn("Doe");
         when(jwtServiceMock.generateToken("12345", "John Doe", "USER")).thenReturn("mockToken");
-
         MockHttpServletResponse response = new MockHttpServletResponse();
 
         authService.authenticateAndSetCookie(credential, response);
 
         String cookie = response.getHeader(HttpHeaders.SET_COOKIE);
-        assertNotNull(cookie);
-        assertTrue(cookie.contains("token="));
-        assertTrue(cookie.contains("HttpOnly"));
-        assertTrue(cookie.contains("Secure"));
-        assertTrue(cookie.contains("SameSite=None"));
+        assertThat(cookie).isNotNull()
+                .contains("token=mockToken")
+                .contains("HttpOnly")
+                .contains("Secure")
+                .contains("SameSite=None")
+                .contains("Max-Age=3600");
     }
 
     @Test
-    void testAuthenticateAndSetCookie_Failure_InvalidCredentials() {
+    void givenInvalidCredentials_whenAuthenticateAndSetCookie_thenThrowInvalidCredentialsException() {
         Credential credential = new Credential("invalidUsername", "invalidPassword");
         when(soapClientMock.authenticateUser(credential)).thenReturn(null);
-
         MockHttpServletResponse response = new MockHttpServletResponse();
 
-        RuntimeException exception = assertThrows(RuntimeException.class, () -> {
-            authService.authenticateAndSetCookie(credential, response);
-        });
-
-        assertEquals("Authentication failed: Invalid credentials.", exception.getMessage());
+        assertThatThrownBy(() -> authService.authenticateAndSetCookie(credential, response))
+                .isInstanceOf(InvalidCredentialsException.class)
+                .hasMessage("Invalid credentials provided");
     }
 
     @Test
-    void testClearJwtCookie() {
-
+    void givenRequest_whenClearJwtCookie_thenSetClearCookie() {
         MockHttpServletResponse response = new MockHttpServletResponse();
 
         authService.clearJwtCookie(response);
 
         String cookie = response.getHeader(HttpHeaders.SET_COOKIE);
-        assertNotNull(cookie);
-        assertTrue(cookie.contains("token="));
-        assertTrue(cookie.contains("Max-Age=0"));
+        assertThat(cookie).isNotNull()
+                .contains("token=")
+                .contains("Max-Age=0")
+                .contains("HttpOnly")
+                .contains("Secure")
+                .contains("SameSite=None");
     }
 
     @Test
-    void testGetUserFromRequest_Success() throws Exception {
-
+    void givenValidTokenInRequest_whenGetUserFromRequest_thenReturnUserDTO() {
+        HttpServletRequest request = mock(HttpServletRequest.class);
         when(jwtServiceMock.extractTokenFromRequest(any())).thenReturn("mockToken");
         when(jwtServiceMock.extractName("mockToken")).thenReturn("John Doe");
         when(jwtServiceMock.extractRole("mockToken")).thenReturn("USER");
 
-        HttpServletRequest request = mock(HttpServletRequest.class);
-
         UserDTO user = authService.getUserFromRequest(request);
 
-        assertNotNull(user);
-        assertEquals("John Doe", user.getUsername());
-        assertEquals("USER", user.getRole());
+        assertThat(user).isNotNull();
+        assertThat(user.getUsername()).isEqualTo("John Doe");
+        assertThat(user.getRole()).isEqualTo("USER");
     }
 
     @Test
-    void testGetUserFromRequest_Failure_NoToken() {
-
+    void givenNoTokenInRequest_whenGetUserFromRequest_thenThrowMissingTokenException() {
+        HttpServletRequest request = mock(HttpServletRequest.class);
         when(jwtServiceMock.extractTokenFromRequest(any())).thenReturn(null);
 
-        HttpServletRequest request = mock(HttpServletRequest.class);
-
-        Exception exception = assertThrows(Exception.class, () -> {
-            authService.getUserFromRequest(request);
-        });
-
-        assertEquals("No token found", exception.getMessage());
+        assertThatThrownBy(() -> authService.getUserFromRequest(request))
+                .isInstanceOf(MissingTokenException.class)
+                .hasMessage("No token found");
     }
 
     @Test
-    void testGetUserFromRequest_Failure_InvalidToken() throws Exception {
-
+    void givenInvalidTokenInRequest_whenGetUserFromRequest_thenThrowInvalidTokenException() {
+        HttpServletRequest request = mock(HttpServletRequest.class);
         when(jwtServiceMock.extractTokenFromRequest(any())).thenReturn("invalidToken");
         when(jwtServiceMock.extractName("invalidToken")).thenReturn(null);
         when(jwtServiceMock.extractRole("invalidToken")).thenReturn(null);
-
-        HttpServletRequest request = mock(HttpServletRequest.class);
-
-        Exception exception = assertThrows(Exception.class, () -> {
-            authService.getUserFromRequest(request);
-        });
-
-        assertEquals("Invalid token", exception.getMessage());
+        
+        assertThatThrownBy(() -> authService.getUserFromRequest(request))
+                .isInstanceOf(InvalidTokenException.class)
+                .hasMessage("Invalid token");
     }
 }
