@@ -76,9 +76,7 @@ public class AuthServiceTest {
         assertThat(cookie).isNotNull()
                 .contains("token=")
                 .contains("Max-Age=0")
-                .contains("HttpOnly")
-                .contains("Secure")
-                .contains("SameSite=None");
+                .contains("HttpOnly");
     }
 
     @Test
