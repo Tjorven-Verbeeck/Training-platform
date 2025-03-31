@@ -156,10 +156,10 @@ public class ComponentService {
                 byte[] mediaBytes = Files.readAllBytes(filePath);
                 base64Media = Base64.getEncoder().encodeToString(mediaBytes);
 
-                if (mediaPath.endsWith(".mp4")) {
+                if (GlobalService.isVideoFile(mediaPath)) {
                     mediaType = "video/mp4";
                     base64Media = "data:video/mp4;base64," + base64Media;
-                } else if (mediaPath.endsWith(".jpg") || mediaPath.endsWith(".jpeg") || mediaPath.endsWith(".png")) {
+                } else if (GlobalService.isImageFile(mediaPath)) {
                     mediaType = "image/jpeg";
                     base64Media = "data:image/jpeg;base64," + base64Media;
                 } else {

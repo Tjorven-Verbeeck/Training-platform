@@ -86,6 +86,16 @@ public final class GlobalService {
         return filePath;
     }
 
+    public static boolean isImageFile(String fileName) {
+        String[] allowedExtensions = { ".jpg", ".jpeg", ".png", ".gif" };
+        return isValidFileType(fileName, allowedExtensions);
+    }
+
+    public static boolean isVideoFile(String fileName) {
+        String[] allowedExtensions = { ".mp4", ".mov", ".avi", ".wmv", ".avchd", ".webm", ".flv" };
+        return isValidFileType(fileName, allowedExtensions);
+    }
+
     static boolean isValidFileType(String fileName, String[] allowedExtensions) {
         String lowerCaseFileName = fileName.toLowerCase();
         for (String extension : allowedExtensions) {
