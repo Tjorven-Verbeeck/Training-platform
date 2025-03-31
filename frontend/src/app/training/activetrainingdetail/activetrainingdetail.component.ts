@@ -26,6 +26,7 @@ export class ActivetrainingdetailComponent implements OnInit{
         this.userData = await this.authService.getUserData();
         this.service.getActiveTrainingById(this.id).subscribe(p=>{
           this.training = p;
+          console.log(this.training)
         })
       } catch (error) {
         console.error('Error fetching user data:', error);

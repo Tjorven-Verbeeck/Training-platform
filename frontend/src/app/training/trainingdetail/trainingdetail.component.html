@@ -1,6 +1,21 @@
-     <!-- change -->
+<!-- change -->
 <div class="bg-gray-100 p-6">
   <div class="max-w-5xl mx-auto bg-white shadow-lg rounded-lg p-10">
+    <!-- Language Selection Buttons -->
+    <div class="flex justify-center space-x-4 mb-8">
+      @for (lang of languages; track $index) {
+      <button
+        (click)="setLanguage(lang)"
+        [ngClass]="{
+          'bg-periskal-primary text-white': currentLanguage === lang
+        }"
+        class="px-4 py-2 rounded"
+      >
+        {{ lang | translate }}
+      </button>
+
+      }
+    </div>
     <div class="flex justify-between items-center">
       <!-- Name and Banner -->
       <div class="flex items-center gap-4">
@@ -15,7 +30,7 @@
         </div>
         }
 
-        <h2 class="text-xl font-bold">{{ training?.nameEnglish }}</h2>
+        <h2 class="text-xl font-bold">{{ showTraining.name }}</h2>
       </div>
 
       <div>
@@ -33,14 +48,17 @@
       </div>
     </div>
 
-    <p class="text-gray-600 mt-4">{{ training?.descriptionEnglish }}</p>
+    <p class="text-gray-600 mt-4">{{ showTraining.description }}</p>
 
     <!-- Modules Section -->
 
     <h3 class="mt-4 font-semibold text-lg">{{ "MODULES" | translate }}:</h3>
 
     <div class="mt-2 space-y-4">
-      <app-modulelist [training]="training"></app-modulelist>
+      <app-modulelist
+        [training]="training"
+        [language]="currentLanguage"
+      ></app-modulelist>
 
       <div class="mt-6">
         <h3 class="font-semibold text-lg">

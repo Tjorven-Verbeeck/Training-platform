@@ -4,6 +4,8 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 import org.springframework.stereotype.Service;
+
+import ap.periskal.backend.dto.ActiveModuleDTO;
 import ap.periskal.backend.dto.ComponentDTO;
 import ap.periskal.backend.dto.ModuleDTO;
 import ap.periskal.backend.model.Component;
@@ -129,6 +131,16 @@ public class ModuleService {
                 .collect(Collectors.toList());
     }
 
+    public List<ActiveModuleDTO> getActiveModulesForTraining(Long id, String lang) {
+        List<Module> modules = moduleRepository.findByTraining_IdAndActiveTrue(id);
+        if (modules == null || modules.isEmpty()) {
+            throw new IllegalArgumentException("No modules found for training ID: " + id);
+        }
+        return modules.stream()
+                .map(module -> convertToActiveDTO(module, lang))
+                .collect(Collectors.toList());
+    }
+
     public ModuleDTO getModuleDTO(Long id) throws Exception {
         Module module = moduleRepository.findById(id)
                 .orElseThrow(() -> new Exception("Module not found."));
@@ -166,6 +178,43 @@ public class ModuleService {
                                 .videoPathFrench(component.getVideoPathFrench())
                                 .build())
                         .collect(Collectors.toList()))
+                .build();
+
+    }
+
+    public ActiveModuleDTO convertToActiveDTO(Module module, String lang) {
+        String name = "";
+        String description = "";
+
+        switch (lang) {
+            case "nl":
+                name = module.getNameDutch();
+                description = module.getDescriptionDutch();
+                break;
+            case "de":
+                name = module.getNameGerman();
+                description = module.getDescriptionGerman();
+                break;
+            case "fr":
+                name = module.getNameFrench();
+                description = module.getDescriptionFrench();
+                break;
+            case "en":
+                name = module.getNameEnglish();
+                description = module.getDescriptionEnglish();
+                break;
+
+            default:
+                name = module.getNameEnglish();
+                description = module.getDescriptionEnglish();
+                break;
+        }
+        return ActiveModuleDTO.builder()
+                .id(module.getId())
+                .active(module.getActive())
+                .name(name)
+                .description(description)
+                .trainingID(module.getTraining().getId())
                 .build();
 
     }

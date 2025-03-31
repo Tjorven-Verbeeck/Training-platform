@@ -1,6 +1,7 @@
 package ap.periskal.backend.controller;
 
 import ap.periskal.backend.service.ModuleService;
+import ap.periskal.backend.dto.ActiveModuleDTO;
 import ap.periskal.backend.dto.ModuleDTO;
 
 import java.util.List;
@@ -48,6 +49,19 @@ public class ModuleController {
     public ResponseEntity<List<ModuleDTO>> getAllModuleForTraining(@PathVariable Long id) {
         try {
             List<ModuleDTO> modules = moduleService.getModulesForTraining(id);
+            return ResponseEntity.ok(modules);
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
+        } catch (Exception e) {
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
+        }
+    }
+
+    @GetMapping("/active/{id}")
+    public ResponseEntity<List<ActiveModuleDTO>> getActiveModuleForTraining(@PathVariable Long id,
+            @RequestHeader("Accept-Language") String language) {
+        try {
+            List<ActiveModuleDTO> modules = moduleService.getActiveModulesForTraining(id, language);
             return ResponseEntity.ok(modules);
         } catch (IllegalArgumentException e) {
             return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
