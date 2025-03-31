@@ -13,6 +13,7 @@ import { AuthService } from '../../auth/auth.service';
   templateUrl: './componentcreation.component.html',
   styleUrls: ['./componentcreation.component.css'],
 })
+
 export class ComponentcreationComponent {
   steps: string[] = ['BASIC_SETUP', 'PREVIEW'];
   currentStep: number = 1;
@@ -24,7 +25,7 @@ export class ComponentcreationComponent {
   selectedImage: File | null = null;
   selectedVideo: File | null = null;
   imagePreviewUrls: { [key: string]: string } = {};
-videoPreviewUrls: { [key: string]: string } = {};
+  videoPreviewUrls: { [key: string]: string } = {};
   moduleId?: number;
   trainingId?: number;
   userData: any = [];
@@ -91,10 +92,7 @@ videoPreviewUrls: { [key: string]: string } = {};
     }
   }
   
-  
-  
 
-  
   onTextChange(event: any): void {
     const text = event.target.value;
     this.componentTexts[this.currentLanguage] = text;
