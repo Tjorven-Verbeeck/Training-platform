@@ -64,7 +64,7 @@ export class TrainingService {
   
   getActiveTrainingForUser(): Observable<Training[]> {
     return this.languageChanged.pipe(
-      switchMap((lang) => this.http.get<Training[]>(`${this.apiUrl}/active`, { headers: this.getHeaders() }))
+      switchMap(() => this.http.get<Training[]>(`${this.apiUrl}/active`, { headers: this.getHeaders() }))
     );
   }
 

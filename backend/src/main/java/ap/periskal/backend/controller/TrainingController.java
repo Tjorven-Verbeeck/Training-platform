@@ -1,12 +1,5 @@
 package ap.periskal.backend.controller;
 
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.PutMapping;
-import org.springframework.web.bind.annotation.RequestHeader;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestPart;
-import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 
 import ap.periskal.backend.service.TrainingService;
@@ -16,13 +9,13 @@ import java.util.List;
 import ap.periskal.backend.dto.TrainingBannerAdminDTO;
 import ap.periskal.backend.dto.TrainingBannerDTO;
 import ap.periskal.backend.dto.TrainingDTO;
-import ap.periskal.backend.model.Training;
+import lombok.extern.slf4j.Slf4j;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.DeleteMapping;
-import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.*;
 
+@Slf4j
 @RestController
 @RequestMapping("/training")
 public class TrainingController {
@@ -34,71 +27,37 @@ public class TrainingController {
     }
 
     @PostMapping(consumes = "multipart/form-data")
-    public ResponseEntity<Training> createTraining(@RequestPart("training") TrainingDTO trainingdto,
-            @RequestPart(value = "imageFile", required = false) MultipartFile imageFile) {
-        try {
-            Training newTraining = trainingService.createTraining(trainingdto, imageFile);
-            return ResponseEntity.ok(newTraining);
-        } catch (Exception e) {
-            return ResponseEntity.badRequest().body(null);
-        }
-    }
-
-    @DeleteMapping("/{id}")
-    public ResponseEntity<Void> deleteTraining(@PathVariable long id) {
-        try {
-            trainingService.deleteTraining(id);
-            return ResponseEntity.noContent().build();
-        } catch (IllegalArgumentException e) {
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
-        } catch (Exception e) {
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
-        }
+    public ResponseEntity<TrainingDTO> createTraining(@RequestPart("training") TrainingDTO trainingDTO,
+            @RequestPart(value = "imageFile", required = false) MultipartFile imageFile) throws Exception {
+        TrainingDTO newTraining = trainingService.createTraining(trainingDTO, imageFile);
+        return ResponseEntity.status(HttpStatus.CREATED).body(newTraining);
     }
 
     @GetMapping()
     public ResponseEntity<List<TrainingBannerAdminDTO>> getAllTraining() {
-        try {
-            List<TrainingBannerAdminDTO> result = trainingService.getAllTraining();
-            return ResponseEntity.ok(result);
-        } catch (Exception e) {
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
-        }
+        List<TrainingBannerAdminDTO> result = trainingService.getAllTraining();
+        return ResponseEntity.ok(result);
     }
 
     @GetMapping("/{id}")
     public ResponseEntity<TrainingBannerAdminDTO> getTraining(@PathVariable long id) {
-        try {
-            TrainingBannerAdminDTO result = trainingService.getTraining(id);
-            return ResponseEntity.ok(result);
-        } catch (IllegalArgumentException e) {
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
-        } catch (Exception e) {
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
-        }
+        TrainingBannerAdminDTO result = trainingService.getTraining(id);
+        return ResponseEntity.ok(result);
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<Void> updateTraining(@PathVariable Long id, @RequestPart("training") Training training,
-            @RequestPart(value = "imageFile", required = false) MultipartFile imageFile) {
-        try {
-            trainingService.updateTraining(id, training, imageFile);
-            return ResponseEntity.ok().build();
-        } catch (Exception e) {
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
-        }
+    public ResponseEntity<TrainingDTO> updateTraining(@PathVariable Long id,
+            @RequestPart("training") TrainingDTO training,
+            @RequestPart(value = "imageFile", required = false) MultipartFile imageFile) throws Exception {
+        TrainingDTO updated = trainingService.updateTraining(id, training, imageFile);
+        return ResponseEntity.ok(updated);
     }
 
-    // @PreAuthorize("hasRole('ROLE_USER')")
     @GetMapping("/active")
     public ResponseEntity<List<TrainingBannerDTO>> getAllActiveTrainingForUser(
             @RequestHeader("Accept-Language") String language) {
-        try {
-            List<TrainingBannerDTO> result = trainingService.getAllActiveTrainingForUser(language);
-            return ResponseEntity.ok(result);
-        } catch (Exception e) {
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
-        }
+        List<TrainingBannerDTO> result = trainingService.getActiveTrainingForUser(language);
+        return ResponseEntity.ok(result);
     }
 
     @GetMapping("/active/{id}")
@@ -111,4 +70,5 @@ public class TrainingController {
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
         }
     }
+
 }

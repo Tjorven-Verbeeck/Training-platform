@@ -2,6 +2,8 @@ package ap.periskal.backend.configuration;
 
 import ap.periskal.backend.security.JwtAuthenticationFilter;
 import ap.periskal.backend.service.JwtService;
+import lombok.extern.slf4j.Slf4j;
+
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.authentication.AuthenticationManager;
@@ -15,6 +17,7 @@ import org.springframework.security.web.session.HttpSessionEventPublisher;
 
 import java.util.List;
 
+@Slf4j
 @Configuration
 @EnableWebSecurity
 public class WebSecurityConfig {
@@ -53,7 +56,7 @@ public class WebSecurityConfig {
                                 .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class)
                                 .sessionManagement(session -> session
                                                 .sessionCreationPolicy(SessionCreationPolicy.STATELESS));
-
+                log.info("Security filter chain configured with endpoints: /auth/** public, restricted access for /training, /module, /component, /user, /fleet");
                 return http.build();
         }
 
@@ -64,6 +67,7 @@ public class WebSecurityConfig {
                 config.setAllowedMethods(List.of("GET", "POST", "PUT", "DELETE", "OPTIONS"));
                 config.setAllowedHeaders(List.of("Content-Type", "Accept-Language"));
                 config.setAllowCredentials(true);
+                log.info("CORS configured for allowed origins: {}", config.getAllowedOrigins());
 
                 org.springframework.web.cors.UrlBasedCorsConfigurationSource source = new org.springframework.web.cors.UrlBasedCorsConfigurationSource();
                 source.registerCorsConfiguration("/**", config);

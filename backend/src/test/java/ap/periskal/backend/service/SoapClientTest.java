@@ -12,8 +12,7 @@ import org.springframework.ws.soap.client.core.SoapActionCallback;
 
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
-
-import static org.junit.jupiter.api.Assertions.*;
+import static org.assertj.core.api.Assertions.assertThat;
 
 class SoapClientTest {
 
@@ -33,71 +32,57 @@ class SoapClientTest {
     }
 
     @Test
-    void testAuthenticateUserSuccess() throws Exception {
-
+    void givenValidCredentials_whenAuthenticateUser_thenReturnAuthenticateResponse() throws Exception {
         String username = "testUser";
         String password = "testPassword";
         String encodedToken = "encodedToken";
         Credential credentials = new Credential(username, password);
-
         AuthenticateResponse expectedResponse = new AuthenticateResponse();
         AuthenticateResponse.AuthenticateResult authenticateResult = new AuthenticateResponse.AuthenticateResult();
         authenticateResult.setLoginResult("Success");
         authenticateResult.setUsername(username);
         expectedResponse.setAuthenticateResult(authenticateResult);
-
         when(credentialEncoder.encode(username, password)).thenReturn(encodedToken);
-
         when(webServiceTemplate.marshalSendAndReceive(any(), any(), any(SoapActionCallback.class)))
                 .thenReturn(expectedResponse);
 
         AuthenticateResponse response = soapClient.authenticateUser(credentials);
 
-        assertNotNull(response);
-        assertNotNull(response.getAuthenticateResult());
-        assertEquals("Success", response.getAuthenticateResult().getLoginResult());
-        assertEquals(username, response.getAuthenticateResult().getUsername());
+        assertThat(response).isNotNull();
+        assertThat(response.getAuthenticateResult()).isNotNull();
+        assertThat(response.getAuthenticateResult().getLoginResult()).isEqualTo("Success");
+        assertThat(response.getAuthenticateResult().getUsername()).isEqualTo(username);
         verify(credentialEncoder, times(1)).encode(username, password);
         verify(webServiceTemplate, times(1)).marshalSendAndReceive(any(), any(), any(SoapActionCallback.class));
     }
 
     @Test
-    void testAuthenticateUserFailure() throws Exception {
-
+    void givenInvalidCredentials_whenAuthenticateUser_thenReturnNull() throws Exception {
         String username = "testUser";
         String password = "wrongPassword";
         Credential credentials = new Credential(username, password);
-
         when(credentialEncoder.encode(username, password)).thenThrow(new RuntimeException("Encoding failed"));
 
         AuthenticateResponse response = soapClient.authenticateUser(credentials);
 
-        assertNull(response);
+        assertThat(response).isNull();
         verify(credentialEncoder, times(1)).encode(username, password);
         verify(webServiceTemplate, never()).marshalSendAndReceive(any(), any(), any(SoapActionCallback.class));
     }
 
     @Test
-    void testAuthenticateUserSoapClientError() throws Exception {
-
+    void givenValidCredentialsButSoapRequestFails_whenAuthenticateUser_thenReturnNull() throws Exception {
         String username = "testUser";
         String password = "testPassword";
         String encodedToken = "encodedToken";
         Credential credentials = new Credential(username, password);
-
-        AuthenticateResponse expectedResponse = new AuthenticateResponse();
-        AuthenticateResponse.AuthenticateResult authenticateResult = new AuthenticateResponse.AuthenticateResult();
-        authenticateResult.setLoginResult("Failure");
-        expectedResponse.setAuthenticateResult(authenticateResult);
-
         when(credentialEncoder.encode(username, password)).thenReturn(encodedToken);
-
         when(webServiceTemplate.marshalSendAndReceive(any(), any(), any(SoapActionCallback.class)))
                 .thenThrow(new RuntimeException("SOAP Request failed"));
 
         AuthenticateResponse response = soapClient.authenticateUser(credentials);
 
-        assertNull(response);
+        assertThat(response).isNull();
         verify(credentialEncoder, times(1)).encode(username, password);
         verify(webServiceTemplate, times(1)).marshalSendAndReceive(any(), any(), any(SoapActionCallback.class));
     }

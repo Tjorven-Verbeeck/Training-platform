@@ -6,12 +6,18 @@ import io.jsonwebtoken.SignatureAlgorithm;
 import io.jsonwebtoken.io.Decoders;
 import io.jsonwebtoken.security.Keys;
 import jakarta.servlet.http.HttpServletRequest;
+import lombok.extern.slf4j.Slf4j;
+
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
+
+import ap.periskal.backend.exception.authentication.InvalidTokenException;
+
 import java.security.Key;
 import java.util.*;
 import java.util.function.Function;
 
+@Slf4j
 @Service
 public class JwtService {
 
@@ -34,6 +40,7 @@ public class JwtService {
         Map<String, Object> extraClaims = new HashMap<>();
         extraClaims.put("role", role);
         extraClaims.put("name", name);
+        log.info("JWT token generated for userId: {}", userId);
         return buildToken(extraClaims, userId, jwtExpiration);
     }
 
@@ -61,6 +68,7 @@ public class JwtService {
     }
 
     private Claims extractAllClaims(String token) {
+        log.debug("Extracting claims from token");
         try {
             return Jwts.parserBuilder()
                     .setSigningKey(getSignInKey())
@@ -68,7 +76,8 @@ public class JwtService {
                     .parseClaimsJws(token)
                     .getBody();
         } catch (Exception e) {
-            throw new InvalidJwtException("Invalid JWT token", e);
+            log.error("Token validation failed: {}", e.getMessage());
+            throw new InvalidTokenException("Invalid JWT token");
         }
     }
 
@@ -94,11 +103,5 @@ public class JwtService {
             }
         }
         return null;
-    }
-
-    public static class InvalidJwtException extends RuntimeException {
-        public InvalidJwtException(String message, Throwable cause) {
-            super(message, cause);
-        }
     }
 }

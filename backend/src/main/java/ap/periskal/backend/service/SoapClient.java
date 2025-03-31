@@ -6,11 +6,13 @@ import ap.periskal.backend.model.AuthenticateRequest;
 import ap.periskal.backend.model.AuthenticateResponse;
 import ap.periskal.backend.model.Credential;
 import ap.periskal.backend.security.CredentialEncoder;
+import lombok.extern.slf4j.Slf4j;
 
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.http.HttpHeaders;
 
+@Slf4j
 @Service
 public class SoapClient extends WebServiceGatewaySupport {
 
@@ -27,6 +29,7 @@ public class SoapClient extends WebServiceGatewaySupport {
     }
 
     public AuthenticateResponse authenticateUser(Credential credentials) {
+        log.info("Initiating SOAP call to {}", soapApiUrl);
         try {
 
             String token = credentialEncoder.encode(credentials.getUsername(), credentials.getPassword());
@@ -43,6 +46,8 @@ public class SoapClient extends WebServiceGatewaySupport {
                             soapApiUrl,
                             request,
                             new SoapActionCallback(soapAction));
+            log.info("SOAP response received for authentication");
+            
             return response;
 
         } catch (Exception e) {

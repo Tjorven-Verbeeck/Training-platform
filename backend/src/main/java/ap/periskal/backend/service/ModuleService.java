@@ -2,7 +2,10 @@ package ap.periskal.backend.service;
 
 import java.util.List;
 import java.util.stream.Collectors;
-
+import ap.periskal.backend.exception.notfound.ModuleNotFoundException;
+import ap.periskal.backend.exception.notfound.TrainingNotFoundException;
+import ap.periskal.backend.exception.validation.module.InvalidModuleDataException;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
 import ap.periskal.backend.dto.ActiveModuleDTO;
@@ -10,40 +13,31 @@ import ap.periskal.backend.dto.ComponentDTO;
 import ap.periskal.backend.dto.ModuleDTO;
 import ap.periskal.backend.model.Component;
 import ap.periskal.backend.model.Module;
+import ap.periskal.backend.model.Training;
 import ap.periskal.backend.repository.ModuleRepository;
 import ap.periskal.backend.repository.TrainingRepository;
-import ap.periskal.backend.model.Training;
 
+@Slf4j
 @Service
 public class ModuleService {
 
-    private ModuleRepository moduleRepository;
-    private TrainingRepository trainingRepository;
+    private final ModuleRepository moduleRepository;
+    private final TrainingRepository trainingRepository;
 
     public ModuleService(ModuleRepository moduleRepository, TrainingRepository trainingRepository) {
         this.moduleRepository = moduleRepository;
         this.trainingRepository = trainingRepository;
     }
 
-    public ModuleDTO updateModule(ModuleDTO moduleDTO) throws Exception {
-        if (moduleDTO.getNameEnglish() == null || moduleDTO.getNameEnglish().isEmpty()) {
-            throw new IllegalArgumentException("English module name cannot be empty");
-        }
-        if (moduleDTO.getDescriptionEnglish() == null || moduleDTO.getDescriptionEnglish().isEmpty()) {
-            throw new IllegalArgumentException("English module description cannot be empty");
-        }
-        if (!isLanguageFieldsValid(moduleDTO.getNameDutch(), moduleDTO.getDescriptionDutch())) {
-            throw new IllegalArgumentException("Both name and description must be filled or both empty for Dutch");
-        }
-        if (!isLanguageFieldsValid(moduleDTO.getNameGerman(), moduleDTO.getDescriptionGerman())) {
-            throw new IllegalArgumentException("Both name and description must be filled or both empty for German");
-        }
-        if (!isLanguageFieldsValid(moduleDTO.getNameFrench(), moduleDTO.getDescriptionFrench())) {
-            throw new IllegalArgumentException("Both name and description must be filled or both empty for French");
-        }
+    public ModuleDTO updateModule(ModuleDTO moduleDTO) {
+        validateModuleDTO(moduleDTO);
 
         Module module = moduleRepository.findById(moduleDTO.getId())
-                .orElseThrow(() -> new Exception("Module not found with ID: " + moduleDTO.getId()));
+                .orElseThrow(() -> {
+                    String message = "Module not found with ID: " + moduleDTO.getId();
+                    log.error(message);
+                    return new ModuleNotFoundException(message);
+                });
 
         module.setNameEnglish(moduleDTO.getNameEnglish());
         module.setDescriptionEnglish(moduleDTO.getDescriptionEnglish());
@@ -59,28 +53,20 @@ public class ModuleService {
         return convertToDTO(savedModule);
     }
 
-    public ModuleDTO createModule(ModuleDTO moduleDTO) throws Exception {
-        if (moduleDTO.getNameEnglish() == null || moduleDTO.getNameEnglish().isEmpty()) {
-            throw new IllegalArgumentException("English module name cannot be empty");
-        }
-        if (moduleDTO.getDescriptionEnglish() == null || moduleDTO.getDescriptionEnglish().isEmpty()) {
-            throw new IllegalArgumentException("English module description cannot be empty");
-        }
-        if (!isLanguageFieldsValid(moduleDTO.getNameDutch(), moduleDTO.getDescriptionDutch())) {
-            throw new IllegalArgumentException("Both name and description must be filled or both empty for Dutch");
-        }
-        if (!isLanguageFieldsValid(moduleDTO.getNameGerman(), moduleDTO.getDescriptionGerman())) {
-            throw new IllegalArgumentException("Both name and description must be filled or both empty for German");
-        }
-        if (!isLanguageFieldsValid(moduleDTO.getNameFrench(), moduleDTO.getDescriptionFrench())) {
-            throw new IllegalArgumentException("Both name and description must be filled or both empty for French");
-        }
+    public ModuleDTO createModule(ModuleDTO moduleDTO) {
+        validateModuleDTO(moduleDTO);
+
         if (moduleDTO.getTrainingID() == null) {
-            throw new IllegalArgumentException("Training ID cannot be null");
+            log.warn("Training ID is null");
+            throw new TrainingNotFoundException("Training ID cannot be null");
         }
 
         Training training = trainingRepository.findById(moduleDTO.getTrainingID())
-                .orElseThrow(() -> new Exception("Training not found with ID: " + moduleDTO.getTrainingID()));
+                .orElseThrow(() -> {
+                    String message = "Training not found with ID: " + moduleDTO.getTrainingID();
+                    log.error(message);
+                    return new TrainingNotFoundException(message);
+                });
 
         Module module = Module.builder()
                 .nameEnglish(moduleDTO.getNameEnglish())
@@ -124,7 +110,9 @@ public class ModuleService {
     public List<ModuleDTO> getModulesForTraining(Long id) {
         List<Module> modules = moduleRepository.findByTraining_id(id);
         if (modules == null || modules.isEmpty()) {
-            throw new IllegalArgumentException("No modules found for training ID: " + id);
+            String message = "No modules found for training ID: " + id;
+            log.warn(message);
+            throw new ModuleNotFoundException(message);
         }
         return modules.stream()
                 .map(this::convertToDTO)
@@ -141,13 +129,17 @@ public class ModuleService {
                 .collect(Collectors.toList());
     }
 
-    public ModuleDTO getModuleDTO(Long id) throws Exception {
+    public ModuleDTO getModuleDTO(Long id) {
         Module module = moduleRepository.findById(id)
-                .orElseThrow(() -> new Exception("Module not found."));
+                .orElseThrow(() -> {
+                    String message = "Module not found with ID: " + id;
+                    log.error(message);
+                    return new ModuleNotFoundException(message);
+                });
         return convertToDTO(module);
     }
 
-    public ModuleDTO convertToDTO(Module module) {
+    private ModuleDTO convertToDTO(Module module) {
         return ModuleDTO.builder()
                 .id(module.getId())
                 .active(module.getActive())
@@ -176,6 +168,7 @@ public class ModuleService {
                                 .textFrench(component.getTextFrench())
                                 .imagePathFrench(component.getImagePathFrench())
                                 .videoPathFrench(component.getVideoPathFrench())
+                                .moduleId(module.getId())
                                 .build())
                         .collect(Collectors.toList()))
                 .build();
@@ -220,8 +213,30 @@ public class ModuleService {
     }
 
     private boolean isLanguageFieldsValid(String name, String description) {
-        boolean isNameFilled = name != null && !name.isEmpty();
-        boolean isDescriptionFilled = description != null && !description.isEmpty();
+        boolean isNameFilled = !isBlank(name);
+        boolean isDescriptionFilled = !isBlank(description);
         return isNameFilled == isDescriptionFilled;
+    }
+
+    private void validateModuleDTO(ModuleDTO moduleDTO) {
+        if (isBlank(moduleDTO.getNameEnglish())) {
+            throw new InvalidModuleDataException("English module name cannot be empty");
+        }
+        if (isBlank(moduleDTO.getDescriptionEnglish())) {
+            throw new InvalidModuleDataException("English module description cannot be empty");
+        }
+        if (!isLanguageFieldsValid(moduleDTO.getNameDutch(), moduleDTO.getDescriptionDutch())) {
+            throw new InvalidModuleDataException("Both name and description must be filled or both empty for Dutch");
+        }
+        if (!isLanguageFieldsValid(moduleDTO.getNameGerman(), moduleDTO.getDescriptionGerman())) {
+            throw new InvalidModuleDataException("Both name and description must be filled or both empty for German");
+        }
+        if (!isLanguageFieldsValid(moduleDTO.getNameFrench(), moduleDTO.getDescriptionFrench())) {
+            throw new InvalidModuleDataException("Both name and description must be filled or both empty for French");
+        }
+    }
+
+    private boolean isBlank(String str) {
+        return str == null || str.trim().isEmpty();
     }
 }
