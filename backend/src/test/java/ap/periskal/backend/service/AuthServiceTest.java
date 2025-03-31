@@ -52,8 +52,6 @@ public class AuthServiceTest {
         assertThat(cookie).isNotNull()
                 .contains("token=mockToken")
                 .contains("HttpOnly")
-                .contains("Secure")
-                .contains("SameSite=None")
                 .contains("Max-Age=3600");
     }
 

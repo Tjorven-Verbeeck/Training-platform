@@ -4,11 +4,17 @@ services:
     command:
       - "--api.insecure=false"
       - "--providers.docker=true"
+      - "--providers.docker.exposedByDefault=false"
       - "--entrypoints.web.address=:80"
-      - "--entrypoints.websecure.address=:443"  # HTTPS voor later met domeinnaam
+      - "--entrypoints.websecure.address=:443"  
+      - "--certificatesresolvers.myresolver.acme.httpchallenge.entrypoint=web"
+      - "--certificatesresolvers.myresolver.acme.email=s142712@ap.be"
+      - "--certificatesresolvers.myresolver.acme.storage=/letsencrypt/acme.json"
     ports:
+      - "443:443"
       - "80:80"
     volumes:
+      - "./letsencrypt:/letsencrypt"
       - /var/run/docker.sock:/var/run/docker.sock
     networks:
       - app-network
@@ -19,9 +25,11 @@ services:
     image: $CI_REGISTRY_IMAGE/frontend:$IMAGE_TAG
     labels:
       - "traefik.enable=true"
-      - "traefik.http.routers.frontend.rule=PathPrefix(`/`) && !PathPrefix(`/api`)"
-      - "traefik.http.routers.frontend.entrypoints=web"
       - "traefik.http.services.frontend.loadbalancer.server.port=80"
+      - "traefik.http.routers.frontend.rule=Host(`periskal.groups.id`) && (PathPrefix(`/`) && !PathPrefix(`/api`))"
+      - "traefik.http.routers.frontend.entrypoints=websecure"
+      - "traefik.http.routers.frontend.tls.certresolver=myresolver"
+      - "traefik.port=80"
     networks:
       - app-network
     depends_on:
@@ -38,9 +46,11 @@ services:
       - SPRING_DATASOURCE_PASSWORD=${MYSQL_PASSWORD}
     labels:
       - "traefik.enable=true"
-      - "traefik.http.routers.backend.rule=PathPrefix(`/api`)"
-      - "traefik.http.routers.backend.entrypoints=web"
       - "traefik.http.services.backend.loadbalancer.server.port=8080"
+      - "traefik.http.routers.backend.rule=Host(`periskal.groups.id`) && PathPrefix(`/api`)"
+      - "traefik.http.routers.backend.entrypoints=websecure"
+      - "traefik.http.routers.backend.tls.certresolver=myresolver"
+      - "traefik.port=8080"
     networks:
       - app-network
     depends_on:
@@ -49,6 +59,8 @@ services:
     restart: on-failure
     volumes:
       - project-photos:/projectSoftwarePhotos
+    expose:
+      - "8080"
   mysql:
     image: mysql:8.0
     environment:
