@@ -4,6 +4,7 @@ import ap.periskal.backend.dto.ComponentDTO;
 import ap.periskal.backend.dto.ComponentShowDTO;
 import ap.periskal.backend.exception.notfound.ComponentNotFoundException;
 import ap.periskal.backend.exception.notfound.ModuleNotFoundException;
+import ap.periskal.backend.exception.validation.UnsupportedLanguageException;
 import ap.periskal.backend.model.Component;
 import ap.periskal.backend.model.Module;
 import ap.periskal.backend.model.Training;
@@ -14,15 +15,26 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
+import org.mockito.MockedStatic;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.TestConstructor;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.multipart.MultipartFile;
 
+import java.nio.file.Files;
+import java.nio.file.Paths;
+import java.util.Base64;
 import java.util.List;
+import java.util.Map;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.ArgumentMatchers.isNull;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.mockStatic;
 
 @SpringBootTest
 @ActiveProfiles("test")
@@ -59,10 +71,12 @@ public class ComponentServiceTest {
         module = moduleRepository.save(module);
 
         componentRepository.saveAll(List.of(
-                createComponent("Component 1 EN", "Component 1 NL", "Component 1 DE", "Component 1 FR", true, module),
-                createComponent("Component 2 EN", "Component 2 NL", "Component 2 DE", "Component 2 FR", false, module)
+                createComponent("Component 1 EN", "Component 1 NL", "Component 1 DE", "Component 1 FR", true, module, null, null),
+                createComponent("Component 2 EN", "Component 2 NL", "Component 2 DE", "Component 2 FR", false, module, null, null)
         ));
     }
+
+    // region --- Creation Tests ---
 
     @Test
     void givenValidComponentData_whenCreateComponent_thenReturnCreatedComponent() {
@@ -82,6 +96,30 @@ public class ComponentServiceTest {
     }
 
     @Test
+    void givenComponentDataWithAllFields_whenCreateComponent_thenReturnCreatedComponent() {
+        ComponentDTO componentDTO = ComponentDTO.builder()
+                .textEnglish("New EN")
+                .textDutch("New NL")
+                .textGerman("New DE")
+                .textFrench("New FR")
+                .active(true)
+                .imagePathEnglish("/img/en.jpg")
+                .videoPathDutch("/vid/nl.mp4")
+                .moduleId(module.getId())
+                .build();
+
+        ComponentDTO response = componentService.createComponent(componentDTO);
+
+        assertThat(response).isNotNull();
+        assertThat(response.getTextEnglish()).isEqualTo("New EN");
+        assertThat(response.getTextDutch()).isEqualTo("New NL");
+        assertThat(response.getTextGerman()).isEqualTo("New DE");
+        assertThat(response.getTextFrench()).isEqualTo("New FR");
+        assertThat(response.getImagePathEnglish()).isEqualTo("/img/en.jpg");
+        assertThat(response.getVideoPathDutch()).isEqualTo("/vid/nl.mp4");
+    }
+
+    @Test
     void givenInvalidModuleId_whenCreateComponent_thenThrowModuleNotFoundException() {
         ComponentDTO componentDTO = ComponentDTO.builder()
                 .textEnglish("New Component")
@@ -93,6 +131,49 @@ public class ComponentServiceTest {
                 .isInstanceOf(ModuleNotFoundException.class)
                 .hasMessage("Module not found with ID: 999");
     }
+
+    // endregion
+    // region --- Update Tests ---
+
+    @Test
+    void givenExistingComponentIdAndUpdatedData_whenUpdateComponent_thenReturnUpdatedComponent() {
+        Component existingComponent = componentRepository.findAll().get(0);
+        ComponentDTO updateDTO = ComponentDTO.builder()
+                .id(existingComponent.getId())
+                .textEnglish("Updated Text")
+                .active(false)
+                .moduleId(module.getId())
+                .build();
+
+        ComponentDTO response = componentService.updateComponent(updateDTO);
+
+        assertThat(response).isNotNull();
+        assertThat(response.getId()).isEqualTo(existingComponent.getId());
+        assertThat(response.getTextEnglish()).isEqualTo("Updated Text");
+        assertThat(response.isActive()).isFalse();
+        assertThat(response.getModuleId()).isEqualTo(module.getId());
+
+        Component updatedComponent = componentRepository.findById(existingComponent.getId()).orElseThrow();
+        assertThat(updatedComponent.getTextEnglish()).isEqualTo("Updated Text");
+        assertThat(updatedComponent.getActive()).isFalse();
+    }
+
+    @Test
+    void givenInvalidComponentId_whenUpdateComponent_thenThrowComponentNotFoundException() {
+        ComponentDTO componentDTO = ComponentDTO.builder()
+                .id(999L)
+                .textEnglish("Updated Text")
+                .active(true)
+                .moduleId(module.getId())
+                .build();
+
+        assertThatThrownBy(() -> componentService.updateComponent(componentDTO))
+                .isInstanceOf(ComponentNotFoundException.class)
+                .hasMessage("Component not found with ID: 999");
+    }
+
+    // endregion
+    // region --- Getter Tests ---
 
     @ParameterizedTest
     @ValueSource(strings = {"en", "nl", "de", "fr"})
@@ -120,17 +201,29 @@ public class ComponentServiceTest {
     }
 
     @Test
-    void givenInvalidComponentId_whenUpdateComponent_thenThrowComponentNotFoundException() {
-        ComponentDTO componentDTO = ComponentDTO.builder()
-                .id(999L)
-                .textEnglish("Updated Text")
-                .active(true)
-                .moduleId(module.getId())
-                .build();
+    void givenUnsupportedLanguage_whenGetComponent_thenThrowUnsupportedLanguageException() {
+        Component component = componentRepository.findAll().get(0);
 
-        assertThatThrownBy(() -> componentService.updateComponent(componentDTO))
+        assertThatThrownBy(() -> componentService.getComponent(component.getId(), "es"))
+                .isInstanceOf(UnsupportedLanguageException.class)
+                .hasMessage("Unsupported language: es");
+    }
+
+    @Test
+    void givenUnsupportedLanguage_whenGetComponentsByModule_thenThrowUnsupportedLanguageException() {
+        assertThatThrownBy(() -> componentService.getComponentsByModule(module.getId(), "es"))
+                .isInstanceOf(UnsupportedLanguageException.class)
+                .hasMessage("Unsupported language: es");
+    }
+
+    @Test
+    void givenModuleIdWithNoComponents_whenGetComponentsByModule_thenThrowComponentNotFoundException() {
+        Module newModule = createModule("Empty Module", "No components", training);
+        Module savedModule = moduleRepository.save(newModule);
+
+        assertThatThrownBy(() -> componentService.getComponentsByModule(savedModule.getId(), "en"))
                 .isInstanceOf(ComponentNotFoundException.class)
-                .hasMessage("Component not found with ID: 999");
+                .hasMessage("No components found for module ID: " + savedModule.getId());
     }
 
     @Test
@@ -157,7 +250,81 @@ public class ComponentServiceTest {
                 .hasMessage("Component not found with ID: 999");
     }
 
-    
+    @Test
+    void givenComponentWithImagePath_whenGetComponent_thenReturnComponentWithBase64Image() {
+        Component component = componentRepository.findAll().get(0);
+        String imagePath = "/test/image.jpg";
+        component.setImagePathEnglish(imagePath);
+        componentRepository.save(component);
+
+        byte[] mockImageBytes = "mock image".getBytes();
+        try (MockedStatic<Files> mockedFiles = mockStatic(Files.class)) {
+            mockedFiles.when(() -> Files.readAllBytes(Paths.get(imagePath))).thenReturn(mockImageBytes);
+
+            ComponentShowDTO response = componentService.getComponent(component.getId(), "en");
+
+            String expectedBase64 = "data:image/jpeg;base64," + Base64.getEncoder().encodeToString(mockImageBytes);
+            assertThat(response.getBase64Media()).isEqualTo(expectedBase64);
+            assertThat(response.getMediaType()).isEqualTo("image/jpeg");
+        }
+    }
+
+    @Test
+    void givenComponentWithVideoPath_whenGetComponent_thenReturnComponentWithBase64Video() {
+        Component component = componentRepository.findAll().get(0);
+        String videoPath = "/test/video.mp4";
+        component.setVideoPathEnglish(videoPath);
+        componentRepository.save(component);
+
+        byte[] mockVideoBytes = "mock video".getBytes();
+        try (MockedStatic<Files> mockedFiles = mockStatic(Files.class)) {
+            mockedFiles.when(() -> Files.readAllBytes(Paths.get(videoPath))).thenReturn(mockVideoBytes);
+
+            ComponentShowDTO response = componentService.getComponent(component.getId(), "en");
+
+            String expectedBase64 = "data:video/mp4;base64," + Base64.getEncoder().encodeToString(mockVideoBytes);
+            assertThat(response.getBase64Media()).isEqualTo(expectedBase64);
+            assertThat(response.getMediaType()).isEqualTo("video/mp4");
+        }
+    }
+
+    // endregion
+    // region --- Media Test ---
+
+    @Test
+    void givenMediaFiles_whenSaveComponentMedia_thenReturnMediaPaths() {
+        MultipartFile mockImageFile = mock(MultipartFile.class);
+        MultipartFile mockVideoFile = mock(MultipartFile.class);
+
+        try (MockedStatic<GlobalService> mockedGlobalService = mockStatic(GlobalService.class)) {
+            mockedGlobalService
+                    .when(() -> GlobalService.saveMedia(eq(mockImageFile), isNull(), anyString(), anyString(), eq("English")))
+                    .thenReturn(Map.of("imagePathEnglish", "/path/to/image.jpg"));
+            mockedGlobalService
+                    .when(() -> GlobalService.saveMedia(isNull(), eq(mockVideoFile), anyString(), anyString(), eq("Dutch")))
+                    .thenReturn(Map.of("videoPathDutch", "/path/to/video.mp4"));
+            mockedGlobalService
+                    .when(() -> GlobalService.saveMedia(isNull(), isNull(), anyString(), anyString(), eq("German")))
+                    .thenReturn(Map.of());
+            mockedGlobalService
+                    .when(() -> GlobalService.saveMedia(isNull(), isNull(), anyString(), anyString(), eq("French")))
+                    .thenReturn(Map.of());
+
+            Map<String, String> mediaPaths = componentService.saveComponentMedia(
+                    mockImageFile, null,
+                    null, mockVideoFile,
+                    null, null,
+                    null, null
+            );
+
+            assertThat(mediaPaths).containsEntry("imagePathEnglish", "/path/to/image.jpg");
+            assertThat(mediaPaths).containsEntry("videoPathDutch", "/path/to/video.mp4");
+            assertThat(mediaPaths).doesNotContainKey("imagePathGerman");
+        }
+    }
+
+    // endregion
+    // region --- Helper Methods ---
 
     private Training createTraining(String nameEnglish, String descriptionEnglish) {
         return Training.builder()
@@ -177,7 +344,7 @@ public class ComponentServiceTest {
     }
 
     private Component createComponent(String textEnglish, String textDutch, String textGerman, String textFrench,
-                                      boolean active, Module module) {
+                                      boolean active, Module module, String imagePathEnglish, String videoPathEnglish) {
         return Component.builder()
                 .textEnglish(textEnglish)
                 .textDutch(textDutch)
@@ -185,6 +352,9 @@ public class ComponentServiceTest {
                 .textFrench(textFrench)
                 .active(active)
                 .module(module)
+                .imagePathEnglish (imagePathEnglish)
+                .videoPathEnglish(videoPathEnglish)
                 .build();
     }
+    // endregion
 }

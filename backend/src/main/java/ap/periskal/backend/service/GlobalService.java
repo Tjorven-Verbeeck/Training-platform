@@ -21,7 +21,11 @@ public final class GlobalService {
     public static Map<String, String> saveMedia(MultipartFile imageFile, MultipartFile videoFile,
             String uploadDirImage, String uploadDirVideo,
             String language) {
-        if (imageFile != null && videoFile != null) {
+        if ((imageFile == null || imageFile.isEmpty()) && (videoFile == null || videoFile.isEmpty())) {
+            return Map.of();
+        }
+
+        if (imageFile != null && !imageFile.isEmpty() && videoFile != null && !videoFile.isEmpty()) {
             throw new MediaUploadConflictException("Video and Image cannot both be uploaded at the same time.");
         }
 
@@ -82,7 +86,7 @@ public final class GlobalService {
         return filePath;
     }
 
-    private static boolean isValidFileType(String fileName, String[] allowedExtensions) {
+    static boolean isValidFileType(String fileName, String[] allowedExtensions) {
         String lowerCaseFileName = fileName.toLowerCase();
         for (String extension : allowedExtensions) {
             if (lowerCaseFileName.endsWith(extension)) {

@@ -230,7 +230,7 @@ public class TrainingService {
     }
 
     private TrainingDTO convertToDTO(Training training) {
-                return TrainingDTO.builder()
+        return TrainingDTO.builder()
                 .id(training.getId())
                 .active(training.getActive())
                 .nameEnglish(training.getNameEnglish())
@@ -242,7 +242,7 @@ public class TrainingService {
                 .descriptionGerman(training.getDescriptionGerman())
                 .nameFrench(training.getNameFrench())
                 .descriptionFrench(training.getDescriptionFrench())
-                .modules(training.getModules().stream()
+                .modules(training.getModules() == null ? List.of() : training.getModules().stream()
                         .map(module -> ModuleDTO.builder()
                                 .nameEnglish(module.getNameEnglish())
                                 .descriptionEnglish(module.getDescriptionEnglish())
@@ -253,7 +253,7 @@ public class TrainingService {
                                 .nameFrench(module.getNameFrench())
                                 .descriptionFrench(module.getDescriptionFrench())
                                 .active(module.getActive())
-                                .components(module.getComponents().stream()
+                                .components(module.getComponents() == null ? List.of() : module.getComponents().stream()
                                         .map(component -> ComponentDTO.builder()
                                                 .textEnglish(component.getTextEnglish())
                                                 .active(component.getActive())
