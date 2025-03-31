@@ -163,7 +163,7 @@ public class TrainingService {
         return convertToAdminBannerDTO(training);
     }
 
-    public List<TrainingBannerDTO> getActiveTrainingForUser(String lang) {
+    public List<TrainingBannerDTO> getActiveTrainingsForUser(String lang) {
         List<TrainingBannerDTO> activeTrainings = trainingRepository.findByActiveTrue()
                 .stream()
                 .map(training -> convertToTrainingBannerDTO(training, lang))

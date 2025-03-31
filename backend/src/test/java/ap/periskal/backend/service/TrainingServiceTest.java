@@ -323,7 +323,7 @@ public class TrainingServiceTest {
                                 "Dutch Name", "Dutch Desc", "German Name", "German Desc", "French Name", "French Desc");
                 trainingRepository.save(activeTraining);
 
-                List<TrainingBannerDTO> activeTrainings = trainingService.getActiveTrainingForUser(lang);
+                List<TrainingBannerDTO> activeTrainings = trainingService.getActiveTrainingsForUser(lang);
 
                 assertThat(activeTrainings).hasSize(1);
                 String expectedName = switch (lang) {
@@ -340,7 +340,7 @@ public class TrainingServiceTest {
         void givenNoActiveTrainings_whenGetActiveTrainingForUser_thenThrowTrainingNotFoundException() {
                 trainingRepository.deleteAll();
 
-                assertThatThrownBy(() -> trainingService.getActiveTrainingForUser("en"))
+                assertThatThrownBy(() -> trainingService.getActiveTrainingsForUser("en"))
                                 .isInstanceOf(TrainingNotFoundException.class)
                                 .hasMessage("No active trainings found.");
         }
@@ -352,12 +352,42 @@ public class TrainingServiceTest {
                 training.setActive(true);
                 trainingRepository.save(training);
 
-                List<TrainingBannerDTO> result = trainingService.getActiveTrainingForUser("nl");
+                List<TrainingBannerDTO> result = trainingService.getActiveTrainingsForUser("nl");
 
                 assertThat(result)
                                 .hasSize(1)
                                 .extracting(TrainingBannerDTO::getName, TrainingBannerDTO::getDescription)
                                 .containsExactly(tuple("English Name", "English Description"));
+        }
+
+        @Test
+        void givenActiveTrainingWithValidId_whenGetActiveTrainingForUser_thenReturnCorrectDTO() {
+
+                Training activeTraining = createTrainingWithLanguage(true, "English Name", "English Description",
+                                "Dutch Name", "Dutch Desc", "German Name", "German Desc", "French Name", "French Desc");
+                trainingRepository.save(activeTraining);
+                Long trainingId = activeTraining.getId();
+                String lang = "de";
+
+                TrainingBannerDTO result = trainingService.getActiveTrainingForUser(trainingId, lang);
+
+                assertThat(result).isNotNull();
+                assertThat(result.getName()).isEqualTo(activeTraining.getNameGerman());
+                assertThat(result.getDescription()).isEqualTo(activeTraining.getDescriptionGerman());
+        }
+
+        @Test
+        void givenInactiveTraining_whenGetActiveTrainingForUser_thenReturnNull() {
+
+                Training inactiveTraining = createTraining("Inactive Training", "Description", null, null, null, null,
+                                null, null);
+                inactiveTraining.setActive(false);
+                trainingRepository.save(inactiveTraining);
+                Long trainingId = inactiveTraining.getId();
+
+                TrainingBannerDTO result = trainingService.getActiveTrainingForUser(trainingId, "en");
+
+                assertThat(result).isNull();
         }
 
         // endregion

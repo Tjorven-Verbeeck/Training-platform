@@ -130,7 +130,7 @@ public class TrainingControllerTest {
         TrainingBannerDTO training2 = createTrainingBannerDTO(2L, true, "Training 2 English",
                 "Description of Training 2 in English", "");
         List<TrainingBannerDTO> activeTrainings = Arrays.asList(training1, training2);
-        when(trainingService.getActiveTrainingForUser("en")).thenReturn(activeTrainings);
+        when(trainingService.getActiveTrainingsForUser("en")).thenReturn(activeTrainings);
 
         ResultActions result = mockMvc.perform(get("/training/active")
                 .header("Accept-Language", "en"));
@@ -145,20 +145,40 @@ public class TrainingControllerTest {
                 .andExpect(jsonPath("$[1].name").value("Training 2 English"))
                 .andExpect(jsonPath("$[1].description").value("Description of Training 2 in English"))
                 .andExpect(jsonPath("$[1].active").value(true));
-        verify(trainingService).getActiveTrainingForUser("en");
+        verify(trainingService).getActiveTrainingsForUser("en");
+    }
+
+    @Test
+    void givenActiveTraining_whenGetActiveTrainingForUser_thenReturnsActiveTraining() throws Exception {
+
+        TrainingBannerDTO training1 = createTrainingBannerDTO(1L, true, "Training 1 English",
+                "Description of Training 1 in English", "");
+
+        when(trainingService.getActiveTrainingForUser(1L, "en")).thenReturn(training1);
+
+        ResultActions result = mockMvc.perform(get("/training/active/1")
+                .header("Accept-Language", "en"));
+
+        result.andExpect(status().isOk())
+                .andExpect(content().contentType(MediaType.APPLICATION_JSON))
+                .andExpect(jsonPath("$.id").value(1L))
+                .andExpect(jsonPath("$.name").value("Training 1 English"))
+                .andExpect(jsonPath("$.description").value("Description of Training 1 in English"))
+                .andExpect(jsonPath("$.active").value(true));
+        verify(trainingService).getActiveTrainingForUser(1L, "en");
     }
 
     @Test
     void givenNoActiveTrainings_whenGetActiveTrainingForUser_thenReturnsNotFound() throws Exception {
         String errorMessage = "No active trainings found.";
-        when(trainingService.getActiveTrainingForUser("en")).thenThrow(new TrainingNotFoundException(errorMessage));
+        when(trainingService.getActiveTrainingsForUser("en")).thenThrow(new TrainingNotFoundException(errorMessage));
 
         ResultActions result = mockMvc.perform(get("/training/active")
                 .header("Accept-Language", "en"));
 
         result.andExpect(status().isNotFound())
                 .andExpect(jsonPath("$.message").value(errorMessage));
-        verify(trainingService).getActiveTrainingForUser("en");
+        verify(trainingService).getActiveTrainingsForUser("en");
     }
 
     // endregion

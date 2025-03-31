@@ -1,5 +1,6 @@
 package ap.periskal.backend.service;
 
+import ap.periskal.backend.dto.ActiveModuleDTO;
 import ap.periskal.backend.dto.ComponentDTO;
 import ap.periskal.backend.dto.ModuleDTO;
 import ap.periskal.backend.exception.notfound.ModuleNotFoundException;
@@ -42,7 +43,7 @@ public class ModuleServiceTest {
     private static final String TRAINING_DESC_2 = "Description for Training 2";
 
     public ModuleServiceTest(ModuleRepository moduleRepository, TrainingRepository trainingRepository,
-                             ModuleService moduleService) {
+            ModuleService moduleService) {
         this.moduleRepository = moduleRepository;
         this.trainingRepository = trainingRepository;
         this.moduleService = moduleService;
@@ -62,8 +63,7 @@ public class ModuleServiceTest {
         moduleRepository.saveAll(List.of(
                 createModule("Module 1", "Description of Module 1", training1),
                 createModule("Module 2", "Description of Module 2", training1),
-                createModule("Module 3", "Description of Module 3", training2)
-        ));
+                createModule("Module 3", "Description of Module 3", training2)));
     }
 
     // region --- Creation Tests ---
@@ -149,7 +149,7 @@ public class ModuleServiceTest {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"Dutch", "German", "French"})
+    @ValueSource(strings = { "Dutch", "German", "French" })
     void givenInvalidLanguageData_whenCreateModule_thenThrowInvalidModuleDataException(String language) {
         ModuleDTO moduleDTO1 = createModuleWithInvalidLanguageData(language, true);
         ModuleDTO moduleDTO2 = createModuleWithInvalidLanguageData(language, false);
@@ -222,7 +222,7 @@ public class ModuleServiceTest {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"Dutch", "German", "French"})
+    @ValueSource(strings = { "Dutch", "German", "French" })
     void givenInvalidLanguageData_whenUpdateModule_thenThrowInvalidModuleDataException(String language) {
         Module existingModule = moduleRepository.findAll().get(0);
         ModuleDTO moduleDTO1 = createModuleWithInvalidLanguageDataForUpdate(existingModule.getId(), language, true);
@@ -293,7 +293,8 @@ public class ModuleServiceTest {
         assertThat(result)
                 .isNotNull()
                 .extracting(ModuleDTO::getId, ModuleDTO::getNameEnglish, ModuleDTO::getDescriptionEnglish)
-                .containsExactly(existingModule.getId(), existingModule.getNameEnglish(), existingModule.getDescriptionEnglish());
+                .containsExactly(existingModule.getId(), existingModule.getNameEnglish(),
+                        existingModule.getDescriptionEnglish());
     }
 
     @Test
@@ -305,6 +306,35 @@ public class ModuleServiceTest {
                 .hasMessage("Module not found with ID: " + invalidModuleId);
     }
 
+    @Test
+    void givenTrainingWithActiveModules_whenGetActiveModulesForTraining_thenReturnCorrectModules() {
+        Training training = trainingRepository.save(new Training());
+        Module activeModule = moduleRepository.save(Module.builder()
+                .training(training)
+                .nameEnglish("Active Module")
+                .descriptionEnglish("Active Module Description")
+                .active(true)
+                .build());
+
+        List<ActiveModuleDTO> activeModules = moduleService.getActiveModulesForTraining(training.getId(), "en");
+
+        assertThat(activeModules)
+                .hasSize(1)
+                .extracting(ActiveModuleDTO::getName, ActiveModuleDTO::getDescription);
+
+        assertThat(activeModules.get(0).getName()).isEqualTo("Active Module");
+        assertThat(activeModules.get(0).getDescription()).isEqualTo("Active Module Description");
+
+    }
+
+    @Test
+    void givenTrainingWithNoActiveModules_whenGetActiveModulesForTraining_thenThrowException() {
+        Training training = trainingRepository.save(new Training());
+
+        assertThatThrownBy(() -> moduleService.getActiveModulesForTraining(training.getId(), "en"))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessage("No modules found for training ID: " + training.getId());
+    }
     // endregion
     // region --- Helper Methods ---
 
@@ -393,5 +423,40 @@ public class ModuleServiceTest {
         }
         return builder.build();
     }
+
+    @ParameterizedTest
+    @ValueSource(strings = { "en", "nl", "de", "fr" })
+    void givenTrainingWithActiveModulesInDifferentLanguages_whenGetActiveModulesForTraining_thenReturnCorrectLanguage(
+            String lang) {
+        Training training = trainingRepository.save(new Training());
+        Module activeModule = moduleRepository.save(Module.builder()
+                .training(training)
+                .nameEnglish("English Module")
+                .descriptionEnglish("English Description")
+                .nameDutch("Dutch Module")
+                .descriptionDutch("Dutch Description")
+                .nameGerman("German Module")
+                .descriptionGerman("German Description")
+                .nameFrench("French Module")
+                .descriptionFrench("French Description")
+                .active(true)
+                .build());
+
+        List<ActiveModuleDTO> activeModules = moduleService.getActiveModulesForTraining(training.getId(), lang);
+
+        String expectedName = switch (lang) {
+            case "nl" -> activeModule.getNameDutch();
+            case "de" -> activeModule.getNameGerman();
+            case "fr" -> activeModule.getNameFrench();
+            case "en" -> activeModule.getNameEnglish();
+            default -> throw new IllegalStateException("Unexpected language: " + lang);
+        };
+
+        assertThat(activeModules)
+                .hasSize(1)
+                .extracting(ActiveModuleDTO::getName)
+                .containsExactly(expectedName);
+    }
+
     // endregion
 }

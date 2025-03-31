@@ -42,14 +42,8 @@ public class ModuleController {
     @GetMapping("/active/{id}")
     public ResponseEntity<List<ActiveModuleDTO>> getActiveModuleForTraining(@PathVariable Long id,
             @RequestHeader("Accept-Language") String language) {
-        try {
-            List<ActiveModuleDTO> modules = moduleService.getActiveModulesForTraining(id, language);
-            return ResponseEntity.ok(modules);
-        } catch (IllegalArgumentException e) {
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
-        } catch (Exception e) {
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
-        }
+        List<ActiveModuleDTO> modules = moduleService.getActiveModulesForTraining(id, language);
+        return ResponseEntity.ok(modules);
     }
 
     @GetMapping("/{id}")
