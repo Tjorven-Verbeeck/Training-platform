@@ -1,7 +1,8 @@
 package ap.periskal.backend.controller;
 
-import ap.periskal.backend.dto.ModuleDTO;
 import ap.periskal.backend.service.ModuleService;
+import ap.periskal.backend.dto.ActiveModuleDTO;
+import ap.periskal.backend.dto.ModuleDTO;
 import lombok.extern.slf4j.Slf4j;
 
 import org.springframework.http.HttpStatus;
@@ -35,6 +36,13 @@ public class ModuleController {
     @GetMapping("/all/{id}")
     public ResponseEntity<List<ModuleDTO>> getAllModuleForTraining(@PathVariable Long id) {
         List<ModuleDTO> modules = moduleService.getModulesForTraining(id);
+        return ResponseEntity.ok(modules);
+    }
+
+    @GetMapping("/active/{id}")
+    public ResponseEntity<List<ActiveModuleDTO>> getActiveModuleForTraining(@PathVariable Long id,
+            @RequestHeader("Accept-Language") String language) {
+        List<ActiveModuleDTO> modules = moduleService.getActiveModulesForTraining(id, language);
         return ResponseEntity.ok(modules);
     }
 

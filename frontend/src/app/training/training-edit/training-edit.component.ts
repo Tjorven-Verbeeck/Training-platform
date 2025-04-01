@@ -29,14 +29,9 @@ export class TrainingEditComponent implements OnInit {
 
   async ngOnInit(): Promise<void> {
     const trainingId = +this.route.snapshot.paramMap.get('id')!;
-    this.service.getTrainingById(trainingId)
-      .then((training) => {
-        this.training = training;
-        console.log(this.training.id);
-      })
-      .catch((error) => {
-        console.error('Error fetching training data:', error);
-      });
+    this.service.getTraining(trainingId).then((training) =>{
+      this.training = training;
+    })
     try {
       this.userData = await this.authService.getUserData();
     } catch (error) {

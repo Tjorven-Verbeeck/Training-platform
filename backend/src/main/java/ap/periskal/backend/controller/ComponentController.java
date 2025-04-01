@@ -86,7 +86,7 @@ public class ComponentController {
     public ResponseEntity<List<ComponentShowDTO>> getComponentsByModule(@PathVariable Long id,
             @RequestHeader("Accept-Language") String lang) {
 
-        List<ComponentShowDTO> components = componentService.getComponentsByModule(id, lang);
+        List<ComponentShowDTO> components = componentService.getComponentsByModule(id, "en");
         return ResponseEntity.ok(components);
     }
 

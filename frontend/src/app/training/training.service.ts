@@ -45,17 +45,20 @@ export class TrainingService {
     }
   }
 
-  async getTrainingById(id: number | undefined): Promise<Training> {
+   getActiveTrainingById(id: number | undefined): Observable<Training> {
+    
     try {
-      return await lastValueFrom(this.http.get<Training>(`${this.apiUrl}/${id}`, { headers: this.getHeaders() }));
+      return this.languageChanged.pipe(
+        switchMap((lang) =>  this.http.get<Training>(`${this.apiUrl}/active/${id}`, { headers: this.getHeaders() }))
+      );
     } catch (error) {
       console.error("Error fetching training by ID:", error);
       throw new Error("Failed to fetch training data");
     }
   }
 
-  getTraining(id: number): Observable<Training> {
-    return this.http.get<Training>(`${this.apiUrl}/${id}`, { headers: this.getHeaders() });
+  async getTraining(id: number): Promise<Training> {
+    return await lastValueFrom(this.http.get<Training>(`${this.apiUrl}/${id}`, { headers: this.getHeaders() }));
   }
 
   

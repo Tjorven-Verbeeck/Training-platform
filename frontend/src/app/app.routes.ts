@@ -13,10 +13,11 @@ import { AlltrainingoverviewComponent } from './training/alltrainingoverview/all
 import { LoginComponent } from './auth/login/login.component';
 
 //TO DO bij merge na mij: pas/verwijder dit eventueel indien je het al implementeert
-import { TrainingModulesComponent } from './training/trainingmodules/trainingmodules.component';
+
 import { NotfoundComponent } from './notfound/notfound.component';
 import { SharedDashboardComponent } from './dashboards/shareddashboard/shareddashboard.component';
 import { ModuleContentComponent } from './module/modulecontent/modulecontent.component';
+import { ActivetrainingdetailComponent } from './training/activetrainingdetail/activetrainingdetail.component';
 
 export const routes: Routes = [
     {path: 'administrator', component: SharedDashboardComponent, canActivate:[AuthGuard], data: { expectedRoles: ["Administrator"] }, children: [
@@ -29,7 +30,7 @@ export const routes: Routes = [
         {path:"edit-module/:id", component: ModuleEditComponent},
         {path:"edit-component/:id", component: ComponentEditComponent},
         {path:"module-detail/:id", component: ModuledetailComponent},
-        {path:"training/:id/modules", component: TrainingModulesComponent },
+        
         {path:"", redirectTo: 'training-overview', pathMatch: "full"},
         {path:"**", redirectTo: 'training-overview', pathMatch: "full"}
     ]},
@@ -41,15 +42,15 @@ export const routes: Routes = [
         {path:"training-detail/:id", component: TrainingdetailComponent},
         {path:"edit-training/:id", component: TrainingEditComponent},
         {path:"module-detail/:id", component: ModuledetailComponent},
-        {path:"training/:id/modules", component: TrainingModulesComponent },
+        
         {path:"", redirectTo: 'training-overview', pathMatch: "full"},
         {path:"**", redirectTo: 'training-overview', pathMatch: "full"}
     ]},
     {path: 'fleetmanager', component: SharedDashboardComponent, canActivate:[AuthGuard], data: { expectedRoles: ["Administrator", "Support", "Fleetmanager"] }, children: [
         {path:"training-overview", component: ActivetrainingoverviewComponent},
-        {path:"training-detail/:id", component: TrainingdetailComponent},
+        {path:"training-detail/:id", component: ActivetrainingdetailComponent},
         {path:"module-detail/:id", component: ModuledetailComponent},
-        {path:"training/:id/modules", component: TrainingModulesComponent },
+        
         {path:"training/:id/modules/:moduleId", component: ModuleContentComponent },
         {path:"", redirectTo: 'training-overview', pathMatch: "full"},
         {path:"**", redirectTo: 'training-overview', pathMatch: "full"}
@@ -58,7 +59,7 @@ export const routes: Routes = [
         {path:"training-overview", component: ActivetrainingoverviewComponent},
         {path:"training-detail/:id", component: TrainingdetailComponent},
         {path:"module-detail/:id", component: ModuledetailComponent},
-        {path:"training/:id/modules", component: TrainingModulesComponent },
+        
         {path:"training/:id/modules/:moduleId", component: ModuleContentComponent },
         {path:"", redirectTo: 'training-overview', pathMatch: "full"},
         {path:"**", redirectTo: 'training-overview', pathMatch: "full"}
