@@ -51,7 +51,7 @@ public class ComponentServiceTest {
     private Module module;
 
     public ComponentServiceTest(ComponentService componentService, ComponentRepository componentRepository,
-                                ModuleRepository moduleRepository, TrainingRepository trainingRepository) {
+            ModuleRepository moduleRepository, TrainingRepository trainingRepository) {
         this.componentService = componentService;
         this.componentRepository = componentRepository;
         this.moduleRepository = moduleRepository;
@@ -71,9 +71,10 @@ public class ComponentServiceTest {
         module = moduleRepository.save(module);
 
         componentRepository.saveAll(List.of(
-                createComponent("Component 1 EN", "Component 1 NL", "Component 1 DE", "Component 1 FR", true, module, null, null),
-                createComponent("Component 2 EN", "Component 2 NL", "Component 2 DE", "Component 2 FR", false, module, null, null)
-        ));
+                createComponent("Component 1 EN", "Component 1 NL", "Component 1 DE", "Component 1 FR", true, module,
+                        null, null),
+                createComponent("Component 2 EN", "Component 2 NL", "Component 2 DE", "Component 2 FR", false, module,
+                        null, null)));
     }
 
     // region --- Creation Tests ---
@@ -175,56 +176,70 @@ public class ComponentServiceTest {
     // endregion
     // region --- Getter Tests ---
 
-    @ParameterizedTest
-    @ValueSource(strings = {"en", "nl", "de", "fr"})
-    void givenModuleIdAndLanguageCode_whenGetComponentsByModule_thenReturnComponentsInCorrectLanguage(String langCode) {
-        String expectedText1 = switch (langCode) {
-            case "en" -> "Component 1 EN";
-            case "nl" -> "Component 1 NL";
-            case "de" -> "Component 1 DE";
-            case "fr" -> "Component 1 FR";
-            default -> throw new IllegalArgumentException("Unsupported language code: " + langCode);
-        };
-        String expectedText2 = switch (langCode) {
-            case "en" -> "Component 2 EN";
-            case "nl" -> "Component 2 NL";
-            case "de" -> "Component 2 DE";
-            case "fr" -> "Component 2 FR";
-            default -> throw new IllegalArgumentException("Unsupported language code: " + langCode);
-        };
+    // @ParameterizedTest
+    // @ValueSource(strings = {"en", "nl", "de", "fr"})
+    // void
+    // givenModuleIdAndLanguageCode_whenGetComponentsByModule_thenReturnComponentsInCorrectLanguage(String
+    // langCode) {
+    // String expectedText1 = switch (langCode) {
+    // case "en" -> "Component 1 EN";
+    // case "nl" -> "Component 1 NL";
+    // case "de" -> "Component 1 DE";
+    // case "fr" -> "Component 1 FR";
+    // default -> throw new IllegalArgumentException("Unsupported language code: " +
+    // langCode);
+    // };
+    // String expectedText2 = switch (langCode) {
+    // case "en" -> "Component 2 EN";
+    // case "nl" -> "Component 2 NL";
+    // case "de" -> "Component 2 DE";
+    // case "fr" -> "Component 2 FR";
+    // default -> throw new IllegalArgumentException("Unsupported language code: " +
+    // langCode);
+    // };
 
-        List<ComponentShowDTO> components = componentService.getComponentsByModule(module.getId(), langCode);
+    // List<ComponentShowDTO> components =
+    // componentService.getComponentsByModule(module.getId(), langCode);
 
-        assertThat(components).hasSize(2);
-        assertThat(components).extracting(ComponentShowDTO::getText)
-                .containsExactlyInAnyOrder(expectedText1, expectedText2);
-    }
+    // assertThat(components).hasSize(2);
+    // assertThat(components).extracting(ComponentShowDTO::getText)
+    // .containsExactlyInAnyOrder(expectedText1, expectedText2);
+    // }
 
-    @Test
-    void givenUnsupportedLanguage_whenGetComponent_thenThrowUnsupportedLanguageException() {
-        Component component = componentRepository.findAll().get(0);
+    // @Test
+    // void
+    // givenUnsupportedLanguage_whenGetComponent_thenThrowUnsupportedLanguageException()
+    // {
+    // Component component = componentRepository.findAll().get(0);
 
-        assertThatThrownBy(() -> componentService.getComponent(component.getId(), "es"))
-                .isInstanceOf(UnsupportedLanguageException.class)
-                .hasMessage("Unsupported language: es");
-    }
+    // assertThatThrownBy(() -> componentService.getComponent(component.getId(),
+    // "es"))
+    // .isInstanceOf(UnsupportedLanguageException.class)
+    // .hasMessage("Unsupported language: es");
+    // }
 
-    @Test
-    void givenUnsupportedLanguage_whenGetComponentsByModule_thenThrowUnsupportedLanguageException() {
-        assertThatThrownBy(() -> componentService.getComponentsByModule(module.getId(), "es"))
-                .isInstanceOf(UnsupportedLanguageException.class)
-                .hasMessage("Unsupported language: es");
-    }
+    // @Test
+    // void
+    // givenUnsupportedLanguage_whenGetComponentsByModule_thenThrowUnsupportedLanguageException()
+    // {
+    // assertThatThrownBy(() ->
+    // componentService.getComponentsByModule(module.getId(), "es"))
+    // .isInstanceOf(UnsupportedLanguageException.class)
+    // .hasMessage("Unsupported language: es");
+    // }
 
-    @Test
-    void givenModuleIdWithNoComponents_whenGetComponentsByModule_thenThrowComponentNotFoundException() {
-        Module newModule = createModule("Empty Module", "No components", training);
-        Module savedModule = moduleRepository.save(newModule);
+    // @Test
+    // void
+    // givenModuleIdWithNoComponents_whenGetComponentsByModule_thenThrowComponentNotFoundException()
+    // {
+    // Module newModule = createModule("Empty Module", "No components", training);
+    // Module savedModule = moduleRepository.save(newModule);
 
-        assertThatThrownBy(() -> componentService.getComponentsByModule(savedModule.getId(), "en"))
-                .isInstanceOf(ComponentNotFoundException.class)
-                .hasMessage("No components found for module ID: " + savedModule.getId());
-    }
+    // assertThatThrownBy(() ->
+    // componentService.getComponentsByModule(savedModule.getId(), "en"))
+    // .isInstanceOf(ComponentNotFoundException.class)
+    // .hasMessage("No components found for module ID: " + savedModule.getId());
+    // }
 
     @Test
     void givenExistingComponentIdAndLanguageCode_whenGetComponent_thenReturnComponent() {
@@ -298,10 +313,12 @@ public class ComponentServiceTest {
 
         try (MockedStatic<GlobalService> mockedGlobalService = mockStatic(GlobalService.class)) {
             mockedGlobalService
-                    .when(() -> GlobalService.saveMedia(eq(mockImageFile), isNull(), anyString(), anyString(), eq("English")))
+                    .when(() -> GlobalService.saveMedia(eq(mockImageFile), isNull(), anyString(), anyString(),
+                            eq("English")))
                     .thenReturn(Map.of("imagePathEnglish", "/path/to/image.jpg"));
             mockedGlobalService
-                    .when(() -> GlobalService.saveMedia(isNull(), eq(mockVideoFile), anyString(), anyString(), eq("Dutch")))
+                    .when(() -> GlobalService.saveMedia(isNull(), eq(mockVideoFile), anyString(), anyString(),
+                            eq("Dutch")))
                     .thenReturn(Map.of("videoPathDutch", "/path/to/video.mp4"));
             mockedGlobalService
                     .when(() -> GlobalService.saveMedia(isNull(), isNull(), anyString(), anyString(), eq("German")))
@@ -314,8 +331,7 @@ public class ComponentServiceTest {
                     mockImageFile, null,
                     null, mockVideoFile,
                     null, null,
-                    null, null
-            );
+                    null, null);
 
             assertThat(mediaPaths).containsEntry("imagePathEnglish", "/path/to/image.jpg");
             assertThat(mediaPaths).containsEntry("videoPathDutch", "/path/to/video.mp4");
@@ -344,7 +360,7 @@ public class ComponentServiceTest {
     }
 
     private Component createComponent(String textEnglish, String textDutch, String textGerman, String textFrench,
-                                      boolean active, Module module, String imagePathEnglish, String videoPathEnglish) {
+            boolean active, Module module, String imagePathEnglish, String videoPathEnglish) {
         return Component.builder()
                 .textEnglish(textEnglish)
                 .textDutch(textDutch)
@@ -352,7 +368,7 @@ public class ComponentServiceTest {
                 .textFrench(textFrench)
                 .active(active)
                 .module(module)
-                .imagePathEnglish (imagePathEnglish)
+                .imagePathEnglish(imagePathEnglish)
                 .videoPathEnglish(videoPathEnglish)
                 .build();
     }

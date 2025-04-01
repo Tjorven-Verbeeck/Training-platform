@@ -16,6 +16,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
 import ap.periskal.backend.dto.ComponentDTO;
+import ap.periskal.backend.dto.ComponentShowAdminDTO;
 import ap.periskal.backend.dto.ComponentShowDTO;
 import ap.periskal.backend.exception.io.FileReadException;
 import ap.periskal.backend.exception.notfound.ComponentNotFoundException;
@@ -92,8 +93,23 @@ public class ComponentService {
 
     }
 
-    public List<ComponentShowDTO> getComponentsByModule(Long moduleId, String language) {
-        List<ComponentShowDTO> components = componentRepository.findByModuleId(moduleId)
+    public List<ComponentShowAdminDTO> getComponentsByModule(Long moduleId) {
+        List<ComponentShowAdminDTO> components = componentRepository.findByModuleId(moduleId)
+                .stream()
+                .map(component -> convertToAdminDTO(component))
+                .collect(Collectors.toList());
+
+        if (components.isEmpty()) {
+            String message = "No components found for module ID: " + moduleId;
+            log.error(message);
+            throw new ComponentNotFoundException(message);
+        }
+
+        return components;
+    }
+
+    public List<ComponentShowDTO> getActiveComponentsByModule(Long moduleId, String language) {
+        List<ComponentShowDTO> components = componentRepository.findByModuleIdAndActiveTrue(moduleId)
                 .stream()
                 .map(component -> convertToShowDTO(component, language))
                 .collect(Collectors.toList());
@@ -116,6 +132,60 @@ public class ComponentService {
                 });
 
         return convertToShowDTO(component, lang);
+    }
+
+    private ComponentShowAdminDTO convertToAdminDTO(Component component) {
+        // Convert texts for all languages
+        String textEnglish = component.getTextEnglish();
+        String textDutch = component.getTextDutch();
+        String textGerman = component.getTextGerman();
+        String textFrench = component.getTextFrench();
+
+        // Convert media paths for all languages and encode to base64
+        String base64MediaEnglish = getBase64Media(component.getImagePathEnglish(), component.getVideoPathEnglish());
+        String base64MediaDutch = getBase64Media(component.getImagePathDutch(), component.getVideoPathDutch());
+        String base64MediaGerman = getBase64Media(component.getImagePathGerman(), component.getVideoPathGerman());
+        String base64MediaFrench = getBase64Media(component.getImagePathFrench(), component.getVideoPathFrench());
+
+        return ComponentShowAdminDTO.builder()
+                .id(component.getId())
+                .textEnglish(textEnglish)
+                .base64MediaEnglish(base64MediaEnglish)
+                .textDutch(textDutch)
+                .base64Mediadutch(base64MediaDutch)
+                .textGerman(textGerman)
+                .base64MediaGerman(base64MediaGerman)
+                .textFrench(textFrench)
+                .base64MediaFrench(base64MediaFrench)
+                .active(component.getActive())
+                .moduleId(component.getModule().getId())
+                .build();
+    }
+
+    private String getBase64Media(String imagePath, String videoPath) {
+        String mediaPath = imagePath != null ? imagePath : videoPath;
+
+        if (mediaPath == null) {
+            return null;
+        }
+
+        try {
+            Path filePath = Paths.get(mediaPath).normalize();
+            byte[] mediaBytes = Files.readAllBytes(filePath);
+            String base64Media = Base64.getEncoder().encodeToString(mediaBytes);
+
+            if (GlobalService.isVideoFile(mediaPath)) {
+                return "data:video/mp4;base64," + base64Media;
+            } else if (GlobalService.isImageFile(mediaPath)) {
+                return "data:image/jpeg;base64," + base64Media;
+            } else {
+                log.error("Unsupported media format for file: " + mediaPath);
+                return null; // or throw an exception depending on the requirements
+            }
+        } catch (IOException e) {
+            log.error("Error reading media file at {}: {}", mediaPath, e.getMessage());
+            return null; // or throw an exception depending on the requirements
+        }
     }
 
     private ComponentDTO convertToDTO(Component component) {

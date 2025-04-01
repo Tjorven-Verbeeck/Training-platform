@@ -137,6 +137,17 @@ export class SaveServiceService {
     }
   }
 
+  resetModule(){
+    this.moduleNameEnglish = '';
+    this.moduleDescriptionEnglish = '';
+    this.moduleNameGerman = '';
+    this.moduleDescriptionGerman = '';
+    this.moduleNameFrench = '';
+    this.moduleDescriptionFrench = '';
+    this.moduleNameDutch = '';
+    this.moduleDescriptionDutch = '';
+    this.moduleActive = false;
+  }
   
   resetAll() {
     this.trainingNameEnglish = '';
