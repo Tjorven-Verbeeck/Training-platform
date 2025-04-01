@@ -59,7 +59,6 @@ export interface ComponentDTO {
     imagePathFrench?: string;
     videoPathFrench?: string
 
-
     moduleId: number;
     
     mediaType: string|null;

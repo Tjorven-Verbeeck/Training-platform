@@ -24,14 +24,12 @@ export class ComponentcreationComponent {
   selectedImage: File | null = null;
   selectedVideo: File | null = null;
   imagePreviewUrls: { [key: string]: string } = {};
-videoPreviewUrls: { [key: string]: string } = {};
+  videoPreviewUrls: { [key: string]: string } = {};
   moduleId?: number;
   trainingId?: number;
   userData: any = [];
   languages = ['English', 'Dutch', 'French', 'German'];
   currentLanguage: string = 'English';
-
-  
   componentImages: { [key: string]: File | null } = {}; 
   componentVideos: { [key: string]: File | null } = {}; 
   componentTexts: { [key: string]: string } = {}; 
@@ -74,7 +72,6 @@ videoPreviewUrls: { [key: string]: string } = {};
       this.componentVideos[this.currentLanguage] = null; 
       this.generatePreview(file, this.currentLanguage, 'image');
   
-      
       event.target.value = '';
     }
   }
@@ -86,21 +83,15 @@ videoPreviewUrls: { [key: string]: string } = {};
       this.componentImages[this.currentLanguage] = null; 
       this.generatePreview(file, this.currentLanguage, 'video');
   
-      
       event.target.value = '';
     }
   }
-  
-  
-  
-
   
   onTextChange(event: any): void {
     const text = event.target.value;
     this.componentTexts[this.currentLanguage] = text;
   }
 
-  
   saveComponentData(): void {
     const isMediaSave = !this.moduleId;
     this.loading = true;
@@ -131,8 +122,6 @@ videoPreviewUrls: { [key: string]: string } = {};
         formData.append(`videoFile${lang}`, this.componentVideos[lang]!);
       }
     });
-
-    
     Object.keys(this.componentTexts).forEach((lang) => {
       formData.append(`text_${lang}`, this.componentTexts[lang]);
     });
@@ -166,9 +155,9 @@ videoPreviewUrls: { [key: string]: string } = {};
 
         setTimeout(() => {
           if (this.trainingId) {
-            this.router.navigate(['/administrator/module-creation'], { queryParams: { trainingId: this.trainingId } });
+            this.router.navigate(['/' + this.userData.role?.toLowerCase() + '/module-creation'], { queryParams: { trainingId: this.trainingId } });
           } else {
-            this.router.navigate(['/administrator/module-creation']);
+            this.router.navigate(['/' + this.userData.role?.toLowerCase() + '/module-creation']);
           }
         }, 1000);
       }})
@@ -216,8 +205,6 @@ videoPreviewUrls: { [key: string]: string } = {};
     }
   }
   
-  
-
   setLanguage(language: string): void {
     this.currentLanguage = language;
 
@@ -227,7 +214,6 @@ videoPreviewUrls: { [key: string]: string } = {};
     }, 0);
   }
   
-
   isLanguageFilled(lang: string): boolean {
     const textField = this.componentTexts[lang];
     return !!textField;
