@@ -84,6 +84,9 @@ export class ComponentService {
   getComponentsForSpecificModule(id: number): Observable<ComponentDTO[]>{
    return this.http.get<ComponentDTO[]>(this.apiUrl+"/all/" + id)
   }
+  getActiveComponentsForSpecificModule(id: number): Observable<ComponentDTO[]>{
+    return this.http.get<ComponentDTO[]>(this.apiUrl+"/active/" + id)
+   }
 
   async getSpecificComponent(id: number | undefined): Promise<ComponentDTO> {
     return await lastValueFrom(this.http.get<ComponentDTO>(this.apiUrl + "/" + id))

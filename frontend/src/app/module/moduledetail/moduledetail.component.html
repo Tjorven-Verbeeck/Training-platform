@@ -1,8 +1,23 @@
 <div class="bg-gray-100 min-h-screen p-6">
   <div class="max-w-5xl mx-auto bg-white shadow-xl rounded-2xl p-8">
+    <!-- Language Selection Buttons -->
+    <div class="flex justify-center space-x-4 mb-8">
+      @for (lang of languages; track $index) {
+      <button
+        (click)="setLanguage(lang)"
+        [ngClass]="{
+          'bg-periskal-primary text-white': currentLanguage === lang
+        }"
+        class="px-4 py-2 rounded"
+      >
+        {{ lang | translate }}
+      </button>
+      }
+    </div>
+
     <div class="flex justify-between items-center border-b pb-4 mb-6">
       <h2 class="text-2xl font-bold text-gray-800">
-        {{ module?.nameEnglish }}
+        {{ getModuleName() }}
       </h2>
       <p class="text-sm font-medium">
         @if (module?.active) {
@@ -18,12 +33,12 @@
     </div>
 
     <p class="text-gray-600 text-lg leading-relaxed mb-6">
-      {{ module?.descriptionEnglish }}
+      {{ getModuleDescription() }}
     </p>
 
     <!-- Components Section -->
     <div class="grid gap-6">
-      @for (component of components; track $index) {
+      @for (component of showComponent; track $index) {
       <div class="bg-gray-50 p-6 rounded-lg shadow-md">
         <p class="text-gray-800 text-lg font-medium mb-3">
           {{ component.text }}
