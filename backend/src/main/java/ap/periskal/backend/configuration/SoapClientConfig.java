@@ -7,7 +7,9 @@ import org.springframework.oxm.jaxb.Jaxb2Marshaller;
 
 import ap.periskal.backend.security.CredentialEncoder;
 import ap.periskal.backend.service.SoapClient;
+import lombok.extern.slf4j.Slf4j;
 
+@Slf4j
 @Configuration
 public class SoapClientConfig {
 
@@ -18,6 +20,7 @@ public class SoapClientConfig {
     public Jaxb2Marshaller marshaller() {
         Jaxb2Marshaller marshaller = new Jaxb2Marshaller();
         marshaller.setContextPath("ap.periskal.backend.model");
+        log.info("SOAP Client configured with default URI: {}", defaultUri);
         return marshaller;
     }
 

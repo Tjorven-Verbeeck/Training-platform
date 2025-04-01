@@ -13,6 +13,7 @@ import { AuthService } from '../../auth/auth.service';
   templateUrl: './componentcreation.component.html',
   styleUrls: ['./componentcreation.component.css'],
 })
+
 export class ComponentcreationComponent {
   steps: string[] = ['BASIC_SETUP', 'PREVIEW'];
   currentStep: number = 1;

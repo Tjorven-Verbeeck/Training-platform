@@ -1,294 +1,224 @@
 package ap.periskal.backend.controller;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.when;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.ArgumentMatchers.isNull;
+import static org.mockito.Mockito.*;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
-import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.mockito.Mockito;
-import org.mockito.internal.matchers.Null;
-import org.springframework.http.HttpStatus;
-import org.springframework.http.ResponseEntity;
-import org.springframework.web.multipart.MultipartFile;
+import org.springframework.http.HttpMethod;
+import org.springframework.http.MediaType;
+import org.springframework.http.converter.json.MappingJackson2HttpMessageConverter;
+import org.springframework.mock.web.MockMultipartFile;
+import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.ResultActions;
+import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
 import ap.periskal.backend.dto.ComponentDTO;
 import ap.periskal.backend.dto.ComponentShowDTO;
-import ap.periskal.backend.model.Component;
-import ap.periskal.backend.model.Module;
-import ap.periskal.backend.model.Training;
+import ap.periskal.backend.exception.GlobalExceptionHandler;
+import ap.periskal.backend.exception.notfound.ComponentNotFoundException;
 import ap.periskal.backend.service.ComponentService;
-import ap.periskal.backend.service.GlobalService;
+import com.fasterxml.jackson.databind.ObjectMapper;
 
 public class ComponentControllerTest {
 
-        private ComponentController componentController;
-        private ComponentService componentService;
-        private GlobalService globalService;
-        private MultipartFile mockImage;
-        private MultipartFile mockVideo;
-        private Training training;
-        private Module module;
+    private MockMvc mockMvc;
+    private ComponentService componentService;
+    private static final ObjectMapper objectMapper = new ObjectMapper();
 
-        @BeforeEach
-        public void setUp() {
-                componentService = Mockito.mock(ComponentService.class);
-                globalService = Mockito.mock(GlobalService.class);
-                componentController = new ComponentController(componentService, globalService);
-                componentController.uploadDirVideo = "component/video";
-                componentController.uploadDirImage = "component/image";
-                mockImage = Mockito.mock(MultipartFile.class);
-                mockVideo = Mockito.mock(MultipartFile.class);
-                training = new Training(0L, false, "New Training", "Description of new training", "", null, null, null,
-                                null, null, null, null);
-                module = new Module(0L, false, "New Module", "Description of new module", null, null, null, null, null,
-                                null, training, null);
-        }
+    @BeforeEach
+    public void setUp() {
+        componentService = mock(ComponentService.class);
+        ComponentController componentController = new ComponentController(componentService);
+        mockMvc = MockMvcBuilders.standaloneSetup(componentController)
+                .setControllerAdvice(new GlobalExceptionHandler())
+                .setMessageConverters(new MappingJackson2HttpMessageConverter())
+                .addPlaceholderValue("upload.dir", "test-dir")
+                .build();
+    }
 
-        @Test
-        void givenValidTextComponent_whenCreateComponent_thenReturnStatusOk() throws Exception {
+    // region POST Tests
 
-                ComponentDTO componentDTO = ComponentDTO.builder()
-                                .active(false)
-                                .textEnglish("New Component")
-                                .moduleId(module.getId())
-                                .build();
-                Component component = Component.builder()
-                                .id(0L)
-                                .active(false)
-                                .textEnglish("New Component")
-                                .module(module)
-                                .build();
+    @Test
+    void givenValidComponent_whenCreateComponent_thenReturnsComponent() throws Exception {
+        ComponentDTO componentDTO = createComponentDTO(null, false, "New Component", 1L);
+        when(componentService.createComponent(any(ComponentDTO.class))).thenReturn(componentDTO);
+        String componentJson = objectMapper.writeValueAsString(componentDTO);
+        MockMultipartFile componentPart = new MockMultipartFile("component", "component.json", "application/json", componentJson.getBytes());
 
-                when(componentService.createComponent(componentDTO)).thenReturn(component);
+        ResultActions result = mockMvc.perform(multipart("/component/create")
+                .file(componentPart)
+                .contentType(MediaType.MULTIPART_FORM_DATA));
 
-                ResponseEntity<Map<String, Object>> response = componentController.createComponent(componentDTO, null,
-                                null, mockImage, mockImage, mockImage, mockImage, mockImage, mockImage);
+        result.andExpect(status().isOk())
+              .andExpect(content().contentType(MediaType.APPLICATION_JSON))
+              .andExpect(jsonPath("$.component.textEnglish").value("New Component"))
+              .andExpect(jsonPath("$.component.moduleId").value(1));
+        verify(componentService).createComponent(any(ComponentDTO.class));
+    }
 
-                Component actualComponent = (Component) response.getBody().get("component");
+    @Test
+    void givenValidFiles_whenCreateComponentMedia_thenReturnsMediaPaths() throws Exception {
+        Map<String, String> mediaPaths = Map.of("imagePathEnglish", "path/to/english/image.jpg");
+        MockMultipartFile imageFileEnglish = new MockMultipartFile("imageFileEnglish", "image.jpg", "image/jpeg", "imageContent".getBytes());
+        when(componentService.saveComponentMedia(eq(imageFileEnglish), isNull(), isNull(), isNull(), isNull(), isNull(), isNull(), isNull())).thenReturn(mediaPaths);
 
-                assertEquals(HttpStatus.OK, response.getStatusCode());
-                assertNotNull(response.getBody());
-                assertEquals(component, actualComponent);
-                verify(componentService).createComponent(componentDTO);
-        }
+        ResultActions result = mockMvc.perform(multipart("/component")
+                .file(imageFileEnglish)
+                .contentType(MediaType.MULTIPART_FORM_DATA));
 
-        @Test
-        void givenValidImageComponent_whenCreateComponent_thenReturnStatusOk() throws Exception {
-                ComponentDTO componentDTO = ComponentDTO.builder()
-                                .active(false)
-                                .moduleId(module.getId())
-                                .build();
-                Component component = Component.builder()
-                                .id(0L)
-                                .active(false)
-                                .imagePathEnglish("imagePath")
-                                .module(module)
-                                .build();
+        result.andExpect(status().isOk())
+              .andExpect(content().contentType(MediaType.APPLICATION_JSON))
+              .andExpect(jsonPath("$.imagePathEnglish").value("path/to/english/image.jpg"));
+        verify(componentService).saveComponentMedia(eq(imageFileEnglish), isNull(), isNull(), isNull(), isNull(), isNull(), isNull(), isNull());
+    }
 
-                when(globalService.saveMedia(mockImage, null, "...", "...", null))
-                                .thenReturn(Map.of("imagePath", "imagePath"));
-                when(componentService.createComponent(componentDTO)).thenReturn(component);
+    // endregion
+    // region PUT Tests
 
-                ResponseEntity<Map<String, Object>> response = componentController.createComponent(componentDTO,
-                                mockImage, null, mockImage, mockImage, mockImage, mockImage, mockImage, mockImage);
+    @Test
+    void givenValidComponentAndFiles_whenUpdateComponent_thenReturnsUpdatedComponent() throws Exception {
+        ComponentDTO componentDTO = createComponentDTO(1L, true, "Updated Component", 1L);
+        when(componentService.updateComponent(any(ComponentDTO.class))).thenReturn(componentDTO);
+        String componentJson = objectMapper.writeValueAsString(componentDTO);
+        MockMultipartFile componentPart = new MockMultipartFile("component", "component.json", "application/json", componentJson.getBytes());
+        MockMultipartFile imageFile = new MockMultipartFile("imageFile", "image.jpg", "image/jpeg", "imageContent".getBytes());
+        MockMultipartFile videoFile = new MockMultipartFile("videoFile", "video.mp4", "video/mp4", "videoContent".getBytes());
 
-                assertEquals(HttpStatus.OK, response.getStatusCode());
-                assertNotNull(response.getBody());
+        ResultActions result = mockMvc.perform(multipart(HttpMethod.PUT, "/component")
+                .file(componentPart)
+                .file(imageFile)
+                .file(videoFile)
+                .contentType(MediaType.MULTIPART_FORM_DATA));
 
-                Component actualComponent = (Component) response.getBody().get("component");
-                assertEquals(component, actualComponent);
+        result.andExpect(status().isOk())
+              .andExpect(content().contentType(MediaType.APPLICATION_JSON))
+              .andExpect(jsonPath("$.id").value(1))
+              .andExpect(jsonPath("$.textEnglish").value("Updated Component"))
+              .andExpect(jsonPath("$.active").value(true))
+              .andExpect(jsonPath("$.moduleId").value(1));
+        verify(componentService).applyMediaPaths(any(ComponentDTO.class), eq(imageFile), eq(videoFile), eq("English"));
+        verify(componentService).updateComponent(any(ComponentDTO.class));
+    }
 
-                verify(componentService).createComponent(componentDTO);
-        }
+    @Test
+    void givenInvalidComponentId_whenUpdateComponent_thenReturnsNotFound() throws Exception {
+        ComponentDTO componentDTO = createComponentDTO(999L, true, "Nonexistent Component", 1L);
+        String errorMessage = "Component not found with id: 999";
+        when(componentService.updateComponent(any(ComponentDTO.class))).thenThrow(new ComponentNotFoundException(errorMessage));
+        String componentJson = objectMapper.writeValueAsString(componentDTO);
+        MockMultipartFile componentPart = new MockMultipartFile("component", "component.json", "application/json", componentJson.getBytes());
 
-        @Test
-        void givenValidVideoComponent_whenCreateComponent_thenReturnStatusOk() throws Exception {
+        ResultActions result = mockMvc.perform(multipart(HttpMethod.PUT, "/component")
+                .file(componentPart)
+                .contentType(MediaType.MULTIPART_FORM_DATA));
 
-                ComponentDTO componentDTO = ComponentDTO.builder()
-                                .active(false)
-                                .moduleId(module.getId())
-                                .build();
-                Component component = Component.builder()
-                                .id(0L)
-                                .active(false)
-                                .videoPathEnglish("videoPath")
-                                .module(module)
-                                .build();
+        result.andExpect(status().isNotFound())
+              .andExpect(jsonPath("$.message").value(errorMessage))
+              .andExpect(jsonPath("$.statusCode").value(404));
+        verify(componentService).updateComponent(any(ComponentDTO.class));
+    }
 
-                when(globalService.saveMedia(null, mockVideo, "...", "...", null))
-                                .thenReturn(Map.of("videoPath", "videoPath"));
-                when(componentService.createComponent(componentDTO)).thenReturn(component);
+    // endregion
+    // region GET Tests
 
-                ResponseEntity<Map<String, Object>> response = componentController.createComponent(componentDTO, null,
-                                mockVideo, mockImage, mockImage, mockImage, mockImage, mockImage, mockImage);
+    @Test
+    void givenValidModuleId_whenGetComponentsByModule_thenReturnsComponents() throws Exception {
+        List<ComponentShowDTO> components = List.of(
+                createComponentShowDTO(1L, "Component 1", null, null, null, null),
+                createComponentShowDTO(2L, "Component 2", null, null, null, null));
+        when(componentService.getComponentsByModule(1L, "en")).thenReturn(components);
 
-                Component actualComponent = (Component) response.getBody().get("component");
+        ResultActions result = mockMvc.perform(get("/component/all/1")
+                .header("Accept-Language", "en"));
 
-                assertEquals(HttpStatus.OK, response.getStatusCode());
-                assertNotNull(response.getBody());
-                assertEquals(component, actualComponent);
-                verify(componentService).createComponent(componentDTO);
-        }
+        result.andExpect(status().isOk())
+              .andExpect(content().contentType(MediaType.APPLICATION_JSON))
+              .andExpect(jsonPath("$[0].id").value(1))
+              .andExpect(jsonPath("$[0].text").value("Component 1"))
+              .andExpect(jsonPath("$[1].id").value(2))
+              .andExpect(jsonPath("$[1].text").value("Component 2"));
+        verify(componentService).getComponentsByModule(1L, "en");
+    }
 
-        @Test
-        void givenValidComponent_whenUpdateComponent_thenReturnStatusOk() throws Exception {
-                ComponentDTO componentDTO = ComponentDTO.builder()
-                                .id(1L)
-                                .active(true)
-                                .textEnglish("Updated Component")
-                                .moduleId(module.getId())
-                                .build();
-                Component updatedComponent = Component.builder()
-                                .id(1L)
-                                .active(true)
-                                .textEnglish("Updated Component")
-                                .module(module)
-                                .build();
+    @Test
+    void givenInvalidModuleId_whenGetComponentsByModule_thenReturnsNotFound() throws Exception {
+        Long invalidModuleId = 999L;
+        String errorMessage = "No components found for module ID: " + invalidModuleId;
+        when(componentService.getComponentsByModule(invalidModuleId, "en")).thenThrow(new ComponentNotFoundException(errorMessage));
 
-                when(globalService.saveMedia(mockImage, mockVideo, "...", "...", null)).thenReturn(Map.of());
-                when(componentService.updateComponent(componentDTO)).thenReturn(updatedComponent);
+        ResultActions result = mockMvc.perform(get("/component/all/{id}", invalidModuleId)
+                .header("Accept-Language", "en"));
 
-                ResponseEntity<Component> response = componentController.updateComponent(componentDTO, mockImage,
-                                mockVideo);
+        result.andExpect(status().isNotFound())
+              .andExpect(jsonPath("$.message").value(errorMessage))
+              .andExpect(jsonPath("$.statusCode").value(404));
+        verify(componentService).getComponentsByModule(invalidModuleId, "en");
+    }
 
-                assertEquals(HttpStatus.OK, response.getStatusCode());
-                assertNotNull(response.getBody());
-                assertEquals(updatedComponent, response.getBody());
-                verify(componentService).updateComponent(componentDTO);
-        }
+    @Test
+    void givenValidComponentId_whenGetComponent_thenReturnsComponent() throws Exception {
+        ComponentShowDTO component = createComponentShowDTO(1L, "Component 1", false, "image/jpeg", "data:image/jpeg;base64,exampleBase64String", 100L);
+        when(componentService.getComponent(1L, "en")).thenReturn(component);
 
-        @Test
-        void givenValidFiles_whenCreateComponentMedia_thenReturnMediaPaths() throws Exception {
-                Map<String, String> mediaPaths = Map.of("imagePath", "imagePath", "videoPath", "videoPath");
-                when(globalService.saveMedia(mockImage, mockVideo, componentController.uploadDirImage,
-                                componentController.uploadDirVideo, "English"))
-                                .thenReturn(mediaPaths);
+        ResultActions result = mockMvc.perform(get("/component/1")
+                .header("Accept-Language", "en"));
 
-                ResponseEntity<Map<String, String>> response = componentController.createComponentMedia(mockImage,
-                                mockVideo, mockImage, mockImage, mockImage, mockImage, mockImage, mockImage);
+        result.andExpect(status().isOk())
+              .andExpect(content().contentType(MediaType.APPLICATION_JSON))
+              .andExpect(jsonPath("$.id").value(1))
+              .andExpect(jsonPath("$.text").value("Component 1"))
+              .andExpect(jsonPath("$.active").value(false))
+              .andExpect(jsonPath("$.mediaType").value("image/jpeg"))
+              .andExpect(jsonPath("$.base64Media").value("data:image/jpeg;base64,exampleBase64String"))
+              .andExpect(jsonPath("$.moduleId").value(100));
+        verify(componentService).getComponent(1L, "en");
+    }
 
-                assertEquals(HttpStatus.OK, response.getStatusCode());
-                assertNotNull(response.getBody());
-                assertEquals(mediaPaths, response.getBody());
-                verify(globalService).saveMedia(mockImage, mockVideo, componentController.uploadDirImage,
-                                componentController.uploadDirVideo, "English");
-        }
+    @Test
+    void givenInvalidComponentId_whenGetComponent_thenReturnsNotFound() throws Exception {
+        Long invalidComponentId = 999L;
+        String errorMessage = "Component not found with id " + invalidComponentId;
+        when(componentService.getComponent(invalidComponentId, "en")).thenThrow(new ComponentNotFoundException(errorMessage));
 
-        @Test
-        void givenValidModuleId_whenGetComponentsByModule_thenReturnComponents() {
-                List<ComponentShowDTO> componentShowDTOs = Arrays.asList(
-                                new ComponentShowDTO(0L, "Component 1", null, null, null, null),
-                                new ComponentShowDTO(1L, "Component 2", null, null, null, null));
+        ResultActions result = mockMvc.perform(get("/component/{id}", invalidComponentId)
+                .header("Accept-Language", "en"));
 
-                when(componentService.getComponentsByModule(module.getId(), "English")).thenReturn(componentShowDTOs);
+        result.andExpect(status().isNotFound())
+              .andExpect(jsonPath("$.message").value(errorMessage))
+              .andExpect(jsonPath("$.statusCode").value(404));
+        verify(componentService).getComponent(invalidComponentId, "en");
+    }
 
-                ResponseEntity<List<ComponentShowDTO>> response = componentController
-                                .getComponentsByModule(module.getId(), "English");
+    // endregion
+    // region Helper Methods
 
-                assertEquals(HttpStatus.OK, response.getStatusCode());
-                assertNotNull(response.getBody());
-                assertEquals(componentShowDTOs, response.getBody());
-                verify(componentService).getComponentsByModule(module.getId(), "English");
-        }
+    private ComponentDTO createComponentDTO(Long id, boolean active, String textEnglish, Long moduleId) {
+        return ComponentDTO.builder()
+                .id(id)
+                .active(active)
+                .textEnglish(textEnglish)
+                .moduleId(moduleId)
+                .build();
+    }
 
-        @Test
-        void givenInvalidModuleId_whenGetComponentsByModule_thenReturnNoContent() {
-                when(componentService.getComponentsByModule(module.getId(), "English")).thenReturn(List.of());
+    private ComponentShowDTO createComponentShowDTO(Long id, String text, Boolean active, String mediaType, String base64Media, Long moduleId) {
+        return ComponentShowDTO.builder()
+                .id(id)
+                .text(text)
+                .active(active)
+                .mediaType(mediaType)
+                .base64Media(base64Media)
+                .moduleId(moduleId)
+                .build();
+    }
 
-                ResponseEntity<List<ComponentShowDTO>> response = componentController
-                                .getComponentsByModule(module.getId(), "English");
-
-                assertEquals(HttpStatus.NO_CONTENT, response.getStatusCode());
-                assertNull(response.getBody());
-                verify(componentService).getComponentsByModule(module.getId(), "English");
-        }
-
-        @Test
-        void givenValidComponentId_whenGetComponent_thenReturnComponent() throws Exception {
-
-                Long componentId = 1L;
-                ComponentShowDTO componentShowDTO = new ComponentShowDTO(1L, "Component 1", "ImagePath", "VideoPath",
-                                false, null);
-
-                when(componentService.getComponent(componentId, "English")).thenReturn(componentShowDTO);
-
-                ResponseEntity<ComponentShowDTO> response = componentController.getComponent(componentId, "English");
-
-                assertEquals(HttpStatus.OK, response.getStatusCode());
-                assertNotNull(response.getBody());
-                assertEquals(componentShowDTO, response.getBody());
-                verify(componentService).getComponent(componentId, "English");
-        }
-
-        @Test
-        void givenInvalidComponentId_whenGetComponent_thenReturnBadRequest() throws Exception {
-
-                Long invalidComponentId = 999L;
-
-                when(componentService.getComponent(invalidComponentId, "English"))
-                                .thenThrow(new RuntimeException("Component not found"));
-
-                ResponseEntity<ComponentShowDTO> response = componentController.getComponent(invalidComponentId,
-                                "English");
-
-                assertEquals(HttpStatus.BAD_REQUEST, response.getStatusCode());
-                assertNull(response.getBody());
-                verify(componentService).getComponent(invalidComponentId, "English");
-        }
-
-        @Test
-        void givenErrorSavingMedia_whenCreateComponentMedia_thenReturnBadRequest() throws Exception {
-
-                MultipartFile mockImage = Mockito.mock(MultipartFile.class);
-                MultipartFile mockVideo = Mockito.mock(MultipartFile.class);
-
-                when(globalService.saveMedia(mockImage, mockVideo, componentController.uploadDirImage,
-                                componentController.uploadDirVideo, "English"))
-                                .thenThrow(new RuntimeException("Error saving media"));
-
-                ResponseEntity<Map<String, String>> response = componentController.createComponentMedia(mockImage,
-                                mockVideo,
-                                mockImage, mockVideo, mockImage, mockVideo, mockImage, mockVideo);
-
-                assertEquals(HttpStatus.BAD_REQUEST, response.getStatusCode());
-                assertNotNull(response.getBody());
-                assertTrue(response.getBody().containsKey("error"));
-                assertEquals("Error saving media: Error saving media", response.getBody().get("error"));
-                verify(globalService).saveMedia(mockImage, mockVideo, componentController.uploadDirImage,
-                                componentController.uploadDirVideo, "English");
-        }
-
-        @Test
-        void givenErrorCreatingComponent_whenCreateComponent_thenReturnBadRequest() throws Exception {
-                ComponentDTO mockComponentDTO = new ComponentDTO();
-                mockComponentDTO.setTextEnglish("Test Component");
-
-                MultipartFile mockImage = Mockito.mock(MultipartFile.class);
-                MultipartFile mockVideo = Mockito.mock(MultipartFile.class);
-
-                when(globalService.saveMedia(mockImage, mockVideo, componentController.uploadDirImage,
-                                componentController.uploadDirVideo, "English"))
-                                .thenThrow(new RuntimeException("Error saving media"));
-
-                ResponseEntity<Map<String, Object>> response = componentController.createComponent(
-                                mockComponentDTO, mockImage, mockVideo, mockImage, mockVideo, mockImage, mockVideo,
-                                mockImage, mockVideo);
-
-                assertEquals(HttpStatus.BAD_REQUEST, response.getStatusCode());
-                assertNotNull(response.getBody());
-                assertTrue(response.getBody().containsKey("error"));
-                assertEquals("Error creating component: Error saving media", response.getBody().get("error"));
-
-                verify(globalService).saveMedia(mockImage, mockVideo, componentController.uploadDirImage,
-                                componentController.uploadDirVideo, "English");
-        }
-
+    // endregion
 }
