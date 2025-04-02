@@ -258,11 +258,22 @@ public class ComponentService {
 
     private ComponentShowDTO convertToShowDTO(Component component, String lang) {
         String language = getLanguage(lang);
-        String text = getComponentField(component, "getText" + language, component.getTextEnglish());
-        String mediaPath = getComponentField(component, "getImagePath" + language, null);
 
+        String text = getComponentField(component, "getText" + language, null);
+        if (text == null || text.trim().isEmpty()) {
+            text = component.getTextEnglish();
+        }
+
+        String mediaPath = getComponentField(component, "getImagePath" + language, null);
         if (mediaPath == null) {
             mediaPath = getComponentField(component, "getVideoPath" + language, null);
+        }
+
+        if (mediaPath == null) {
+            mediaPath = component.getImagePathEnglish();
+            if (mediaPath == null) {
+                mediaPath = component.getVideoPathEnglish();
+            }
         }
 
         String base64Media = null;
@@ -296,8 +307,8 @@ public class ComponentService {
                 .text(text)
                 .active(component.getActive())
                 .moduleId(component.getModule().getId())
-                .mediaType(mediaType)
                 .base64Media(base64Media)
+                .mediaType(mediaType)
                 .build();
     }
 
