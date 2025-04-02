@@ -131,7 +131,6 @@ public class TrainingService {
         existingTraining.setDescriptionEnglish(trainingDTO.getDescriptionEnglish());
         existingTraining.setActive(trainingDTO.isActive());
 
-        //update the other languages titles/desc
         existingTraining.setNameEnglish(trainingDTO.getNameEnglish());
         existingTraining.setDescriptionEnglish(trainingDTO.getDescriptionEnglish());
         existingTraining.setNameDutch(trainingDTO.getNameDutch());
@@ -140,7 +139,6 @@ public class TrainingService {
         existingTraining.setDescriptionGerman(trainingDTO.getDescriptionGerman());
         existingTraining.setNameFrench(trainingDTO.getNameFrench());
         existingTraining.setDescriptionFrench(trainingDTO.getDescriptionFrench());
-        //
 
         if (imageFile != null && !imageFile.isEmpty()) {
             String bannerPath = GlobalService.createImage(imageFile, uploadDirBanner);

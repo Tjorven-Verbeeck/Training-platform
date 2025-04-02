@@ -72,12 +72,9 @@ export class TrainingEditComponent {
       }
     }
     
-    
-  
     setStep(step: number) {
       this.currentStep = step;
   
-      
       this.saveService.setTrainingDetails(
         this.training.nameEnglish, this.training.descriptionEnglish, 
         this.training.nameGerman, this.training.descriptionGerman, 
@@ -87,17 +84,14 @@ export class TrainingEditComponent {
       );
     }
   
-    
     onFileSelected(event: any): void {
       this.selectedFile = event.target.files[0];
     }
   
-    
     toggleActive(event: any): void {
       this.training.active = event.target.checked;
     }
   
-    
     removeModule(index: number) {
       this.trainingModules.splice(index, 1);
     }
@@ -150,6 +144,4 @@ export class TrainingEditComponent {
       const langKey = (language || this.currentLanguage).toLowerCase();
       return `${fieldName}${langKey.charAt(0).toUpperCase() + langKey.slice(1)}`;
     }
-    
-    
   }

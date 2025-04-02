@@ -250,7 +250,6 @@ public class TrainingServiceTest {
             Training existingTraining = trainingRepository.findAll().get(0);
             Long id = existingTraining.getId();
         
-            //update en setup
             TrainingDTO updateDTO = TrainingDTO.builder()
                     .nameEnglish("Updated Training English")
                     .descriptionEnglish("Updated Description in English")
@@ -263,10 +262,8 @@ public class TrainingServiceTest {
                     .active(true) // Set as active for example
                     .build();
         
-            //when:
             TrainingDTO updatedTraining = trainingService.updateTraining(id, updateDTO, null);
         
-            //then:
             assertThat(updatedTraining)
                     .isNotNull()
                     .extracting(TrainingDTO::getId, TrainingDTO::getNameEnglish, TrainingDTO::getDescriptionEnglish,
@@ -279,7 +276,6 @@ public class TrainingServiceTest {
                                      "Updated Training Deutsch", "Updated Description in German",
                                      "Updated Formation Français", "Updated Description en Français");
         
-            //assert
             Optional<Training> foundTraining = trainingRepository.findById(id);
             assertThat(foundTraining).isPresent();
             assertThat(foundTraining.get().getNameEnglish()).isEqualTo("Updated Training English");
