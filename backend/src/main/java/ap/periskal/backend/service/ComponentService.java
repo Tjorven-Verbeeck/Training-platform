@@ -134,7 +134,7 @@ public class ComponentService {
         return convertToShowDTO(component, lang);
     }
 
-    private ComponentShowAdminDTO convertToAdminDTO(Component component) {
+    ComponentShowAdminDTO convertToAdminDTO(Component component) {
 
         String textEnglish = component.getTextEnglish();
         String textDutch = component.getTextDutch();
