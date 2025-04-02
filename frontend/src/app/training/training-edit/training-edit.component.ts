@@ -15,7 +15,7 @@ import { SaveServiceService } from '../../save-service.service';
 @Component({
   selector: 'app-trainingedit',
   standalone: true,
-  imports: [NgClass, SharedModule, ModulelistComponent, RouterLink],
+  imports: [NgClass, SharedModule, RouterLink],
   templateUrl: './training-edit.component.html',
   styleUrls: ['./training-edit.component.css']
 })
@@ -44,27 +44,21 @@ export class TrainingEditComponent {
     }
 
     ngOnInit() {
-      this.componentService.moduleCounter++;  
+      this.route.params.subscribe(params => {
+        const trainingId = +params['id'];
+        if (trainingId) {
+          this.trainingService.getTraining(trainingId).subscribe(training => {
+            this.training = training;
+            this.trainingModules = training.modules || [];
+            console.log('Loaded training for editing:', this.training);
+          });
+        }
+      });
+    
+      this.componentService.moduleCounter++;
       console.log(this.componentService.moduleCounter);
-      
-      
-      this.trainingModules = this.moduleService.getModules();
-      console.log('Modules to attach:', this.trainingModules);
-  
-      
-      this.training.nameEnglish = this.saveService.getTrainingName('English');
-      this.training.descriptionEnglish = this.saveService.getTrainingDescription('English');
-      this.training.nameGerman = this.saveService.getTrainingName('German');
-      this.training.descriptionGerman = this.saveService.getTrainingDescription('German');
-      this.training.nameFrench = this.saveService.getTrainingName('French');
-      this.training.descriptionFrench = this.saveService.getTrainingDescription('French');
-      this.training.nameDutch = this.saveService.getTrainingName('Dutch');
-      this.training.descriptionDutch = this.saveService.getTrainingDescription('Dutch');
-      
-      
-      this.selectedFile = this.saveService.getTrainingImage();
-      this.training.active = this.saveService.getTrainingActive();
     }
+    
   
     setStep(step: number) {
       this.currentStep = step;
@@ -96,46 +90,42 @@ export class TrainingEditComponent {
   
     
     saveTraining() {
-      
-      if (!this.training.nameEnglish || !this.training.descriptionEnglish ) {
+      if (!this.training.nameEnglish || !this.training.descriptionEnglish) {
         this.isSuccess = false;
-        this.saveMessage = this.messages[0];  
+        this.saveMessage = this.messages[0];
         setTimeout(() => (this.saveMessage = undefined), 3000);
         return;
       }
-  
-      this.loading = true;  
-      this.saveMessage = undefined;  
-      this.training.modules = this.trainingModules;  
-  
-      console.log(this.trainingModules)
-  
+    
+      this.loading = true;
+      this.saveMessage = undefined;
+      this.training.modules = this.trainingModules;
+    
+      console.log(this.trainingModules);
+    
       const formData = new FormData();
       formData.append('training', new Blob([JSON.stringify(this.training)], { type: 'application/json' }));
-  
-      
+    
       if (this.selectedFile) {
         formData.append('imageFile', this.selectedFile);
       }
-  
-      
-      this.trainingService.saveTraining(formData)
+    
+      this.trainingService.updateTraining(this.training.id, formData)
         .then(() => {
-          this.training = {} as Training; 
-          this.selectedFile = undefined;  
-          this.isSuccess = true;  
-          this.saveMessage = this.messages[1];  
+          this.isSuccess = true;
+          this.saveMessage = this.messages[1];
         })
         .catch(() => {
-          this.isSuccess = false;  
-          this.saveMessage = this.messages[2];  
+          this.isSuccess = false;
+          this.saveMessage = this.messages[2];
         })
         .finally(() => {
-          this.loading = false;  
-          setTimeout(() => this.saveMessage = undefined, 3000);  
-          this.moduleService.clearModules();  
+          this.loading = false;
+          setTimeout(() => this.saveMessage = undefined, 3000);
+          this.moduleService.clearModules();
         });
     }
+    
     isLanguageFilled(lang: string): boolean {
       const nameField = this.training[this.getLanguageField('name', lang)];
       const descriptionField = this.training[this.getLanguageField('description', lang)];
