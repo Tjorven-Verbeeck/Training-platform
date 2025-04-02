@@ -1,8 +1,8 @@
 import { Injectable } from '@angular/core';
 import { environment } from '../../environments/environment';
-import { HttpClient} from '@angular/common/http';
+import { HttpClient, HttpHeaders} from '@angular/common/http';
 import { ComponentDTO } from '../types';
-import { lastValueFrom, Observable } from 'rxjs';
+import { BehaviorSubject, lastValueFrom, Observable, switchMap } from 'rxjs';
 
 @Injectable({
   providedIn: 'root'
@@ -14,6 +14,11 @@ export class ComponentService {
   public moduleCounter: number = -1;
 
   constructor(private http: HttpClient) { }
+  languageChanged = new BehaviorSubject<string>(localStorage.getItem('selectedLang') || 'en');
+      private getHeaders(): HttpHeaders {
+        const lang = localStorage.getItem('selectedLang') || 'en';
+        return new HttpHeaders({ 'Accept-Language': lang });
+      }
 
   async saveComponentMedia(formData: FormData): Promise<{ 
     imagePathEnglish?: string, videoPathEnglish?: string, 
@@ -85,7 +90,9 @@ export class ComponentService {
    return this.http.get<ComponentDTO[]>(this.apiUrl+"/all/" + id)
   }
   getActiveComponentsForSpecificModule(id: number): Observable<ComponentDTO[]>{
-    return this.http.get<ComponentDTO[]>(this.apiUrl+"/active/" + id)
+    return this.languageChanged.pipe(
+      switchMap((lang) => this.http.get<ComponentDTO[]>(this.apiUrl+"/active/" + id, { headers: this.getHeaders() }))
+    );
    }
 
   async getSpecificComponent(id: number | undefined): Promise<ComponentDTO> {

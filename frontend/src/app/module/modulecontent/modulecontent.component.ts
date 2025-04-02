@@ -1,33 +1,37 @@
-import { Component, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, OnDestroy, OnInit } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { ModuleService } from '../module.service';
 import { ComponentService } from '../../component/component.service';
 import { ComponentDTO, ModuleDTO } from '../../types';
 import { AuthService } from '../../auth/auth.service';
+import { SharedModule } from '../../../shared/shared.module';
 
 @Component({
   selector: 'app-modulecontent',
   templateUrl: './modulecontent.component.html',
+  imports: [SharedModule],
   styleUrls: ['./modulecontent.component.css'],
   standalone: true
 })
-export class ModuleContentComponent implements OnInit {
+export class ModuleContentComponent implements OnInit, OnDestroy {
   moduleId!: number;
   components: ComponentDTO[] = [];
   loading: boolean = true;
   error: string | null = null;
   module?: ModuleDTO;
   trainingId!: number;
-  modules?: ModuleDTO[];
+  modules: ModuleDTO[] = [];
   currentIndex!: number;
   userData: any = [];
+  selectedLang: string = 'en'; // Default to English
 
   constructor(
     private route: ActivatedRoute,
     private moduleService: ModuleService,
     private componentService: ComponentService,
     private router: Router,
-    private authService: AuthService
+    private authService: AuthService,
+    private cdr: ChangeDetectorRef // Inject ChangeDetectorRef
   ) {}
 
   async ngOnInit() {
@@ -37,14 +41,60 @@ export class ModuleContentComponent implements OnInit {
       console.error('Error fetching user data:', error);
       this.userData = null;
     }
+
+    // Load initial language setting
+    this.selectedLang = localStorage.getItem('selectedLang') || 'en';
+
     this.route.params.subscribe(params => {
       this.moduleId = +params['moduleId'];
       this.trainingId = +params['id'];
-      this.fetchModuleComponents();
+      
       this.fetchModule();
       this.fetchModuleData();
+      this.fetchModuleComponents();
       this.currentIndex = 0;
     });
+
+    // Listen for language changes in localStorage
+    window.addEventListener('storage', this.handleLanguageChange);
+  }
+
+  ngOnDestroy() {
+    // Remove event listener when component is destroyed
+    window.removeEventListener('storage', this.handleLanguageChange);
+  }
+
+  handleLanguageChange = (event: StorageEvent) => {
+    if (event.key === 'selectedLang') {
+      this.selectedLang = event.newValue || 'en';
+      this.cdr.detectChanges(); // Force Angular to update UI
+    }
+  };
+
+  get moduleName(): string {
+    if (!this.module) return '';
+
+    const langMap: { [key: string]: string } = {
+      en: 'nameEnglish',
+      nl: 'nameDutch',
+      fr: 'nameFrench',
+      de: 'nameGerman'
+    };
+
+    return this.module[langMap[this.selectedLang]] || this.module.nameEnglish; // Fallback to English
+  }
+
+  get moduleDescription(): string {
+    if (!this.module) return '';
+
+    const langMap: { [key: string]: string } = {
+      en: 'descriptionEnglish',
+      nl: 'descriptionDutch',
+      fr: 'descriptionFrench',
+      de: 'descriptionGerman'
+    };
+
+    return this.module[langMap[this.selectedLang]] || this.module.descriptionEnglish; // Fallback to English
   }
 
   fetchModuleComponents(): void {
@@ -52,7 +102,7 @@ export class ModuleContentComponent implements OnInit {
     this.loading = true;
     this.error = null;
 
-    this.componentService.getComponentsForSpecificModule(this.moduleId).subscribe({
+    this.componentService.getActiveComponentsForSpecificModule(this.moduleId).subscribe({
       next: (components: ComponentDTO[]) => {
         this.components = components;
         console.log('Fetched components:', this.components);
@@ -84,17 +134,16 @@ export class ModuleContentComponent implements OnInit {
   fetchModuleData(): void {
     this.loading = true;
     this.error = null;
-
-    this.moduleService.getSpecificTrainingModules(this.trainingId).subscribe({
-      next: (modules: ModuleDTO[]) => {
-        this.modules = modules;
-        
-      }
+  
+    this.moduleService.getSpecificTrainingModules(this.trainingId).subscribe(p =>{
+        this.modules = p ?? []; 
+        this.loading = false;
+      
     });
   }
 
   goBack(): void {
-    this.router.navigate([`skipper/training/${this.trainingId}/modules`]);
+    this.router.navigate([`${this.userData.role.toLowerCase()}/training/${this.trainingId}/modules`]);
   }
 
   goToNextModule(): void {
