@@ -31,20 +31,23 @@ export class TrainingEditComponent {
   loading: boolean = false;
   selectedFile?: File;
   trainingModules: ModuleDTO[] = [];
+  userData: any = [];
 
   constructor(
       private trainingService: TrainingService, 
       private moduleService: ModuleService, 
       private componentService: ComponentService, 
       private saveService: SaveServiceService,
-      private route: ActivatedRoute
+      private route: ActivatedRoute,
+      private router: Router,
+      private authService: AuthService
     ) {}
 
     setLanguage(language: string) {
       this.currentLanguage = language;
     }
 
-    ngOnInit() {
+    async ngOnInit() {
       this.route.params.pipe(first()).subscribe(params => {
         const trainingId = +params['id'];
         if (trainingId) {
@@ -59,7 +62,14 @@ export class TrainingEditComponent {
       });
     
       this.componentService.moduleCounter++;
+      
       console.log(this.componentService.moduleCounter);
+      try {
+        this.userData = await this.authService.getUserData();
+      } catch (error) {
+        console.error('Error fetching user data:', error);
+        this.userData = null;
+      }
     }
     
     
