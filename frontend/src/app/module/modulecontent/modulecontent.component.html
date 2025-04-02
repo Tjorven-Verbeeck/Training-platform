@@ -1,8 +1,3 @@
-@if (error) {
-<div class="bg-red-100 text-red-700 p-4 rounded-lg shadow-md text-center">
-  <p>Error loading content. Please try again.</p>
-</div>
-} @if (!error ) {
 <div class="grid gap-6">
   <h1 class="text-4xl font-bold text-gray-900 mb-2">
     {{ moduleName }}
@@ -34,7 +29,13 @@
       {{ "LOADING" | translate }}
     </span>
   </div>
-  } @if (!loading) { @for (component of components; track $index) {
+
+  } @if (error) {
+  <div class="p-4 rounded-lg shadow-md text-center">
+    <p>No active components for the module</p>
+  </div>
+  } @if (!error) { @if (!loading) { @for (component of components; track $index)
+  {
   <div
     class="bg-white p-6 rounded-lg shadow-md border hover:shadow-lg transition-shadow"
   >
@@ -60,23 +61,22 @@
     </div>
     }
   </div>
-  } }
+  } }}
 </div>
 <div class="flex justify-between mt-6">
   <button
     (click)="goBack()"
     class="px-4 py-2 bg-gray-300 text-gray-900 rounded-lg hover:bg-gray-400"
   >
-    ← Go Back
+    ← {{ "BACK" | translate }}
   </button>
 
   @if (modules!.length > 1 && currentIndex < modules!.length - 1) {
   <button
     (click)="goToNextModule()"
-    class="px-4 py-2 bg-blue-500 text-white rounded-lg hover:bg-blue-600"
+    class="px-4 py-2 bg-yellow-500 text-white rounded-lg hover:bg-yellow-600"
   >
     Next Module →
   </button>
   }
 </div>
-}
