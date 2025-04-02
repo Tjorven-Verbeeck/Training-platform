@@ -23,7 +23,7 @@ export class TrainingEditComponent {
   languages = ['English', 'Dutch', 'French', 'German'];
   currentLanguage = 'English';
   steps: string[] = ["BASIC_SETUP", "MODULES", "EXAM", "PREVIEW"];
-  messages: string[] = ["TITLE_DESC_REQUIRED", "TRAINING_CREATE_SUCCESS", "TRAINING_CREATE_FAILURE"];
+  messages: string[] = ["TITLE_DESC_REQUIRED", "TRAINING_UPDATE_SUCCESS", "TRAINING_UPDATE_FAILURE"];
   currentStep: number = 1;
   training: Training = {} as Training;
   saveMessage?: string;
