@@ -58,6 +58,15 @@ public class ComponentService {
         component.setActive(componentDTO.isActive());
         component.setImagePathEnglish(componentDTO.getImagePathEnglish());
         component.setVideoPathEnglish(componentDTO.getVideoPathEnglish());
+        component.setTextDutch(componentDTO.getTextDutch());
+        component.setImagePathDutch(componentDTO.getImagePathDutch());
+        component.setVideoPathDutch(componentDTO.getVideoPathDutch());
+        component.setTextGerman(componentDTO.getTextGerman());
+        component.setImagePathGerman(componentDTO.getImagePathGerman());
+        component.setVideoPathGerman(componentDTO.getVideoPathGerman());
+        component.setTextFrench(componentDTO.getTextFrench());
+        component.setImagePathFrench(componentDTO.getImagePathFrench());
+        component.setVideoPathFrench(componentDTO.getVideoPathFrench());
 
         Component updatedComponent = componentRepository.save(component);
         return convertToDTO(updatedComponent);
@@ -92,7 +101,7 @@ public class ComponentService {
 
     }
 
-    public List<ComponentShowDTO> getComponentsByModule(Long moduleId, String language){
+    public List<ComponentShowDTO> getComponentsByModule(Long moduleId, String language) {
         List<ComponentShowDTO> components = componentRepository.findByModuleId(moduleId)
                 .stream()
                 .map(component -> convertToShowDTO(component, language))
@@ -107,7 +116,7 @@ public class ComponentService {
         return components;
     }
 
-    public ComponentShowDTO getComponent(Long id, String lang) {
+    public ComponentDTO getComponent(Long id) {
         Component component = componentRepository.findById(id)
                 .orElseThrow(() -> {
                     String message = "Component not found with ID: " + id;
@@ -115,7 +124,7 @@ public class ComponentService {
                     return new ComponentNotFoundException(message);
                 });
 
-        return convertToShowDTO(component, lang);
+        return convertToDTO(component);
     }
 
     private ComponentDTO convertToDTO(Component component) {
@@ -184,11 +193,16 @@ public class ComponentService {
     }
 
     private String getLanguage(String lang) {
+        System.out.println("test");
         switch (lang) {
-            case "de": return "German";
-            case "nl": return "Dutch";
-            case "fr": return "French";
-            case "en": return "English";
+            case "de":
+                return "German";
+            case "nl":
+                return "Dutch";
+            case "fr":
+                return "French";
+            case "en":
+                return "English";
             default:
                 String message = "Unsupported language: " + lang;
                 log.error(message);
@@ -210,20 +224,25 @@ public class ComponentService {
             MultipartFile imageFileDutch, MultipartFile videoFileDutch,
             MultipartFile imageFileGerman, MultipartFile videoFileGerman,
             MultipartFile imageFileFrench, MultipartFile videoFileFrench) {
-        
+
         Map<String, String> mediaPaths = new HashMap<>();
-        mediaPaths.putAll(GlobalService.saveMedia(imageFileEnglish, videoFileEnglish, uploadDirImage, uploadDirVideo, "English"));
-        mediaPaths.putAll(GlobalService.saveMedia(imageFileDutch, videoFileDutch, uploadDirImage, uploadDirVideo, "Dutch"));
-        mediaPaths.putAll(GlobalService.saveMedia(imageFileGerman, videoFileGerman, uploadDirImage, uploadDirVideo, "German"));
-        mediaPaths.putAll(GlobalService.saveMedia(imageFileFrench, videoFileFrench, uploadDirImage, uploadDirVideo, "French"));
-        
+        mediaPaths.putAll(
+                GlobalService.saveMedia(imageFileEnglish, videoFileEnglish, uploadDirImage, uploadDirVideo, "English"));
+        mediaPaths.putAll(
+                GlobalService.saveMedia(imageFileDutch, videoFileDutch, uploadDirImage, uploadDirVideo, "Dutch"));
+        mediaPaths.putAll(
+                GlobalService.saveMedia(imageFileGerman, videoFileGerman, uploadDirImage, uploadDirVideo, "German"));
+        mediaPaths.putAll(
+                GlobalService.saveMedia(imageFileFrench, videoFileFrench, uploadDirImage, uploadDirVideo, "French"));
+
         return mediaPaths;
     }
 
     // Negeerd voor refactor, zal binnenkort wegmoeten
-    public void applyMediaPaths(ComponentDTO componentDTO, MultipartFile imageFile, MultipartFile videoFile, String language)
-            {
-        Map<String, String> mediaPaths = GlobalService.saveMedia(imageFile, videoFile, uploadDirImage, uploadDirVideo, language);
+    public void applyMediaPaths(ComponentDTO componentDTO, MultipartFile imageFile, MultipartFile videoFile,
+            String language) {
+        Map<String, String> mediaPaths = GlobalService.saveMedia(imageFile, videoFile, uploadDirImage, uploadDirVideo,
+                language);
         if (mediaPaths.containsKey("imagePath")) {
             componentDTO.setImagePathEnglish(mediaPaths.get("imagePath"));
         }

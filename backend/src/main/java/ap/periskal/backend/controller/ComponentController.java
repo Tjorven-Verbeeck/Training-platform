@@ -50,10 +50,18 @@ public class ComponentController {
     @PutMapping(consumes = "multipart/form-data")
     public ResponseEntity<ComponentDTO> updateComponent(
             @RequestPart("component") ComponentDTO componentDTO,
-            @RequestPart(value = "imageFile", required = false) MultipartFile imageFile,
-            @RequestPart(value = "videoFile", required = false) MultipartFile videoFile) {
+            @RequestPart(value = "imageFileEnglish", required = false) MultipartFile imageFileEnglish,
+            @RequestPart(value = "videoFileEnglish", required = false) MultipartFile videoFileEnglish,
+            @RequestPart(value = "imageFileDutch", required = false) MultipartFile imageFileDutch,
+            @RequestPart(value = "videoFileDutch", required = false) MultipartFile videoFileDutch,
+            @RequestPart(value = "imageFileGerman", required = false) MultipartFile imageFileGerman,
+            @RequestPart(value = "videoFileGerman", required = false) MultipartFile videoFileGerman,
+            @RequestPart(value = "imageFileFrench", required = false) MultipartFile imageFileFrench,
+            @RequestPart(value = "videoFileFrench", required = false) MultipartFile videoFileFrench) {
 
-        componentService.applyMediaPaths(componentDTO, imageFile, videoFile, "English");
+        Map<String, String> mediaPaths = componentService.saveComponentMedia(imageFileEnglish, videoFileEnglish,
+                imageFileDutch, videoFileDutch, imageFileGerman, videoFileGerman, imageFileFrench, videoFileFrench);
+        componentDTO.applyMediaPaths(mediaPaths);
         ComponentDTO updatedComponent = componentService.updateComponent(componentDTO);
         return ResponseEntity.ok(updatedComponent);
     }
@@ -91,10 +99,10 @@ public class ComponentController {
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<ComponentShowDTO> getComponent(@PathVariable Long id,
+    public ResponseEntity<ComponentDTO> getComponent(@PathVariable Long id,
             @RequestHeader("Accept-Language") String lang) throws FileReadException {
 
-        ComponentShowDTO component = componentService.getComponent(id, lang);
+        ComponentDTO component = componentService.getComponent(id);
         return ResponseEntity.ok(component);
     }
 }
