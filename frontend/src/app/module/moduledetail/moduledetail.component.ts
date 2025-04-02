@@ -29,17 +29,26 @@ export class ModuledetailComponent implements OnInit {
     });
   }
 
-  getComponentsForModule() {
-    if (this.module?.id) {
-      this.componentService.getComponentsForSpecificModule(this.module.id).subscribe(p => {
-        this.components = p;
-        console.log("Components:", this.components);
+  loading: boolean = true; 
 
-        
-        this.setLanguage(this.currentLanguage);
-      });
-    }
+getComponentsForModule() {
+  if (this.module?.id) {
+    this.loading = true;
+    this.componentService.getComponentsForSpecificModule(this.module.id).subscribe(
+      p => {
+        this.components = p;
+        this.setLanguage(this.currentLanguage); 
+        this.loading = false; 
+        console.log("Components Loaded:", this.showComponent);
+      },
+      error => {
+        console.error("Error loading components", error);
+        this.loading = false; 
+      }
+    );
   }
+}
+
 
   setLanguage(language: string) {
     this.currentLanguage = language;
