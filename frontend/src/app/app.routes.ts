@@ -32,7 +32,6 @@ export const routes: Routes = [
         {path:"module-detail/:id", component: ModuledetailComponent},
         
         {path:"", redirectTo: 'training-overview', pathMatch: "full"},
-        {path:"**", redirectTo: 'training-overview', pathMatch: "full"}
     ]},
     {path: 'support', component: SharedDashboardComponent, canActivate:[AuthGuard], data: { expectedRoles: ["Administrator", "Support"] }, children: [
         {path:"training-overview", component: AlltrainingoverviewComponent},
@@ -43,8 +42,7 @@ export const routes: Routes = [
         {path:"edit-training/:id", component: TrainingEditComponent},
         {path:"module-detail/:id", component: ModuledetailComponent},
         
-        {path:"", redirectTo: 'training-overview', pathMatch: "full"},
-        {path:"**", redirectTo: 'training-overview', pathMatch: "full"}
+        {path:"", redirectTo: 'training-overview', pathMatch: "full"}
     ]},
     {path: 'fleetmanager', component: SharedDashboardComponent, canActivate:[AuthGuard], data: { expectedRoles: ["Administrator", "Support", "Fleetmanager"] }, children: [
         {path:"training-overview", component: ActivetrainingoverviewComponent},
@@ -52,8 +50,7 @@ export const routes: Routes = [
         {path:"module-detail/:id", component: ModuledetailComponent},
         
         {path:"training/:id/modules/:moduleId", component: ModuleContentComponent },
-        {path:"", redirectTo: 'training-overview', pathMatch: "full"},
-        {path:"**", redirectTo: 'training-overview', pathMatch: "full"}
+        {path:"", redirectTo: 'training-overview', pathMatch: "full"}
     ]},
     {path: 'skipper', component: SharedDashboardComponent, canActivate:[AuthGuard], data: { expectedRoles: ["Administrator", "Support", "Fleetmanager", "Skipper"] }, children: [
         {path:"training-overview", component: ActivetrainingoverviewComponent},
@@ -61,8 +58,7 @@ export const routes: Routes = [
         {path:"module-detail/:id", component: ModuledetailComponent},
         
         {path:"training/:id/modules/:moduleId", component: ModuleContentComponent },
-        {path:"", redirectTo: 'training-overview', pathMatch: "full"},
-        {path:"**", redirectTo: 'training-overview', pathMatch: "full"}
+        {path:"", redirectTo: 'training-overview', pathMatch: "full"}
     ]},
     {path: "not-found", component: NotfoundComponent},
     {path: "", redirectTo: 'login', pathMatch: "full" },
