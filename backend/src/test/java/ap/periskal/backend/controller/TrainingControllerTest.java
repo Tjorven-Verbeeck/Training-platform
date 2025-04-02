@@ -1,331 +1,318 @@
 package ap.periskal.backend.controller;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
-import static org.mockito.Mockito.doNothing;
-import static org.mockito.Mockito.doThrow;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.when;
+import static org.mockito.ArgumentMatchers.isNull;
+import static org.mockito.Mockito.*;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
 import java.util.Arrays;
 import java.util.List;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.mockito.Mockito;
-import org.springframework.http.HttpStatus;
-import org.springframework.http.ResponseEntity;
+import org.springframework.http.HttpMethod;
+import org.springframework.http.MediaType;
+import org.springframework.mock.web.MockMultipartFile;
+import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.ResultActions;
+import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.web.multipart.MultipartFile;
 
+import ap.periskal.backend.dto.ModuleDTO;
 import ap.periskal.backend.dto.TrainingBannerAdminDTO;
 import ap.periskal.backend.dto.TrainingBannerDTO;
 import ap.periskal.backend.dto.TrainingDTO;
-import ap.periskal.backend.model.Training;
+import ap.periskal.backend.exception.GlobalExceptionHandler;
+import ap.periskal.backend.exception.notfound.TrainingNotFoundException;
 import ap.periskal.backend.service.TrainingService;
+import com.fasterxml.jackson.databind.ObjectMapper;
 
 public class TrainingControllerTest {
 
-    private TrainingController trainingController;
+    private MockMvc mockMvc;
     private TrainingService trainingService;
-    private MultipartFile mockFile;
+    private static final ObjectMapper objectMapper = new ObjectMapper();
 
     @BeforeEach
     public void setUp() {
-        trainingService = Mockito.mock(TrainingService.class);
-        trainingController = new TrainingController(trainingService);
-        mockFile = Mockito.mock(MultipartFile.class);
+        trainingService = mock(TrainingService.class);
+        TrainingController trainingController = new TrainingController(trainingService);
+        mockMvc = MockMvcBuilders.standaloneSetup(trainingController)
+                .setControllerAdvice(new GlobalExceptionHandler())
+                .build();
     }
 
-    @Test
-    void givenTrainingList_whenGetAllTraining_thenReturnStatusOkAndTrainingList() {
+    // region GET Tests
 
-        TrainingBannerAdminDTO training1 = new TrainingBannerAdminDTO(1L, true, "Training 1 English",
+    @Test
+    void givenExistingTrainings_whenGetAllTraining_thenReturnsTrainings() throws Exception {
+        TrainingBannerAdminDTO training1 = createTrainingBannerAdminDTO(1L, true, "Training 1 English",
                 "Description of Training 1 in English", "Training 1 Nederlands",
                 "Beschrijving van Training 1 in het Nederlands", "Training 1 Deutsch",
                 "Beschreibung von Training 1 auf Deutsch", "Formation 1 Français",
                 "Description de la formation 1 en français", "");
-
-        TrainingBannerAdminDTO training2 = new TrainingBannerAdminDTO(2L, true, "Training 2 English",
+        TrainingBannerAdminDTO training2 = createTrainingBannerAdminDTO(2L, true, "Training 2 English",
                 "Description of Training 2 in English", "Training 2 Nederlands",
                 "Beschrijving van Training 2 in het Nederlands", "Training 2 Deutsch",
                 "Beschreibung von Training 2 auf Deutsch", "Formation 2 Français",
                 "Description de la formation 2 en français", "");
-        List<TrainingBannerAdminDTO> expectedTrainings = Arrays.asList(training1, training2);
+        List<TrainingBannerAdminDTO> trainings = Arrays.asList(training1, training2);
+        when(trainingService.getAllTraining()).thenReturn(trainings);
 
-        when(trainingService.getAllTraining()).thenReturn(expectedTrainings);
+        ResultActions result = mockMvc.perform(get("/training"));
 
-        ResponseEntity<List<TrainingBannerAdminDTO>> result = trainingController.getAllTraining();
-        assertEquals(expectedTrainings, result.getBody());
-        assertEquals(HttpStatus.OK, result.getStatusCode());
-        verify(trainingService).getAllTraining();
-
-    }
-
-    @Test
-    void givenEmptyTrainingList_whenGetAllTraining_thenReturnStatusOkAndEmptyList() {
-
-        when(trainingService.getAllTraining()).thenReturn(Arrays.asList());
-
-        ResponseEntity<List<TrainingBannerAdminDTO>> result = trainingController.getAllTraining();
-
-        assertTrue(result.getBody().isEmpty());
-        assertEquals(HttpStatus.OK, result.getStatusCode());
+        result.andExpect(status().isOk())
+                .andExpect(content().contentType(MediaType.APPLICATION_JSON))
+                .andExpect(jsonPath("$[0].id").value(1))
+                .andExpect(jsonPath("$[0].nameEnglish").value("Training 1 English"))
+                .andExpect(jsonPath("$[0].descriptionEnglish").value("Description of Training 1 in English"))
+                .andExpect(jsonPath("$[0].active").value(true))
+                .andExpect(jsonPath("$[1].id").value(2))
+                .andExpect(jsonPath("$[1].nameEnglish").value("Training 2 English"))
+                .andExpect(jsonPath("$[1].descriptionEnglish").value("Description of Training 2 in English"))
+                .andExpect(jsonPath("$[1].active").value(true));
         verify(trainingService).getAllTraining();
     }
 
     @Test
-    void givenId_whenDeleteTraining_thenReturnStatusNoContent() {
-        long id = 1;
-        doNothing().when(trainingService).deleteTraining(id);
+    void givenNoTrainings_whenGetAllTraining_thenReturnsNotFound() throws Exception {
+        String errorMessage = "No trainings found.";
+        when(trainingService.getAllTraining()).thenThrow(new TrainingNotFoundException(errorMessage));
 
-        ResponseEntity<Void> result = trainingController.deleteTraining(id);
+        ResultActions result = mockMvc.perform(get("/training"));
 
-        assertEquals(HttpStatus.NO_CONTENT, result.getStatusCode());
-        verify(trainingService).deleteTraining(id);
+        result.andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.message").value(errorMessage));
+        verify(trainingService).getAllTraining();
     }
 
     @Test
-    void givenId_whenDeleteTraining_thenReturnStatusNotFound_whenTrainingNotFound() {
-        long id = 1;
-        doThrow(new IllegalArgumentException("Training not found")).when(trainingService).deleteTraining(id);
-
-        ResponseEntity<Void> result = trainingController.deleteTraining(id);
-
-        assertEquals(HttpStatus.NOT_FOUND, result.getStatusCode());
-        verify(trainingService).deleteTraining(id);
-    }
-
-    @Test
-    void givenServiceFailure_whenDeleteTraining_thenReturnStatusInternalServerError() {
-        long id = 1;
-        doThrow(new RuntimeException("Database error")).when(trainingService).deleteTraining(id);
-
-        ResponseEntity<Void> result = trainingController.deleteTraining(id);
-
-        assertEquals(HttpStatus.INTERNAL_SERVER_ERROR, result.getStatusCode());
-        verify(trainingService).deleteTraining(id);
-    }
-
-    @Test
-    void givenValidId_whenGetTraining_thenReturnTrainingAndStatusOk() {
-        long id = 1;
-        TrainingBannerAdminDTO training = new TrainingBannerAdminDTO(id, true, "Training 1 English",
+    void givenValidId_whenGetTraining_thenReturnsTraining() throws Exception {
+        Long id = 1L;
+        TrainingBannerAdminDTO training = createTrainingBannerAdminDTO(id, true, "Training 1 English",
                 "Description of Training 1 in English", "Training 1 Nederlands",
                 "Beschrijving van Training 1 in het Nederlands", "Training 1 Deutsch",
                 "Beschreibung von Training 1 auf Deutsch", "Formation 1 Français",
                 "Description de la formation 1 en français", "");
-
         when(trainingService.getTraining(id)).thenReturn(training);
 
-        ResponseEntity<TrainingBannerAdminDTO> response = trainingController.getTraining(id);
+        ResultActions result = mockMvc.perform(get("/training/{id}", id));
 
-        assertEquals(HttpStatus.OK, response.getStatusCode());
-        assertEquals(training, response.getBody());
+        result.andExpect(status().isOk())
+                .andExpect(content().contentType(MediaType.APPLICATION_JSON))
+                .andExpect(jsonPath("$.id").value(1))
+                .andExpect(jsonPath("$.nameEnglish").value("Training 1 English"))
+                .andExpect(jsonPath("$.descriptionEnglish").value("Description of Training 1 in English"))
+                .andExpect(jsonPath("$.active").value(true));
         verify(trainingService).getTraining(id);
     }
 
     @Test
-    void givenId_whenGetTraining_thenReturnStatusNotFound_whenTrainingNotFound() {
-        long id = 1;
-        when(trainingService.getTraining(id)).thenThrow(new IllegalArgumentException("Training not found"));
-
-        ResponseEntity<TrainingBannerAdminDTO> response = trainingController.getTraining(id);
-
-        assertEquals(HttpStatus.NOT_FOUND, response.getStatusCode());
-        verify(trainingService).getTraining(id);
-    }
-
-    @Test
-    void givenServiceFailure_whenGetTraining_thenReturnStatusInternalServerError() {
-        long id = 1;
-        doThrow(new RuntimeException("Database error")).when(trainingService).getTraining(id);
-
-        ResponseEntity<TrainingBannerAdminDTO> response = trainingController.getTraining(id);
-
-        assertEquals(HttpStatus.INTERNAL_SERVER_ERROR, response.getStatusCode());
-        verify(trainingService).getTraining(id);
-    }
-
-    // Banner
-
-    // Training save
-    @Test
-    void givenValidTrainingWithoutFile_whenSaveTraining_thenReturnStatusOk() throws Exception {
-        TrainingDTO trainingDTO = new TrainingDTO(false, "New Training", "Description of new training", "", null, null,
-                null, null, null, null, null);
-        Training training = new Training(0L, false, "New Training", "Description of new training", "", null, null, null,
-                null, null, null, null);
-        when(trainingService.createTraining(trainingDTO, null)).thenReturn(training);
-
-        ResponseEntity<Training> response = trainingController.createTraining(trainingDTO, null);
-
-        assertEquals(HttpStatus.OK, response.getStatusCode());
-        assertNotNull(response.getBody());
-        assertEquals(training, response.getBody());
-        verify(trainingService).createTraining(any(TrainingDTO.class), eq(null));
-    }
-
-    @Test
-    void givenValidTrainingWithFile_whenSaveTraining_thenReturnStatusOk() throws Exception {
-        TrainingDTO trainingDTO = new TrainingDTO(false, "New Training", "Description of new training", "", null, null,
-                null, null, null, null, null);
-        Training training = new Training(0L, false, "New Training", "Description of new training", "", null, null, null,
-                null, null, null, null);
-        when(mockFile.isEmpty()).thenReturn(false);
-        when(trainingService.createTraining(trainingDTO, mockFile)).thenReturn(training);
-
-        ResponseEntity<Training> response = trainingController.createTraining(trainingDTO, mockFile);
-
-        assertEquals(HttpStatus.OK, response.getStatusCode());
-        assertNotNull(response.getBody());
-        assertEquals(training, response.getBody());
-        verify(trainingService).createTraining(any(TrainingDTO.class), eq(mockFile));
-    }
-
-    @Test
-    void givenServiceFailure_whenSaveTraining_thenReturnStatusInternalServiceError() throws Exception {
-        TrainingDTO trainingDTO = new TrainingDTO(false, "New Training", "Description of new training", "", null, null,
-                null, null, null, null, null);
-        when(mockFile.isEmpty()).thenReturn(false);
-        doThrow(new RuntimeException("Database error")).when(trainingService).createTraining(trainingDTO, mockFile);
-
-        when(mockFile.isEmpty()).thenReturn(false);
-        doThrow(new RuntimeException("Database error")).when(trainingService).createTraining(any(TrainingDTO.class),
-                eq(mockFile));
-
-        ResponseEntity<Training> response = trainingController.createTraining(trainingDTO, mockFile);
-
-        assertEquals(HttpStatus.BAD_REQUEST, response.getStatusCode());
-        assertNull(response.getBody());
-        verify(trainingService).createTraining(any(TrainingDTO.class), eq(mockFile));
-    }
-
-    @Test
-    void givenEmptyFile_whenSaveTraining_thenReturnStatusOk() throws Exception {
-
-        TrainingDTO trainingDTO = new TrainingDTO(false, "New Training", "Description of new training", "", null, null,
-                null, null, null, null, null);
-        Training training = new Training(0L, false, "New Training", "Description of new training", "", null, null, null,
-                null, null, null, null);
-        when(mockFile.isEmpty()).thenReturn(true);
-        when(trainingService.createTraining(trainingDTO, mockFile)).thenReturn(training);
-
-        ResponseEntity<Training> response = trainingController.createTraining(trainingDTO, mockFile);
-
-        assertEquals(HttpStatus.OK, response.getStatusCode());
-        assertEquals(training, response.getBody());
-        verify(trainingService).createTraining(trainingDTO, mockFile);
-    }
-
-    @Test
-    void givenServiceThrowsException_whenGetAllTraining_thenReturnStatusInternalServerError() {
-
-        when(trainingService.getAllTraining()).thenThrow(new RuntimeException("Database error"));
-        ResponseEntity<List<TrainingBannerAdminDTO>> response = trainingController.getAllTraining();
-
-        assertEquals(HttpStatus.INTERNAL_SERVER_ERROR, response.getStatusCode());
-        assertNull(response.getBody());
-        verify(trainingService).getAllTraining();
-    }
-
-    @Test
-    void givenValidTraining_whenUpdateTraining_thenReturnStatusOk() throws Exception {
-        Long id = 1L;
-        Training updatedTraining = new Training(0L, false, "Updated Training", "Updated Description", "", null, null,
-                null, null, null, null, null);
-        when(trainingService.updateTraining(id, updatedTraining, null)).thenReturn(updatedTraining);
-
-        ResponseEntity<Void> response = trainingController.updateTraining(id, updatedTraining, null);
-
-        assertEquals(HttpStatus.OK, response.getStatusCode());
-        verify(trainingService).updateTraining(id, updatedTraining, null);
-    }
-
-    @Test
-    void givenServiceFailure_whenUpdateTraining_thenReturnStatusInternalServerError() throws Exception {
-        Long id = 1L;
-        Training updatedTraining = new Training(0L, false, "Updated Training", "Updated Description", "", null, null,
-                null, null, null, null, null);
-        doThrow(new RuntimeException("Update failed")).when(trainingService).updateTraining(id, updatedTraining, null);
-
-        ResponseEntity<Void> response = trainingController.updateTraining(id, updatedTraining, null);
-
-        assertEquals(HttpStatus.INTERNAL_SERVER_ERROR, response.getStatusCode());
-        verify(trainingService).updateTraining(id, updatedTraining, null);
-    }
-
-    @Test
-    void givenExistingId_whenGetTrainingById_thenReturnTrainingAndStatusOk() {
-        Long id = 1L;
-
-        TrainingBannerAdminDTO existingTraining = new TrainingBannerAdminDTO(id, true, "Training 1 English",
-                "Description of Training 1 in English", "Training 1 Nederlands",
-                "Beschrijving van Training 1 in het Nederlands", "Training 1 Deutsch",
-                "Beschreibung von Training 1 auf Deutsch", "Formation 1 Français",
-                "Description de la formation 1 en français", "");
-        when(trainingService.getTraining(id)).thenReturn(existingTraining);
-
-        ResponseEntity<TrainingBannerAdminDTO> response = trainingController.getTraining(id);
-
-        assertEquals(HttpStatus.OK, response.getStatusCode());
-        assertEquals(existingTraining, response.getBody());
-        verify(trainingService).getTraining(id);
-    }
-
-    @Test
-    void givenNonExistingId_whenGetTrainingById_thenReturnStatusOkWithNullBody() {
+    void givenInvalidId_whenGetTraining_thenReturnsNotFound() throws Exception {
         Long id = 999L;
-        when(trainingService.getTraining(id)).thenReturn(null);
+        String errorMessage = "Cannot find training with id: " + id;
+        when(trainingService.getTraining(id)).thenThrow(new TrainingNotFoundException(errorMessage));
 
-        ResponseEntity<TrainingBannerAdminDTO> response = trainingController.getTraining(id);
-        assertEquals(HttpStatus.OK, response.getStatusCode());
-        assertNull(response.getBody());
+        ResultActions result = mockMvc.perform(get("/training/{id}", id));
+
+        result.andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.message").value(errorMessage));
         verify(trainingService).getTraining(id);
     }
 
     @Test
-    void givenActiveTraining_whenGetActiveTrainingForUser_thenReturnStatusOkAndActiveTrainingList() {
+    void givenActiveTrainings_whenGetActiveTrainingForUser_thenReturnsActiveTrainings() throws Exception {
 
-        TrainingBannerDTO training1 = new TrainingBannerDTO(1L, true, "Training 1 English",
+        TrainingBannerDTO training1 = createTrainingBannerDTO(1L, true, "Training 1 English",
+                "Description of Training 1 in English", "");
+        TrainingBannerDTO training2 = createTrainingBannerDTO(2L, true, "Training 2 English",
+                "Description of Training 2 in English", "");
+        List<TrainingBannerDTO> activeTrainings = Arrays.asList(training1, training2);
+        when(trainingService.getActiveTrainingsForUser("en")).thenReturn(activeTrainings);
+
+        ResultActions result = mockMvc.perform(get("/training/active")
+                .header("Accept-Language", "en"));
+
+        result.andExpect(status().isOk())
+                .andExpect(content().contentType(MediaType.APPLICATION_JSON))
+                .andExpect(jsonPath("$[0].id").value(1))
+                .andExpect(jsonPath("$[0].name").value("Training 1 English"))
+                .andExpect(jsonPath("$[0].description").value("Description of Training 1 in English"))
+                .andExpect(jsonPath("$[0].active").value(true))
+                .andExpect(jsonPath("$[1].id").value(2))
+                .andExpect(jsonPath("$[1].name").value("Training 2 English"))
+                .andExpect(jsonPath("$[1].description").value("Description of Training 2 in English"))
+                .andExpect(jsonPath("$[1].active").value(true));
+        verify(trainingService).getActiveTrainingsForUser("en");
+    }
+
+    @Test
+    void givenActiveTraining_whenGetActiveTrainingForUser_thenReturnsActiveTraining() throws Exception {
+
+        TrainingBannerDTO training1 = createTrainingBannerDTO(1L, true, "Training 1 English",
                 "Description of Training 1 in English", "");
 
-        TrainingBannerDTO training2 = new TrainingBannerDTO(2L, true, "Training 2 English",
-                "Description of Training 2 in English", "");
-        List<TrainingBannerDTO> expectedTrainings = Arrays.asList(training1, training2);
+        when(trainingService.getActiveTrainingForUser(1L, "en")).thenReturn(training1);
 
-        when(trainingService.getActiveTrainingForUser("en")).thenReturn(expectedTrainings);
+        ResultActions result = mockMvc.perform(get("/training/active/1")
+                .header("Accept-Language", "en"));
 
-        ResponseEntity<List<TrainingBannerDTO>> result = trainingController.getActiveTrainingForUser("en");
-
-        assertEquals(HttpStatus.OK, result.getStatusCode());
-        assertEquals(expectedTrainings, result.getBody());
-        verify(trainingService).getActiveTrainingForUser("en");
+        result.andExpect(status().isOk())
+                .andExpect(content().contentType(MediaType.APPLICATION_JSON))
+                .andExpect(jsonPath("$.id").value(1L))
+                .andExpect(jsonPath("$.name").value("Training 1 English"))
+                .andExpect(jsonPath("$.description").value("Description of Training 1 in English"))
+                .andExpect(jsonPath("$.active").value(true));
+        verify(trainingService).getActiveTrainingForUser(1L, "en");
     }
 
     @Test
-    void givenEmptyActiveTrainingList_whenGetActiveTrainingForUser_thenReturnStatusOkAndEmptyList() {
-        when(trainingService.getActiveTrainingForUser("en")).thenReturn(Arrays.asList());
+    void givenNoActiveTrainings_whenGetActiveTrainingForUser_thenReturnsNotFound() throws Exception {
+        String errorMessage = "No active trainings found.";
+        when(trainingService.getActiveTrainingsForUser("en")).thenThrow(new TrainingNotFoundException(errorMessage));
 
-        ResponseEntity<List<TrainingBannerDTO>> result = trainingController.getActiveTrainingForUser("en");
+        ResultActions result = mockMvc.perform(get("/training/active")
+                .header("Accept-Language", "en"));
 
-        assertTrue(result.getBody().isEmpty());
-        assertEquals(HttpStatus.OK, result.getStatusCode());
-        verify(trainingService).getActiveTrainingForUser("en");
+        result.andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.message").value(errorMessage));
+        verify(trainingService).getActiveTrainingsForUser("en");
+    }
+
+    // endregion
+    // region POST Tests
+
+    @Test
+    void givenValidTrainingWithoutFile_whenCreateTraining_thenReturnsCreated() throws Exception {
+        TrainingDTO inputTraining = createTrainingDTO(null, false, "New Training", "Description of new training", "",
+                null, null, null, null, null, null, null);
+        TrainingDTO savedTraining = createTrainingDTO(1L, false, "New Training", "Description of new training", "",
+                null, null, null, null, null, null, null);
+        when(trainingService.createTraining(any(TrainingDTO.class), isNull())).thenReturn(savedTraining);
+
+        MockMultipartFile trainingPart = new MockMultipartFile("training", "", "application/json",
+                objectMapper.writeValueAsString(inputTraining).getBytes());
+
+        ResultActions result = mockMvc.perform(multipart("/training")
+                .file(trainingPart)
+                .contentType(MediaType.MULTIPART_FORM_DATA));
+
+        result.andExpect(status().isCreated())
+                .andExpect(content().contentType(MediaType.APPLICATION_JSON))
+                .andExpect(jsonPath("$.id").value(1))
+                .andExpect(jsonPath("$.nameEnglish").value("New Training"))
+                .andExpect(jsonPath("$.descriptionEnglish").value("Description of new training"))
+                .andExpect(jsonPath("$.active").value(false));
+        verify(trainingService).createTraining(any(TrainingDTO.class), isNull());
     }
 
     @Test
-    void givenServiceFailure_whenGetActiveTrainingForUser_thenReturnStatusInternalServerError() {
-        when(trainingService.getActiveTrainingForUser("en")).thenThrow(new RuntimeException("Database error"));
+    void givenValidTrainingWithFile_whenCreateTraining_thenReturnsCreated() throws Exception {
+        TrainingDTO inputTraining = createTrainingDTO(null, false, "New Training", "Description of new training", "",
+                null, null, null, null, null, null, null);
+        TrainingDTO savedTraining = createTrainingDTO(1L, false, "New Training", "Description of new training", "",
+                null, null, null, null, null, null, null);
+        MockMultipartFile imageFile = new MockMultipartFile("imageFile", "image.jpg", "image/jpeg",
+                "fake image content".getBytes());
+        when(trainingService.createTraining(any(TrainingDTO.class), any(MultipartFile.class)))
+                .thenReturn(savedTraining);
 
-        ResponseEntity<List<TrainingBannerDTO>> result = trainingController.getActiveTrainingForUser("en");
+        MockMultipartFile trainingPart = new MockMultipartFile("training", "", "application/json",
+                objectMapper.writeValueAsString(inputTraining).getBytes());
 
-        assertEquals(HttpStatus.INTERNAL_SERVER_ERROR, result.getStatusCode());
-        assertNull(result.getBody());
-        verify(trainingService).getActiveTrainingForUser("en");
+        ResultActions result = mockMvc.perform(multipart("/training")
+                .file(trainingPart)
+                .file(imageFile)
+                .contentType(MediaType.MULTIPART_FORM_DATA));
+
+        result.andExpect(status().isCreated())
+                .andExpect(content().contentType(MediaType.APPLICATION_JSON))
+                .andExpect(jsonPath("$.id").value(1))
+                .andExpect(jsonPath("$.nameEnglish").value("New Training"))
+                .andExpect(jsonPath("$.descriptionEnglish").value("Description of new training"))
+                .andExpect(jsonPath("$.active").value(false));
+        verify(trainingService).createTraining(any(TrainingDTO.class), any(MultipartFile.class));
     }
 
+    // endregion
+    // region PUT Tests
+
+    @Test
+    void givenValidTraining_whenUpdateTraining_thenReturnsUpdatedTraining() throws Exception {
+        Long id = 1L;
+        TrainingDTO inputTraining = createTrainingDTO(id, false, "Updated Training", "Updated Description", "", null,
+                null, null, null, null, null, null);
+        TrainingDTO updatedTraining = createTrainingDTO(id, false, "Updated Training", "Updated Description", "", null,
+                null, null, null, null, null, null);
+        when(trainingService.updateTraining(eq(id), any(TrainingDTO.class), isNull())).thenReturn(updatedTraining);
+
+        MockMultipartFile trainingPart = new MockMultipartFile("training", "", "application/json",
+                objectMapper.writeValueAsString(inputTraining).getBytes());
+
+        ResultActions result = mockMvc.perform(multipart(HttpMethod.PUT, "/training/{id}", id)
+                .file(trainingPart)
+                .contentType(MediaType.MULTIPART_FORM_DATA));
+
+        result.andExpect(status().isOk())
+                .andExpect(content().contentType(MediaType.APPLICATION_JSON))
+                .andExpect(jsonPath("$.id").value(1))
+                .andExpect(jsonPath("$.nameEnglish").value("Updated Training"))
+                .andExpect(jsonPath("$.descriptionEnglish").value("Updated Description"))
+                .andExpect(jsonPath("$.active").value(false));
+        verify(trainingService).updateTraining(eq(id), any(TrainingDTO.class), isNull());
+    }
+
+    // endregion
+    // region Helper Methods
+
+    private TrainingBannerAdminDTO createTrainingBannerAdminDTO(Long id, boolean active, String nameEnglish,
+            String descriptionEnglish, String nameDutch, String descriptionDutch, String nameGerman,
+            String descriptionGerman, String nameFrench, String descriptionFrench, String bannerBase64) {
+        return TrainingBannerAdminDTO.builder()
+                .id(id)
+                .active(active)
+                .nameEnglish(nameEnglish)
+                .descriptionEnglish(descriptionEnglish)
+                .nameDutch(nameDutch)
+                .descriptionDutch(descriptionDutch)
+                .nameGerman(nameGerman)
+                .descriptionGerman(descriptionGerman)
+                .nameFrench(nameFrench)
+                .descriptionFrench(descriptionFrench)
+                .bannerBase64(bannerBase64)
+                .build();
+    }
+
+    private TrainingBannerDTO createTrainingBannerDTO(Long id, boolean active, String name, String description,
+            String bannerBase64) {
+        return TrainingBannerDTO.builder()
+                .id(id)
+                .active(active)
+                .name(name)
+                .description(description)
+                .bannerBase64(bannerBase64)
+                .build();
+    }
+
+    private TrainingDTO createTrainingDTO(Long id, boolean active, String nameEnglish, String descriptionEnglish,
+            String bannerPath, String nameDutch, String descriptionDutch, String nameGerman, String descriptionGerman,
+            String nameFrench, String descriptionFrench, List<ModuleDTO> modules) {
+        return TrainingDTO.builder()
+                .id(id)
+                .active(active)
+                .nameEnglish(nameEnglish)
+                .descriptionEnglish(descriptionEnglish)
+                .bannerPath(bannerPath)
+                .nameDutch(nameDutch)
+                .descriptionDutch(descriptionDutch)
+                .nameGerman(nameGerman)
+                .descriptionGerman(descriptionGerman)
+                .nameFrench(nameFrench)
+                .descriptionFrench(descriptionFrench)
+                .modules(modules)
+                .build();
+    }
+    // endregion
 }

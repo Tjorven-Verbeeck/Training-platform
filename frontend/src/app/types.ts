@@ -46,10 +46,35 @@ export interface ComponentDTO {
     text?: string;
     imagePath?: string;
     videoPath?: string
+    textEnglish?: string;
+    imagePathEnglish?: string;
+    videoPathEnglish?: string
+    textDutch?: string;
+    imagePathDutch?: string;
+    videoPathDutch?: string;
+    textGerman?: string;
+    imagePathGerman?: string;
+    videoPathGerman?: string;
+    textFrench?: string;
+    imagePathFrench?: string;
+    videoPathFrench?: string
+
+
     moduleId: number;
     
     mediaType: string|null;
     base64Media: string|null;
+
+    mediaTypeEnglish: string|null;
+    base64MediaEnglish: string|null;
+    mediaTypeDutch: string|null;
+    base64MediaDutch: string|null;
+    mediaTypeGerman: string|null;
+    base64MediaGerman: string|null;
+    mediaTypeFrench: string|null;
+    base64MediaFrench: string|null;
+    
+    [key: string]: any;
 }
 
 export interface ConfirmResult {

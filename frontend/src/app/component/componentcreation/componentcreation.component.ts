@@ -11,136 +11,228 @@ import { AuthService } from '../../auth/auth.service';
   standalone: true,
   imports: [NgClass, SharedModule, RouterModule],
   templateUrl: './componentcreation.component.html',
-  styleUrl: './componentcreation.component.css'
+  styleUrls: ['./componentcreation.component.css'],
 })
 
 export class ComponentcreationComponent {
-    steps: string[] = ["BASIC_SETUP", "PREVIEW"]
-    currentStep: number = 1
-    component : ComponentDTO = {} as ComponentDTO
-    saveMessage?: string
-    isSuccess?: boolean
-    loading: boolean = false;
-    selectedFile: File | null = null;
-    selectedImage: File | null = null;
-    selectedVideo: File | null = null;
-    previewUrl?: string;
-    moduleId?: number;
-    trainingId?: number;
-    userData: any = [];
+  steps: string[] = ['BASIC_SETUP', 'PREVIEW'];
+  currentStep: number = 1;
+  component: ComponentDTO = {} as ComponentDTO;
+  saveMessage?: string;
+  isSuccess?: boolean;
+  loading: boolean = false;
+  selectedFile: File | null = null;
+  selectedImage: File | null = null;
+  selectedVideo: File | null = null;
+  imagePreviewUrls: { [key: string]: string } = {};
+  videoPreviewUrls: { [key: string]: string } = {};
+  moduleId?: number;
+  trainingId?: number;
+  userData: any = [];
+  languages = ['English', 'Dutch', 'French', 'German'];
+  currentLanguage: string = 'English';
+
   
-    constructor(private service: ComponentService, private router: Router, private route: ActivatedRoute, private authService: AuthService) {
-      this.route.queryParams.subscribe(params => {
-        this.moduleId = +params['moduleId'];
-        this.trainingId = +params['trainingId'];
-      });
+  componentImages: { [key: string]: File | null } = {}; 
+  componentVideos: { [key: string]: File | null } = {}; 
+  componentTexts: { [key: string]: string } = {}; 
+
+  constructor(
+    private service: ComponentService,
+    private router: Router,
+    private route: ActivatedRoute,
+    private authService: AuthService
+  ) {
+    this.route.queryParams.subscribe((params) => {
+      this.moduleId = +params['moduleId'];
+      this.trainingId = +params['trainingId'];
+    });
+    console.log('Module ID:', this.moduleId);
+
+  }
+
+  async ngOnInit() {
+    try {
+      this.userData = await this.authService.getUserData();
+    } catch (error) {
+      console.error('Error fetching user data:', error);
+      this.userData = null;
+    }
+  }
+
+  setStep(step: number) {
+    this.currentStep = step;
+  }
+
+  toggleActive(event: any): void {
+    this.component.active = event.target.checked;
+  }
+
+  onImageFileSelected(event: any): void {
+    const file = event.target.files[0];
+    if (file) {
+      this.componentImages[this.currentLanguage] = file; 
+      this.componentVideos[this.currentLanguage] = null; 
+      this.generatePreview(file, this.currentLanguage, 'image');
+  
+      
+      event.target.value = '';
+    }
+  }
+  
+  onVideoFileSelected(event: any): void {
+    const file = event.target.files[0];
+    if (file) {
+      this.componentVideos[this.currentLanguage] = file; 
+      this.componentImages[this.currentLanguage] = null; 
+      this.generatePreview(file, this.currentLanguage, 'video');
+  
+      
+      event.target.value = '';
+    }
+  }
+  
+
+  onTextChange(event: any): void {
+    const text = event.target.value;
+    this.componentTexts[this.currentLanguage] = text;
+  }
+
+  
+  saveComponentData(): void {
+    const isMediaSave = !this.moduleId;
+    this.loading = true;
+    this.saveMessage = undefined;
+
+    const formData = new FormData();
+
+    if (!isMediaSave) {
+      this.component.moduleId = this.moduleId!;
+      formData.append('component', new Blob([JSON.stringify(this.component)], {type: 'application/json'}))
+  }
+    
+    if (this.moduleId) {
+      this.component.moduleId = this.moduleId;
     }
 
-    async ngOnInit(){
-      try {
-        this.userData = await this.authService.getUserData();
-      } catch (error) {
-        console.error('Error fetching user data:', error);
-        this.userData = null;
-      }
-    }
     
-    setStep(step: number){
-      this.currentStep = step
-    }
+    formData.append('component', new Blob([JSON.stringify(this.component)], { type: 'application/json' }));
 
-    onImageFileSelected(event: any): void {
-      this.selectedVideo = null;
-      this.selectedFile = event.target.files[0];
-      this.selectedImage = this.selectedFile;
-      this.generatePreview(this.selectedFile);
-    }
     
-    onVideoFileSelected(event: any): void {
-      this.selectedImage = null;
-      this.selectedFile = event.target.files[0];
-      this.selectedVideo = this.selectedFile;
-      this.generatePreview(this.selectedFile);
-    }
-  
-    toggleActive(event: any): void {
-      this.component.active = event.target.checked;
-    }
-  
-    saveComponentData(): void {
-      const isMediaSave = !this.moduleId;
-    
-      this.loading = true;
-      this.saveMessage = undefined;
-    
-      const formData = new FormData();
-      if (!isMediaSave) {
-          this.component.moduleId = this.moduleId!;
-          formData.append('component', new Blob([JSON.stringify(this.component)], {type: 'application/json'}))
+    Object.keys(this.componentImages).forEach((lang) => {
+      if (this.componentImages[lang]) {
+        formData.append(`imageFile${lang}`, this.componentImages[lang]!);
       }
-      if (this.selectedImage) {
-        formData.append('imageFile', this.selectedImage);
+    });
+    Object.keys(this.componentVideos).forEach((lang) => {
+      if (this.componentVideos[lang]) {
+        formData.append(`videoFile${lang}`, this.componentVideos[lang]!);
       }
-      if (this.selectedVideo) {
-        formData.append('videoFile', this.selectedVideo);
-      }
+    });
+
     
-      const savePromise = isMediaSave
-        ? this.service.saveComponentMedia(formData)
-        : this.service.createComponent(formData);
+    Object.keys(this.componentTexts).forEach((lang) => {
+      formData.append(`text_${lang}`, this.componentTexts[lang]);
+    });
+
     
-      savePromise
-        .then(response => {
-          if (isMediaSave) {
-            // Adjust logic to handle cases where no media is provided
-            if (response.imagePath || response.videoPath || (!this.selectedImage && !this.selectedVideo)) {
-              this.component.imagePath = response.imagePath;
-              this.component.videoPath = response.videoPath;
-              this.isSuccess = true;
-              this.saveMessage = "MEDIA_UPLOAD_SUCCESS";
-            } else {
-              throw new Error("No media path returned");
-            }
-          } else {
+    const savePromise = isMediaSave
+      ? this.service.saveComponentMedia(formData)
+      : this.service.createComponent(formData);
+
+    savePromise
+      .then((response) => {
+        if (isMediaSave) {
+          console.log("it is save")
+          
+          if (response.imagePathEnglish  || response.videoPathEnglish || response.videoPathDutch || response.imagePathDutch || response.videoPathGerman || response.imagePathGerman || response.videoPathFrench || response.imagePathFrench || (!this.selectedImage && !this.selectedVideo)) {
+           console.log("its being done");
+            this.component.imagePathEnglish = response.imagePathEnglish;
+            this.component.videoPathEnglish = response.videoPathEnglish;
+            this.component.imagePathDutch = response.imagePathDutch;
+            this.component.videoPathDutch = response.videoPathDutch;
+            this.component.imagePathGerman = response.imagePathGerman;
+            this.component.videoPathGerman = response.videoPathGerman;
+            this.component.imagePathFrench = response.imagePathFrench;
+            this.component.videoPathFrench = response.videoPathFrench;
             this.isSuccess = true;
-            this.saveMessage = "COMPONENT_CREATE_SUCCESS";
-            setTimeout(() => {
-              if (this.trainingId) {
-                this.router.navigate(['/admin/module-creation'], { queryParams: { trainingId: this.trainingId } });
-              } else {
-                this.router.navigate(['/admin/module-creation']);
-              }
-            }, 1000);
+            this.saveMessage = "MEDIA_UPLOAD_SUCCESS";
+          } else {
+            throw new Error("No media path returned");
           }
-        })
-        .catch(() => {
-          this.isSuccess = false;
-          this.saveMessage = isMediaSave ? "MEDIA_UPLOAD_FAILURE" : "COMPONENT_CREATE_FAILURE";
-        })
-        .finally(() => {
-          this.loading = false;
-          setTimeout(() => (this.saveMessage = undefined), 3000);
-        });
-    
-      if (isMediaSave) {
-        this.service.addComponent(this.component);
+
+
         setTimeout(() => {
           if (this.trainingId) {
-            this.router.navigate(['/' + this.userData.role?.toLowerCase() + '/module-creation'], { queryParams: { trainingId: this.trainingId } })
+            this.router.navigate(['/administrator/module-creation'], { queryParams: { trainingId: this.trainingId } });
           } else {
-            this.router.navigate(['/' + this.userData.role?.toLowerCase() + '/module-creation'])
+            this.router.navigate(['/administrator/module-creation']);
           }
         }, 1000);
+      }})
+
+      .catch(() => {
+        this.isSuccess = false;
+        this.saveMessage = isMediaSave ? 'MEDIA_UPLOAD_FAILURE' : 'COMPONENT_CREATE_FAILURE';
+      })
+      .finally(() => {
+        this.loading = false;
+        setTimeout(() => (this.saveMessage = undefined), 3000);
+      });
+
+
+    if (isMediaSave) {
+      this.service.addComponent(this.component);
+      setTimeout(() => {
+        if (this.trainingId) {
+          this.router.navigate(['/' + this.userData.role?.toLowerCase() + '/module-creation'], { queryParams: { trainingId: this.trainingId } });
+        } else {
+          this.router.navigate(['/' + this.userData.role?.toLowerCase() + '/module-creation']);
+        }
+      }, 1000);
+    }
+  }
+
+
+  generatePreview(file: File | null, language: string, type: 'image' | 'video'): void {
+    if (file) {
+      const reader = new FileReader();
+      reader.readAsDataURL(file);
+      reader.onload = () => {
+        if (type === 'image') {
+          this.imagePreviewUrls[language] = reader.result as string;
+        } else if (type === 'video') {
+          this.videoPreviewUrls[language] = reader.result as string;
+        }
+      };
+    } else {
+      if (type === 'image') {
+        this.imagePreviewUrls[language] = '';
+      } else {
+        this.videoPreviewUrls[language] = '';
       }
     }
-    
-    generatePreview(file: File|null): void {
-      if (file) {
-        const reader = new FileReader();
-        reader.readAsDataURL(file);
-        reader.onload = () => {
-          this.previewUrl = reader.result as string;
-        };
-      }
-    }
+  }
+  
+  
+
+  setLanguage(language: string): void {
+    this.currentLanguage = language;
+
+    setTimeout(() => {
+      const fileInputs = document.querySelectorAll('input[type="file"]') as NodeListOf<HTMLInputElement>;
+      fileInputs.forEach(input => input.value = '');
+    }, 0);
+  }
+  
+
+  isLanguageFilled(lang: string): boolean {
+    const textField = this.componentTexts[lang];
+    return !!textField;
+  }
+
+  getLanguageField(fieldName: string, language?: string): string {
+    const langKey = (language || this.currentLanguage).toLowerCase();
+    return `${fieldName}${langKey.charAt(0).toUpperCase() + langKey.slice(1)}`;
+  }
 }

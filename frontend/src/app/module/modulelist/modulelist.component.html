@@ -1,15 +1,19 @@
 @if (modules.length > 0) { @for (module of modules; track $index) {
 <div
   class="p-4 rounded-lg shadow-inner bg-gray-50 mb-3"
-  routerLink="/{{ userData.role?.toLowerCase() }}/module-detail/{{module.id}}"
+  routerLink="/{{ userData.role?.toLowerCase() }}/module-detail/{{ module.id }}"
 >
   <div class="flex justify-between">
-    <h3 class="font-semibold">{{ module.name }}</h3>
+    <h3 class="font-semibold">
+      {{ module.name }}
+    </h3>
     <div class="flex items-center">
       @if (editing) {
-        <button
+      <button
         class="text-black px-3 py-1 rounded mr-2 hover:bg-gray-200"
-        routerLink="/{{ userData.role?.toLowerCase() }}/edit-module/{{module.id}}"
+        routerLink="/{{ userData.role?.toLowerCase() }}/edit-module/{{
+          module.id
+        }}"
       >
         <svg
           xmlns="http://www.w3.org/2000/svg"
@@ -27,8 +31,7 @@
           />
         </svg>
       </button>
-      }
-      @if (module.active) {
+      } @if (module.active) {
       <p class="text-green-600 bg-green-100 px-3 py-1 rounded-full">Active</p>
       }@else {
       <p class="text-red-600 bg-red-100 px-3 py-1 rounded-full">Inactive</p>
@@ -38,12 +41,7 @@
   <p class="text-sm text-gray-600">
     {{ module.description }}
   </p>
-  <!--
-      <div class="flex items-center text-sm text-gray-500 mt-1">
-        ⏳ 15 min video &nbsp; • &nbsp; 📋 3 questions
-      </div>
-  -->
 </div>
 } } @else {
-<p>there are no modules in this training.</p>
+<p>There are no modules in this training.</p>
 }

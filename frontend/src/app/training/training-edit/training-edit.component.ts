@@ -6,7 +6,7 @@ import { NgClass } from '@angular/common';
 import { SharedModule } from '../../../shared/shared.module';
 import { ModulelistComponent } from "../../module/modulelist/modulelist.component";
 import { AuthService } from '../../auth/auth.service';
-import { Subscription } from 'rxjs';
+import { first, Subscription } from 'rxjs';
 import { TrainingcreationComponent } from '../trainingcreation/trainingcreation.component';
 import { ModuleService } from '../../module/module.service';
 import { ComponentService } from '../../component/component.service';
@@ -45,13 +45,15 @@ export class TrainingEditComponent {
     }
 
     ngOnInit() {
-      this.route.params.subscribe(params => {
+      this.route.params.pipe(first()).subscribe(params => {
         const trainingId = +params['id'];
         if (trainingId) {
-          this.trainingService.getTraining(trainingId).subscribe(training => {
+          this.trainingService.getTraining(trainingId).then(training => {
             this.training = training;
             this.trainingModules = training.modules || [];
             console.log('Loaded training for editing:', this.training);
+          }).catch(error => {
+            console.error('Error loading training:', error);
           });
         }
       });
@@ -59,6 +61,7 @@ export class TrainingEditComponent {
       this.componentService.moduleCounter++;
       console.log(this.componentService.moduleCounter);
     }
+    
     
   
     setStep(step: number) {

@@ -1,8 +1,8 @@
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { environment } from '../../environments/environment';
 import { ModuleDTO } from '../types';
-import { lastValueFrom } from 'rxjs';
+import { BehaviorSubject, lastValueFrom, switchMap } from 'rxjs';
 import { Observable } from 'rxjs';
 
 @Injectable({
@@ -14,6 +14,12 @@ export class ModuleService {
   private currentModule: ModuleDTO | null = null;
 
   constructor(private http: HttpClient) { }
+
+  languageChanged = new BehaviorSubject<string>(localStorage.getItem('selectedLang') || 'en');
+    private getHeaders(): HttpHeaders {
+      const lang = localStorage.getItem('selectedLang') || 'en';
+      return new HttpHeaders({ 'Accept-Language': lang });
+    }
 
   async createModule(module: ModuleDTO): Promise<ModuleDTO> {
     try {
@@ -57,6 +63,11 @@ export class ModuleService {
 
   getSpecificTrainingModules(id: number | undefined): Observable<ModuleDTO[]> {
     return this.http.get<ModuleDTO[]>(this.apiUrl + "/all/" + id)
+  }
+  getActiveTrainingModules(id: number|undefined): Observable<ModuleDTO[]>{
+    return this.languageChanged.pipe(
+          switchMap((lang) => this.http.get<ModuleDTO[]>(`${this.apiUrl}/active/` + id, { headers: this.getHeaders() }))
+        );
   }
 
   getSpecificModule(id: number | undefined): Observable<ModuleDTO> {

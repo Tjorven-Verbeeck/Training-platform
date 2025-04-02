@@ -1,116 +1,153 @@
 package ap.periskal.backend.controller;
 
+import ap.periskal.backend.dto.UserDTO;
 import ap.periskal.backend.model.Credential;
-import ap.periskal.backend.model.User;
 import ap.periskal.backend.service.AuthService;
+import ap.periskal.backend.exception.GlobalExceptionHandler;
+import ap.periskal.backend.exception.authentication.AuthenticationException;
+import ap.periskal.backend.exception.notfound.NotFoundException;
+import ap.periskal.backend.exception.io.IOException;
+
+import com.fasterxml.jackson.databind.ObjectMapper;
 import jakarta.servlet.http.HttpServletResponse;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-
 import org.springframework.http.HttpStatus;
-import org.springframework.http.ResponseEntity;
-import org.springframework.mock.web.MockHttpServletRequest;
-import org.springframework.mock.web.MockHttpServletResponse;
+import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.ResultActions;
+import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
-import static org.junit.jupiter.api.Assertions.*;
+import static org.hamcrest.Matchers.containsString;
 
 public class AuthControllerTest {
 
     private AuthController authController;
     private AuthService authService;
+    private MockMvc mockMvc;
+    private final ObjectMapper objectMapper = new ObjectMapper();
 
     @BeforeEach
     public void setUp() {
         authService = mock(AuthService.class);
         authController = new AuthController(authService);
+
+        mockMvc = MockMvcBuilders.standaloneSetup(authController)
+                .setControllerAdvice(new GlobalExceptionHandler())
+                .build();
     }
 
     @Test
-    void givenValidCredentials_whenLogin_thenReturnStatusOkAndToken() {
-        // Arrange
-        String username = "john_doe";
+    void givenValidCredentials_whenLogin_thenReturnStatusOkAndToken() throws Exception {
         String mockJwtToken = "mock_jwt_token";
-        Credential credentials = new Credential(username, "password");
-
+        Credential credentials = new Credential("john_doe", "password");
         doAnswer(invocation -> {
-
             HttpServletResponse response = invocation.getArgument(1);
-            response.setHeader("Set-Cookie", "token=" + mockJwtToken + "; HttpOnly; Secure; Path=/;");
+            response.setHeader("Set-Cookie", "token=" + mockJwtToken + "; Path=/; HttpOnly; Secure;");
             return null;
         }).when(authService).authenticateAndSetCookie(any(Credential.class), any(HttpServletResponse.class));
 
-        MockHttpServletResponse response = new MockHttpServletResponse();
+        ResultActions resultActions = mockMvc.perform(post("/auth/login")
+                .contentType("application/json")
+                .content(objectMapper.writeValueAsString(credentials)));
 
-        ResponseEntity<String> responseEntity = authController.login(credentials, response);
-
-        assertEquals(HttpStatus.OK, responseEntity.getStatusCode());
-        assertEquals("Login successful", responseEntity.getBody());
-
-        String setCookieHeader = response.getHeader("Set-Cookie");
-        assertNotNull(setCookieHeader, "Set-Cookie header should be present");
-        assertTrue(setCookieHeader.contains("token=" + mockJwtToken), "Set-Cookie header should contain the JWT token");
+        resultActions
+                .andExpect(status().isOk())
+                .andExpect(content().string("Login successful"))
+                .andExpect(header().string("Set-Cookie", containsString("token=" + mockJwtToken)))
+                .andExpect(header().string("Set-Cookie", containsString("HttpOnly")))
+                .andExpect(header().string("Set-Cookie", containsString("Secure")))
+                .andExpect(header().string("Set-Cookie", containsString("Path=/")));
     }
 
     @Test
-    void givenInvalidCredentials_whenLogin_thenReturnStatusUnauthorized() {
+    void givenInvalidCredentials_whenLogin_thenReturnStatusUnauthorized() throws Exception {
+        Credential credentials = new Credential("invalid_user", "wrong_password");
+        doThrow(new AuthenticationException("Invalid username or password"))
+                .when(authService).authenticateAndSetCookie(any(Credential.class), any(HttpServletResponse.class));
 
-        String username = "invalid_user";
-        Credential credentials = new Credential(username, "wrong_password");
+        ResultActions resultActions = mockMvc.perform(post("/auth/login")
+                .contentType("application/json")
+                .content(objectMapper.writeValueAsString(credentials)));
 
-        doThrow(new RuntimeException("Authentication failed")).when(authService)
-                .authenticateAndSetCookie(any(Credential.class), any(HttpServletResponse.class));
+        resultActions
+                .andExpect(status().isUnauthorized())
+                .andExpect(jsonPath("$.message").value("Invalid username or password"))
+                .andExpect(jsonPath("$.statusCode").value(HttpStatus.UNAUTHORIZED.value()));
+    }
 
-        MockHttpServletResponse response = new MockHttpServletResponse();
+    @Test
+    void givenUserNotFound_whenGetUserData_thenReturnStatusNotFound() throws Exception {
+        when(authService.getUserFromRequest(any())).thenThrow(new NotFoundException("User not found"));
 
-        ResponseEntity<String> responseEntity = authController.login(credentials, response);
+        ResultActions resultActions = mockMvc.perform(get("/auth/user"));
 
-        assertEquals(HttpStatus.UNAUTHORIZED, responseEntity.getStatusCode());
-        assertEquals("Authentication failed: Authentication failed", responseEntity.getBody());
+        resultActions
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.message").value("User not found"))
+                .andExpect(jsonPath("$.statusCode").value(HttpStatus.NOT_FOUND.value()));
     }
 
     @Test
     void givenAuthenticatedUser_whenGetUserData_thenReturnStatusOkAndUserData() throws Exception {
-
-        User user = new User("john_doe", "ADMIN");
+        UserDTO user = new UserDTO("john_doe", "ADMIN");
         when(authService.getUserFromRequest(any())).thenReturn(user);
 
-        ResponseEntity<?> responseEntity = authController.getUser(new MockHttpServletRequest());
+        ResultActions resultActions = mockMvc.perform(get("/auth/user"));
 
-        assertEquals(HttpStatus.OK, responseEntity.getStatusCode());
-        assertEquals(user, responseEntity.getBody());
+        resultActions
+                .andExpect(status().isOk())
+                .andExpect(content().json(objectMapper.writeValueAsString(user)));
     }
 
     @Test
     void givenNoAuthenticatedUser_whenGetUserData_thenReturnStatusUnauthorized() throws Exception {
-        when(authService.getUserFromRequest(any())).thenThrow(new RuntimeException("User not authenticated"));
+        when(authService.getUserFromRequest(any())).thenThrow(new AuthenticationException("User not authenticated"));
 
-        ResponseEntity<?> responseEntity = authController.getUser(new MockHttpServletRequest());
+        ResultActions resultActions = mockMvc.perform(get("/auth/user"));
 
-        assertEquals(HttpStatus.UNAUTHORIZED, responseEntity.getStatusCode());
-        assertEquals("User not authenticated", responseEntity.getBody());
+        resultActions
+                .andExpect(status().isUnauthorized())
+                .andExpect(jsonPath("$.message").value("User not authenticated"))
+                .andExpect(jsonPath("$.statusCode").value(HttpStatus.UNAUTHORIZED.value()));
     }
 
     @Test
-    void whenLogout_thenReturnStatusOk() {
+    void givenIOExceptionOccurs_whenLogin_thenReturnInternalServerError() throws Exception {
+        Credential credentials = new Credential("user", "password");
+        doThrow(new IOException("Database connection failed"))
+                .when(authService).authenticateAndSetCookie(any(Credential.class), any(HttpServletResponse.class));
 
-        MockHttpServletResponse response = new MockHttpServletResponse();
+        ResultActions resultActions = mockMvc.perform(post("/auth/login")
+                .contentType("application/json")
+                .content(objectMapper.writeValueAsString(credentials)));
 
-        doAnswer(invocation -> {
-            response.setHeader("Set-Cookie", "token=; Max-Age=0; Path=/; HttpOnly; Secure;");
-            return null;
-        }).when(authService).clearJwtCookie(response);
-
-        ResponseEntity<String> responseEntity = authController.logout(response);
-
-        assertEquals(HttpStatus.OK, responseEntity.getStatusCode());
-        assertEquals("Logged out successfully", responseEntity.getBody());
-
-        String setCookieHeader = response.getHeader("Set-Cookie");
-        assertNotNull(setCookieHeader, "Set-Cookie header should be present");
-        assertTrue(setCookieHeader.contains("Max-Age=0"), "Max-Age should be 0 to clear the cookie");
-        assertTrue(setCookieHeader.contains("token="), "Set-Cookie header should clear the 'token' cookie");
+        resultActions
+                .andExpect(status().isInternalServerError())
+                .andExpect(jsonPath("$.message").value("An internal server error occurred: Database connection failed"))
+                .andExpect(jsonPath("$.statusCode").value(HttpStatus.INTERNAL_SERVER_ERROR.value()));
     }
 
+    @Test
+    void whenLogout_thenReturnStatusOk() throws Exception {
+        doAnswer(invocation -> {
+            HttpServletResponse response = invocation.getArgument(0);
+            response.setHeader("Set-Cookie", "token=; Path=/; HttpOnly; Secure; Max-Age=0;");
+            return null;
+        }).when(authService).clearJwtCookie(any(HttpServletResponse.class));
+
+        ResultActions resultActions = mockMvc.perform(post("/auth/logout"));
+
+        resultActions
+                .andExpect(status().isOk())
+                .andExpect(content().string("Logged out successfully"))
+                .andExpect(header().string("Set-Cookie", containsString("token=;")))
+                .andExpect(header().string("Set-Cookie", containsString("HttpOnly")))
+                .andExpect(header().string("Set-Cookie", containsString("Secure")))
+                .andExpect(header().string("Set-Cookie", containsString("Max-Age=0")))
+                .andReturn();
+    }
 }

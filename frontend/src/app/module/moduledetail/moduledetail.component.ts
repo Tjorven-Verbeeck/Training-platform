@@ -22,6 +22,7 @@ export class ModuledetailComponent implements OnInit {
       this.moduleService.getSpecificModule(Number(this.id)).subscribe(
         p =>{
           this.module = p;
+          console.log(this.module)
           this.getComponentsForModule();
         }
       )

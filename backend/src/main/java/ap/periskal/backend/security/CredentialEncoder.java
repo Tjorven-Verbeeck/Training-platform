@@ -9,10 +9,13 @@ import javax.crypto.spec.SecretKeySpec;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
+import lombok.extern.slf4j.Slf4j;
+
 import java.nio.charset.StandardCharsets;
 import java.security.spec.KeySpec;
 import java.util.Base64;
 
+@Slf4j
 @Component
 public class CredentialEncoder {
 
@@ -22,15 +25,15 @@ public class CredentialEncoder {
     private static final byte[] IV = new byte[16];
 
     public String encode(String username, String password) throws Exception {
-        System.out.println("username: " + username);
-        System.out.println("password: " + password);
+
+        log.debug("Starting encryption for credentials");
         if (username == null || password == null || username.isEmpty() || password.isEmpty()) {
+            log.error("Empty username or password provided for encryption");
             throw new IllegalArgumentException("Username and password cannot be empty.");
         }
 
         String combined = username + ":" + password;
         String encrypted = encryptString(combined);
-        System.out.println(Base64.getEncoder().encodeToString(encrypted.getBytes(StandardCharsets.UTF_8)));
 
         return Base64.getEncoder().encodeToString(encrypted.getBytes(StandardCharsets.UTF_8));
     }
@@ -52,7 +55,7 @@ public class CredentialEncoder {
             KeySpec spec = new PBEKeySpec(salt.toCharArray(), saltBytes, iterations, keyLength);
             return factory.generateSecret(spec).getEncoded();
         } catch (Exception e) {
-            e.printStackTrace();
+            log.error("Error deriving key from salt", e);
             return null;
         }
     }
