@@ -46,16 +46,15 @@ export class ComponentEditComponent {
       .then((c) => {
         console.log("Fetched component:", c);
         if (c) {
-          this.component.id = c.id;
-          this.component.textEnglish = c.textEnglish;
-          this.component.base64MediaEnglish = c.base64MediaEnglish;
-          this.component.textDutch = c.textDutch;
-          this.component.base64MediaDutch = c.base64MediaDutch;
-          this.component.textGerman = c.textGerman;
-          this.component.base64MediaGerman = c.base64MediaGerman;
-          this.component.textFrench = c.textFrench;
-          this.component.base64MediaFrench = c.base64MediaFrench;
-          this.component.moduleId = c.moduleId;
+          this.component = c
+          this.loadBaseImage(this.component.imagePathEnglish, "English")
+          this.loadBaseImage(this.component.imagePathDutch, "Dutch")
+          this.loadBaseImage(this.component.imagePathGerman, "German")
+          this.loadBaseImage(this.component.imagePathFrench, "French")
+          this.loadBaseVideo(this.component.imagePathEnglish, "English")
+          this.loadBaseVideo(this.component.imagePathDutch, "Dutch")
+          this.loadBaseVideo(this.component.imagePathGerman, "German")
+          this.loadBaseVideo(this.component.imagePathFrench, "French")
         } else {
           console.error("Component is null or undefined.");
         }
@@ -77,6 +76,28 @@ export class ComponentEditComponent {
 
   toggleActive(event: any): void {
     this.component.active = event.target.checked;
+  }
+
+  loadBaseImage(url: string | undefined, lang: string){
+    if (url){
+      this.service.getFileFromUrl(url).subscribe(blob => {
+        this.componentImages[lang] = new File([blob], url.split('\\')[1], { type: blob.type });
+        this.generatePreview(this.componentImages[lang], this.currentLanguage, 'image');
+      }, error => {
+        console.error('Error fetching file:', error);
+      });
+    }
+  }
+
+  loadBaseVideo(url: string | undefined, lang: string){
+    if (url){
+      this.service.getFileFromUrl(url).subscribe(blob => {
+        this.componentVideos[lang] = new File([blob], url.split('\\')[1], { type: blob.type });
+        this.generatePreview(this.componentVideos[lang], this.currentLanguage, 'video');
+      }, error => {
+        console.error('Error fetching file:', error);
+      });
+    }
   }
 
   onImageFileSelected(event: any): void {

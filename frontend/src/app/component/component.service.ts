@@ -88,4 +88,8 @@ export class ComponentService {
   async getSpecificComponent(id: number | undefined): Promise<ComponentDTO> {
     return await lastValueFrom(this.http.get<ComponentDTO>(this.apiUrl + "/" + id))
   }
+
+  getFileFromUrl(url: string): Observable<Blob> {
+    return this.http.get(url, { responseType: 'blob' });
+}
 }
