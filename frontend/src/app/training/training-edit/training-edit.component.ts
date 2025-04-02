@@ -36,7 +36,8 @@ export class TrainingEditComponent {
       private trainingService: TrainingService, 
       private moduleService: ModuleService, 
       private componentService: ComponentService, 
-      private saveService: SaveServiceService
+      private saveService: SaveServiceService,
+      private route: ActivatedRoute
     ) {}
 
     setLanguage(language: string) {
