@@ -118,7 +118,9 @@
       @for (component of module.components; track $index) {
       <div class="p-4 rounded-lg shadow-inner bg-gray-50 mb-3 text-left">
         <div class="flex justify-between">
-          <h3 class="font-semibold">{{ component.text }}</h3>
+          <h3 class="font-semibold">
+            {{ component[getLanguageField("text")] }}
+          </h3>
           <div class="flex items-center">
             <button
               class="text-black px-3 py-1 rounded mr-2 hover:bg-gray-200"
@@ -176,7 +178,7 @@
     @for (component of module.components; track $index) {
     <div class="p-4 rounded-lg shadow-inner bg-gray-50 mb-3 text-left">
       <div class="flex justify-between">
-        <h3 class="font-semibold">{{ component.text }}</h3>
+        <h3 class="font-semibold">{{ component[getLanguageField("text")] }}</h3>
         <div class="flex items-center">
           @if (component.active) {
           <p class="text-green-600 bg-green-100 px-3 py-1 rounded-full">
