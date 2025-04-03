@@ -31,7 +31,7 @@ export const routes: Routes = [
         {path:"edit-component/:id", component: ComponentEditComponent},
         {path:"module-detail/:id", component: ModuledetailComponent},
         
-        {path:"", redirectTo: 'training-overview', pathMatch: "full"},
+        {path:"", redirectTo: 'training-overview', pathMatch: "full"}
     ]},
     {path: 'support', component: SharedDashboardComponent, canActivate:[AuthGuard], data: { expectedRoles: ["Administrator", "Support"] }, children: [
         {path:"training-overview", component: AlltrainingoverviewComponent},

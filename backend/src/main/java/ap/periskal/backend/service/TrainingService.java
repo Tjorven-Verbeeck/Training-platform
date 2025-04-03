@@ -131,6 +131,15 @@ public class TrainingService {
         existingTraining.setDescriptionEnglish(trainingDTO.getDescriptionEnglish());
         existingTraining.setActive(trainingDTO.isActive());
 
+        existingTraining.setNameEnglish(trainingDTO.getNameEnglish());
+        existingTraining.setDescriptionEnglish(trainingDTO.getDescriptionEnglish());
+        existingTraining.setNameDutch(trainingDTO.getNameDutch());
+        existingTraining.setDescriptionDutch(trainingDTO.getDescriptionDutch());
+        existingTraining.setNameGerman(trainingDTO.getNameGerman());
+        existingTraining.setDescriptionGerman(trainingDTO.getDescriptionGerman());
+        existingTraining.setNameFrench(trainingDTO.getNameFrench());
+        existingTraining.setDescriptionFrench(trainingDTO.getDescriptionFrench());
+
         if (imageFile != null && !imageFile.isEmpty()) {
             String bannerPath = GlobalService.createImage(imageFile, uploadDirBanner);
             existingTraining.setBannerPath(bannerPath);
