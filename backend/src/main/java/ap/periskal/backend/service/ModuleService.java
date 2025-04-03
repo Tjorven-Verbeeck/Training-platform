@@ -7,6 +7,8 @@ import ap.periskal.backend.exception.notfound.TrainingNotFoundException;
 import ap.periskal.backend.exception.validation.module.InvalidModuleDataException;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
+
+import ap.periskal.backend.dto.ActiveModuleDTO;
 import ap.periskal.backend.dto.ComponentDTO;
 import ap.periskal.backend.dto.ModuleDTO;
 import ap.periskal.backend.model.Component;
@@ -31,11 +33,11 @@ public class ModuleService {
         validateModuleDTO(moduleDTO);
 
         Module module = moduleRepository.findById(moduleDTO.getId())
-            .orElseThrow(() -> {
-                String message = "Module not found with ID: " + moduleDTO.getId();
-                log.error(message);
-                return new ModuleNotFoundException(message);
-            });
+                .orElseThrow(() -> {
+                    String message = "Module not found with ID: " + moduleDTO.getId();
+                    log.error(message);
+                    return new ModuleNotFoundException(message);
+                });
 
         module.setNameEnglish(moduleDTO.getNameEnglish());
         module.setDescriptionEnglish(moduleDTO.getDescriptionEnglish());
@@ -60,11 +62,11 @@ public class ModuleService {
         }
 
         Training training = trainingRepository.findById(moduleDTO.getTrainingID())
-            .orElseThrow(() -> {
-                String message = "Training not found with ID: " + moduleDTO.getTrainingID();
-                log.error(message);
-                return new TrainingNotFoundException(message);
-            });
+                .orElseThrow(() -> {
+                    String message = "Training not found with ID: " + moduleDTO.getTrainingID();
+                    log.error(message);
+                    return new TrainingNotFoundException(message);
+                });
 
         Module module = Module.builder()
                 .nameEnglish(moduleDTO.getNameEnglish())
@@ -117,13 +119,23 @@ public class ModuleService {
                 .collect(Collectors.toList());
     }
 
+    public List<ActiveModuleDTO> getActiveModulesForTraining(Long id, String lang) {
+        List<Module> modules = moduleRepository.findByTraining_IdAndActiveTrue(id);
+        if (modules == null || modules.isEmpty()) {
+            throw new IllegalArgumentException("No modules found for training ID: " + id);
+        }
+        return modules.stream()
+                .map(module -> convertToActiveDTO(module, lang))
+                .collect(Collectors.toList());
+    }
+
     public ModuleDTO getModuleDTO(Long id) {
         Module module = moduleRepository.findById(id)
-            .orElseThrow(() -> {
-                String message = "Module not found with ID: " + id;
-                log.error(message);
-                return new ModuleNotFoundException(message);
-            });
+                .orElseThrow(() -> {
+                    String message = "Module not found with ID: " + id;
+                    log.error(message);
+                    return new ModuleNotFoundException(message);
+                });
         return convertToDTO(module);
     }
 
@@ -159,6 +171,47 @@ public class ModuleService {
                                 .moduleId(module.getId())
                                 .build())
                         .collect(Collectors.toList()))
+                .build();
+
+    }
+
+    public ActiveModuleDTO convertToActiveDTO(Module module, String lang) {
+        String name = "";
+        String description = "";
+
+        switch (lang) {
+            case "nl":
+                name = module.getNameDutch();
+                description = module.getDescriptionDutch();
+                break;
+            case "de":
+                name = module.getNameGerman();
+                description = module.getDescriptionGerman();
+                break;
+            case "fr":
+                name = module.getNameFrench();
+                description = module.getDescriptionFrench();
+                break;
+            case "en":
+                name = module.getNameEnglish();
+                description = module.getDescriptionEnglish();
+                break;
+
+            default:
+                name = module.getNameEnglish();
+                description = module.getDescriptionEnglish();
+                break;
+        }
+        if (name == "" || name.isEmpty()) {
+            name = module.getNameEnglish();
+            description = module.getDescriptionEnglish();
+        }
+        return ActiveModuleDTO.builder()
+                .id(module.getId())
+                .active(module.getActive())
+                .name(name)
+                .description(description)
+                .trainingID(module.getTraining().getId())
                 .build();
 
     }

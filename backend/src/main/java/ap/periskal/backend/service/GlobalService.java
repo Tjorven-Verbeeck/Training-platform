@@ -16,7 +16,8 @@ import lombok.extern.slf4j.Slf4j;
 @Slf4j
 public final class GlobalService {
 
-    private GlobalService() {}
+    private GlobalService() {
+    }
 
     public static Map<String, String> saveMedia(MultipartFile imageFile, MultipartFile videoFile,
             String uploadDirImage, String uploadDirVideo,
@@ -41,17 +42,17 @@ public final class GlobalService {
         return mediaPaths;
     }
 
-    public static String createImage(MultipartFile imageFile, String uploadDir){
+    public static String createImage(MultipartFile imageFile, String uploadDir) {
         String[] allowedExtensions = { ".jpg", ".jpeg", ".png", ".gif" };
         return createFile(imageFile, uploadDir, allowedExtensions);
     }
 
-    public static String createVideo(MultipartFile videoFile, String uploadDir){
+    public static String createVideo(MultipartFile videoFile, String uploadDir) {
         String[] allowedExtensions = { ".mp4", ".mov", ".avi", ".wmv", ".avchd", ".webm", ".flv" };
         return createFile(videoFile, uploadDir, allowedExtensions);
     }
 
-    private static String createFile(MultipartFile file, String uploadDir, String[] allowedExtensions){
+    private static String createFile(MultipartFile file, String uploadDir, String[] allowedExtensions) {
         String originalFileName = file.getOriginalFilename();
         if (originalFileName != null) {
             originalFileName = originalFileName.trim();

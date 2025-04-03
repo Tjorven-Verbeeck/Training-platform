@@ -1,10 +1,21 @@
 @if (modules.length > 0) { @for (module of modules; track $index) {
 <div
   class="p-4 rounded-lg shadow-inner bg-gray-50 mb-3"
-  routerLink="/{{ userData.role?.toLowerCase() }}/module-detail/{{ module.id }}"
+  [routerLink]="
+    userData.role?.toLowerCase() === 'fleetmanager'
+      ? '/' +
+        userData.role.toLowerCase() +
+        '/training/' +
+        training?.id +
+        '/modules/' +
+        module.id
+      : '/' + userData.role.toLowerCase() + '/module-detail/' + module.id
+  "
 >
   <div class="flex justify-between">
-    <h3 class="font-semibold">{{ module.nameEnglish }}</h3>
+    <h3 class="font-semibold">
+      {{ module.name }}
+    </h3>
     <div class="flex items-center">
       @if (editing) {
       <button
@@ -37,14 +48,9 @@
     </div>
   </div>
   <p class="text-sm text-gray-600">
-    {{ module.descriptionEnglish }}
+    {{ module.description }}
   </p>
-  <!--
-      <div class="flex items-center text-sm text-gray-500 mt-1">
-        ⏳ 15 min video &nbsp; • &nbsp; 📋 3 questions
-      </div>
-  -->
 </div>
 } } @else {
-<p>there are no modules in this training.</p>
+<p>There are no modules in this training.</p>
 }

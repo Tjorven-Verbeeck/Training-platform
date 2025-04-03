@@ -31,7 +31,8 @@ public class TrainingService {
 
     private final TrainingRepository trainingRepository;
 
-    @Value("${upload.dir}/training/banner") String uploadDirBanner;
+    @Value("${upload.dir}/training/banner")
+    String uploadDirBanner;
 
     public TrainingService(TrainingRepository trainingRepository) {
         this.trainingRepository = trainingRepository;
@@ -41,7 +42,8 @@ public class TrainingService {
         validateTrainingDTO(trainingDTO);
 
         if (trainingRepository.existsByNameEnglish(trainingDTO.getNameEnglish())) {
-            throw new DuplicateTrainingException("Training with name '" + trainingDTO.getNameEnglish() + "' already exists");
+            throw new DuplicateTrainingException(
+                    "Training with name '" + trainingDTO.getNameEnglish() + "' already exists");
         }
 
         if (image != null && !image.isEmpty()) {
@@ -119,8 +121,10 @@ public class TrainingService {
         Training existingTraining = trainingRepository.findById(id)
                 .orElseThrow(() -> new TrainingNotFoundException("Training not found with ID: " + id));
 
-        if (!existingTraining.getNameEnglish().equals(trainingDTO.getNameEnglish()) && trainingRepository.existsByNameEnglish(trainingDTO.getNameEnglish())) {
-            throw new DuplicateTrainingException("Training with name '" + trainingDTO.getNameEnglish() + "' already exists");
+        if (!existingTraining.getNameEnglish().equals(trainingDTO.getNameEnglish())
+                && trainingRepository.existsByNameEnglish(trainingDTO.getNameEnglish())) {
+            throw new DuplicateTrainingException(
+                    "Training with name '" + trainingDTO.getNameEnglish() + "' already exists");
         }
 
         existingTraining.setNameEnglish(trainingDTO.getNameEnglish());
@@ -158,8 +162,8 @@ public class TrainingService {
                 });
         return convertToAdminBannerDTO(training);
     }
-    
-    public List<TrainingBannerDTO> getActiveTrainingForUser(String lang) {
+
+    public List<TrainingBannerDTO> getActiveTrainingsForUser(String lang) {
         List<TrainingBannerDTO> activeTrainings = trainingRepository.findByActiveTrue()
                 .stream()
                 .map(training -> convertToTrainingBannerDTO(training, lang))
@@ -242,36 +246,38 @@ public class TrainingService {
                 .descriptionGerman(training.getDescriptionGerman())
                 .nameFrench(training.getNameFrench())
                 .descriptionFrench(training.getDescriptionFrench())
-                .modules(training.getModules() == null ? List.of() : training.getModules().stream()
-                        .map(module -> ModuleDTO.builder()
-                                .nameEnglish(module.getNameEnglish())
-                                .descriptionEnglish(module.getDescriptionEnglish())
-                                .nameDutch(module.getNameDutch())
-                                .descriptionDutch(module.getDescriptionDutch())
-                                .nameGerman(module.getNameGerman())
-                                .descriptionGerman(module.getDescriptionGerman())
-                                .nameFrench(module.getNameFrench())
-                                .descriptionFrench(module.getDescriptionFrench())
-                                .active(module.getActive())
-                                .components(module.getComponents() == null ? List.of() : module.getComponents().stream()
-                                        .map(component -> ComponentDTO.builder()
-                                                .textEnglish(component.getTextEnglish())
-                                                .active(component.getActive())
-                                                .imagePathEnglish(component.getImagePathEnglish())
-                                                .videoPathEnglish(component.getVideoPathEnglish())
-                                                .textDutch(component.getTextDutch())
-                                                .imagePathDutch(component.getImagePathDutch())
-                                                .videoPathDutch(component.getVideoPathDutch())
-                                                .textGerman(component.getTextGerman())
-                                                .imagePathGerman(component.getImagePathGerman())
-                                                .videoPathGerman(component.getVideoPathGerman())
-                                                .textFrench(component.getTextFrench())
-                                                .imagePathFrench(component.getImagePathFrench())
-                                                .videoPathFrench(component.getVideoPathFrench())
-                                                .build())
-                                        .collect(Collectors.toList()))
-                                .build())
-                        .collect(Collectors.toList()))
+                .modules(training.getModules() == null ? List.of()
+                        : training.getModules().stream()
+                                .map(module -> ModuleDTO.builder()
+                                        .nameEnglish(module.getNameEnglish())
+                                        .descriptionEnglish(module.getDescriptionEnglish())
+                                        .nameDutch(module.getNameDutch())
+                                        .descriptionDutch(module.getDescriptionDutch())
+                                        .nameGerman(module.getNameGerman())
+                                        .descriptionGerman(module.getDescriptionGerman())
+                                        .nameFrench(module.getNameFrench())
+                                        .descriptionFrench(module.getDescriptionFrench())
+                                        .active(module.getActive())
+                                        .components(module.getComponents() == null ? List.of()
+                                                : module.getComponents().stream()
+                                                        .map(component -> ComponentDTO.builder()
+                                                                .textEnglish(component.getTextEnglish())
+                                                                .active(component.getActive())
+                                                                .imagePathEnglish(component.getImagePathEnglish())
+                                                                .videoPathEnglish(component.getVideoPathEnglish())
+                                                                .textDutch(component.getTextDutch())
+                                                                .imagePathDutch(component.getImagePathDutch())
+                                                                .videoPathDutch(component.getVideoPathDutch())
+                                                                .textGerman(component.getTextGerman())
+                                                                .imagePathGerman(component.getImagePathGerman())
+                                                                .videoPathGerman(component.getVideoPathGerman())
+                                                                .textFrench(component.getTextFrench())
+                                                                .imagePathFrench(component.getImagePathFrench())
+                                                                .videoPathFrench(component.getVideoPathFrench())
+                                                                .build())
+                                                        .collect(Collectors.toList()))
+                                        .build())
+                                .collect(Collectors.toList()))
                 .build();
     }
 
@@ -301,5 +307,10 @@ public class TrainingService {
         } catch (Exception e) {
             return null;
         }
+    }
+
+    public TrainingBannerDTO getActiveTrainingForUser(Long id, String lang) {
+        return trainingRepository.findByIdAndActiveTrue(id)
+                .map(training -> convertToTrainingBannerDTO(training, lang)).orElse(null);
     }
 }

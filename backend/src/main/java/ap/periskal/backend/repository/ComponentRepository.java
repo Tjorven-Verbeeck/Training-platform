@@ -10,4 +10,7 @@ import ap.periskal.backend.model.Component;
 @Repository
 public interface ComponentRepository extends ListCrudRepository<Component, Long> {
     List<Component> findByModuleId(Long moduleId);
+
+    List<Component> findByModuleIdAndActiveTrue(Long moduleId);
+
 }

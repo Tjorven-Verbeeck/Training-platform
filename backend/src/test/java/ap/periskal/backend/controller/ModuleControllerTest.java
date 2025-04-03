@@ -15,6 +15,7 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
+import ap.periskal.backend.dto.ActiveModuleDTO;
 import ap.periskal.backend.dto.ModuleDTO;
 import ap.periskal.backend.exception.GlobalExceptionHandler;
 import ap.periskal.backend.exception.notfound.ModuleNotFoundException;
@@ -51,17 +52,17 @@ public class ModuleControllerTest {
         ResultActions result = mockMvc.perform(get("/module/all/{id}", trainingId));
 
         result.andExpect(status().isOk())
-              .andExpect(content().contentType(MediaType.APPLICATION_JSON))
-              .andExpect(jsonPath("$[0].id").value(1))
-              .andExpect(jsonPath("$[0].nameEnglish").value("Module 1"))
-              .andExpect(jsonPath("$[0].descriptionEnglish").value("Description 1"))
-              .andExpect(jsonPath("$[0].trainingID").value(1))
-              .andExpect(jsonPath("$[0].active").value(false))
-              .andExpect(jsonPath("$[1].id").value(2))
-              .andExpect(jsonPath("$[1].nameEnglish").value("Module 2"))
-              .andExpect(jsonPath("$[1].descriptionEnglish").value("Description 2"))
-              .andExpect(jsonPath("$[1].trainingID").value(1))
-              .andExpect(jsonPath("$[1].active").value(false));
+                .andExpect(content().contentType(MediaType.APPLICATION_JSON))
+                .andExpect(jsonPath("$[0].id").value(1))
+                .andExpect(jsonPath("$[0].nameEnglish").value("Module 1"))
+                .andExpect(jsonPath("$[0].descriptionEnglish").value("Description 1"))
+                .andExpect(jsonPath("$[0].trainingID").value(1))
+                .andExpect(jsonPath("$[0].active").value(false))
+                .andExpect(jsonPath("$[1].id").value(2))
+                .andExpect(jsonPath("$[1].nameEnglish").value("Module 2"))
+                .andExpect(jsonPath("$[1].descriptionEnglish").value("Description 2"))
+                .andExpect(jsonPath("$[1].trainingID").value(1))
+                .andExpect(jsonPath("$[1].active").value(false));
         verify(moduleService).getModulesForTraining(trainingId);
     }
 
@@ -74,7 +75,7 @@ public class ModuleControllerTest {
         ResultActions result = mockMvc.perform(get("/module/all/{id}", trainingId));
 
         result.andExpect(status().isNotFound())
-              .andExpect(jsonPath("$.message").value(errorMessage));
+                .andExpect(jsonPath("$.message").value(errorMessage));
         verify(moduleService).getModulesForTraining(trainingId);
     }
 
@@ -87,12 +88,12 @@ public class ModuleControllerTest {
         ResultActions result = mockMvc.perform(get("/module/{id}", moduleId));
 
         result.andExpect(status().isOk())
-              .andExpect(content().contentType(MediaType.APPLICATION_JSON))
-              .andExpect(jsonPath("$.id").value(1))
-              .andExpect(jsonPath("$.nameEnglish").value("Module 1"))
-              .andExpect(jsonPath("$.descriptionEnglish").value("Description 1"))
-              .andExpect(jsonPath("$.trainingID").value(1))
-              .andExpect(jsonPath("$.active").value(false));
+                .andExpect(content().contentType(MediaType.APPLICATION_JSON))
+                .andExpect(jsonPath("$.id").value(1))
+                .andExpect(jsonPath("$.nameEnglish").value("Module 1"))
+                .andExpect(jsonPath("$.descriptionEnglish").value("Description 1"))
+                .andExpect(jsonPath("$.trainingID").value(1))
+                .andExpect(jsonPath("$.active").value(false));
         verify(moduleService).getModuleDTO(moduleId);
     }
 
@@ -105,10 +106,36 @@ public class ModuleControllerTest {
         ResultActions result = mockMvc.perform(get("/module/{id}", moduleId));
 
         result.andExpect(status().isNotFound())
-              .andExpect(jsonPath("$.message").value(errorMessage));
+                .andExpect(jsonPath("$.message").value(errorMessage));
         verify(moduleService).getModuleDTO(moduleId);
     }
 
+    @Test
+    void givenValidIdAndLanguage_whenGetActiveModulesForTraining_thenReturnsActiveModules() throws Exception {
+        Long trainingId = 1L;
+        String language = "en";
+
+        ActiveModuleDTO module1 = new ActiveModuleDTO(1L, true, "Active Module 1", "Active Description 1", 1L);
+        ActiveModuleDTO module2 = new ActiveModuleDTO(2L, true, "Active Module 2", "Active Description 2", 2L);
+
+        List<ActiveModuleDTO> activeModules = Arrays.asList(module1, module2);
+
+        when(moduleService.getActiveModulesForTraining(trainingId, language)).thenReturn(activeModules);
+
+        ResultActions result = mockMvc.perform(get("/module/active/{id}", trainingId)
+                .header("Accept-Language", language));
+
+        result.andExpect(status().isOk())
+                .andExpect(content().contentType(MediaType.APPLICATION_JSON))
+                .andExpect(jsonPath("$[0].id").value(1))
+                .andExpect(jsonPath("$[0].name").value("Active Module 1"))
+                .andExpect(jsonPath("$[0].description").value("Active Description 1"))
+                .andExpect(jsonPath("$[1].id").value(2))
+                .andExpect(jsonPath("$[1].name").value("Active Module 2"))
+                .andExpect(jsonPath("$[1].description").value("Active Description 2"));
+
+        verify(moduleService).getActiveModulesForTraining(trainingId, language);
+    }
     // endregion
     // region POST Tests
 
@@ -123,12 +150,12 @@ public class ModuleControllerTest {
                 .content(objectMapper.writeValueAsString(inputModule)));
 
         result.andExpect(status().isCreated())
-              .andExpect(content().contentType(MediaType.APPLICATION_JSON))
-              .andExpect(jsonPath("$.id").value(1))
-              .andExpect(jsonPath("$.nameEnglish").value("New Module"))
-              .andExpect(jsonPath("$.descriptionEnglish").value("New Description"))
-              .andExpect(jsonPath("$.trainingID").value(1))
-              .andExpect(jsonPath("$.active").value(false));
+                .andExpect(content().contentType(MediaType.APPLICATION_JSON))
+                .andExpect(jsonPath("$.id").value(1))
+                .andExpect(jsonPath("$.nameEnglish").value("New Module"))
+                .andExpect(jsonPath("$.descriptionEnglish").value("New Description"))
+                .andExpect(jsonPath("$.trainingID").value(1))
+                .andExpect(jsonPath("$.active").value(false));
         verify(moduleService).createModule(any(ModuleDTO.class));
     }
 
@@ -143,7 +170,7 @@ public class ModuleControllerTest {
                 .content(objectMapper.writeValueAsString(invalidModule)));
 
         result.andExpect(status().isBadRequest())
-              .andExpect(jsonPath("$.message").value(errorMessage));
+                .andExpect(jsonPath("$.message").value(errorMessage));
         verify(moduleService).createModule(any(ModuleDTO.class));
     }
 
@@ -159,7 +186,7 @@ public class ModuleControllerTest {
                 .content(objectMapper.writeValueAsString(module)));
 
         result.andExpect(status().isNotFound())
-              .andExpect(jsonPath("$.message").value(errorMessage));
+                .andExpect(jsonPath("$.message").value(errorMessage));
         verify(moduleService).createModule(any(ModuleDTO.class));
     }
 
@@ -177,12 +204,12 @@ public class ModuleControllerTest {
                 .content(objectMapper.writeValueAsString(inputModule)));
 
         result.andExpect(status().isOk())
-              .andExpect(content().contentType(MediaType.APPLICATION_JSON))
-              .andExpect(jsonPath("$.id").value(1))
-              .andExpect(jsonPath("$.nameEnglish").value("Updated Module"))
-              .andExpect(jsonPath("$.descriptionEnglish").value("Updated Description"))
-              .andExpect(jsonPath("$.trainingID").value(1))
-              .andExpect(jsonPath("$.active").value(true));
+                .andExpect(content().contentType(MediaType.APPLICATION_JSON))
+                .andExpect(jsonPath("$.id").value(1))
+                .andExpect(jsonPath("$.nameEnglish").value("Updated Module"))
+                .andExpect(jsonPath("$.descriptionEnglish").value("Updated Description"))
+                .andExpect(jsonPath("$.trainingID").value(1))
+                .andExpect(jsonPath("$.active").value(true));
         verify(moduleService).updateModule(any(ModuleDTO.class));
     }
 
@@ -198,7 +225,7 @@ public class ModuleControllerTest {
                 .content(objectMapper.writeValueAsString(module)));
 
         result.andExpect(status().isNotFound())
-              .andExpect(jsonPath("$.message").value(errorMessage));
+                .andExpect(jsonPath("$.message").value(errorMessage));
         verify(moduleService).updateModule(any(ModuleDTO.class));
     }
 
@@ -213,7 +240,7 @@ public class ModuleControllerTest {
                 .content(objectMapper.writeValueAsString(invalidModule)));
 
         result.andExpect(status().isBadRequest())
-              .andExpect(jsonPath("$.message").value(errorMessage));
+                .andExpect(jsonPath("$.message").value(errorMessage));
         verify(moduleService).updateModule(any(ModuleDTO.class));
     }
 
