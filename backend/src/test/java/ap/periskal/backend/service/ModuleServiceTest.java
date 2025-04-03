@@ -309,6 +309,13 @@ public class ModuleServiceTest {
     @Test
     void givenTrainingWithActiveModules_whenGetActiveModulesForTraining_thenReturnCorrectModules() {
         Training training = trainingRepository.save(new Training());
+        moduleRepository.save(Module.builder()
+                .training(training)
+                .nameEnglish("Active Module")
+                .descriptionEnglish("Active Module Description")
+                .active(true)
+                .build());
+
 
         List<ActiveModuleDTO> activeModules = moduleService.getActiveModulesForTraining(training.getId(), "en");
 
