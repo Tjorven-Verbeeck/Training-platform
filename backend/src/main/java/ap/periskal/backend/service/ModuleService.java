@@ -202,6 +202,10 @@ public class ModuleService {
                 description = module.getDescriptionEnglish();
                 break;
         }
+        if (name == "" || name.isEmpty()) {
+            name = module.getNameEnglish();
+            description = module.getDescriptionEnglish();
+        }
         return ActiveModuleDTO.builder()
                 .id(module.getId())
                 .active(module.getActive())

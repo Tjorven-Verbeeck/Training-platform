@@ -245,6 +245,49 @@ public class TrainingServiceTest {
                                 .hasMessage("Training with name '" + existingName + "' already exists");
         }
 
+        @Test
+        void givenExistingTrainingIdAndValidData_whenUpdateTrainingWithMultipleLanguages_thenReturnUpdatedTraining() throws Exception {
+            Training existingTraining = trainingRepository.findAll().get(0);
+            Long id = existingTraining.getId();
+        
+            TrainingDTO updateDTO = TrainingDTO.builder()
+                    .nameEnglish("Updated Training English")
+                    .descriptionEnglish("Updated Description in English")
+                    .nameDutch("Updated Training Nederlands")
+                    .descriptionDutch("Updated Description in Dutch")
+                    .nameGerman("Updated Training Deutsch")
+                    .descriptionGerman("Updated Description in German")
+                    .nameFrench("Updated Formation Français")
+                    .descriptionFrench("Updated Description en Français")
+                    .active(true) // Set as active for example
+                    .build();
+        
+            TrainingDTO updatedTraining = trainingService.updateTraining(id, updateDTO, null);
+        
+            assertThat(updatedTraining)
+                    .isNotNull()
+                    .extracting(TrainingDTO::getId, TrainingDTO::getNameEnglish, TrainingDTO::getDescriptionEnglish,
+                                TrainingDTO::getNameDutch, TrainingDTO::getDescriptionDutch, 
+                                TrainingDTO::getNameGerman, TrainingDTO::getDescriptionGerman, 
+                                TrainingDTO::getNameFrench, TrainingDTO::getDescriptionFrench)
+                    .containsExactly(id, 
+                                     "Updated Training English", "Updated Description in English",
+                                     "Updated Training Nederlands", "Updated Description in Dutch",
+                                     "Updated Training Deutsch", "Updated Description in German",
+                                     "Updated Formation Français", "Updated Description en Français");
+        
+            Optional<Training> foundTraining = trainingRepository.findById(id);
+            assertThat(foundTraining).isPresent();
+            assertThat(foundTraining.get().getNameEnglish()).isEqualTo("Updated Training English");
+            assertThat(foundTraining.get().getDescriptionEnglish()).isEqualTo("Updated Description in English");
+            assertThat(foundTraining.get().getNameDutch()).isEqualTo("Updated Training Nederlands");
+            assertThat(foundTraining.get().getDescriptionDutch()).isEqualTo("Updated Description in Dutch");
+            assertThat(foundTraining.get().getNameGerman()).isEqualTo("Updated Training Deutsch");
+            assertThat(foundTraining.get().getDescriptionGerman()).isEqualTo("Updated Description in German");
+            assertThat(foundTraining.get().getNameFrench()).isEqualTo("Updated Formation Français");
+            assertThat(foundTraining.get().getDescriptionFrench()).isEqualTo("Updated Description en Français");
+        }
+
         // endregion
         // region --- Getter Tests ---
 

@@ -10,6 +10,7 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
 import ap.periskal.backend.dto.ComponentDTO;
+import ap.periskal.backend.dto.ComponentShowAdminDTO;
 import ap.periskal.backend.dto.ComponentShowDTO;
 import ap.periskal.backend.exception.io.FileReadException;
 import ap.periskal.backend.service.ComponentService;
@@ -83,10 +84,16 @@ public class ComponentController {
     }
 
     @GetMapping("/all/{id}")
-    public ResponseEntity<List<ComponentShowDTO>> getComponentsByModule(@PathVariable Long id,
-            @RequestHeader("Accept-Language") String lang) {
+    public ResponseEntity<List<ComponentShowAdminDTO>> getComponentsByModule(@PathVariable Long id) {
 
-        List<ComponentShowDTO> components = componentService.getComponentsByModule(id, "en");
+        List<ComponentShowAdminDTO> components = componentService.getComponentsByModule(id);
+        return ResponseEntity.ok(components);
+    }
+
+    @GetMapping("/active/{id}")
+    public ResponseEntity<List<ComponentShowDTO>> getActiveComponentsByModule(@PathVariable Long id,
+            @RequestHeader("Accept-Language") String lang) {
+        List<ComponentShowDTO> components = componentService.getActiveComponentsByModule(id, lang);
         return ResponseEntity.ok(components);
     }
 
