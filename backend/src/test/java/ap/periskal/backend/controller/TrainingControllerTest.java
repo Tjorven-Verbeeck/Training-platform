@@ -264,6 +264,28 @@ public class TrainingControllerTest {
         verify(trainingService).updateTraining(eq(id), any(TrainingDTO.class), isNull());
     }
 
+    @Test
+    void givenInvalidId_whenUpdateTraining_thenReturnsNotFound() throws Exception {
+        Long id = 999L;
+        String errorMessage = "Training with ID " + id + " not found";
+        TrainingDTO inputTraining = createTrainingDTO(id, false, "Updated Training", "Updated Description", "", null,
+                null, null, null, null, null, null);
+    
+        when(trainingService.updateTraining(eq(id), any(TrainingDTO.class), isNull()))
+                .thenThrow(new TrainingNotFoundException(errorMessage));
+    
+        MockMultipartFile trainingPart = new MockMultipartFile("training", "", "application/json",
+                objectMapper.writeValueAsString(inputTraining).getBytes());
+    
+        ResultActions result = mockMvc.perform(multipart(HttpMethod.PUT, "/training/{id}", id)
+                .file(trainingPart)
+                .contentType(MediaType.MULTIPART_FORM_DATA));
+    
+        result.andExpect(status().isNotFound())
+              .andExpect(jsonPath("$.message").value(errorMessage));
+        verify(trainingService).updateTraining(eq(id), any(TrainingDTO.class), isNull());
+    }    
+
     // endregion
     // region Helper Methods
 

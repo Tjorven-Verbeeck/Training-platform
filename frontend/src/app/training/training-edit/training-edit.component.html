@@ -1,202 +1,262 @@
-<div class="mb-12">
-  <h1 class="text-2xl font-bold text-gray-700">
+<div class="container mx-auto p-4">
+  <h1 class="text-2xl font-bold text-gray-700 mb-12">
     {{ "EDIT_TRAINING" | translate }}
   </h1>
-</div>
 
-<div class="flex justify-center space-x-8 mb-12">
-  @for (step of steps; track $index) {
-  <button
-    class="step-btn flex items-center cursor-pointer"
-    (click)="setStep($index + 1)"
-  >
-    <div
+  <!-- Step Navigation -->
+  <div class="flex justify-center space-x-8 mb-12">
+    @for (step of steps; track $index; let i = $index) {
+    <button
+      class="step-btn flex items-center cursor-pointer"
+      (click)="setStep(i + 1)"
+    >
+      <div
+        [ngClass]="{
+          'bg-periskal-primary': currentStep >= i + 1,
+          'bg-gray-300 text-gray-500': currentStep < i + 1
+        }"
+        class="w-8 h-8 flex items-center justify-center rounded-full text-white font-bold mr-2"
+      >
+        {{ i + 1 }}
+      </div>
+      <span
+        [ngClass]="{
+          'font-semibold text-gray-700': currentStep == i + 1,
+          'text-gray-500': currentStep !== i + 1
+        }"
+      >
+        {{ step | translate }}
+      </span>
+    </button>
+    }
+  </div>
+
+  <!-- Language Selection Buttons -->
+  <div class="flex justify-center space-x-4 mb-8">
+    @for (lang of languages; track $index) {
+    <button
+      (click)="setLanguage(lang)"
       [ngClass]="{
-        'bg-periskal-primary': currentStep >= $index + 1,
-        'bg-gray-300 text-gray-500': currentStep < $index + 1
+        'bg-periskal-primary text-white': currentLanguage === lang,
+        'bg-green-400 text-white':
+          isLanguageFilled(lang) && currentLanguage !== lang,
+        'bg-gray-300 text-gray-700':
+          !isLanguageFilled(lang) && currentLanguage !== lang
       }"
-      class="w-8 h-8 flex items-center justify-center rounded-full text-white font-bold mr-2"
+      class="px-4 py-2 rounded"
     >
-      {{ $index + 1 }}
-    </div>
-    <span
-      [ngClass]="{
-        'font-semibold text-gray-700': currentStep == $index + 1,
-        'text-gray-500': currentStep !== $index + 1
-      }"
-    >
-      {{ step | translate }}
-    </span></button
-  >}
-</div>
+      {{ lang | translate }}
+    </button>
 
-@if (currentStep == 1) {
-<div class="step-content">
-  <div class="border border-gray-200 bg-white rounded p-6 mb-6 shadow-md">
-    <label class="block text-gray-700 font-semibold mb-2">{{
-      "TRAINING_TITLE" | translate
-    }}</label>
-    <input
-      type="text"
-      [(ngModel)]="training.nameEnglish"
-      class="w-full border border-gray-300 p-2 rounded mb-4"
-      [placeholder]="'TRAINING_TITLE_PLACEHOLDER' | translate"
-    />
+    }
+  </div>
 
-    <label class="block text-gray-700 font-semibold mb-2">{{
-      "TRAINING_DESCRIPTION" | translate
-    }}</label>
-    <textarea
-      [(ngModel)]="training.descriptionEnglish"
-      class="w-full border border-gray-300 p-2 rounded mb-4"
-      rows="3"
-      [placeholder]="'TRAINING_DESCRIPTION_PLACEHOLDER' | translate"
-    ></textarea>
+  <!-- Step 1: Language & Basic Setup -->
+  @if (currentStep ===1) {
+  <div class="step-content">
+    <div class="border border-gray-200 bg-white rounded p-6 mb-6 shadow-md">
+      <label class="block text-gray-700 font-semibold mb-2">{{
+        "TRAINING_TITLE" | translate
+      }}</label>
+      <input
+        type="text"
+        [(ngModel)]="training[getLanguageField('name')]"
+        class="w-full border border-gray-300 p-2 rounded mb-4"
+        [placeholder]="'TRAINING_TITLE_PLACEHOLDER' | translate"
+      />
+      <label class="block text-gray-700 font-semibold mb-2">{{
+        "TRAINING_DESCRIPTION" | translate
+      }}</label>
+      <textarea
+        [(ngModel)]="training[getLanguageField('description')]"
+        class="w-full border border-gray-300 p-2 rounded mb-4"
+        rows="3"
+        [placeholder]="'TRAINING_DESCRIPTION_PLACEHOLDER' | translate"
+      ></textarea>
 
-    <label class="block text-gray-700 font-semibold mb-2"
-      >{{ "TRAINING_BANNER" | translate }} ({{ "OPTIONAL" | translate }})</label
-    >
-    <input
-      type="file"
-      (change)="onFileSelected($event)"
-      class="w-full border border-gray-300 p-2 rounded mb-4 cursor-pointer"
-      accept="image/*"
-    />
+      <label class="block text-gray-700 font-semibold mb-2"
+        >{{ "TRAINING_BANNER" | translate }} ({{
+          "OPTIONAL" | translate
+        }})</label
+      >
+      <input
+        type="file"
+        (change)="onFileSelected($event)"
+        class="w-full border border-gray-300 p-2 rounded mb-4 cursor-pointer"
+        accept="image/*"
+      />
 
-    <h3 class="text-lg font-semibold text-gray-700 mb-4">
-      {{ "TRAINING_SETTINGS" | translate }}
-    </h3>
-    <div class="flex items-center space-x-4 mb-4">
-      <span>{{ "TRAINING_STATUS" | translate }}</span>
-      <label class="flex items-center cursor-pointer">
-        <input
-          type="checkbox"
-          class="sr-only"
-          [(ngModel)]="training.active"
-          (change)="toggleActive($event)"
-        />
-        <div
-          [ngClass]="{
-            'bg-green-500': training.active,
-            'bg-red-500': !training.active
-          }"
-          class="w-12 h-6 rounded-full relative transition-colors duration-200"
-        >
+      <h3 class="text-lg font-semibold text-gray-700 mb-4">
+        {{ "TRAINING_SETTINGS" | translate }}
+      </h3>
+      <div class="flex items-center space-x-4 mb-4">
+        <span>{{ "TRAINING_STATUS" | translate }}</span>
+        <label class="flex items-center cursor-pointer">
+          <input
+            type="checkbox"
+            class="sr-only"
+            [(ngModel)]="training.active"
+            (change)="toggleActive($event)"
+          />
           <div
             [ngClass]="{
-              'translate-x-6': training.active,
-              'translate-x-1': !training.active
+              'bg-green-500': training.active,
+              'bg-red-500': !training.active
             }"
-            class="absolute top-1 w-4 h-4 bg-white rounded-full transition-transform duration-200"
-          ></div>
-        </div>
-        <span
-          [ngClass]="{
-            'text-green-700': training.active,
-            'text-red-700': !training.active
-          }"
-          class="ml-2"
-        >
-          {{ training.active ? "Active" : "Inactive" }}
-        </span>
-      </label>
+            class="w-12 h-6 rounded-full relative transition-colors duration-200"
+          >
+            <div
+              [ngClass]="{
+                'translate-x-6': training.active,
+                'translate-x-1': !training.active
+              }"
+              class="absolute top-1 w-4 h-4 bg-white rounded-full transition-transform duration-200"
+            ></div>
+          </div>
+          <span
+            [ngClass]="{
+              'text-green-700': training.active,
+              'text-red-700': !training.active
+            }"
+            class="ml-2"
+          >
+            {{ training.active ? "Active" : "Inactive" }}
+          </span>
+        </label>
+      </div>
     </div>
   </div>
-</div>
-} @if (currentStep == 2) {
-<div class="step-content">
-  <div class="border border-gray-200 bg-white rounded p-6 mb-6">
-    <app-modulelist [training]="training" [editing]="true"></app-modulelist>
-    <div class="text-center">
-      <button
-        routerLink="/{{ userData.role?.toLowerCase() }}/module-creation"
-        [queryParams]="{ trainingId: training.id }"
-        class="mt-4 px-4 py-2 bg-periskal-primary text-white rounded hover:bg-periskal-hover"
-      >
-        {{ "ADD_MODULE" | translate }}
-      </button>
-    </div>
-  </div>
-</div>
-} @if (currentStep == 3) {
-<div class="step-content">
-  <div class="border border-gray-200 bg-white rounded p-6 mb-6">
-    <h3 class="text-lg font-semibold text-gray-700 mb-4">
-      {{ "EXAM" | translate }}
-    </h3>
-    <p class="text-gray-500">
-      This section will contain the exam configuration.
-    </p>
-  </div>
-</div>
-} @if (currentStep == 4) {
-<div class="step-content">
-  <div class="border border-gray-200 bg-white rounded p-6 mb-6">
-    <h3 class="text-lg font-semibold text-gray-700 mb-4">
-      {{ "PREVIEW" | translate }}
-    </h3>
-    <p class="text-gray-500">
-      This section will contain the training configuration preview.
-    </p>
-  </div>
-</div>
-}
-
-<div class="flex justify-start space-x-30 ml-1">
-  @if (currentStep != 1) {
-  <button
-    class="px-4 py-2 rounded cursor-pointer bg-gray-200 text-gray-700 hover:bg-gray-300"
-    (click)="setStep(currentStep - 1)"
-  >
-    {{ "PREVIOUS" | translate }}
-  </button>
-  } @if (currentStep != steps.length) {
-  <button
-    class="px-4 py-2 rounded cursor-pointer bg-periskal-primary text-white hover:bg-periskal-hover"
-    (click)="setStep(currentStep + 1)"
-  >
-    {{ "NEXT" | translate }}
-  </button>
-  } @else {
-  <button
-    class="px-4 py-2 rounded cursor-pointer text-white transition-all duration-200"
-    [ngClass]="{
-      'bg-periskal-primary hover:bg-periskal-hover': !loading,
-      'bg-yellow-700 cursor-not-allowed': loading
-    }"
-    [disabled]="loading"
-    (click)="saveTraining()"
-  >
-    @if (!loading) {
-    <span>{{
-      isEditing
-        ? ("UPDATE_TRAINING" | translate)
-        : ("SAVE_TRAINING" | translate)
-    }}</span>
-    } @else {
-    <span class="flex items-center">
-      <svg class="animate-spin h-5 w-5 mr-2 text-white" viewBox="0 0 24 24">
-        <circle
-          class="opacity-25"
-          cx="12"
-          cy="12"
-          r="10"
-          stroke="currentColor"
-          stroke-width="4"
-        ></circle>
-        <path
-          class="opacity-75"
-          fill="currentColor"
-          d="M4 12a8 8 0 018-8v4l4-4-4-4v4a8 8 0 00-8 8h4z"
-        ></path>
-      </svg>
-      {{ "SAVING" | translate }}
-    </span>
-    }
-  </button>
   }
-</div>
 
+  <!-- Step 2: Modules Setup -->
+  @if (currentStep===2) {
+  <div class="step-content">
+    <div class="border border-gray-200 bg-white rounded p-6 mb-6">
+      <div class="text-center">
+        <div
+          *ngFor="let module of trainingModules; let i = index"
+          class="p-4 rounded-lg shadow-inner bg-gray-50 mb-3 text-left"
+        >
+          <div class="flex justify-between">
+            <h3 class="font-semibold">{{ module.name }}</h3>
+            <div class="flex items-center">
+              <p
+                [ngClass]="{
+                  'text-green-600 bg-green-100': module.active,
+                  'text-red-600 bg-red-100': !module.active
+                }"
+                class="px-3 py-1 rounded-full"
+              >
+                {{ (module.active ? "ACTIVE" : "INACTIVE") | translate }}
+              </p>
+            </div>
+          </div>
+          <p class="text-sm text-gray-600">{{ module.description }}</p>
+        </div>
+        <p *ngIf="trainingModules.length == 0" class="text-gray-500">
+          {{ "NO_MODULES" | translate }} {{ "CLICK" | translate }}
+          <span class="font-semibold">{{ "ADD_MODULE" | translate }}</span>
+        </p>
+        <button
+          routerLink="/administrator/module-creation"
+          routerLinkActive="active-link"
+          class="mt-4 px-4 py-2 bg-periskal-primary text-white rounded hover:bg-periskal-hover"
+        >
+          {{ "ADD_MODULE" | translate }}
+        </button>
+      </div>
+    </div>
+  </div>
+
+  }
+
+  <!-- Step 3: Exam Configuration -->
+  @if (currentStep ===3) {
+  <div class="step-content">
+    <div class="border border-gray-200 bg-white rounded p-6 mb-6">
+      examen stuff
+    </div>
+  </div>
+
+  }
+
+  <!-- Step 4: Preview -->
+  @if (currentStep===4) {
+  <div class="step-content">
+    <div class="border border-gray-200 bg-white rounded p-6 mb-6">
+      <h3 class="text-lg font-semibold text-gray-700 mb-4">
+        {{ "PREVIEW" | translate }}
+      </h3>
+      <h2 class="text-xl font-bold">
+        {{ training[getLanguageField("name")] }}
+      </h2>
+      <p class="text-gray-600 mt-4">
+        {{ training[getLanguageField("description")] }}
+      </p>
+      <h3 class="mt-4 font-semibold text-lg">{{ "MODULES" | translate }}</h3>
+      <ul class="mt-2">
+        @for (module of trainingModules; track $index) {
+        <li class="p-2 border-b">
+          {{ module.name }}
+        </li>
+        }
+      </ul>
+    </div>
+  </div>
+
+  }
+
+  <!-- Navigation Buttons -->
+  <div class="flex justify-start space-x-4 ml-1">
+    @if (currentStep !=1) {
+    <button
+      class="px-4 py-2 rounded cursor-pointer bg-gray-200 text-gray-700 hover:bg-gray-300"
+      (click)="setStep(currentStep - 1)"
+    >
+      {{ "PREVIOUS" | translate }}
+    </button>
+    } @if (currentStep != steps.length) {
+    <button
+      *ngIf="currentStep != steps.length"
+      class="px-4 py-2 rounded cursor-pointer bg-periskal-primary text-white hover:bg-periskal-hover"
+      (click)="setStep(currentStep + 1)"
+    >
+      {{ "NEXT" | translate }}
+    </button>
+    } @if (currentStep == steps.length) {
+    <button
+      *ngIf="currentStep == steps.length"
+      class="px-4 py-2 rounded cursor-pointer text-white transition-all duration-200"
+      [ngClass]="{
+        'bg-periskal-primary hover:bg-periskal-hover': !loading,
+        'bg-yellow-700 cursor-not-allowed': loading
+      }"
+      [disabled]="loading"
+      (click)="saveTraining()"
+    >
+      <span *ngIf="!loading">{{ "UPDATE_TRAINING" | translate }}</span>
+      <span *ngIf="loading" class="flex items-center">
+        <svg class="animate-spin h-5 w-5 mr-2 text-white" viewBox="0 0 24 24">
+          <circle
+            class="opacity-25"
+            cx="12"
+            cy="12"
+            r="10"
+            stroke="currentColor"
+            stroke-width="4"
+          ></circle>
+          <path
+            class="opacity-75"
+            fill="currentColor"
+            d="M4 12a8 8 0 018-8v4l4-4-4-4v4a4 4 0 00-4 4z"
+          ></path>
+        </svg>
+        {{ "LOADING" | translate }}
+      </span>
+    </button>
+    }
+  </div>
+</div>
 <div class="relative w-full mt-4">
   @if (saveMessage && currentStep == steps.length) {
   <div
