@@ -61,17 +61,13 @@ export interface ComponentDTO {
 
     moduleId: number;
     
-    mediaType: string|null;
-    base64Media: string|null;
+    mediaType?: string|null;
+    base64Media?: string|null;
 
-    mediaTypeEnglish: string|null;
-    base64MediaEnglish: string|null;
-    mediaTypeDutch: string|null;
-    base64MediaDutch: string|null;
-    mediaTypeGerman: string|null;
-    base64MediaGerman: string|null;
-    mediaTypeFrench: string|null;
-    base64MediaFrench: string|null;
+    base64MediaEnglish?: string|null;
+    base64MediaDutch?: string|null;
+    base64MediaGerman?: string|null;
+    base64MediaFrench?: string|null;
     
     [key: string]: any;
 }

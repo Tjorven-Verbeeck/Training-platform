@@ -126,7 +126,6 @@ export class ComponentcreationComponent {
     Object.keys(this.componentTexts).forEach((lang) => {
       formData.append(`text_${lang}`, this.componentTexts[lang]);
     });
-
     
     const savePromise = isMediaSave
       ? this.service.saveComponentMedia(formData)

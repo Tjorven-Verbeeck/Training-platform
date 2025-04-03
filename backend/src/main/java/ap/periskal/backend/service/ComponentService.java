@@ -132,7 +132,7 @@ public class ComponentService {
         return components;
     }
 
-    public ComponentDTO getComponent(Long id) {
+    public ComponentShowAdminDTO getComponent(Long id) {
         Component component = componentRepository.findById(id)
                 .orElseThrow(() -> {
                     String message = "Component not found with ID: " + id;
@@ -140,7 +140,7 @@ public class ComponentService {
                     return new ComponentNotFoundException(message);
                 });
 
-        return convertToDTO(component);
+        return convertToAdminDTO(component);
     }
 
     ComponentShowAdminDTO convertToAdminDTO(Component component) {

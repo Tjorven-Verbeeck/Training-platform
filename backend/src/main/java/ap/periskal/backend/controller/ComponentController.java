@@ -106,10 +106,10 @@ public class ComponentController {
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<ComponentDTO> getComponent(@PathVariable Long id,
+    public ResponseEntity<ComponentShowAdminDTO> getComponent(@PathVariable Long id,
             @RequestHeader("Accept-Language") String lang) throws FileReadException {
 
-        ComponentDTO component = componentService.getComponent(id);
+        ComponentShowAdminDTO component = componentService.getComponent(id);
         return ResponseEntity.ok(component);
     }
 }

@@ -47,14 +47,10 @@ export class ComponentEditComponent {
         console.log("Fetched component:", c);
         if (c) {
           this.component = c
-          this.loadBaseImage(this.component.imagePathEnglish, "English")
-          this.loadBaseImage(this.component.imagePathDutch, "Dutch")
-          this.loadBaseImage(this.component.imagePathGerman, "German")
-          this.loadBaseImage(this.component.imagePathFrench, "French")
-          this.loadBaseVideo(this.component.imagePathEnglish, "English")
-          this.loadBaseVideo(this.component.imagePathDutch, "Dutch")
-          this.loadBaseVideo(this.component.imagePathGerman, "German")
-          this.loadBaseVideo(this.component.imagePathFrench, "French")
+          this.languages.forEach(lang => {
+            this.loadBaseFile(this.component, lang)
+          });
+          console.log(this.imagePreviewUrls)
         } else {
           console.error("Component is null or undefined.");
         }
@@ -78,25 +74,16 @@ export class ComponentEditComponent {
     this.component.active = event.target.checked;
   }
 
-  loadBaseImage(url: string | undefined, lang: string){
-    if (url){
-      this.service.getFileFromUrl(url).subscribe(blob => {
-        this.componentImages[lang] = new File([blob], url.split('\\')[1], { type: blob.type });
-        this.generatePreview(this.componentImages[lang], this.currentLanguage, 'image');
-      }, error => {
-        console.error('Error fetching file:', error);
-      });
-    }
-  }
-
-  loadBaseVideo(url: string | undefined, lang: string){
-    if (url){
-      this.service.getFileFromUrl(url).subscribe(blob => {
-        this.componentVideos[lang] = new File([blob], url.split('\\')[1], { type: blob.type });
-        this.generatePreview(this.componentVideos[lang], this.currentLanguage, 'video');
-      }, error => {
-        console.error('Error fetching file:', error);
-      });
+  loadBaseFile(component: ComponentDTO, language: string){
+    const type = this.service.getMediaType(component)
+    const file = this.service.getMediaByLanguage(component, language)
+    switch (type) {
+      case "image/jpeg":
+        this.generatePreviewFromBase64(file, language, 'image');
+        break;
+      case "video/mp4":
+        this.generatePreviewFromBase64(file, language, 'video');
+        break;
     }
   }
 
@@ -105,7 +92,7 @@ export class ComponentEditComponent {
     if (file) {
       this.componentImages[this.currentLanguage] = file; 
       this.componentVideos[this.currentLanguage] = null; 
-      this.generatePreview(file, this.currentLanguage, 'image');
+      this.generatePreviewFromFile(file, this.currentLanguage, 'image');
   
       event.target.value = '';
     }
@@ -116,7 +103,7 @@ export class ComponentEditComponent {
     if (file) {
       this.componentVideos[this.currentLanguage] = file; 
       this.componentImages[this.currentLanguage] = null; 
-      this.generatePreview(file, this.currentLanguage, 'video');
+      this.generatePreviewFromFile(file, this.currentLanguage, 'video');
   
       event.target.value = '';
     }
@@ -181,7 +168,28 @@ export class ComponentEditComponent {
       });
     }      
 
-  generatePreview(file: File | null, language: string, type: 'image' | 'video'): void {
+    generatePreviewFromBase64(file: string | null, language: string, type: 'image' | 'video'): void {
+      console.log(file)
+      console.log(language)
+      if (file) {
+        if (type === 'image') {
+          this.imagePreviewUrls[language] = file;
+          console.log(this.imagePreviewUrls)
+        } else if (type === 'video') {
+          this.videoPreviewUrls[language] = file;
+        }
+      } 
+      else {
+        if (type === 'image') {
+          this.imagePreviewUrls[language] = '';
+          console.log(this.imagePreviewUrls)
+        } else {
+          this.videoPreviewUrls[language] = '';
+        }
+      }
+    }
+
+  generatePreviewFromFile(file: File | null, language: string, type: 'image' | 'video'): void {
     if (file) {
       const reader = new FileReader();
       reader.readAsDataURL(file);

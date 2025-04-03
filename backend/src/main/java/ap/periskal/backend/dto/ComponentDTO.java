@@ -28,6 +28,7 @@ public class ComponentDTO {
     private String videoPathFrench;
     private String imagePathFrench;
     private String textFrench;
+    private String mediaType;
 
     private Long moduleId;
 

@@ -48,7 +48,6 @@ export class ComponentService {
     }
 }
 
-
   async createComponent(formData: FormData): Promise<ComponentDTO> {
     try {
       console.log("Creating component with form data for module");
@@ -99,7 +98,17 @@ export class ComponentService {
     return await lastValueFrom(this.http.get<ComponentDTO>(this.apiUrl + "/" + id))
   }
 
-  getFileFromUrl(url: string): Observable<Blob> {
-    return this.http.get(url, { responseType: 'blob' });
-}
+  getMediaByLanguage(component: ComponentDTO, language: string): string | null {
+    switch (language) {
+      case 'English': return component.base64MediaEnglish ?? null;
+      case 'Dutch': return component.base64MediaDutch ?? null;  
+      case 'German': return component.base64MediaGerman ?? null;
+      case 'French': return component.base64MediaFrench ?? null;
+      default: return null;
+    }
+  }
+  
+  getMediaType(component: ComponentDTO): string | null |undefined {
+    return component.mediaType;
+  }
 }
