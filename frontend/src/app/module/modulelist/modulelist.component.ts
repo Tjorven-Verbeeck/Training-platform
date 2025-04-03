@@ -82,7 +82,7 @@ export class ModulelistComponent implements OnChanges {
       (this.language === "Dutch" ? module.nameDutch :
       this.language === "French" ? module.nameFrench :
       this.language === "German" ? module.nameGerman :
-      module.nameEnglish) || ""
+      module.nameEnglish) || "Not available in this language"
     );
   }
 
@@ -93,7 +93,7 @@ export class ModulelistComponent implements OnChanges {
       (this.language === "Dutch" ? module.descriptionDutch :
       this.language === "French" ? module.descriptionFrench :
       this.language === "German" ? module.descriptionGerman :
-      module.descriptionEnglish) || ""
+      module.descriptionEnglish) || "Not available in this language"
     );
   }
 

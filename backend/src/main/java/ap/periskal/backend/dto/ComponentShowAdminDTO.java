@@ -15,7 +15,7 @@ public class ComponentShowAdminDTO {
     private String textEnglish;
     private String base64MediaEnglish;
     private String textDutch;
-    private String base64Mediadutch;
+    private String base64MediaDutch;
     private String textGerman;
     private String base64MediaGerman;
     private String textFrench;
