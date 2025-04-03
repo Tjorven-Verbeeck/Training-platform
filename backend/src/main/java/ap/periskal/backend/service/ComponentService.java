@@ -18,6 +18,7 @@ import org.springframework.web.multipart.MultipartFile;
 import ap.periskal.backend.dto.ComponentDTO;
 import ap.periskal.backend.dto.ComponentShowAdminDTO;
 import ap.periskal.backend.dto.ComponentShowDTO;
+import ap.periskal.backend.dto.EditComponentDTO;
 import ap.periskal.backend.exception.io.FileReadException;
 import ap.periskal.backend.exception.notfound.ComponentNotFoundException;
 import ap.periskal.backend.exception.notfound.ModuleNotFoundException;
@@ -113,7 +114,6 @@ public class ComponentService {
             log.error(message);
             throw new ComponentNotFoundException(message);
         }
-
         return components;
     }
 
@@ -128,22 +128,20 @@ public class ComponentService {
             log.error(message);
             throw new ComponentNotFoundException(message);
         }
-
         return components;
     }
 
-    public ComponentShowAdminDTO getComponent(Long id) {
+    public EditComponentDTO getComponent(Long id) {
         Component component = componentRepository.findById(id)
                 .orElseThrow(() -> {
                     String message = "Component not found with ID: " + id;
                     log.error(message);
                     return new ComponentNotFoundException(message);
                 });
-
-        return convertToAdminDTO(component);
+        return convertToEditDTO(component);
     }
 
-    ComponentShowAdminDTO convertToAdminDTO(Component component) {
+    EditComponentDTO convertToEditDTO(Component component) {
 
         String textEnglish = component.getTextEnglish();
         String textDutch = component.getTextDutch();
@@ -228,6 +226,42 @@ public class ComponentService {
                 }
             }
         }
+
+        return EditComponentDTO.builder()
+                .id(component.getId())
+                .textEnglish(textEnglish)
+                .base64MediaEnglish(base64MediaEnglish)
+                .imagePathEnglish(mediaPathsEnglish[0])
+                .videoPathEnglish(mediaPathsEnglish[1])
+                .textDutch(textDutch)
+                .base64MediaDutch(base64MediaDutch)
+                .imagePathDutch(mediaPathsDutch[0])
+                .videoPathDutch(mediaPathsDutch[1])
+                .textGerman(textGerman)
+                .base64MediaGerman(base64MediaGerman)
+                .imagePathGerman(mediaPathsGerman[0])
+                .videoPathGerman(mediaPathsGerman[1])
+                .textFrench(textFrench)
+                .base64MediaFrench(base64MediaFrench)
+                .imagePathFrench(mediaPathsFrench[0])
+                .videoPathFrench(mediaPathsFrench[1])
+                .mediaType(mediaType)
+                .active(component.getActive())
+                .moduleId(component.getModule().getId())
+                .build();
+    }
+
+    ComponentShowAdminDTO convertToAdminDTO(Component component) {
+
+        String textEnglish = component.getTextEnglish();
+        String textDutch = component.getTextDutch();
+        String textGerman = component.getTextGerman();
+        String textFrench = component.getTextFrench();
+
+        String base64MediaEnglish = null, mediaType = null;
+        String base64MediaDutch = null;
+        String base64MediaGerman = null;
+        String base64MediaFrench = null;
 
         return ComponentShowAdminDTO.builder()
                 .id(component.getId())

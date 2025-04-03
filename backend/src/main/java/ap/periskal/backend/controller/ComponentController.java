@@ -12,6 +12,7 @@ import org.springframework.web.multipart.MultipartFile;
 import ap.periskal.backend.dto.ComponentDTO;
 import ap.periskal.backend.dto.ComponentShowAdminDTO;
 import ap.periskal.backend.dto.ComponentShowDTO;
+import ap.periskal.backend.dto.EditComponentDTO;
 import ap.periskal.backend.exception.io.FileReadException;
 import ap.periskal.backend.service.ComponentService;
 import lombok.extern.slf4j.Slf4j;
@@ -106,10 +107,10 @@ public class ComponentController {
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<ComponentShowAdminDTO> getComponent(@PathVariable Long id,
+    public ResponseEntity<EditComponentDTO> getComponent(@PathVariable Long id,
             @RequestHeader("Accept-Language") String lang) throws FileReadException {
 
-        ComponentShowAdminDTO component = componentService.getComponent(id);
+        EditComponentDTO component = componentService.getComponent(id);
         return ResponseEntity.ok(component);
     }
 }

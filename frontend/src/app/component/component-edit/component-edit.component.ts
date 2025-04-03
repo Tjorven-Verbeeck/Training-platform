@@ -50,7 +50,6 @@ export class ComponentEditComponent {
           this.languages.forEach(lang => {
             this.loadBaseFile(this.component, lang)
           });
-          console.log(this.imagePreviewUrls)
         } else {
           console.error("Component is null or undefined.");
         }
@@ -123,12 +122,12 @@ export class ComponentEditComponent {
 
     Object.keys(this.componentImages).forEach((lang) => {
       if (this.componentImages[lang]) {
-        formData.append(`imageFile${lang}`, this.componentImages[lang]!);
+        formData.append(`imageFile${lang}`, this.componentImages[lang]);
       }
     });
     Object.keys(this.componentVideos).forEach((lang) => {
       if (this.componentVideos[lang]) {
-        formData.append(`videoFile${lang}`, this.componentVideos[lang]!);
+        formData.append(`videoFile${lang}`, this.componentVideos[lang] );
       }
     });
     Object.keys(this.componentTexts).forEach((lang) => {
@@ -138,25 +137,29 @@ export class ComponentEditComponent {
     const savePromise = this.service.updateComponent(formData);
 
     savePromise
-      .then((response) => {          
-          if (response.imagePathEnglish  || response.videoPathEnglish || response.videoPathDutch || response.imagePathDutch || response.videoPathGerman || response.imagePathGerman || response.videoPathFrench || response.imagePathFrench || (!this.selectedImage && !this.selectedVideo)) {
-           console.log("its being done");
-            this.component.imagePathEnglish = response.imagePathEnglish;
-            this.component.videoPathEnglish = response.videoPathEnglish;
-            this.component.imagePathDutch = response.imagePathDutch;
-            this.component.videoPathDutch = response.videoPathDutch;
-            this.component.imagePathGerman = response.imagePathGerman;
-            this.component.videoPathGerman = response.videoPathGerman;
-            this.component.imagePathFrench = response.imagePathFrench;
-            this.component.videoPathFrench = response.videoPathFrench;
-            this.isSuccess = true;
+      .then((response) => {
+        console.log(response)
+        console.log(this.component.imagePathEnglish)
+            if (response.imagePathEnglish != null  || response.videoPathEnglish) {
+              this.component.imagePathEnglish = response.imagePathEnglish;
+              this.component.videoPathEnglish = response.videoPathEnglish;
+            }
+            if (response.videoPathDutch || response.imagePathDutch) {
+              this.component.imagePathDutch = response.imagePathDutch;
+              this.component.videoPathDutch = response.videoPathDutch;
+            }
+            if (response.videoPathGerman || response.imagePathGerman) {
+              this.component.imagePathGerman = response.imagePathGerman;
+              this.component.videoPathGerman = response.videoPathGerman;
+            }
+            if (response.videoPathFrench || response.imagePathFrench) {
+              this.component.imagePathFrench = response.imagePathFrench;
+              this.component.videoPathFrench = response.videoPathFrench;
+            }
+            console.log(this.component.imagePathEnglish)
             this.saveMessage = "MEDIA_UPLOAD_SUCCESS";
-          } else {
-            throw new Error("No media path returned");
-          }
         }
       )
-
       .catch(() => {
         this.isSuccess = false;
         this.saveMessage = "COMPONENT_UPDATE_FAILURE";
@@ -169,12 +172,9 @@ export class ComponentEditComponent {
     }      
 
     generatePreviewFromBase64(file: string | null, language: string, type: 'image' | 'video'): void {
-      console.log(file)
-      console.log(language)
       if (file) {
         if (type === 'image') {
           this.imagePreviewUrls[language] = file;
-          console.log(this.imagePreviewUrls)
         } else if (type === 'video') {
           this.videoPreviewUrls[language] = file;
         }
@@ -182,7 +182,6 @@ export class ComponentEditComponent {
       else {
         if (type === 'image') {
           this.imagePreviewUrls[language] = '';
-          console.log(this.imagePreviewUrls)
         } else {
           this.videoPreviewUrls[language] = '';
         }

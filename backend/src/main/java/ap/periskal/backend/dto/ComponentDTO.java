@@ -33,13 +33,21 @@ public class ComponentDTO {
     private Long moduleId;
 
     public void applyMediaPaths(Map<String, String> mediaPaths) {
-        this.imagePathEnglish = mediaPaths.get("imagePathEnglish");
-        this.videoPathEnglish = mediaPaths.get("videoPathEnglish");
-        this.imagePathDutch = mediaPaths.get("imagePathDutch");
-        this.videoPathDutch = mediaPaths.get("videoPathDutch");
-        this.imagePathGerman = mediaPaths.get("imagePathGerman");
-        this.videoPathGerman = mediaPaths.get("videoPathGerman");
-        this.imagePathFrench = mediaPaths.get("imagePathFrench");
-        this.videoPathFrench = mediaPaths.get("videoPathFrench");
+        if (mediaPaths.get("imagePathEnglish") != null || mediaPaths.get("videoPathEnglish") != null) {
+            this.imagePathEnglish = mediaPaths.get("imagePathEnglish");
+            this.videoPathEnglish = mediaPaths.get("videoPathEnglish");
+        }
+        if (mediaPaths.get("imagePathDutch") != null || mediaPaths.get("videoPathDutch") != null) {
+            this.imagePathDutch = mediaPaths.get("imagePathDutch");
+            this.videoPathDutch = mediaPaths.get("videoPathDutch");
+        }
+        if (mediaPaths.get("imagePathGerman") != null || mediaPaths.get("videoPathGerman") != null) {
+            this.imagePathGerman = mediaPaths.get("imagePathGerman");
+            this.videoPathGerman = mediaPaths.get("videoPathGerman");
+        }
+        if (mediaPaths.get("imagePathFrench") != null || mediaPaths.get("videoPathFrench") != null) {
+            this.imagePathFrench = mediaPaths.get("imagePathFrench");
+            this.videoPathFrench = mediaPaths.get("videoPathFrench");
+        }
     }
 }
