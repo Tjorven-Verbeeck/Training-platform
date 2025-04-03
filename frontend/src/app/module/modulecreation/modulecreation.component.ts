@@ -118,6 +118,7 @@ export class ModulecreationComponent {
                 .then(() => {
                     this.isSuccess = true;
                     this.saveMessage = "MODULE_CREATE_SUCCESS";
+                    this.saveService.resetModule();
                     setTimeout(() => this.router.navigate([`/${this.userData.role?.toLowerCase()}/training-creation`]), 1000);
                 })
                 .catch(() => {
