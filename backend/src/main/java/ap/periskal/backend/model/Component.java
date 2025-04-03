@@ -40,7 +40,7 @@ public class Component {
     private String imagePathEnglish = null;
 
     @Lob
-    @Column
+    @Column(columnDefinition = "text")
     @Builder.Default
     private String textEnglish = null;
 
