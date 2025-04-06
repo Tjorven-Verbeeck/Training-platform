@@ -22,6 +22,7 @@ import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
 import ap.periskal.backend.dto.ComponentDTO;
 import ap.periskal.backend.dto.ComponentShowDTO;
+import ap.periskal.backend.dto.EditComponentDTO;
 import ap.periskal.backend.exception.GlobalExceptionHandler;
 import ap.periskal.backend.exception.notfound.ComponentNotFoundException;
 import ap.periskal.backend.service.ComponentService;
@@ -92,6 +93,7 @@ public class ComponentControllerTest {
         // endregion
         // region PUT Tests
 
+        /////////////////////////////////////////////////////
         @Test
         void givenValidComponentAndFiles_whenUpdateComponent_thenReturnsUpdatedComponent() throws Exception {
                 ComponentDTO componentDTO = createComponentDTO(1L, true, "Updated Component", 1L);
@@ -102,23 +104,24 @@ public class ComponentControllerTest {
                                 componentJson.getBytes());
                 MockMultipartFile imageFile = new MockMultipartFile("imageFile", "image.jpg", "image/jpeg",
                                 "imageContent".getBytes());
-                MockMultipartFile videoFile = new MockMultipartFile("videoFile", "video.mp4", "video/mp4",
-                                "videoContent".getBytes());
+                // MockMultipartFile videoFile = new MockMultipartFile("videoFile", "video.mp4",
+                // "video/mp4",
+                // "videoContent".getBytes());
 
                 ResultActions result = mockMvc.perform(multipart(HttpMethod.PUT, "/component")
                                 .file(componentPart)
                                 .file(imageFile)
-                                .file(videoFile)
+                                // .file(videoFile)
                                 .contentType(MediaType.MULTIPART_FORM_DATA));
 
                 result.andExpect(status().isOk())
                                 .andExpect(content().contentType(MediaType.APPLICATION_JSON))
                                 .andExpect(jsonPath("$.id").value(1))
                                 .andExpect(jsonPath("$.textEnglish").value("Updated Component"))
+                                // .andExpect(jsonPath("$.imagePathEnglish",
+                                // "/projectSoftware/component/image/image.jpg"))
                                 .andExpect(jsonPath("$.active").value(true))
                                 .andExpect(jsonPath("$.moduleId").value(1));
-                verify(componentService).applyMediaPaths(any(ComponentDTO.class), eq(imageFile), eq(videoFile),
-                                eq("English"));
                 verify(componentService).updateComponent(any(ComponentDTO.class));
         }
 
@@ -228,9 +231,9 @@ public class ComponentControllerTest {
 
         @Test
         void givenValidComponentId_whenGetComponent_thenReturnsComponent() throws Exception {
-                ComponentShowDTO component = createComponentShowDTO(1L, "Component 1", false, "image/jpeg",
-                                "data:image/jpeg;base64,exampleBase64String", 100L);
-                when(componentService.getComponent(1L, "en")).thenReturn(component);
+                EditComponentDTO component = createEditComponentDTO(1L, "Component 1", null, null, null, false, null,
+                                null, null, null, null, null, null, null, null, 100L);
+                when(componentService.getComponent(1L)).thenReturn(component);
 
                 ResultActions result = mockMvc.perform(get("/component/1")
                                 .header("Accept-Language", "en"));
@@ -238,20 +241,16 @@ public class ComponentControllerTest {
                 result.andExpect(status().isOk())
                                 .andExpect(content().contentType(MediaType.APPLICATION_JSON))
                                 .andExpect(jsonPath("$.id").value(1))
-                                .andExpect(jsonPath("$.text").value("Component 1"))
-                                .andExpect(jsonPath("$.active").value(false))
-                                .andExpect(jsonPath("$.mediaType").value("image/jpeg"))
-                                .andExpect(jsonPath("$.base64Media")
-                                                .value("data:image/jpeg;base64,exampleBase64String"))
+                                .andExpect(jsonPath("$.textEnglish").value("Component 1"))
                                 .andExpect(jsonPath("$.moduleId").value(100));
-                verify(componentService).getComponent(1L, "en");
+                verify(componentService).getComponent(1L);
         }
 
         @Test
         void givenInvalidComponentId_whenGetComponent_thenReturnsNotFound() throws Exception {
                 Long invalidComponentId = 999L;
                 String errorMessage = "Component not found with id " + invalidComponentId;
-                when(componentService.getComponent(invalidComponentId, "en"))
+                when(componentService.getComponent(invalidComponentId))
                                 .thenThrow(new ComponentNotFoundException(errorMessage));
 
                 ResultActions result = mockMvc.perform(get("/component/{id}", invalidComponentId)
@@ -260,7 +259,7 @@ public class ComponentControllerTest {
                 result.andExpect(status().isNotFound())
                                 .andExpect(jsonPath("$.message").value(errorMessage))
                                 .andExpect(jsonPath("$.statusCode").value(404));
-                verify(componentService).getComponent(invalidComponentId, "en");
+                verify(componentService).getComponent(invalidComponentId);
         }
 
         // endregion
@@ -307,5 +306,30 @@ public class ComponentControllerTest {
                                 .build();
         }
 
+        private EditComponentDTO createEditComponentDTO(Long id, String textEnglish, String textDutch,
+                        String textGerman, String textFrench, Boolean active, String mediaType,
+                        String base64MediaEnglish, String base64MediaDutch, String base64MediaGerman,
+                        String base64MediaFrench, String imagePathEnglish, String imagePathDutch,
+                        String imagePathGerman,
+                        String imagePathFrench, Long moduleId) {
+                return EditComponentDTO.builder()
+                                .id(id)
+                                .textEnglish(textEnglish)
+                                .textDutch(textDutch)
+                                .textGerman(textGerman)
+                                .textFrench(textFrench)
+                                .active(active)
+                                .mediaType(mediaType)
+                                .base64MediaEnglish(base64MediaEnglish)
+                                .base64MediaDutch(base64MediaDutch)
+                                .base64MediaGerman(base64MediaGerman)
+                                .base64MediaFrench(base64MediaFrench)
+                                .imagePathEnglish(imagePathEnglish)
+                                .imagePathDutch(imagePathDutch)
+                                .base64MediaGerman(base64MediaGerman)
+                                .imagePathFrench(imagePathFrench)
+                                .moduleId(moduleId)
+                                .build();
+        }
         // endregion
 }

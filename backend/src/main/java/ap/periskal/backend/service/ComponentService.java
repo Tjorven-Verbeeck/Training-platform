@@ -159,73 +159,30 @@ public class ComponentService {
         String base64MediaFrench = null;
 
         for (String mediaPath : mediaPathsEnglish) {
-            if (mediaPath != null) {
-                try {
-                    Path filePath = Paths.get(mediaPath).normalize();
-                    byte[] mediaBytes = Files.readAllBytes(filePath);
-                    String base64Encoded = Base64.getEncoder().encodeToString(mediaBytes);
-
-                    if (GlobalService.isVideoFile(mediaPath)) {
-                        mediaType = "video/mp4";
-                        base64MediaEnglish = "data:video/mp4;base64," + base64Encoded;
-                    } else if (GlobalService.isImageFile(mediaPath)) {
-                        mediaType = "image/jpeg";
-                        base64MediaEnglish = "data:image/jpeg;base64," + base64Encoded;
-                    }
-                    break;
-                } catch (IOException e) {
-                    log.error("Error reading media file at {}: {}", mediaPath, e.getMessage());
-                }
+            if (getBase64MediaFromUrl(mediaPath) != null) {
+                base64MediaEnglish = getBase64MediaFromUrl(mediaPath);
             }
         }
 
         for (String mediaPath : mediaPathsDutch) {
-            if (mediaPath != null) {
-                try {
-                    Path filePath = Paths.get(mediaPath).normalize();
-                    byte[] mediaBytes = Files.readAllBytes(filePath);
-                    String base64Encoded = Base64.getEncoder().encodeToString(mediaBytes);
-                    base64MediaDutch = GlobalService.isVideoFile(mediaPath)
-                            ? "data:video/mp4;base64," + base64Encoded
-                            : "data:image/jpeg;base64," + base64Encoded;
-                    break;
-                } catch (IOException e) {
-                    log.error("Error reading media file at {}: {}", mediaPath, e.getMessage());
-                }
+            if (getBase64MediaFromUrl(mediaPath) != null) {
+                base64MediaDutch = getBase64MediaFromUrl(mediaPath);
             }
         }
 
         for (String mediaPath : mediaPathsGerman) {
-            if (mediaPath != null) {
-                try {
-                    Path filePath = Paths.get(mediaPath).normalize();
-                    byte[] mediaBytes = Files.readAllBytes(filePath);
-                    String base64Encoded = Base64.getEncoder().encodeToString(mediaBytes);
-                    base64MediaGerman = GlobalService.isVideoFile(mediaPath)
-                            ? "data:video/mp4;base64," + base64Encoded
-                            : "data:image/jpeg;base64," + base64Encoded;
-                    break;
-                } catch (IOException e) {
-                    log.error("Error reading media file at {}: {}", mediaPath, e.getMessage());
-                }
+            if (getBase64MediaFromUrl(mediaPath) != null) {
+                base64MediaGerman = getBase64MediaFromUrl(mediaPath);
             }
         }
 
         for (String mediaPath : mediaPathsFrench) {
-            if (mediaPath != null) {
-                try {
-                    Path filePath = Paths.get(mediaPath).normalize();
-                    byte[] mediaBytes = Files.readAllBytes(filePath);
-                    String base64Encoded = Base64.getEncoder().encodeToString(mediaBytes);
-                    base64MediaFrench = GlobalService.isVideoFile(mediaPath)
-                            ? "data:video/mp4;base64," + base64Encoded
-                            : "data:image/jpeg;base64," + base64Encoded;
-                    break;
-                } catch (IOException e) {
-                    log.error("Error reading media file at {}: {}", mediaPath, e.getMessage());
-                }
+            if (getBase64MediaFromUrl(mediaPath) != null) {
+                base64MediaFrench = getBase64MediaFromUrl(mediaPath);
             }
         }
+
+        mediaType = getMediaType(base64MediaEnglish);
 
         return EditComponentDTO.builder()
                 .id(component.getId())
@@ -258,10 +215,41 @@ public class ComponentService {
         String textGerman = component.getTextGerman();
         String textFrench = component.getTextFrench();
 
+        String[] mediaPathsEnglish = { component.getImagePathEnglish(), component.getVideoPathEnglish() };
+        String[] mediaPathsDutch = { component.getImagePathDutch(), component.getVideoPathDutch() };
+        String[] mediaPathsGerman = { component.getImagePathGerman(), component.getVideoPathGerman() };
+        String[] mediaPathsFrench = { component.getImagePathFrench(), component.getVideoPathFrench() };
+
         String base64MediaEnglish = null, mediaType = null;
         String base64MediaDutch = null;
         String base64MediaGerman = null;
         String base64MediaFrench = null;
+
+        for (String mediaPath : mediaPathsEnglish) {
+            if (getBase64MediaFromUrl(mediaPath) != null) {
+                base64MediaEnglish = getBase64MediaFromUrl(mediaPath);
+            }
+        }
+
+        for (String mediaPath : mediaPathsDutch) {
+            if (getBase64MediaFromUrl(mediaPath) != null) {
+                base64MediaDutch = getBase64MediaFromUrl(mediaPath);
+            }
+        }
+
+        for (String mediaPath : mediaPathsGerman) {
+            if (getBase64MediaFromUrl(mediaPath) != null) {
+                base64MediaGerman = getBase64MediaFromUrl(mediaPath);
+            }
+        }
+
+        for (String mediaPath : mediaPathsFrench) {
+            if (getBase64MediaFromUrl(mediaPath) != null) {
+                base64MediaFrench = getBase64MediaFromUrl(mediaPath);
+            }
+        }
+
+        mediaType = getMediaType(base64MediaEnglish);
 
         return ComponentShowAdminDTO.builder()
                 .id(component.getId())
@@ -401,16 +389,32 @@ public class ComponentService {
         return mediaPaths;
     }
 
-    // Negeerd voor refactor, zal binnenkort wegmoeten
-    public void applyMediaPaths(ComponentDTO componentDTO, MultipartFile imageFile, MultipartFile videoFile,
-            String language) {
-        Map<String, String> mediaPaths = GlobalService.saveMedia(imageFile, videoFile, uploadDirImage, uploadDirVideo,
-                language);
-        if (mediaPaths.containsKey("imagePath")) {
-            componentDTO.setImagePathEnglish(mediaPaths.get("imagePath"));
+    public String getBase64MediaFromUrl(String mediaPath) {
+        if (mediaPath != null) {
+            try {
+                Path filePath = Paths.get(mediaPath).normalize();
+                byte[] mediaBytes = Files.readAllBytes(filePath);
+                String base64Encoded = Base64.getEncoder().encodeToString(mediaBytes);
+                String base64Media = GlobalService.isVideoFile(mediaPath)
+                        ? "data:video/mp4;base64," + base64Encoded
+                        : "data:image/jpeg;base64," + base64Encoded;
+                return base64Media;
+            } catch (IOException e) {
+                log.error("Error reading media file at {}: {}", mediaPath, e.getMessage());
+                return null;
+            }
         }
-        if (mediaPaths.containsKey("videoPath")) {
-            componentDTO.setVideoPathEnglish(mediaPaths.get("videoPath"));
+        return null;
+    }
+
+    public String getMediaType(String base64Media) {
+        if (base64Media != null) {
+            if (base64Media.startsWith("data:image/jpeg;base64,")) {
+                return "image/jpeg";
+            } else if (base64Media.startsWith("data:video/mp4;base64,")) {
+                return "video/mp4";
+            }
         }
+        return null;
     }
 }
