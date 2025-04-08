@@ -14,7 +14,7 @@ import lombok.Setter;
 @Setter
 @Builder
 public class TrainingDTO {
-    
+
     private Long id;
     private boolean active;
     private String nameEnglish;
@@ -26,5 +26,6 @@ public class TrainingDTO {
     private String descriptionGerman;
     private String nameFrench;
     private String descriptionFrench;
+    private String product;
     private List<ModuleDTO> modules;
 }

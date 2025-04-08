@@ -67,6 +67,9 @@ public class Training {
     @Column
     private String descriptionDutch;
 
+    @Column
+    private String product;
+
     @OneToMany(mappedBy = "training", cascade = CascadeType.ALL)
     @JsonManagedReference
     private List<Module> modules;

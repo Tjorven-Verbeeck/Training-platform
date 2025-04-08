@@ -21,5 +21,6 @@ public class TrainingBannerAdminDTO {
     private String nameFrench;
     private String descriptionFrench;
     private String bannerBase64;
+    private String product;
 
 }
