@@ -93,7 +93,6 @@ public class ComponentControllerTest {
         // endregion
         // region PUT Tests
 
-        /////////////////////////////////////////////////////
         @Test
         void givenValidComponentAndFiles_whenUpdateComponent_thenReturnsUpdatedComponent() throws Exception {
                 ComponentDTO componentDTO = createComponentDTO(1L, true, "Updated Component", 1L);
