@@ -31,8 +31,6 @@ export class ComponentcreationComponent {
   userData: any = [];
   languages = ['English', 'Dutch', 'French', 'German'];
   currentLanguage: string = 'English';
-
-  
   componentImages: { [key: string]: File | null } = {}; 
   componentVideos: { [key: string]: File | null } = {}; 
   componentTexts: { [key: string]: string } = {}; 
@@ -75,7 +73,6 @@ export class ComponentcreationComponent {
       this.componentVideos[this.currentLanguage] = null; 
       this.generatePreview(file, this.currentLanguage, 'image');
   
-      
       event.target.value = '';
     }
   }
@@ -87,18 +84,15 @@ export class ComponentcreationComponent {
       this.componentImages[this.currentLanguage] = null; 
       this.generatePreview(file, this.currentLanguage, 'video');
   
-      
       event.target.value = '';
     }
   }
   
-
   onTextChange(event: any): void {
     const text = event.target.value;
     this.componentTexts[this.currentLanguage] = text;
   }
 
-  
   saveComponentData(): void {
     const isMediaSave = !this.moduleId;
     this.loading = true;
@@ -129,12 +123,9 @@ export class ComponentcreationComponent {
         formData.append(`videoFile${lang}`, this.componentVideos[lang]!);
       }
     });
-
-    
     Object.keys(this.componentTexts).forEach((lang) => {
       formData.append(`text_${lang}`, this.componentTexts[lang]);
     });
-
     
     const savePromise = isMediaSave
       ? this.service.saveComponentMedia(formData)
@@ -164,9 +155,9 @@ export class ComponentcreationComponent {
 
         setTimeout(() => {
           if (this.trainingId) {
-            this.router.navigate(['/administrator/module-creation'], { queryParams: { trainingId: this.trainingId } });
+            this.router.navigate(['/' + this.userData.role?.toLowerCase() + '/module-creation'], { queryParams: { trainingId: this.trainingId } });
           } else {
-            this.router.navigate(['/administrator/module-creation']);
+            this.router.navigate(['/' + this.userData.role?.toLowerCase() + '/module-creation']);
           }
         }, 1000);
       }})
@@ -214,8 +205,6 @@ export class ComponentcreationComponent {
     }
   }
   
-  
-
   setLanguage(language: string): void {
     this.currentLanguage = language;
 
@@ -225,7 +214,6 @@ export class ComponentcreationComponent {
     }, 0);
   }
   
-
   isLanguageFilled(lang: string): boolean {
     const textField = this.componentTexts[lang];
     return !!textField;
