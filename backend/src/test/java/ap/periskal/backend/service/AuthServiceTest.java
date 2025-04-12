@@ -89,7 +89,8 @@ public class AuthServiceTest {
         when(result.getRole()).thenReturn("USER");
         when(result.getFirstname()).thenReturn("John");
         when(result.getLastname()).thenReturn("Doe");
-        when(jwtServiceMock.generateToken("12345", "John Doe", "USER")).thenReturn("mockToken");
+        when(jwtServiceMock.generateToken(eq("12345"), eq("John Doe"), eq("USER"), anyList()))
+                .thenReturn("mockToken");
         MockHttpServletResponse response = new MockHttpServletResponse();
 
         authService.authenticateWithDongleAndSetCookie(dongleToken, response);

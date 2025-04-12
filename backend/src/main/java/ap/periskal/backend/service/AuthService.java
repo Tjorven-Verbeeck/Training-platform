@@ -66,7 +66,8 @@ public class AuthService {
             String role = authResponse.getAuthenticateDongleResult().getRole();
             String name = authResponse.getAuthenticateDongleResult().getFirstname() + " "
                     + authResponse.getAuthenticateDongleResult().getLastname();
-            String jwtToken = jwtService.generateToken(userId, name, role);
+            List<String> products = authResponse.getAuthenticateDongleResult().getProducts();
+            String jwtToken = jwtService.generateToken(userId, name, role, products);
 
             ResponseCookie jwtCookie = ResponseCookie.from("token", jwtToken)
                     .httpOnly(true)
