@@ -15,6 +15,8 @@ import { AuthService } from '../../auth/auth.service';
 
 export class ComponentEditComponent {
   @Input("id") id: string = "";
+  languages = ['English', 'Dutch', 'French', 'German'];
+  currentLanguage = 'English'; 
   steps: string[] = ["BASIC_SETUP", "PREVIEW"];
   currentStep: number = 1;
   component: ComponentDTO = {} as ComponentDTO;
@@ -24,20 +26,30 @@ export class ComponentEditComponent {
   selectedFile: File | null = null;
   selectedImage: File | null = null;
   selectedVideo: File | null = null;
+  imagePreviewUrls: { [key: string]: string } = {};
+  videoPreviewUrls: { [key: string]: string } = {};
   previewUrl?: string;
   userData: any = [];
 
+  componentImages: { [key: string]: File | null } = {}; 
+  componentVideos: { [key: string]: File | null } = {}; 
+  componentTexts: { [key: string]: string } = {}; 
+
   constructor(private service: ComponentService, private router: Router, private authService: AuthService) { }
+
+  setLanguage(language: string) {
+    this.currentLanguage = language;
+  }
 
   async ngOnInit(): Promise<void> {
     this.service.getSpecificComponent(Number(this.id))
       .then((c) => {
         console.log("Fetched component:", c);
         if (c) {
-          this.component.id = c.id;
-          this.component.text = c.text;
-          this.component.base64Media = c.base64Media;
-          this.component.moduleId = c.moduleId;
+          this.component = c
+          this.languages.forEach(lang => {
+            this.loadBaseFile(this.component, lang)
+          });
         } else {
           console.error("Component is null or undefined.");
         }
@@ -57,42 +69,97 @@ export class ComponentEditComponent {
     this.currentStep = step;
   }
 
-  onImageFileSelected(event: any): void {
-    this.selectedVideo = null;
-    this.selectedFile = event.target.files[0];
-    this.selectedImage = this.selectedFile;
-    this.generatePreview(this.selectedFile);
-  }
-
-  onVideoFileSelected(event: any): void {
-    this.selectedImage = null;
-    this.selectedFile = event.target.files[0];
-    this.selectedVideo = this.selectedFile;
-    this.generatePreview(this.selectedFile);
-  }
-
   toggleActive(event: any): void {
     this.component.active = event.target.checked;
   }
 
-  updateComponent(): void {
+  loadBaseFile(component: ComponentDTO, language: string){
+    const type = this.service.getMediaType(component)
+    const file = this.service.getMediaByLanguage(component, language)
+    switch (type) {
+      case "image/jpeg":
+        this.generatePreviewFromBase64(file, language, 'image');
+        break;
+      case "video/mp4":
+        this.generatePreviewFromBase64(file, language, 'video');
+        break;
+    }
+  }
+
+  onImageFileSelected(event: any): void {
+    const file = event.target.files[0];
+    if (file) {
+      this.componentImages[this.currentLanguage] = file; 
+      this.componentVideos[this.currentLanguage] = null; 
+      this.generatePreviewFromFile(file, this.currentLanguage, 'image');
+  
+      event.target.value = '';
+    }
+  }
+  
+  onVideoFileSelected(event: any): void {
+    const file = event.target.files[0];
+    if (file) {
+      this.componentVideos[this.currentLanguage] = file; 
+      this.componentImages[this.currentLanguage] = null; 
+      this.generatePreviewFromFile(file, this.currentLanguage, 'video');
+  
+      event.target.value = '';
+    }
+  }
+
+  onTextChange(event: any): void {
+    const text = event.target.value;
+    this.componentTexts[this.currentLanguage] = text;
+  }
+
+  updateComponentData(): void {
     this.loading = true;
     this.saveMessage = undefined;
 
     const formData = new FormData();
     formData.append("component", new Blob([JSON.stringify(this.component)], { type: 'application/json' }));
 
-    if (this.selectedImage) {
-      formData.append("imageFile", this.selectedImage);
-    } else if (this.selectedVideo) {
-      formData.append("videoFile", this.selectedVideo);
-    }
+    Object.keys(this.componentImages).forEach((lang) => {
+      if (this.componentImages[lang]) {
+        formData.append(`imageFile${lang}`, this.componentImages[lang]);
+      }
+    });
+    Object.keys(this.componentVideos).forEach((lang) => {
+      if (this.componentVideos[lang]) {
+        formData.append(`videoFile${lang}`, this.componentVideos[lang] );
+      }
+    });
+    Object.keys(this.componentTexts).forEach((lang) => {
+      formData.append(`text_${lang}`, this.componentTexts[lang]);
+    });
 
-    this.service.updateComponent(formData)
-      .then(() => {
-        this.isSuccess = true;
-        this.saveMessage = "COMPONENT_UPDATE_SUCCESS";
-      })
+    const savePromise = this.service.updateComponent(formData);
+
+    savePromise
+      .then((response) => {
+        console.log(response)
+        console.log(this.component.imagePathEnglish)
+            if (response.imagePathEnglish != null  || response.videoPathEnglish) {
+              this.component.imagePathEnglish = response.imagePathEnglish;
+              this.component.videoPathEnglish = response.videoPathEnglish;
+            }
+            if (response.videoPathDutch || response.imagePathDutch) {
+              this.component.imagePathDutch = response.imagePathDutch;
+              this.component.videoPathDutch = response.videoPathDutch;
+            }
+            if (response.videoPathGerman || response.imagePathGerman) {
+              this.component.imagePathGerman = response.imagePathGerman;
+              this.component.videoPathGerman = response.videoPathGerman;
+            }
+            if (response.videoPathFrench || response.imagePathFrench) {
+              this.component.imagePathFrench = response.imagePathFrench;
+              this.component.videoPathFrench = response.videoPathFrench;
+            }
+            console.log(this.component.imagePathEnglish)
+            this.saveMessage = "MEDIA_UPLOAD_SUCCESS";
+        }
+      )
       .catch(() => {
         this.isSuccess = false;
         this.saveMessage = "COMPONENT_UPDATE_FAILURE";
@@ -102,15 +169,57 @@ export class ComponentEditComponent {
         setTimeout(() => (this.saveMessage = undefined), 3000);
         this.router.navigate([`/${this.userData.role?.toLowerCase()}/edit-module/${this.component.moduleId}`]);
       });
-  }
+    }      
 
-  generatePreview(file: File | null): void {
+    generatePreviewFromBase64(file: string | null, language: string, type: 'image' | 'video'): void {
+      if (file) {
+        if (type === 'image') {
+          this.imagePreviewUrls[language] = file;
+        } else if (type === 'video') {
+          this.videoPreviewUrls[language] = file;
+        }
+      } 
+      else {
+        if (type === 'image') {
+          this.imagePreviewUrls[language] = '';
+        } else {
+          this.videoPreviewUrls[language] = '';
+        }
+      }
+    }
+
+  generatePreviewFromFile(file: File | null, language: string, type: 'image' | 'video'): void {
     if (file) {
       const reader = new FileReader();
       reader.readAsDataURL(file);
       reader.onload = () => {
-        this.previewUrl = reader.result as string;
+        if (type === 'image') {
+          this.imagePreviewUrls[language] = reader.result as string;
+        } else if (type === 'video') {
+          this.videoPreviewUrls[language] = reader.result as string;
+        }
       };
+    } else {
+      if (type === 'image') {
+        this.imagePreviewUrls[language] = '';
+      } else {
+        this.videoPreviewUrls[language] = '';
+      }
     }
+  }
+
+  isLanguageFilled(lang: string): boolean {
+    if (!this.component) {
+      return false;
+    }
+    const textField = this.component[this.getLanguageField('text', lang)];
+    const imageField = this.component[this.getLanguageField('image', lang)];
+    const videoField = this.component[this.getLanguageField('video', lang)];
+    return !!(textField || ((imageField && !videoField) || (!imageField && videoField)));
+  }
+  
+  getLanguageField(fieldName: string, language?: string): string {
+    const langKey = (language || this.currentLanguage).toLowerCase();
+    return `${fieldName}${langKey.charAt(0).toUpperCase() + langKey.slice(1)}`;
   }
 }

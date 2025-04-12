@@ -76,12 +76,6 @@ getComponentsForModule() {
       default: return null;
     }
   }
-  
-  
-
-  getMediaTypeByLanguage(component: ComponentDTO, language: string): string | null {
-    return component[`mediaType${language}`] ?? null;
-  }
 
   getModuleName(): string {
     return this.module ? this.module[`name${this.currentLanguage}`] ?? "No name available" : "";

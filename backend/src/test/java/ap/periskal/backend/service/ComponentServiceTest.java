@@ -3,6 +3,7 @@ package ap.periskal.backend.service;
 import ap.periskal.backend.dto.ComponentDTO;
 import ap.periskal.backend.dto.ComponentShowAdminDTO;
 import ap.periskal.backend.dto.ComponentShowDTO;
+import ap.periskal.backend.dto.EditComponentDTO;
 import ap.periskal.backend.exception.notfound.ComponentNotFoundException;
 import ap.periskal.backend.exception.notfound.ModuleNotFoundException;
 import ap.periskal.backend.exception.validation.UnsupportedLanguageException;
@@ -201,16 +202,6 @@ public class ComponentServiceTest {
         }
 
         @Test
-        void givenUnsupportedLanguage_whenGetComponent_thenThrowUnsupportedLanguageException() {
-                Component component = componentRepository.findAll().get(0);
-
-                assertThatThrownBy(() -> componentService.getComponent(component.getId(),
-                                "es"))
-                                .isInstanceOf(UnsupportedLanguageException.class)
-                                .hasMessage("Unsupported language: es");
-        }
-
-        @Test
         void givenUnsupportedLanguage_whenGetComponentsByModule_thenThrowUnsupportedLanguageException() {
                 assertThatThrownBy(() -> componentService.getActiveComponentsByModule(module.getId(), "es"))
                                 .isInstanceOf(UnsupportedLanguageException.class)
@@ -228,25 +219,23 @@ public class ComponentServiceTest {
         }
 
         @Test
-        void givenExistingComponentIdAndLanguageCode_whenGetComponent_thenReturnComponent() {
+        void givenExistingComponentId_whenGetComponent_thenReturnComponent() {
                 Component existingComponent = componentRepository.findAll().get(0);
-                String langCode = "en";
                 String expectedText = "Component 1 EN";
 
-                ComponentShowDTO response = componentService.getComponent(existingComponent.getId(), langCode);
+                EditComponentDTO response = componentService.getComponent(existingComponent.getId());
 
                 assertThat(response).isNotNull();
                 assertThat(response.getId()).isEqualTo(existingComponent.getId());
-                assertThat(response.getText()).isEqualTo(expectedText);
+                assertThat(response.getTextEnglish()).isEqualTo(expectedText);
                 assertThat(response.getModuleId()).isEqualTo(module.getId());
         }
 
         @Test
-        void givenNonExistingComponentIdAndLanguageCode_whenGetComponent_thenThrowComponentNotFoundException() {
+        void givenNonExistingComponentId_whenGetComponent_thenThrowComponentNotFoundException() {
                 Long nonExistingId = 999L;
-                String langCode = "en";
 
-                assertThatThrownBy(() -> componentService.getComponent(nonExistingId, langCode))
+                assertThatThrownBy(() -> componentService.getComponent(nonExistingId))
                                 .isInstanceOf(ComponentNotFoundException.class)
                                 .hasMessage("Component not found with ID: 999");
         }
@@ -262,11 +251,11 @@ public class ComponentServiceTest {
                 try (MockedStatic<Files> mockedFiles = mockStatic(Files.class)) {
                         mockedFiles.when(() -> Files.readAllBytes(Paths.get(imagePath))).thenReturn(mockImageBytes);
 
-                        ComponentShowDTO response = componentService.getComponent(component.getId(), "en");
+                        EditComponentDTO response = componentService.getComponent(component.getId());
 
                         String expectedBase64 = "data:image/jpeg;base64,"
                                         + Base64.getEncoder().encodeToString(mockImageBytes);
-                        assertThat(response.getBase64Media()).isEqualTo(expectedBase64);
+                        assertThat(response.getBase64MediaEnglish()).isEqualTo(expectedBase64);
                         assertThat(response.getMediaType()).isEqualTo("image/jpeg");
                 }
         }
@@ -282,11 +271,11 @@ public class ComponentServiceTest {
                 try (MockedStatic<Files> mockedFiles = mockStatic(Files.class)) {
                         mockedFiles.when(() -> Files.readAllBytes(Paths.get(videoPath))).thenReturn(mockVideoBytes);
 
-                        ComponentShowDTO response = componentService.getComponent(component.getId(), "en");
+                        EditComponentDTO response = componentService.getComponent(component.getId());
 
                         String expectedBase64 = "data:video/mp4;base64,"
                                         + Base64.getEncoder().encodeToString(mockVideoBytes);
-                        assertThat(response.getBase64Media()).isEqualTo(expectedBase64);
+                        assertThat(response.getBase64MediaEnglish()).isEqualTo(expectedBase64);
                         assertThat(response.getMediaType()).isEqualTo("video/mp4");
                 }
         }

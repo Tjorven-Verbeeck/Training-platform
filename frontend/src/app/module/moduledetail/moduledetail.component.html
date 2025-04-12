@@ -72,7 +72,7 @@
             {{ component.text }}
           </p>
           <p class="text-sm font-medium">
-            @if (component.active) {
+            @if (component?.active) {
             <span class="text-green-600 bg-green-100 px-3 py-1 rounded-full">
               {{ "ACTIVE" | translate }}
             </span>
