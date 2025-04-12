@@ -77,19 +77,30 @@
       <input
         type="text"
         [(ngModel)]="training[getLanguageField('name')]"
+        maxlength="128"
         class="w-full border border-gray-300 p-2 rounded mb-4"
         [placeholder]="'TRAINING_TITLE_PLACEHOLDER' | translate"
       />
+      <div class="flex justify-end">
+        <span class="text-gray-500 text-sm">
+          {{ (training[getLanguageField('name')]?.length || 0) }}/128
+        </span>
+      </div>
       <label class="block text-gray-700 font-semibold mb-2">{{
         "TRAINING_DESCRIPTION" | translate
       }}</label>
       <textarea
         [(ngModel)]="training[getLanguageField('description')]"
+        maxlength="255"
         class="w-full border border-gray-300 p-2 rounded mb-4"
-        rows="3"
+        rows="4"
         [placeholder]="'TRAINING_DESCRIPTION_PLACEHOLDER' | translate"
       ></textarea>
-
+      <div class="flex justify-end">
+        <span class="text-gray-500 text-sm">
+          {{ (training[getLanguageField('description')]?.length || 0) }}/255
+        </span>
+      </div>
       <label class="block text-gray-700 font-semibold mb-2"
         >{{ "TRAINING_BANNER" | translate }} ({{
           "OPTIONAL" | translate
