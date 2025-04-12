@@ -4,8 +4,9 @@ import ap.periskal.backend.dto.UserDTO;
 import ap.periskal.backend.exception.authentication.InvalidCredentialsException;
 import ap.periskal.backend.exception.authentication.InvalidTokenException;
 import ap.periskal.backend.exception.authentication.MissingTokenException;
-import ap.periskal.backend.model.AuthenticateResponse;
 import ap.periskal.backend.model.Credential;
+import ap.periskal.backend.model.soap.AuthenticateDongleResponse;
+import ap.periskal.backend.model.soap.AuthenticateResponse;
 
 import java.util.List;
 
@@ -52,6 +53,32 @@ public class AuthService {
 
         } else {
             throw new InvalidCredentialsException("Invalid credentials provided");
+        }
+    }
+
+    public void authenticateWithDongleAndSetCookie(String dongleToken, HttpServletResponse response) {
+        AuthenticateDongleResponse authResponse = soapClient.authenticateUserWithDongle(dongleToken);
+
+        if (authResponse != null && authResponse.getAuthenticateDongleResult() != null) {
+            log.info("SOAP authentication successful for dongle login with token '{}'", dongleToken);
+
+            String userId = authResponse.getAuthenticateDongleResult().getId();
+            String role = authResponse.getAuthenticateDongleResult().getRole();
+            String name = authResponse.getAuthenticateDongleResult().getFirstname() + " "
+                    + authResponse.getAuthenticateDongleResult().getLastname();
+            String jwtToken = jwtService.generateToken(userId, name, role);
+
+            ResponseCookie jwtCookie = ResponseCookie.from("token", jwtToken)
+                    .httpOnly(true)
+                    .path("/")
+                    .maxAge(60 * 60)
+                    .build();
+
+            response.setHeader("Set-Cookie", jwtCookie.toString());
+            log.info("JWT cookie set for dongle login");
+        } else {
+            log.error("Dongle authentication failed for token '{}'", dongleToken);
+            throw new InvalidTokenException("Invalid dongle token or authentication failed");
         }
     }
 

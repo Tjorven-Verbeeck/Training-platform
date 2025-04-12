@@ -13,7 +13,6 @@ export class AuthService {
 
   constructor(private http: HttpClient, private router: Router) {}
 
-  
   authenticate(username: string, password: string): Observable<string> {
     const credentials = { username, password };
     return this.http.post<string>(
@@ -21,6 +20,17 @@ export class AuthService {
       credentials,
       { responseType: 'text' as 'json' }  
     );
+  }
+
+  authenticateWithToken(token: string): Observable<string> {
+    return this.http.post<string>(
+      `${this.apiUrl}/dongle-login`,
+      token,
+      { 
+        headers: { 'Content-Type': 'text/plain' },
+        responseType: 'text' as 'json' 
+      }
+    )
   }
 
   async getUserData(): Promise<any> {

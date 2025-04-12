@@ -1,6 +1,6 @@
 import { Component } from '@angular/core';
 import { AuthService } from '../auth.service';
-import { Router } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { TranslateService } from '@ngx-translate/core';
 import { SharedModule } from '../../../shared/shared.module';
 
@@ -30,7 +30,8 @@ export class LoginComponent {
   constructor(
     private authService: AuthService, 
     private router: Router, 
-    private translateService: TranslateService
+    private translateService: TranslateService,
+    private route: ActivatedRoute
   ) {
     this.translateService.setDefaultLang('en'); 
   }
@@ -39,9 +40,32 @@ export class LoginComponent {
     
     const storedLang = localStorage.getItem('selectedLang') || 'en';
     this.selectedLang = this.getLanguageName(storedLang); 
-    this.translateService.use(storedLang); 
-  }
+    this.translateService.use(storedLang);
 
+    this.route.queryParams.subscribe(params => {
+      const token = params['token'];
+      if(token) {
+        this.authService.authenticateWithToken(token).subscribe(
+          (response) => {
+            if (response == "Login successful") {
+              this.authService.getUserData().then((data) => {
+                this.userData = data;    
+                if (this.userData.role) {
+                  this.router.navigate(['/' + this.userData.role.toLowerCase() + '/training-overview']);
+                }
+              });
+            } else {
+              this.errorMessage = true;
+            }
+          },
+          (error) => {
+            console.error('Authentication failed', error);
+            this.errorMessage = true;
+          }
+        )
+      }
+    })
+  }
   
   getLanguageName(langCode: string): string {
     for (let [lang, code] of this.langsDict) {
