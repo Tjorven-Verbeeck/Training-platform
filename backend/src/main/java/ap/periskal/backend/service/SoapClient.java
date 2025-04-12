@@ -9,12 +9,14 @@ import ap.periskal.backend.model.soap.AuthenticateDongleResponse;
 import ap.periskal.backend.model.soap.AuthenticateRequest;
 import ap.periskal.backend.model.soap.AuthenticateResponse;
 import ap.periskal.backend.security.CredentialEncoder;
+import lombok.Getter;
 import lombok.extern.slf4j.Slf4j;
 
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.http.HttpHeaders;
 
+@Getter
 @Slf4j
 @Service
 public class SoapClient extends WebServiceGatewaySupport {
