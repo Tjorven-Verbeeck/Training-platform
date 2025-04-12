@@ -51,7 +51,7 @@ export const routes: Routes = [
     ]},
     {path: 'skipper', component: SharedDashboardComponent, canActivate:[AuthGuard], data: { expectedRoles: ["Administrator", "Support", "Fleetmanager", "Skipper"] }, children: [
         {path:"training-overview", component: ActivetrainingoverviewComponent},
-        {path:"training-detail/:id", component: TrainingdetailComponent},
+        {path:"training-detail/:id", component: ActivetrainingdetailComponent},
         {path:"module-detail/:id", component: ModuledetailComponent},
         
         {path:"training/:id/modules/:moduleId", component: ModuleContentComponent },
