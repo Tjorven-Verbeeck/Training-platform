@@ -1,6 +1,7 @@
 package ap.periskal.backend.service;
 
 import ap.periskal.backend.model.Credential;
+import ap.periskal.backend.model.soap.AuthenticateDongleResponse;
 import ap.periskal.backend.model.soap.AuthenticateResponse;
 import ap.periskal.backend.model.soap.AuthenticateResult;
 import ap.periskal.backend.security.CredentialEncoder;
@@ -85,6 +86,33 @@ class SoapClientTest {
 
         assertThat(response).isNull();
         verify(credentialEncoder, times(1)).encode(username, password);
+        verify(webServiceTemplate, times(1)).marshalSendAndReceive(any(), any(), any(SoapActionCallback.class));
+    }
+
+    @Test
+    void givenValidDongleToken_whenAuthenticateUserWithDongle_thenReturnAuthenticateDongleResponse() throws Exception {
+        String dongleToken = "validDongleToken";
+        AuthenticateDongleResponse expectedResponse = new AuthenticateDongleResponse();
+
+        when(webServiceTemplate.marshalSendAndReceive(any(), any(), any(SoapActionCallback.class)))
+                .thenReturn(expectedResponse);
+
+        AuthenticateDongleResponse response = soapClient.authenticateUserWithDongle(dongleToken);
+
+        assertThat(response).isNotNull();
+        verify(webServiceTemplate, times(1)).marshalSendAndReceive(any(), any(), any(SoapActionCallback.class));
+    }
+
+    @Test
+    void givenExceptionDuringDongleAuthentication_whenAuthenticateUserWithDongle_thenReturnNull() throws Exception {
+        String dongleToken = "invalidDongleToken";
+
+        when(webServiceTemplate.marshalSendAndReceive(any(), any(), any(SoapActionCallback.class)))
+                .thenThrow(new RuntimeException("SOAP dongle error"));
+
+        AuthenticateDongleResponse response = soapClient.authenticateUserWithDongle(dongleToken);
+
+        assertThat(response).isNull();
         verify(webServiceTemplate, times(1)).marshalSendAndReceive(any(), any(), any(SoapActionCallback.class));
     }
 }

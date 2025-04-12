@@ -14,7 +14,6 @@ import lombok.extern.slf4j.Slf4j;
 
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
-import org.springframework.http.HttpHeaders;
 
 @Getter
 @Slf4j
@@ -36,15 +35,9 @@ public class SoapClient extends WebServiceGatewaySupport {
     public AuthenticateResponse authenticateUser(Credential credentials) {
         log.info("Initiating SOAP call to {}", soapApiUrl);
         try {
-
             String token = credentialEncoder.encode(credentials.getUsername(), credentials.getPassword());
-
             AuthenticateRequest request = new AuthenticateRequest();
             request.setToken(token);
-
-            HttpHeaders headers = new HttpHeaders();
-            headers.set("Content-Type", "text/xml; charset=utf-8");
-            headers.set("SOAPAction", soapAction);
 
             AuthenticateResponse response = (AuthenticateResponse) getWebServiceTemplate()
                     .marshalSendAndReceive(
@@ -68,10 +61,6 @@ public class SoapClient extends WebServiceGatewaySupport {
 
             String dongleSoapAction = soapAction + "_Dongle";
             log.debug("Using SOAP action: {}", dongleSoapAction);
-
-            HttpHeaders headers = new HttpHeaders();
-            headers.set("Content-Type", "text/xml; charset=utf-8");
-            headers.set("SOAPAction", dongleSoapAction);
 
             AuthenticateDongleResponse response = (AuthenticateDongleResponse) getWebServiceTemplate()
                     .marshalSendAndReceive(
