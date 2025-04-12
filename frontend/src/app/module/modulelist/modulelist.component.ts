@@ -96,6 +96,15 @@ export class ModulelistComponent implements OnChanges {
       module.descriptionEnglish) || "Not available in this language"
     );
   }
+  getModuleLink(module: any): string {
+    const role = this.userData?.role?.toLowerCase();
+    if (role === 'fleetmanager' || role === 'skipper') {
+      return `/${role}/training/${this.training?.id}/modules/${module.id}`;
+    } else {
+      return `/${role}/module-detail/${module.id}`;
+    }
+  }
+  
 
 
 }
