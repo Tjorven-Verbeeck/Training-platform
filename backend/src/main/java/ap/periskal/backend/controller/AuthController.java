@@ -27,6 +27,13 @@ public class AuthController {
         log.info("User '{}' successfully logged in", credentials.getUsername());
         return ResponseEntity.ok("Login successful");
     }
+    
+    @PostMapping("/dongle-login")
+    public ResponseEntity<String> dongleLogin(@RequestBody String token, HttpServletResponse response) {
+        authService.authenticateWithDongleAndSetCookie(token, response);
+        log.info("Dongle login successful with token '{}'", token);
+        return ResponseEntity.ok("Login successful");
+    }
 
     @PostMapping("/logout")
     public ResponseEntity<String> logout(HttpServletResponse response) {

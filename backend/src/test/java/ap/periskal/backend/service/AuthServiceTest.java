@@ -4,8 +4,9 @@ import ap.periskal.backend.dto.UserDTO;
 import ap.periskal.backend.exception.authentication.InvalidCredentialsException;
 import ap.periskal.backend.exception.authentication.InvalidTokenException;
 import ap.periskal.backend.exception.authentication.MissingTokenException;
-import ap.periskal.backend.model.AuthenticateResponse;
 import ap.periskal.backend.model.Credential;
+import ap.periskal.backend.model.soap.AuthenticateResponse;
+import ap.periskal.backend.model.soap.AuthenticateResult;
 import jakarta.servlet.http.HttpServletRequest;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -36,7 +37,7 @@ public class AuthServiceTest {
     void givenValidCredentials_whenAuthenticateAndSetCookie_thenSetJwtCookie() {
         Credential credential = new Credential("username", "password");
         AuthenticateResponse authenticateResponse = mock(AuthenticateResponse.class);
-        AuthenticateResponse.AuthenticateResult result = mock(AuthenticateResponse.AuthenticateResult.class);
+        AuthenticateResult result = mock(AuthenticateResult.class);
         when(soapClientMock.authenticateUser(credential)).thenReturn(authenticateResponse);
         when(authenticateResponse.getAuthenticateResult()).thenReturn(result);
         when(result.getId()).thenReturn("12345");

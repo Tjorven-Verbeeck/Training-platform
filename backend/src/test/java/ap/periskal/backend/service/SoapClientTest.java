@@ -1,7 +1,8 @@
 package ap.periskal.backend.service;
 
-import ap.periskal.backend.model.AuthenticateResponse;
 import ap.periskal.backend.model.Credential;
+import ap.periskal.backend.model.soap.AuthenticateResponse;
+import ap.periskal.backend.model.soap.AuthenticateResult;
 import ap.periskal.backend.security.CredentialEncoder;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -38,7 +39,7 @@ class SoapClientTest {
         String encodedToken = "encodedToken";
         Credential credentials = new Credential(username, password);
         AuthenticateResponse expectedResponse = new AuthenticateResponse();
-        AuthenticateResponse.AuthenticateResult authenticateResult = new AuthenticateResponse.AuthenticateResult();
+        AuthenticateResult authenticateResult = new AuthenticateResult();
         authenticateResult.setLoginResult("Success");
         authenticateResult.setUsername(username);
         expectedResponse.setAuthenticateResult(authenticateResult);
