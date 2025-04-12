@@ -4,8 +4,10 @@ import ap.periskal.backend.dto.UserDTO;
 import ap.periskal.backend.exception.authentication.InvalidCredentialsException;
 import ap.periskal.backend.exception.authentication.InvalidTokenException;
 import ap.periskal.backend.exception.authentication.MissingTokenException;
-import ap.periskal.backend.model.AuthenticateResponse;
 import ap.periskal.backend.model.Credential;
+import ap.periskal.backend.model.soap.AuthenticateDongleResponse;
+import ap.periskal.backend.model.soap.AuthenticateResponse;
+import ap.periskal.backend.model.soap.AuthenticateResult;
 import jakarta.servlet.http.HttpServletRequest;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -36,7 +38,7 @@ public class AuthServiceTest {
     void givenValidCredentials_whenAuthenticateAndSetCookie_thenSetJwtCookie() {
         Credential credential = new Credential("username", "password");
         AuthenticateResponse authenticateResponse = mock(AuthenticateResponse.class);
-        AuthenticateResponse.AuthenticateResult result = mock(AuthenticateResponse.AuthenticateResult.class);
+        AuthenticateResult result = mock(AuthenticateResult.class);
         when(soapClientMock.authenticateUser(credential)).thenReturn(authenticateResponse);
         when(authenticateResponse.getAuthenticateResult()).thenReturn(result);
         when(result.getId()).thenReturn("12345");
@@ -64,6 +66,41 @@ public class AuthServiceTest {
         assertThatThrownBy(() -> authService.authenticateAndSetCookie(credential, response))
                 .isInstanceOf(InvalidCredentialsException.class)
                 .hasMessage("Invalid credentials provided");
+    }
+
+    @Test
+    void givenValidDongleToken_whenAuthenticateWithDongleAndSetCookie_thenSetJwtCookie() {
+        String dongleToken = "valid_dongle_token";
+        AuthenticateDongleResponse authResponse = mock(AuthenticateDongleResponse.class);
+        AuthenticateResult result = mock(AuthenticateResult.class);
+        when(soapClientMock.authenticateUserWithDongle(dongleToken)).thenReturn(authResponse);
+        when(authResponse.getAuthenticateDongleResult()).thenReturn(result);
+        when(result.getId()).thenReturn("12345");
+        when(result.getRole()).thenReturn("USER");
+        when(result.getFirstname()).thenReturn("John");
+        when(result.getLastname()).thenReturn("Doe");
+        when(jwtServiceMock.generateToken("12345", "John Doe", "USER")).thenReturn("mockToken");
+        MockHttpServletResponse response = new MockHttpServletResponse();
+
+        authService.authenticateWithDongleAndSetCookie(dongleToken, response);
+
+        String cookie = response.getHeader(HttpHeaders.SET_COOKIE);
+        assertThat(cookie).isNotNull()
+                .contains("token=mockToken")
+                .contains("HttpOnly")
+                .contains("Max-Age=3600")
+                .contains("Path=/");
+    }
+
+    @Test
+    void givenInvalidDongleToken_whenAuthenticateWithDongleAndSetCookie_thenThrowInvalidTokenException() {
+        String dongleToken = "invalid_dongle_token";
+        when(soapClientMock.authenticateUserWithDongle(dongleToken)).thenReturn(null);
+        MockHttpServletResponse response = new MockHttpServletResponse();
+
+        assertThatThrownBy(() -> authService.authenticateWithDongleAndSetCookie(dongleToken, response))
+                .isInstanceOf(InvalidTokenException.class)
+                .hasMessage("Invalid dongle token or authentication failed");
     }
 
     @Test
@@ -109,7 +146,7 @@ public class AuthServiceTest {
         when(jwtServiceMock.extractTokenFromRequest(any())).thenReturn("invalidToken");
         when(jwtServiceMock.extractName("invalidToken")).thenReturn(null);
         when(jwtServiceMock.extractRole("invalidToken")).thenReturn(null);
-        
+
         assertThatThrownBy(() -> authService.getUserFromRequest(request))
                 .isInstanceOf(InvalidTokenException.class)
                 .hasMessage("Invalid token");

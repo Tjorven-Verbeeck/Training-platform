@@ -1,5 +1,8 @@
 package ap.periskal.backend.model;
 
+import ap.periskal.backend.model.soap.AuthenticateRequest;
+import ap.periskal.backend.model.soap.AuthenticateResponse;
+import ap.periskal.backend.model.soap.AuthenticateResult;
 import jakarta.xml.bind.annotation.XmlRegistry;
 
 @XmlRegistry
@@ -16,7 +19,7 @@ public class ObjectFactory {
         return new AuthenticateResponse();
     }
 
-    public AuthenticateResponse.AuthenticateResult createAuthenticateResult() {
-        return new AuthenticateResponse.AuthenticateResult();
+    public AuthenticateResult createAuthenticateResult() {
+        return new AuthenticateResult();
     }
 }

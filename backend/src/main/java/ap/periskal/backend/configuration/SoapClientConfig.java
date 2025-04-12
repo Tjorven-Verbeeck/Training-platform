@@ -7,6 +7,13 @@ import org.springframework.oxm.jaxb.Jaxb2Marshaller;
 
 import ap.periskal.backend.security.CredentialEncoder;
 import ap.periskal.backend.service.SoapClient;
+import ap.periskal.backend.model.soap.AuthenticateRequest;
+import ap.periskal.backend.model.soap.AuthenticateResponse;
+import ap.periskal.backend.model.soap.AuthenticateDongleRequest;
+import ap.periskal.backend.model.soap.AuthenticateDongleResponse;
+import ap.periskal.backend.model.soap.AuthenticateResult;
+import ap.periskal.backend.model.soap.Skippers;
+import ap.periskal.backend.model.soap.Client;
 import lombok.extern.slf4j.Slf4j;
 
 @Slf4j
@@ -19,7 +26,15 @@ public class SoapClientConfig {
     @Bean
     public Jaxb2Marshaller marshaller() {
         Jaxb2Marshaller marshaller = new Jaxb2Marshaller();
-        marshaller.setContextPath("ap.periskal.backend.model");
+        marshaller.setClassesToBeBound(
+            AuthenticateRequest.class,
+            AuthenticateResponse.class,
+            AuthenticateDongleRequest.class,
+            AuthenticateDongleResponse.class,
+            AuthenticateResult.class,
+            Skippers.class,
+            Client.class
+        );
         log.info("SOAP Client configured with default URI: {}", defaultUri);
         return marshaller;
     }

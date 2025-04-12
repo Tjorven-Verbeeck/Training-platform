@@ -2,16 +2,20 @@ package ap.periskal.backend.service;
 
 import org.springframework.ws.client.core.support.WebServiceGatewaySupport;
 import org.springframework.ws.soap.client.core.SoapActionCallback;
-import ap.periskal.backend.model.AuthenticateRequest;
-import ap.periskal.backend.model.AuthenticateResponse;
+
 import ap.periskal.backend.model.Credential;
+import ap.periskal.backend.model.soap.AuthenticateDongleRequest;
+import ap.periskal.backend.model.soap.AuthenticateDongleResponse;
+import ap.periskal.backend.model.soap.AuthenticateRequest;
+import ap.periskal.backend.model.soap.AuthenticateResponse;
 import ap.periskal.backend.security.CredentialEncoder;
+import lombok.Getter;
 import lombok.extern.slf4j.Slf4j;
 
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
-import org.springframework.http.HttpHeaders;
 
+@Getter
 @Slf4j
 @Service
 public class SoapClient extends WebServiceGatewaySupport {
@@ -31,27 +35,42 @@ public class SoapClient extends WebServiceGatewaySupport {
     public AuthenticateResponse authenticateUser(Credential credentials) {
         log.info("Initiating SOAP call to {}", soapApiUrl);
         try {
-
             String token = credentialEncoder.encode(credentials.getUsername(), credentials.getPassword());
-
             AuthenticateRequest request = new AuthenticateRequest();
             request.setToken(token);
-
-            HttpHeaders headers = new HttpHeaders();
-            headers.set("Content-Type", "text/xml; charset=utf-8");
-            headers.set("SOAPAction", soapAction);
 
             AuthenticateResponse response = (AuthenticateResponse) getWebServiceTemplate()
                     .marshalSendAndReceive(
                             soapApiUrl,
                             request,
                             new SoapActionCallback(soapAction));
-            log.info("SOAP response received for authentication");
-            
+            log.info("SOAP response received for form authentication");
             return response;
-
         } catch (Exception e) {
+            log.error("Error during SOAP request for form login", e);
             e.printStackTrace();
+            return null;
+        }
+    }
+
+    public AuthenticateDongleResponse authenticateUserWithDongle(String dongleToken) {
+        log.info("Initiating SOAP call for dongle authentication to {}", soapApiUrl);
+        try {
+            AuthenticateDongleRequest  request = new AuthenticateDongleRequest ();
+            request.setDongle(dongleToken);
+
+            String dongleSoapAction = soapAction + "_Dongle";
+            log.debug("Using SOAP action: {}", dongleSoapAction);
+
+            AuthenticateDongleResponse response = (AuthenticateDongleResponse) getWebServiceTemplate()
+                    .marshalSendAndReceive(
+                            soapApiUrl,
+                            request,
+                            new SoapActionCallback(dongleSoapAction));
+            log.info("SOAP response received for dongle authentication");
+            return response;
+        } catch (Exception e) {
+            log.error("Error during SOAP request for dongle token '{}'", dongleToken, e);
             return null;
         }
     }

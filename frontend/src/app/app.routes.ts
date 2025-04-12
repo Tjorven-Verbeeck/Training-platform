@@ -11,9 +11,6 @@ import { AuthGuard } from './auth/auth.guard';
 import { ActivetrainingoverviewComponent } from './training/activetrainingoverview/activetrainingoverview.component';
 import { AlltrainingoverviewComponent } from './training/alltrainingoverview/alltrainingoverview.component';
 import { LoginComponent } from './auth/login/login.component';
-
-//TO DO bij merge na mij: pas/verwijder dit eventueel indien je het al implementeert
-
 import { NotfoundComponent } from './notfound/notfound.component';
 import { SharedDashboardComponent } from './dashboards/shareddashboard/shareddashboard.component';
 import { ModuleContentComponent } from './module/modulecontent/modulecontent.component';

@@ -1,4 +1,4 @@
-package ap.periskal.backend.model;
+package ap.periskal.backend.model.soap;
 
 import jakarta.xml.bind.annotation.*;
 import lombok.Getter;
