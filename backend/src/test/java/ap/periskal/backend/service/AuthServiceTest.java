@@ -16,7 +16,13 @@ import org.springframework.test.context.ActiveProfiles;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyList;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.*;
+
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
 
 @ActiveProfiles("test")
 public class AuthServiceTest {
@@ -32,30 +38,32 @@ public class AuthServiceTest {
         authService = new AuthService(soapClientMock, jwtServiceMock);
     }
 
-    // @Test
-    // void givenValidCredentials_whenAuthenticateAndSetCookie_thenSetJwtCookie() {
-    // Credential credential = new Credential("username", "password");
-    // AuthenticateResponse authenticateResponse = mock(AuthenticateResponse.class);
-    // AuthenticateResponse.AuthenticateResult result =
-    // mock(AuthenticateResponse.AuthenticateResult.class);
-    // when(soapClientMock.authenticateUser(credential)).thenReturn(authenticateResponse);
-    // when(authenticateResponse.getAuthenticateResult()).thenReturn(result);
-    // when(result.getId()).thenReturn("12345");
-    // when(result.getRole()).thenReturn("USER");
-    // when(result.getFirstname()).thenReturn("John");
-    // when(result.getLastname()).thenReturn("Doe");
-    // when(jwtServiceMock.generateToken("12345", "John Doe",
-    // "USER")).thenReturn("mockToken");
-    // MockHttpServletResponse response = new MockHttpServletResponse();
+    @Test
+    void givenValidCredentials_whenAuthenticateAndSetCookie_thenSetJwtCookie() {
+        Credential credential = new Credential("username", "password");
+        AuthenticateResponse authenticateResponse = mock(AuthenticateResponse.class);
+        AuthenticateResponse.AuthenticateResult result = mock(AuthenticateResponse.AuthenticateResult.class);
+        when(soapClientMock.authenticateUser(credential)).thenReturn(authenticateResponse);
+        when(authenticateResponse.getAuthenticateResult()).thenReturn(result);
+        when(result.getId()).thenReturn("12345");
+        when(result.getRole()).thenReturn("USER");
+        when(result.getFirstname()).thenReturn("John");
+        when(result.getLastname()).thenReturn("Doe");
+        when(jwtServiceMock.generateToken(
+                eq("12345"),
+                eq("John Doe"),
+                eq("USER"),
+                anyList())).thenReturn("mockToken");
+        MockHttpServletResponse response = new MockHttpServletResponse();
 
-    // authService.authenticateAndSetCookie(credential, response);
+        authService.authenticateAndSetCookie(credential, response);
 
-    // String cookie = response.getHeader(HttpHeaders.SET_COOKIE);
-    // assertThat(cookie).isNotNull()
-    // .contains("token=mockToken")
-    // .contains("HttpOnly")
-    // .contains("Max-Age=3600");
-    // }
+        String cookie = response.getHeader(HttpHeaders.SET_COOKIE);
+        assertThat(cookie).isNotNull()
+                .contains("token=mockToken")
+                .contains("HttpOnly")
+                .contains("Max-Age=3600");
+    }
 
     @Test
     void givenInvalidCredentials_whenAuthenticateAndSetCookie_thenThrowInvalidCredentialsException() {
