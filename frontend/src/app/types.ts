@@ -15,6 +15,7 @@ export interface Training {
 
     bannerPath?: string; 
     bannerBase64?: string;
+    product: string;
 
     modules?: ModuleDTO[]; 
     [key: string]: any;
