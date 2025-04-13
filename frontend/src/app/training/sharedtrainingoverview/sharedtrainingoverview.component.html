@@ -30,7 +30,7 @@
             {{ item.nameEnglish }}
           </h3>
           <h3
-            [appShowIfRole]="['Fleetmanager']"
+            [appShowIfRole]="['Fleetmanager', 'Skipper']"
             class="font-semibold text-lg text-gray-700"
           >
             {{ item.name }}
@@ -54,7 +54,10 @@
           >
             {{ item.descriptionEnglish }}
           </p>
-          <p [appShowIfRole]="['Fleetmanager']" class="text-sm text-gray-600">
+          <p
+            [appShowIfRole]="['Fleetmanager', 'Skipper']"
+            class="text-sm text-gray-600"
+          >
             {{ item.description }}
           </p>
         </div>

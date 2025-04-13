@@ -62,6 +62,7 @@ public class TrainingService {
                 .nameFrench(trainingDTO.getNameFrench())
                 .descriptionFrench(trainingDTO.getDescriptionFrench())
                 .modules(new ArrayList<>())
+                .product(trainingDTO.getProduct())
                 .build();
 
         if (trainingDTO.getModules() != null && !trainingDTO.getModules().isEmpty()) {
@@ -139,6 +140,7 @@ public class TrainingService {
         existingTraining.setDescriptionGerman(trainingDTO.getDescriptionGerman());
         existingTraining.setNameFrench(trainingDTO.getNameFrench());
         existingTraining.setDescriptionFrench(trainingDTO.getDescriptionFrench());
+        existingTraining.setProduct(trainingDTO.getProduct());
 
         if (imageFile != null && !imageFile.isEmpty()) {
             String bannerPath = GlobalService.createImage(imageFile, uploadDirBanner);
@@ -230,7 +232,8 @@ public class TrainingService {
                 training.getId(),
                 training.getActive(), name,
                 description,
-                loadBase64Image(bannerPath));
+                loadBase64Image(bannerPath),
+                training.getProduct());
     }
 
     private void validateTrainingDTO(TrainingDTO trainingDTO) {
@@ -255,6 +258,7 @@ public class TrainingService {
                 .descriptionGerman(training.getDescriptionGerman())
                 .nameFrench(training.getNameFrench())
                 .descriptionFrench(training.getDescriptionFrench())
+                .product(training.getProduct())
                 .modules(training.getModules() == null ? List.of()
                         : training.getModules().stream()
                                 .map(module -> ModuleDTO.builder()
@@ -302,7 +306,8 @@ public class TrainingService {
                 training.getDescriptionGerman(),
                 training.getNameFrench(),
                 training.getDescriptionFrench(),
-                loadBase64Image(training.getBannerPath()));
+                loadBase64Image(training.getBannerPath()),
+                training.getProduct());
     }
 
     private String loadBase64Image(String path) {

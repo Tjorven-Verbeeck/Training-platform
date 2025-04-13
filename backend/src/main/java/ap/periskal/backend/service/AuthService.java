@@ -8,6 +8,8 @@ import ap.periskal.backend.model.Credential;
 import ap.periskal.backend.model.soap.AuthenticateDongleResponse;
 import ap.periskal.backend.model.soap.AuthenticateResponse;
 
+import java.util.List;
+
 import org.springframework.http.ResponseCookie;
 import org.springframework.stereotype.Service;
 
@@ -37,7 +39,8 @@ public class AuthService {
             String role = authResponse.getAuthenticateResult().getRole();
             String name = authResponse.getAuthenticateResult().getFirstname() + " "
                     + authResponse.getAuthenticateResult().getLastname();
-            String token = jwtService.generateToken(userId, name, role);
+            List<String> products = authResponse.getAuthenticateResult().getProducts();
+            String token = jwtService.generateToken(userId, name, role, products);
 
             ResponseCookie jwtCookie = ResponseCookie.from("token", token)
                     .httpOnly(true)
@@ -63,7 +66,8 @@ public class AuthService {
             String role = authResponse.getAuthenticateDongleResult().getRole();
             String name = authResponse.getAuthenticateDongleResult().getFirstname() + " "
                     + authResponse.getAuthenticateDongleResult().getLastname();
-            String jwtToken = jwtService.generateToken(userId, name, role);
+            List<String> products = authResponse.getAuthenticateDongleResult().getProducts();
+            String jwtToken = jwtService.generateToken(userId, name, role, products);
 
             ResponseCookie jwtCookie = ResponseCookie.from("token", jwtToken)
                     .httpOnly(true)
@@ -100,11 +104,11 @@ public class AuthService {
 
         String userName = jwtService.extractName(token);
         String role = jwtService.extractRole(token);
+        List<String> products = jwtService.extractProducts(token);
 
         if (userName == null || role == null) {
             throw new InvalidTokenException("Invalid token");
         }
-
-        return new UserDTO(userName, role);
+        return new UserDTO(userName, role, products);
     }
 }

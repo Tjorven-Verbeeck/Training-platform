@@ -27,7 +27,8 @@ export class TrainingcreationComponent {
   isSuccess?: boolean;
   loading: boolean = false;
   selectedFile?: File;
-  trainingModules: ModuleDTO[] = [];
+  trainingModules: ModuleDTO[] = [];  
+  products: any = [] ;
 
   userData: any = [];
   
@@ -67,6 +68,7 @@ export class TrainingcreationComponent {
 
     try {
       this.userData = await this.authService.getUserData();
+      this.products = this.userData.products
     } catch (error) {
       console.error('Error fetching user data:', error);
       this.userData = null;

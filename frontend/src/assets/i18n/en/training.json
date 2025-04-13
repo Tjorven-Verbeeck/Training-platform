@@ -31,5 +31,6 @@
     "INACTIVE": "Inactive",
     "MODULE_PROGRESS": "Module Progress",
     "COMPLETION": "Of 3 Completed",
-    "GO_FOR_CERTIFICATE": "Go for Certificate"
+    "GO_FOR_CERTIFICATE": "Go for Certificate",
+    "SELECT_PRODUCT": "Select product"
 }

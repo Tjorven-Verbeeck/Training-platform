@@ -18,7 +18,13 @@ import org.springframework.test.context.ActiveProfiles;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyList;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.*;
+
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
 
 @ActiveProfiles("test")
 public class AuthServiceTest {
@@ -45,7 +51,11 @@ public class AuthServiceTest {
         when(result.getRole()).thenReturn("USER");
         when(result.getFirstname()).thenReturn("John");
         when(result.getLastname()).thenReturn("Doe");
-        when(jwtServiceMock.generateToken("12345", "John Doe", "USER")).thenReturn("mockToken");
+        when(jwtServiceMock.generateToken(
+                eq("12345"),
+                eq("John Doe"),
+                eq("USER"),
+                anyList())).thenReturn("mockToken");
         MockHttpServletResponse response = new MockHttpServletResponse();
 
         authService.authenticateAndSetCookie(credential, response);
@@ -79,7 +89,8 @@ public class AuthServiceTest {
         when(result.getRole()).thenReturn("USER");
         when(result.getFirstname()).thenReturn("John");
         when(result.getLastname()).thenReturn("Doe");
-        when(jwtServiceMock.generateToken("12345", "John Doe", "USER")).thenReturn("mockToken");
+        when(jwtServiceMock.generateToken(eq("12345"), eq("John Doe"), eq("USER"), anyList()))
+                .thenReturn("mockToken");
         MockHttpServletResponse response = new MockHttpServletResponse();
 
         authService.authenticateWithDongleAndSetCookie(dongleToken, response);

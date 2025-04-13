@@ -16,6 +16,7 @@ import ap.periskal.backend.exception.authentication.InvalidTokenException;
 import java.security.Key;
 import java.util.*;
 import java.util.function.Function;
+import java.util.stream.Collectors;
 
 @Slf4j
 @Service
@@ -36,10 +37,11 @@ public class JwtService {
         return claimsResolver.apply(claims);
     }
 
-    public String generateToken(String userId, String name, String role) {
+    public String generateToken(String userId, String name, String role, List<String> products) {
         Map<String, Object> extraClaims = new HashMap<>();
         extraClaims.put("role", role);
         extraClaims.put("name", name);
+        extraClaims.put("products", products);
         log.info("JWT token generated for userId: {}", userId);
         return buildToken(extraClaims, userId, jwtExpiration);
     }
@@ -88,6 +90,18 @@ public class JwtService {
 
     public String extractRole(String token) {
         return extractClaim(token, claims -> claims.get("role", String.class));
+    }
+
+    public List<String> extractProducts(String token) {
+        return extractClaim(token, claims -> {
+            Object products = claims.get("products");
+            if (products instanceof List<?>) {
+                return ((List<?>) products).stream()
+                        .map(Object::toString)
+                        .collect(Collectors.toList());
+            }
+            return Collections.emptyList();
+        });
     }
 
     public String extractName(String token) {

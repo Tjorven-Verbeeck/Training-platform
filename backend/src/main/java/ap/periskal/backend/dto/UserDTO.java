@@ -1,4 +1,7 @@
 package ap.periskal.backend.dto;
+
+import java.util.List;
+
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
@@ -12,4 +15,5 @@ import lombok.Setter;
 public class UserDTO {
     private String username;
     private String role;
+    private List<String> products;
 }

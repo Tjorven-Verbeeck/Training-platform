@@ -32,6 +32,7 @@ export class TrainingEditComponent {
   selectedFile?: File;
   trainingModules: ModuleDTO[] = [];
   userData: any = [];
+  products: any = [];
 
   constructor(
       private trainingService: TrainingService, 
@@ -66,6 +67,7 @@ export class TrainingEditComponent {
       console.log(this.componentService.moduleCounter);
       try {
         this.userData = await this.authService.getUserData();
+        this.products = this.userData.products
       } catch (error) {
         console.error('Error fetching user data:', error);
         this.userData = null;

@@ -1,17 +1,16 @@
 package ap.periskal.backend.model;
 
+import java.util.List;
+
+import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.Setter;
 
 @Getter
 @Setter
+@AllArgsConstructor
 public class User {
     private String username;
     private String role;
-
-    public User(String username, String role) {
-        this.username = username;
-        this.role = role;
-    }
-
+    private List<String> products;
 }

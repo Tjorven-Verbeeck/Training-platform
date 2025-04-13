@@ -20,6 +20,9 @@ import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
+
+import java.util.Arrays;
+
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.*;
@@ -136,7 +139,7 @@ public class AuthControllerTest {
 
         @Test
         void givenAuthenticatedUser_whenGetUserData_thenReturnStatusOkAndUserData() throws Exception {
-                UserDTO user = new UserDTO("john_doe", "ADMIN");
+                UserDTO user = new UserDTO("john_doe", "ADMIN", Arrays.asList("AES", "Pilot"));
                 when(authService.getUserFromRequest(any())).thenReturn(user);
 
                 ResultActions resultActions = mockMvc.perform(get("/auth/user"));

@@ -44,15 +44,14 @@ export const routes: Routes = [
     {path: 'fleetmanager', component: SharedDashboardComponent, canActivate:[AuthGuard], data: { expectedRoles: ["Administrator", "Support", "Fleetmanager"] }, children: [
         {path:"training-overview", component: ActivetrainingoverviewComponent},
         {path:"training-detail/:id", component: ActivetrainingdetailComponent},
-        {path:"module-detail/:id", component: ModuledetailComponent},
         
         {path:"training/:id/modules/:moduleId", component: ModuleContentComponent },
         {path:"", redirectTo: 'training-overview', pathMatch: "full"}
     ]},
     {path: 'skipper', component: SharedDashboardComponent, canActivate:[AuthGuard], data: { expectedRoles: ["Administrator", "Support", "Fleetmanager", "Skipper"] }, children: [
         {path:"training-overview", component: ActivetrainingoverviewComponent},
-        {path:"training-detail/:id", component: TrainingdetailComponent},
-        {path:"module-detail/:id", component: ModuledetailComponent},
+        {path:"training-detail/:id", component: ActivetrainingdetailComponent},
+
         
         {path:"training/:id/modules/:moduleId", component: ModuleContentComponent },
         {path:"", redirectTo: 'training-overview', pathMatch: "full"}
