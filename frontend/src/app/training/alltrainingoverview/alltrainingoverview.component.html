@@ -1,3 +1,120 @@
-<app-sharedtrainingoverview
-  [training]="training$ | async"
-></app-sharedtrainingoverview>
+<div class="bg-gray-100 min-h-screen">
+  <h1 class="font-bold text-2xl ml-10 w-2xl text-gray-700">
+    {{ "TRAINING_OVERVIEW" | translate }}
+  </h1>
+
+  <div class="grid grid-cols-3 gap-5 p-10 pt-5">
+    @for (item of training; track $index) {
+    <!-- Card  -->
+    <div
+      class="relative rounded-lg shadow-md bg-white overflow-hidden hover:shadow-lg transition-shadow cursor-pointer h-48 flex flex-col"
+      routerLink="/{{ userData.role?.toLowerCase() }}/training-detail/{{
+        item.id
+      }}"
+      [routerLinkActive]="['is-active']"
+    >
+      <div class="flex p-4">
+        @if (item.bannerBase64) {
+        <div
+          class="w-16 h-16 bg-cover bg-center rounded-2xl mr-4"
+          [ngStyle]="{ 'background-image': 'url(' + item.bannerBase64 + ')' }"
+        ></div>
+        }
+
+        <!-- Title and status -->
+        <div class="flex-1">
+          <h3 class="font-semibold text-lg text-gray-700">
+            {{ item.nameEnglish }}
+          </h3>
+          <div class="flex items-center">
+            @if (item.active) {
+            <p class="text-green-500 text-sm">{{ "ACTIVE" | translate }}</p>
+            }@else {
+            <p class="text-red-500 text-sm">{{ "INACTIVE" | translate }}</p>
+            }
+          </div>
+        </div>
+      </div>
+
+      <!-- Content Section -->
+      <div class="flex-1 overflow-y-auto">
+        <div class="px-4 pb-4">
+          <p class="text-sm text-gray-600">
+            {{ item.descriptionEnglish }}
+          </p>
+        </div>
+      </div>
+
+      <!-- Edit Button -->
+      <button
+        class="absolute top-2 right-0 text-black px-3 py-1 rounded mr-2 hover:bg-gray-200"
+        (click)="navigateToEdit(item.id)"
+      >
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          fill="none"
+          viewBox="0 0 24 24"
+          stroke-width="2"
+          stroke="currentColor"
+          class="w-5 h-5"
+        >
+          <path
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            d="M16.862 3.487a2.358 2.358 0 113.333 3.333L7.5 19.5l-4.5 1 1-4.5L16.862 3.487z"
+            stroke="black"
+          />
+        </svg>
+      </button>
+
+      <div class="flex justify-evenly p-2 space-x-2">
+        <span
+          [ngClass]="{
+            'bg-green-100 text-green-800': item.nameEnglish,
+            'bg-red-100 text-red-800': !item.nameEnglish
+          }"
+          class="text-sm font-medium py-1 px-3 rounded-full"
+        >
+          {{ "ENGLISH" | translate }}
+        </span>
+        <span
+          [ngClass]="{
+            'bg-green-100 text-green-800': item.nameDutch,
+            'bg-red-100 text-red-800': !item.nameDutch
+          }"
+          class="text-sm font-medium py-1 px-3 rounded-full"
+        >
+          {{ "DUTCH" | translate }}
+        </span>
+        <span
+          [ngClass]="{
+            'bg-green-100 text-green-800': item.nameGerman,
+            'bg-red-100 text-red-800': !item.nameGerman
+          }"
+          class="text-sm font-medium py-1 px-3 rounded-full"
+        >
+          {{ "GERMAN" | translate }}
+        </span>
+        <span
+          [ngClass]="{
+            'bg-green-100 text-green-800': item.nameFrench,
+            'bg-red-100 text-red-800': !item.nameFrench
+          }"
+          class="text-sm font-medium py-1 px-3 rounded-full"
+        >
+          {{ "FRENCH" | translate }}
+        </span>
+      </div>
+    </div>
+    }
+  </div>
+</div>
+
+<app-confirmdialog
+  [isOpen]="isConfirmOpen"
+  title="Delete {{ selectedItemName }}"
+  message="Are you sure you want to delete {{ selectedItemName }}?"
+  [itemId]="selectedItemId"
+  (confirmed)="handleConfirmation($event)"
+>
+</app-confirmdialog>

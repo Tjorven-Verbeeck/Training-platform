@@ -1,3 +1,59 @@
-<app-sharedtrainingoverview
-  [training]="training$ | async"
-></app-sharedtrainingoverview>
+<div class="bg-gray-100 min-h-screen">
+  <h1 class="font-bold text-2xl ml-10 w-2xl text-gray-700">
+    {{ "TRAINING_OVERVIEW" | translate }}
+  </h1>
+
+  <div class="grid grid-cols-3 gap-5 p-10 pt-5">
+    @for (item of training; track $index) {
+    <!-- Card  -->
+    <div
+      class="relative rounded-lg shadow-md bg-white overflow-hidden hover:shadow-lg transition-shadow cursor-pointer h-48 flex flex-col"
+      routerLink="/{{ userData.role?.toLowerCase() }}/training-detail/{{
+        item.id
+      }}"
+      [routerLinkActive]="['is-active']"
+    >
+      <div class="flex p-4">
+        @if (item.bannerBase64) {
+        <div
+          class="w-16 h-16 bg-cover bg-center rounded-2xl mr-4"
+          [ngStyle]="{ 'background-image': 'url(' + item.bannerBase64 + ')' }"
+        ></div>
+        }
+
+        <!-- Title and status -->
+        <div class="flex-1">
+          <h3 class="font-semibold text-lg text-gray-700">
+            {{ item.name }}
+          </h3>
+          <div class="flex items-center">
+            @if (item.active) {
+            <p class="text-green-500 text-sm">{{ "ACTIVE" | translate }}</p>
+            }@else {
+            <p class="text-red-500 text-sm">{{ "INACTIVE" | translate }}</p>
+            }
+          </div>
+        </div>
+      </div>
+
+      <!-- Content Section -->
+      <div class="flex-1 overflow-y-auto">
+        <div class="px-4 pb-4">
+          <p class="text-sm text-gray-600">
+            {{ item.description }}
+          </p>
+        </div>
+      </div>
+    </div>
+    }
+  </div>
+</div>
+
+<app-confirmdialog
+  [isOpen]="isConfirmOpen"
+  title="Delete {{ selectedItemName }}"
+  message="Are you sure you want to delete {{ selectedItemName }}?"
+  [itemId]="selectedItemId"
+  (confirmed)="handleConfirmation($event)"
+>
+</app-confirmdialog>
