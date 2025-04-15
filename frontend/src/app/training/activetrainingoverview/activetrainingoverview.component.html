@@ -57,11 +57,3 @@
   </div>
 </div>
 
-<app-confirmdialog
-  [isOpen]="isConfirmOpen"
-  title="Delete {{ selectedItemName }}"
-  message="Are you sure you want to delete {{ selectedItemName }}?"
-  [itemId]="selectedItemId"
-  (confirmed)="handleConfirmation($event)"
->
-</app-confirmdialog>

@@ -1,8 +1,6 @@
 import { Component } from '@angular/core';
 import { TrainingService } from '../training.service';
-import { ConfirmResult, Training } from '../../types';
-import { Observable } from 'rxjs';
-import { SharedtrainingoverviewComponent } from '../sharedtrainingoverview/sharedtrainingoverview.component';
+import { Training } from '../../types';
 import { SharedModule } from '../../../shared/shared.module';
 import { Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { AuthService } from '../../auth/auth.service';
@@ -44,25 +42,8 @@ export class AlltrainingoverviewComponent {
         }
       }
   
-      deleteTraining(id: number|undefined, name: string){
-        this.selectedItemName = name;
-        this.selectedItemId = id;
-        this.isConfirmOpen = true;
-      }
     
-      handleConfirmation(result: ConfirmResult) {
-        if (result.confirmed) {
-        this.service.deleteTraining(result.id).subscribe(()=>{
-          location.reload()
-        },(error)=>{
-          console.log(error);
-        }); 
-        } else {
-          console.log('Deletion canceled.');
-        }
-        this.isConfirmOpen = false;
-        this.selectedItemId = undefined;
-      }
+  
     
       navigateToEdit(id: number | undefined) {
         this.router.navigate(['/' + this.userData.role?.toLowerCase() + '/edit-training', id]);
