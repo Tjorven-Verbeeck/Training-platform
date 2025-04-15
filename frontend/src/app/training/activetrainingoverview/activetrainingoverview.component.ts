@@ -19,15 +19,13 @@ import { AuthService } from '../../auth/auth.service';
 export class ActivetrainingoverviewComponent implements OnInit {
   training: Training[] | undefined;
   visibleUser: string = "";
-
-
-
-  
-    userData: any = [];
-  
-      isConfirmOpen = false;
-      selectedItemId? :number;
-      selectedItemName? :string;
+  userData: any = [];
+  isConfirmOpen = false;
+  selectedItemId? :number;
+  selectedItemName? :string;
+  products: any = ["All"] ;
+  showTraining: Training[]| undefined;
+  selectedProduct: string = "All";
     
       constructor(private service: TrainingService, private router: Router, private authService: AuthService){
       }
@@ -35,6 +33,8 @@ export class ActivetrainingoverviewComponent implements OnInit {
       async ngOnInit() {
         try {
           this.userData = await this.authService.getUserData();
+          this.products = this.products.concat(this.userData.products);
+
         } catch (error) {
           console.error('Error fetching user data:', error);
           this.userData = null;
@@ -42,6 +42,7 @@ export class ActivetrainingoverviewComponent implements OnInit {
         this.service.getActiveTrainingForUser().subscribe(
           p=>{
             this.training = p
+            this.showTraining = p
           }
         )
 
@@ -78,5 +79,15 @@ export class ActivetrainingoverviewComponent implements OnInit {
     
       navigateToEdit(id: number | undefined) {
         this.router.navigate(['/' + this.userData.role?.toLowerCase() + '/edit-training', id]);
+      }
+
+      applyFilter(product: string) {
+        if(product == "All" ){
+          this.showTraining = this.training
+        }else{
+          this.showTraining = this.training?.filter(p => p.product == product)
+        }
+          
+         
       }
 }
