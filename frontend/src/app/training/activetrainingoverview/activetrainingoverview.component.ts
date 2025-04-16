@@ -24,6 +24,7 @@
     products: any = ["All"] ;
     showTraining: Training[]| undefined;
     selectedProduct: string = "All";
+    searchText: string = '';
       
         constructor(private service: TrainingService, private router: Router, private authService: AuthService){
         }
@@ -43,27 +44,33 @@
               this.applyFilter(this.selectedProduct);
             }
             
-          )
-
-
-      
+          )  
         }
     
-      
-        
-      
         navigateToEdit(id: number | undefined) {
           this.router.navigate(['/' + this.userData.role?.toLowerCase() + '/edit-training', id]);
         }
 
-        applyFilter(product: string) {
-          if(product == "All" ){
-            this.showTraining = this.training
-          }else{
-            this.showTraining = this.training?.filter(p => p.product == product)
-          }
-          console.log("show: "+ product)
-            
-          
+        applyCombinedFilter() {
+          const keyword = this.searchText?.toLowerCase() || '';
+        
+          this.showTraining = this.training?.filter(item => {
+            const matchesProduct =
+              this.selectedProduct === 'All' || item.product === this.selectedProduct;
+        
+            const matchesSearch =
+              item.name?.toLowerCase().includes(keyword) 
+        
+            return matchesProduct && matchesSearch;
+          }) || [];
         }
-  }
+        onSearchChange() {
+          this.applyCombinedFilter();
+        }
+        
+        applyFilter(product: string) {
+          this.selectedProduct = product;
+          this.applyCombinedFilter();
+        }
+        
+          }

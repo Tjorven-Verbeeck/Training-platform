@@ -24,6 +24,7 @@ export class AlltrainingoverviewComponent {
   products: any = ["All"] ;
   showTraining: Training[]| undefined;
   selectedProduct: string = "All";
+  searchText: string = '';
     
       constructor(private service: TrainingService, private router: Router, private authService: AuthService){
       }
@@ -31,7 +32,7 @@ export class AlltrainingoverviewComponent {
       async ngOnInit() {
         this.service.getAllTraining().subscribe(p =>{
           this.training = p
-          this.showTraining = p
+          this.applyFilter(this.selectedProduct);
         })
         try {
           this.userData = await this.authService.getUserData();
@@ -48,13 +49,26 @@ export class AlltrainingoverviewComponent {
       navigateToEdit(id: number | undefined) {
         this.router.navigate(['/' + this.userData.role?.toLowerCase() + '/edit-training', id]);
       }
-      applyFilter(product: string) {
-        if(product == "All" ){
-          this.showTraining = this.training
-        }else{
-          this.showTraining = this.training?.filter(p => p.product == product)
-        }
-          
-         
+      applyCombinedFilter() {
+        const keyword = this.searchText?.toLowerCase() || '';
+      
+        this.showTraining = this.training?.filter(item => {
+          const matchesProduct =
+            this.selectedProduct === 'All' || item.product === this.selectedProduct;
+      
+          const matchesSearch =
+            item.nameEnglish?.toLowerCase().includes(keyword) 
+      
+          return matchesProduct && matchesSearch;
+        }) || [];
       }
+      onSearchChange() {
+        this.applyCombinedFilter();
+      }
+      
+      applyFilter(product: string) {
+        this.selectedProduct = product;
+        this.applyCombinedFilter();
+      }
+
 }
