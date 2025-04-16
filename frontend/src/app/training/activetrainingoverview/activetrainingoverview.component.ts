@@ -40,8 +40,9 @@
           this.service.getActiveTrainingForUser().subscribe(
             p=>{
               this.training = p
-              this.showTraining = p
+              this.applyFilter(this.selectedProduct);
             }
+            
           )
 
 
@@ -61,6 +62,7 @@
           }else{
             this.showTraining = this.training?.filter(p => p.product == product)
           }
+          console.log("show: "+ product)
             
           
         }
