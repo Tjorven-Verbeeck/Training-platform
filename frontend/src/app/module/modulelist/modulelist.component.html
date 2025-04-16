@@ -33,9 +33,13 @@
       </button>
       } @if (userData.role == "Administrator" || userData.role == "Support" ) {
       @if (module.active) {
-      <p class="text-green-600 bg-green-100 px-3 py-1 rounded-full">Active</p>
+      <p class="text-green-600 bg-green-100 px-3 py-1 rounded-full">
+        {{ "ACTIVE" | translate }}
+      </p>
       }@else {
-      <p class="text-red-600 bg-red-100 px-3 py-1 rounded-full">Inactive</p>
+      <p class="text-red-600 bg-red-100 px-3 py-1 rounded-full">
+        {{ "INACTIVE" | translate }}
+      </p>
       }}
     </div>
   </div>
