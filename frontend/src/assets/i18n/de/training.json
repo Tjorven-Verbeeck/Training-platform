@@ -32,5 +32,6 @@
     "GO_FOR_CERTIFICATE": "Zertifikat Erhalten",
     "TRAINING_UPDATE_SUCCESS": "Training Erfolgreich Aktualisiert",
     "TRAINING_UPDATE_FAILURE": "Fehler Beim Aktualisieren Des Trainings",
-    "SELECT_PRODUCT": "Produkt auswählen"
+    "SELECT_PRODUCT": "Produkt auswählen",
+    "PRODUCT": "Produkt:"
 }

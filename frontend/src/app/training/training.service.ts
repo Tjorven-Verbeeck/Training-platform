@@ -28,7 +28,7 @@ export class TrainingService {
     }
   }
 
-  getAllTraining(language: string): Observable<Training[]> {
+  getAllTraining(): Observable<Training[]> {
     return this.http.get<Training[]>(this.apiUrl, { headers: this.getHeaders() });
   }
 
