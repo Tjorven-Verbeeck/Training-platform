@@ -7,7 +7,7 @@
     <select
       [(ngModel)]="selectedProduct"
       [disabled]="products.length === 0"
-      class="border border-gray-300 rounded px-2 py-1 mb-1.5 ml-9 mt-3"
+      class="border border-gray-300 rounded px-2 py-1 mb-1.5 mt-3"
       (change)="applyFilter(selectedProduct)"
     >
       @for (item of products; track $index) {
