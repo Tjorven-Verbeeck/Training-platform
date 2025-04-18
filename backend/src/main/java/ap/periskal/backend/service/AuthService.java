@@ -23,10 +23,12 @@ public class AuthService {
 
     private final SoapClient soapClient;
     private final JwtService jwtService;
+    private final UserService userService;
 
-    public AuthService(SoapClient soapClient, JwtService jwtService) {
+    public AuthService(SoapClient soapClient, JwtService jwtService, UserService userService) {
         this.soapClient = soapClient;
         this.jwtService = jwtService;
+        this.userService = userService;
     }
 
     public void authenticateAndSetCookie(Credential credentials, HttpServletResponse response) {
@@ -68,6 +70,8 @@ public class AuthService {
                     + authResponse.getAuthenticateDongleResult().getLastname();
             List<String> products = authResponse.getAuthenticateDongleResult().getProducts();
             String jwtToken = jwtService.generateToken(userId, name, role, products);
+
+            userService.getOrCreateUser(userId);
 
             ResponseCookie jwtCookie = ResponseCookie.from("token", jwtToken)
                     .httpOnly(true)
