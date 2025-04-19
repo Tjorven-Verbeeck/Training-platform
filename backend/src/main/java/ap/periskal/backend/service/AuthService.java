@@ -106,6 +106,7 @@ public class AuthService {
             throw new MissingTokenException("No token found");
         }
 
+        String id = jwtService.extractId(token);
         String userName = jwtService.extractName(token);
         String role = jwtService.extractRole(token);
         List<String> products = jwtService.extractProducts(token);
@@ -113,6 +114,6 @@ public class AuthService {
         if (userName == null || role == null) {
             throw new InvalidTokenException("Invalid token");
         }
-        return new UserDTO(userName, role, products);
+        return new UserDTO(id, userName, role, products);
     }
 }

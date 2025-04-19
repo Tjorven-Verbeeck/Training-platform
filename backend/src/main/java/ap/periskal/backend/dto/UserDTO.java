@@ -13,6 +13,7 @@ import lombok.Setter;
 @Builder
 
 public class UserDTO {
+    private String userId;
     private String username;
     private String role;
     private List<String> products;
