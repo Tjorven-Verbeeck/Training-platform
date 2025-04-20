@@ -1,5 +1,19 @@
 package ap.periskal.backend.service;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyList;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
+import org.springframework.http.HttpHeaders;
+import org.springframework.mock.web.MockHttpServletResponse;
+import org.springframework.test.context.ActiveProfiles;
+
+import ap.periskal.backend.configuration.UserSessionStore;
 import ap.periskal.backend.dto.UserDTO;
 import ap.periskal.backend.exception.authentication.InvalidCredentialsException;
 import ap.periskal.backend.exception.authentication.InvalidTokenException;
@@ -9,22 +23,6 @@ import ap.periskal.backend.model.soap.AuthenticateDongleResponse;
 import ap.periskal.backend.model.soap.AuthenticateResponse;
 import ap.periskal.backend.model.soap.AuthenticateResult;
 import jakarta.servlet.http.HttpServletRequest;
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Test;
-import org.springframework.http.HttpHeaders;
-import org.springframework.mock.web.MockHttpServletResponse;
-import org.springframework.test.context.ActiveProfiles;
-
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anyList;
-import static org.mockito.ArgumentMatchers.eq;
-import static org.mockito.Mockito.*;
-
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.List;
 
 @ActiveProfiles("test")
 public class AuthServiceTest {
@@ -32,12 +30,14 @@ public class AuthServiceTest {
     private AuthService authService;
     private SoapClient soapClientMock;
     private JwtService jwtServiceMock;
+    private UserSessionStore userSessionStoreMock; //
 
     @BeforeEach
     void setUp() {
         soapClientMock = mock(SoapClient.class);
         jwtServiceMock = mock(JwtService.class);
-        authService = new AuthService(soapClientMock, jwtServiceMock);
+        userSessionStoreMock = mock(UserSessionStore.class); //
+        authService = new AuthService(soapClientMock, jwtServiceMock, userSessionStoreMock); //
     }
 
     @Test
