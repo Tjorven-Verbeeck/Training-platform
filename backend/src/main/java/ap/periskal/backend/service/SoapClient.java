@@ -1,19 +1,23 @@
 package ap.periskal.backend.service;
 
+import java.util.List;
+import java.util.stream.Collectors;
+
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.stereotype.Service;
 import org.springframework.ws.client.core.support.WebServiceGatewaySupport;
 import org.springframework.ws.soap.client.core.SoapActionCallback;
 
+import ap.periskal.backend.dto.UserDTO;
 import ap.periskal.backend.model.Credential;
 import ap.periskal.backend.model.soap.AuthenticateDongleRequest;
 import ap.periskal.backend.model.soap.AuthenticateDongleResponse;
 import ap.periskal.backend.model.soap.AuthenticateRequest;
 import ap.periskal.backend.model.soap.AuthenticateResponse;
+import ap.periskal.backend.model.soap.Client;
 import ap.periskal.backend.security.CredentialEncoder;
 import lombok.Getter;
 import lombok.extern.slf4j.Slf4j;
-
-import org.springframework.beans.factory.annotation.Value;
-import org.springframework.stereotype.Service;
 
 @Getter
 @Slf4j
@@ -74,4 +78,27 @@ public class SoapClient extends WebServiceGatewaySupport {
             return null;
         }
     }
+
+    public List<UserDTO> getAllSkippersAsUserDTOs(Credential credentials) {
+        log.info("Fetching all skippers from SOAP API");
+
+        AuthenticateResponse response = authenticateUser(credentials);
+
+        if (response == null || response.getAuthenticateResult() == null || 
+            response.getAuthenticateResult().getSkippers() == null) {
+            log.warn("No skippers found in SOAP response.");
+            return List.of();
+        }
+
+        List<Client> skippers = response.getAuthenticateResult().getSkippers().getClients();
+
+        return skippers.stream()
+            .map(client -> UserDTO.builder()
+                    .username(client.getUsername())
+                    .role(client.getRole())
+                    .products(client.getProducts())
+                    .build())
+            .collect(Collectors.toList());
+        }
+    
 }
