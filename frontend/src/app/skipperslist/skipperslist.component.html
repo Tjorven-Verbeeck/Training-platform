@@ -1,0 +1,16 @@
+<div class="skippers-list">
+    <h2>Skippers List</h2>
+  
+    <div *ngIf="skippers.length === 0">
+      <p>No skippers available.</p>
+    </div>
+  
+    <ul *ngIf="skippers.length > 0">
+      <li *ngFor="let skipper of skippers">
+        <p><strong>Name:</strong> {{ skipper.name }}</p>
+        <p><strong>Role:</strong> {{ skipper.role }}</p>
+        <p><strong>Ship Name:</strong> {{ skipper.shipname }}</p>
+        <hr>
+      </li>
+    </ul>
+  </div>
