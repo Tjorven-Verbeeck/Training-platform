@@ -54,6 +54,8 @@
 		<dependency>
 			<groupId>org.projectlombok</groupId>
 			<artifactId>lombok</artifactId>
+			<version>1.18.38</version>
+			<scope>provided</scope>
 			<optional>true</optional>
 		</dependency>
 		<dependency>
@@ -125,6 +127,7 @@
 					<annotationProcessorPaths>
 						<path>
 							<groupId>org.projectlombok</groupId>
+							<version>1.18.38</version>
 							<artifactId>lombok</artifactId>
 						</path>
 					</annotationProcessorPaths>
@@ -137,6 +140,7 @@
 					<excludes>
 						<exclude>
 							<groupId>org.projectlombok</groupId>
+							<version>1.18.38</version>
 							<artifactId>lombok</artifactId>
 						</exclude>
 					</excludes>
