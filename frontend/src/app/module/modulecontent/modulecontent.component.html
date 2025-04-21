@@ -8,8 +8,7 @@
 
   <!-- Show Loading Spinner -->
   @if (loading) {
-
-  <div class="flex justify-center items-center h-32">
+  <div class="flex justify-center items-center min-h-[200px]">
     <span class="flex items-center">
       <svg class="animate-spin h-5 w-5 mr-2 text-gray-500" viewBox="0 0 24 24">
         <circle
@@ -29,7 +28,6 @@
       {{ "LOADING" | translate }}
     </span>
   </div>
-
   } @if (error) {
   <div class="p-4 rounded-lg shadow-md text-center">
     <p>No active components for the module</p>
@@ -60,11 +58,30 @@
       ></video>
     </div>
     }
-    <input
-      type="checkbox"
-      [checked]="component.progress"
-      (change)="toggleComponent($event, component)"
-    />
+    <label class="inline-flex items-center cursor-pointer mt-4">
+      <input
+        type="checkbox"
+        hidden
+        [checked]="component.progress"
+        (change)="toggleComponent($event, component)"
+      />
+      <div
+        class="w-5 h-5 rounded border-2 border-yellow-500 flex items-center justify-center transition-colors duration-200"
+        [ngClass]="{ 'bg-yellow-500': component.progress }"
+      >
+        <svg
+          *ngIf="component.progress"
+          class="w-4 h-4 text-white"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          viewBox="0 0 24 24"
+        >
+          <path d="M5 13l4 4L19 7" />
+        </svg>
+      </div>
+      <span class="ml-2 text-sm text-gray-700">Completed</span>
+    </label>
   </div>
   } }}
 </div>
