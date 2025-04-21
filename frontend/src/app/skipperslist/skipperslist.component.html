@@ -5,9 +5,16 @@
       <p>No skippers available.</p>
     </div>
   
+    @for (skipper of skippers; track $index) {
+      @if ($index < skippersnum) {
+        <p><strong>Name:</strong> {{ skipper.firstname }}</p>
+        <p><strong>Role:</strong> {{ skipper.role }}</p>
+        <p><strong>Ship Name:</strong> {{ skipper.shipname }}</p>
+      }
+    }
     <ul *ngIf="skippers.length > 0">
       <li *ngFor="let skipper of skippers">
-        <p><strong>Name:</strong> {{ skipper.name }}</p>
+        <p><strong>Name:</strong> {{ skipper.firstname }}</p>
         <p><strong>Role:</strong> {{ skipper.role }}</p>
         <p><strong>Ship Name:</strong> {{ skipper.shipname }}</p>
         <hr>

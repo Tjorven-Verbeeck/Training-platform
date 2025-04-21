@@ -84,4 +84,6 @@ export interface SkipperDTO {
     role: string;
     shipname: string;
     products: string[];
+    firstname: string;
+    lastname: string;
 }
