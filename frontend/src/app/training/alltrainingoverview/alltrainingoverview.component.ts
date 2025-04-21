@@ -10,7 +10,7 @@ import { CommonModule } from '@angular/common';
 @Component({
   selector: 'app-alltrainingoverview',
   standalone: true,
-  imports: [ConfirmdialogComponent, RouterLink, RouterLinkActive, SharedModule, CommonModule],
+  imports: [RouterLink, RouterLinkActive, SharedModule, CommonModule],
   templateUrl: './alltrainingoverview.component.html',
   styleUrl: './alltrainingoverview.component.css'
 })

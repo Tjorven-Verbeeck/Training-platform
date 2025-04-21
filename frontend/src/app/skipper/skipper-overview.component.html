@@ -1,5 +1,5 @@
 <div class="grid grid-cols-3 gap-5 p-10 pt-5">
-  @for (skipper of skippers; track $index) {
+  @for (skipper of skippers; track $index) { @if ($index < skippersnum) {
   <!-- Card  -->
   <div
     class="relative rounded-lg shadow-md bg-white overflow-hidden hover:shadow-lg transition-shadow cursor-pointer h-48 flex flex-col"
@@ -23,5 +23,5 @@
       </div>
     </div>
   </div>
-  }
+  } }
 </div>

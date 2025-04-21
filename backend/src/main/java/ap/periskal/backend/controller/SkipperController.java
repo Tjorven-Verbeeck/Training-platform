@@ -3,13 +3,10 @@ package ap.periskal.backend.controller;
 import java.util.List;
 
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import ap.periskal.backend.dto.TrainingBannerAdminDTO;
-import ap.periskal.backend.service.TrainingService;
 import ap.periskal.backend.dto.UserDTO;
 import ap.periskal.backend.model.soap.Client;
 import ap.periskal.backend.service.AuthService;
@@ -18,7 +15,7 @@ import lombok.extern.slf4j.Slf4j;
 
 @Slf4j
 @RestController
-@RequestMapping("/skippers")
+@RequestMapping("/skipper")
 public class SkipperController {
 
     private final AuthService authService;

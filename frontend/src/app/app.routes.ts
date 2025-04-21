@@ -15,8 +15,7 @@ import { NotfoundComponent } from './notfound/notfound.component';
 import { SharedDashboardComponent } from './dashboards/shareddashboard/shareddashboard.component';
 import { ModuleContentComponent } from './module/modulecontent/modulecontent.component';
 import { ActivetrainingdetailComponent } from './training/activetrainingdetail/activetrainingdetail.component';
-import { SkipperComponent } from './skipper/skipper.component';
-import { SkippersListComponent } from './skipperslist/skipperslist.component';
+import { SkipperComponent } from './skipper/skipper-overview.component';
 
 export const routes: Routes = [
     {path: 'administrator', component: SharedDashboardComponent, canActivate:[AuthGuard], data: { expectedRoles: ["Administrator"] }, children: [
@@ -30,8 +29,6 @@ export const routes: Routes = [
         {path:"edit-component/:id", component: ComponentEditComponent},
         {path:"module-detail/:id", component: ModuledetailComponent},
         {path:"skipper-overview", component: SkipperComponent},
-        { path: "skippers", component: SkippersListComponent },
-        
         {path:"", redirectTo: 'training-overview', pathMatch: "full"}
     ]},
     {path: 'support', component: SharedDashboardComponent, canActivate:[AuthGuard], data: { expectedRoles: ["Administrator", "Support"] }, children: [
@@ -43,8 +40,6 @@ export const routes: Routes = [
         {path:"edit-training/:id", component: TrainingEditComponent},
         {path:"module-detail/:id", component: ModuledetailComponent},
         {path:"skipper-overview", component: SkipperComponent},
-        { path: "skippers", component: SkippersListComponent },
-        
         {path:"", redirectTo: 'training-overview', pathMatch: "full"}
     ]},
     {path: 'fleetmanager', component: SharedDashboardComponent, canActivate:[AuthGuard], data: { expectedRoles: ["Administrator", "Support", "Fleetmanager"] }, children: [
@@ -60,8 +55,8 @@ export const routes: Routes = [
         {path:"training/:id/modules/:moduleId", component: ModuleContentComponent },
         {path:"", redirectTo: 'training-overview', pathMatch: "full"}
     ]},
-    {path: "not-found", component: NotfoundComponent},
-    {path: "", redirectTo: 'login', pathMatch: "full" },
+    {path:"not-found", component: NotfoundComponent},
+    {path:"", redirectTo: 'login', pathMatch: "full" },
     {path:"login", component: LoginComponent},
     {path:"**", redirectTo: 'not-found', pathMatch: "full" }
 ];
