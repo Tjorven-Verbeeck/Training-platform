@@ -41,16 +41,11 @@ export class ModuleContentComponent implements OnInit, OnDestroy {
   async ngOnInit() {
     try {
       this.userData = await this.authService.getUserData();
-    } catch (error) {
-      
+    } catch (error) {   
       this.userData = null;
     }
 
-    
     this.selectedLang = localStorage.getItem('selectedLang') || 'en';
-    
-
-    
     this.languageSubscription = this.trainingService.languageChanged.subscribe(lang => {
       
       if (this.selectedLang !== lang) {

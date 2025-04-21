@@ -18,9 +18,9 @@ export class ActivetrainingdetailComponent implements OnInit{
     @Input("id") id: number = 0;
     training?: Training;
     userData: any = [];
+    completed: number = 0;
 
     constructor(private service: TrainingService, private authService: AuthService){}
-    //aanpassen
       async ngOnInit(): Promise<void> {
         try{
         this.userData = await this.authService.getUserData();

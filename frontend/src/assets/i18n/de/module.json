@@ -14,5 +14,7 @@
     "ADD_COMPONENT": "Komponente Hinzufügen",
     "UPDATE_MODULE": "Modul Aktualisieren",
     "MODULE_UPDATE_SUCCESS": "Modul Erfolgreich Aktualisiert",
-    "MODULE_UPDATE_FAILURE": "Fehler Beim Aktualisieren Des Moduls"
+    "MODULE_UPDATE_FAILURE": "Fehler Beim Aktualisieren Des Moduls",
+    "DONE": "Erledigt"
+
 }
