@@ -126,6 +126,7 @@ public class AuthService {
         AuthenticateResult result = userSessionStore.get(userId); //
         if (result != null && result.getSkippers() != null) { //
             userDTO.setSkippers(result.getSkippers().getClients()); //
+            System.out.println("\t******************\n************************\n***********************\n********************\t" + userDTO.getSkippers());
         }
 
         return userDTO;
