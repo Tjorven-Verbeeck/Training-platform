@@ -161,6 +161,7 @@ export class SaveServiceService {
     this.trainingNameDutch = '';
     this.trainingDescriptionDutch = '';
     this.trainingActive = false
+    this.product = ""
     
 
     this.moduleNameEnglish = '';
@@ -176,6 +177,9 @@ export class SaveServiceService {
   }
   getModuleActive(): boolean{
     return this.moduleActive;
+  }
+  getProduct(): string{
+    return this.product
   }
  
 }
