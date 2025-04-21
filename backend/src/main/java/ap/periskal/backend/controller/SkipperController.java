@@ -29,13 +29,9 @@ public class SkipperController {
     @GetMapping
     public ResponseEntity<List<Client>> getSkippers(HttpServletRequest request) {
         
-        // log.info("Fetching skippers for user with token '{}'", null);
-
-        // Pass the request to AuthService to extract user info
         UserDTO userDTO = authService.getUserFromRequest(request);
-        System.out.println("////////////////"+userDTO.getSkippers());
-
-        // Return skippers from the JWT token (which is already stored there)
-        return ResponseEntity.ok(userDTO.getSkippers());  // Assuming skippers are in the UserDTO
+        
+        return ResponseEntity.ok(userDTO.getSkippers());
+        
     }
 }
