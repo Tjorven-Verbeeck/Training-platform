@@ -9,20 +9,23 @@ import { SkipperDTO } from '../types';  // Adjust import path as necessary
 })
 export class SkippersListComponent implements OnInit {
 
-  skippers: SkipperDTO[] = [];  // To store the list of skippers
+  skippers: SkipperDTO[] = [];
+  skippersnum = 0;
 
   constructor(private skipperService: SkippersListService) {}
 
   ngOnInit(): void {
-    this.fetchSkippers();  // Fetch skippers when component is initialized
+    this.fetchSkippers();
   }
 
   // Method to fetch skippers from the backend
   fetchSkippers(): void {
-    this.skipperService.getSkippers().subscribe(
+    this.skipperService.getAllSkipper().subscribe(
       (data) => {
         this.skippers = data;
+        this.skippersnum = this.skippers.length;
         console.log(this.skippers);
+        console.log(this.skippersnum);
       },
       (error) => {
         console.error('Error fetching skippers:', error);
@@ -30,4 +33,3 @@ export class SkippersListComponent implements OnInit {
     );
   }
 }
-
