@@ -1,0 +1,17 @@
+<div class="skippers-list">
+    <h2>Skippers List</h2>
+  
+    <div *ngIf="skippers.length === 0">
+      <p>No skippers available.</p>
+    </div>
+  
+    @for (skipper of skippers; track $index) {
+      @if ($index < skippersnum) {
+        <p><strong>Name:</strong> {{ skipper.firstname }}</p>
+        <p><strong>Role:</strong> {{ skipper.role }}</p>
+        <p><strong>Ship Name:</strong> {{ skipper.shipname }}</p>
+      }
+    }
+
+  </div>
+  

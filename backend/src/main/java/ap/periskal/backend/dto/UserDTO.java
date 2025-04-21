@@ -2,6 +2,7 @@ package ap.periskal.backend.dto;
 
 import java.util.List;
 
+import ap.periskal.backend.model.soap.Client;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
@@ -11,9 +12,9 @@ import lombok.Setter;
 @Getter
 @Setter
 @Builder
-
 public class UserDTO {
     private String username;
     private String role;
     private List<String> products;
+    private List<Client> skippers;
 }

@@ -77,3 +77,13 @@ export interface ConfirmResult {
     confirmed: boolean;
     id?: number;
 }
+
+export interface SkipperDTO {
+    id: string;
+    username: string;
+    role: string;
+    shipname: string;
+    products: string[];
+    firstname: string;
+    lastname: string;
+}
