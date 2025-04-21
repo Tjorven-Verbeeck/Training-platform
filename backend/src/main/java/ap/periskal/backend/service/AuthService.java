@@ -38,6 +38,10 @@ public class AuthService {
     public void authenticateAndSetCookie(Credential credentials, HttpServletResponse response) {
         AuthenticateResponse authResponse = soapClient.authenticateUser(credentials);
 
+        if (authResponse == null || authResponse.getAuthenticateResult() == null) {
+            throw new InvalidCredentialsException("Invalid credentials provided");
+        }
+
         AuthenticateResult result = authResponse.getAuthenticateResult();
 
         if (authResponse != null && authResponse.getAuthenticateResult() != null) {
