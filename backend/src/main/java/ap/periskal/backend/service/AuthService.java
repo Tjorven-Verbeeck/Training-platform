@@ -25,20 +25,20 @@ public class AuthService {
     private final SoapClient soapClient;
     private final JwtService jwtService;
 
-    private final UserSessionStore userSessionStore; //
+    private final UserSessionStore userSessionStore;
 
     public AuthService(SoapClient soapClient, JwtService jwtService,  UserSessionStore userSessionStore) {//
         this.soapClient = soapClient;
         this.jwtService = jwtService;
 
-        this.userSessionStore = userSessionStore; //
+        this.userSessionStore = userSessionStore;
 
     }
 
     public void authenticateAndSetCookie(Credential credentials, HttpServletResponse response) {
         AuthenticateResponse authResponse = soapClient.authenticateUser(credentials);
 
-        AuthenticateResult result = authResponse.getAuthenticateResult(); //
+        AuthenticateResult result = authResponse.getAuthenticateResult();
 
         if (authResponse != null && authResponse.getAuthenticateResult() != null) {
             log.info("SOAP authentication successful for user '{}'", credentials.getUsername());
@@ -63,7 +63,7 @@ public class AuthService {
             throw new InvalidCredentialsException("Invalid credentials provided");
         }
 
-        userSessionStore.store(result.getId(), result); //
+        userSessionStore.store(result.getId(), result);
 
     }
 
@@ -113,7 +113,7 @@ public class AuthService {
             throw new MissingTokenException("No token found");
         }
 
-        String userId = jwtService.extractId(token); //
+        String userId = jwtService.extractId(token);
         String userName = jwtService.extractName(token);
         String role = jwtService.extractRole(token);
         List<String> products = jwtService.extractProducts(token);
@@ -123,10 +123,9 @@ public class AuthService {
         }
         UserDTO userDTO = new UserDTO(userName, role, products, List.of());
 
-        AuthenticateResult result = userSessionStore.get(userId); //
-        if (result != null && result.getSkippers() != null) { //
-            userDTO.setSkippers(result.getSkippers().getClients()); //
-            System.out.println("\t******************\n************************\n***********************\n********************\t" + userDTO.getSkippers());
+        AuthenticateResult result = userSessionStore.get(userId);
+        if (result != null && result.getSkippers() != null) {
+            userDTO.setSkippers(result.getSkippers().getClients());
         }
 
         return userDTO;

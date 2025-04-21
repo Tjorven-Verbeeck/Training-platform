@@ -16,5 +16,5 @@ public class UserDTO {
     private String username;
     private String role;
     private List<String> products;
-    private List<Client> skippers; //
+    private List<Client> skippers;
 }
