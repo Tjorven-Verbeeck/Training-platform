@@ -10,7 +10,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import ap.periskal.backend.dto.UserDTO;
 import ap.periskal.backend.model.soap.Client;
-import ap.periskal.backend.service.AuthService;  // Assuming the skippers are returned as a list of Clients
+import ap.periskal.backend.service.AuthService;
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.extern.slf4j.Slf4j;
 
@@ -32,6 +32,6 @@ public class SkipperController {
         UserDTO userDTO = authService.getUserFromRequest(request);
         
         return ResponseEntity.ok(userDTO.getSkippers());
-        
+
     }
 }
