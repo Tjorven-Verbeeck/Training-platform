@@ -6,6 +6,7 @@ import { ComponentDTO, ModuleDTO } from '../../types';
 import { AuthService } from '../../auth/auth.service';
 import { TrainingService } from '../../training/training.service';
 import { SharedModule } from '../../../shared/shared.module';
+import { ProgressService } from '../../progress.service';
 
 @Component({
   selector: 'app-modulecontent',
@@ -33,7 +34,8 @@ export class ModuleContentComponent implements OnInit, OnDestroy {
     private componentService: ComponentService,
     private router: Router,
     private authService: AuthService,
-    private trainingService: TrainingService
+    private trainingService: TrainingService,
+    private progressService: ProgressService
   ) {}
 
   async ngOnInit() {
@@ -176,6 +178,15 @@ export class ModuleContentComponent implements OnInit, OnDestroy {
       console.log('ModuleContent: No more modules. Redirecting to training detail page.');
       this.router.navigate([`${this.userData.role.toLowerCase()}/training-detail/${this.trainingId}`]);
     }
+  }
+
+  toggleComponent(event: Event, component: ComponentDTO): void {
+    const input = event.target as HTMLInputElement;
+    component.progress = input.checked;
+
+    this.progressService.update(component.id, component.progress).subscribe(() => {
+      console.log('Progress updated');
+    });
   }
   
 }

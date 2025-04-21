@@ -60,6 +60,11 @@
       ></video>
     </div>
     }
+    <input
+      type="checkbox"
+      [checked]="component.progress"
+      (change)="toggleComponent($event, component)"
+    />
   </div>
   } }}
 </div>

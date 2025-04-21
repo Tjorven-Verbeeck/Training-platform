@@ -16,4 +16,5 @@ public class ComponentShowDTO {
     private String base64Media;
     private Boolean active;
     private Long moduleId;
+    private Boolean progress;
 }

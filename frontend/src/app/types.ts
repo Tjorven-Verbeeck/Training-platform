@@ -69,6 +69,8 @@ export interface ComponentDTO {
     base64MediaDutch?: string|null;
     base64MediaGerman?: string|null;
     base64MediaFrench?: string|null;
+
+    progress: boolean; 
     
     [key: string]: any;
 }
@@ -76,4 +78,9 @@ export interface ComponentDTO {
 export interface ConfirmResult {
     confirmed: boolean;
     id?: number;
+}
+export interface Progress{
+    userId: number;
+    componentId: number;
+    comleted: boolean;
 }

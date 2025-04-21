@@ -26,8 +26,13 @@ import ap.periskal.backend.exception.validation.UnsupportedLanguageException;
 import ap.periskal.backend.exception.validation.media.InvalidFileTypeException;
 import ap.periskal.backend.model.Component;
 import ap.periskal.backend.model.Module;
+import ap.periskal.backend.model.Progress;
+import ap.periskal.backend.model.User;
 import ap.periskal.backend.repository.ComponentRepository;
 import ap.periskal.backend.repository.ModuleRepository;
+import ap.periskal.backend.repository.ProgressRepository;
+import ap.periskal.backend.repository.UserRepository;
+import lombok.extern.java.Log;
 import lombok.extern.slf4j.Slf4j;
 
 @Slf4j
@@ -36,10 +41,15 @@ public class ComponentService {
 
     private final ComponentRepository componentRepository;
     private final ModuleRepository moduleRepository;
+    private final ProgressRepository progressRepository;
+    private final UserRepository userRepository;
 
-    public ComponentService(ComponentRepository componentRepository, ModuleRepository moduleRepository) {
+    public ComponentService(ComponentRepository componentRepository, ModuleRepository moduleRepository,
+            ProgressRepository progressRepository, UserRepository userRepository) {
         this.componentRepository = componentRepository;
         this.moduleRepository = moduleRepository;
+        this.progressRepository = progressRepository;
+        this.userRepository = userRepository;
     }
 
     @Value("${upload.dir}/component/video")
@@ -117,18 +127,25 @@ public class ComponentService {
         return components;
     }
 
-    public List<ComponentShowDTO> getActiveComponentsByModule(Long moduleId, String language) {
-        List<ComponentShowDTO> components = componentRepository.findByModuleIdAndActiveTrue(moduleId)
-                .stream()
-                .map(component -> convertToShowDTO(component, language))
-                .collect(Collectors.toList());
+    public List<ComponentShowDTO> getActiveComponentsByModule(Long moduleId, String userId, String language) {
+        User user = userRepository.findByUserId(userId)
+                .orElseThrow(() -> new RuntimeException("User not found"));
 
-        if (components.isEmpty()) {
-            String message = "No components found for module ID: " + moduleId;
-            log.error(message);
-            throw new ComponentNotFoundException(message);
-        }
-        return components;
+        List<Component> components = componentRepository.findByModuleIdAndActiveTrue(moduleId);
+
+        List<Progress> progresses = progressRepository.findByUserAndComponentIn(user, components);
+
+        Map<Long, Boolean> progressMap = progresses.stream()
+                .collect(Collectors.toMap(p -> p.getComponent().getId(), Progress::isCompleted));
+
+        return components.stream()
+                .map(component -> {
+                    ComponentShowDTO dto = convertToShowDTO(component, language);
+                    dto.setProgress(progressMap.getOrDefault(component.getId(), false));
+                    log.info("Component ID: {}, Progress: {}", component.getId(), dto.getProgress());
+                    return dto;
+                })
+                .collect(Collectors.toList());
     }
 
     public EditComponentDTO getComponent(Long id) {

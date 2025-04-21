@@ -1,5 +1,6 @@
 package ap.periskal.backend.controller;
 
+import java.security.Principal;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -101,8 +102,9 @@ public class ComponentController {
 
     @GetMapping("/active/{id}")
     public ResponseEntity<List<ComponentShowDTO>> getActiveComponentsByModule(@PathVariable Long id,
-            @RequestHeader("Accept-Language") String lang) {
-        List<ComponentShowDTO> components = componentService.getActiveComponentsByModule(id, lang);
+            @RequestHeader("Accept-Language") String lang, Principal principal) {
+        String userId = principal.getName();
+        List<ComponentShowDTO> components = componentService.getActiveComponentsByModule(id, userId, lang);
         return ResponseEntity.ok(components);
     }
 

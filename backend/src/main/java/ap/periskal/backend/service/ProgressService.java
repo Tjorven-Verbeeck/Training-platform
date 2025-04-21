@@ -1,6 +1,7 @@
 package ap.periskal.backend.service;
 
 import java.time.LocalDateTime;
+import java.util.List;
 
 import org.springframework.stereotype.Service;
 
@@ -27,8 +28,8 @@ public class ProgressService {
         this.componentRepository = componentRepository;
     }
 
-    public Progress updateProgress(Long userId, Long componentId, boolean completed) {
-        User user = userRepository.findById(userId).orElseThrow();
+    public Progress updateProgress(String userId, Long componentId, boolean completed) {
+        User user = userRepository.findByUserId(userId).orElseThrow();
         Component component = componentRepository.findById(componentId).orElseThrow();
 
         Progress progress = progressRepository.findByUserAndComponent(user, component)

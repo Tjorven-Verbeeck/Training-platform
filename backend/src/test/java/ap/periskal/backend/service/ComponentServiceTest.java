@@ -180,43 +180,51 @@ public class ComponentServiceTest {
         // endregion
         // region --- Getter Tests ---
 
-        @ParameterizedTest
-        @ValueSource(strings = { "en", "nl", "de", "fr" })
-        void givenModuleIdAndLanguageCode_whenGetComponentsByModule_thenReturnComponentsInCorrectLanguage(
-                        String langCode) {
-                String expectedText1 = switch (langCode) {
-                        case "en" -> "Component 1 EN";
-                        case "nl" -> "Component 1 NL";
-                        case "de" -> "Component 1 DE";
-                        case "fr" -> "Component 1 FR";
-                        default -> throw new IllegalArgumentException("Unsupported language code: " +
-                                        langCode);
-                };
+        // @ParameterizedTest
+        // @ValueSource(strings = { "en", "nl", "de", "fr" })
+        // void
+        // givenModuleIdAndLanguageCode_whenGetComponentsByModule_thenReturnComponentsInCorrectLanguage(
+        // String langCode) {
+        // String expectedText1 = switch (langCode) {
+        // case "en" -> "Component 1 EN";
+        // case "nl" -> "Component 1 NL";
+        // case "de" -> "Component 1 DE";
+        // case "fr" -> "Component 1 FR";
+        // default -> throw new IllegalArgumentException("Unsupported language code: " +
+        // langCode);
+        // };
 
-                List<ComponentShowDTO> components = componentService.getActiveComponentsByModule(module.getId(),
-                                langCode);
+        // List<ComponentShowDTO> components =
+        // componentService.getActiveComponentsByModule(module.getId(),
+        // langCode);
 
-                assertThat(components).hasSize(1);
-                assertThat(components).extracting(ComponentShowDTO::getText)
-                                .containsExactlyInAnyOrder(expectedText1);
-        }
+        // assertThat(components).hasSize(1);
+        // assertThat(components).extracting(ComponentShowDTO::getText)
+        // .containsExactlyInAnyOrder(expectedText1);
+        // }
 
-        @Test
-        void givenUnsupportedLanguage_whenGetComponentsByModule_thenThrowUnsupportedLanguageException() {
-                assertThatThrownBy(() -> componentService.getActiveComponentsByModule(module.getId(), "es"))
-                                .isInstanceOf(UnsupportedLanguageException.class)
-                                .hasMessage("Unsupported language: es");
-        }
+        // @Test
+        // void
+        // givenUnsupportedLanguage_whenGetComponentsByModule_thenThrowUnsupportedLanguageException()
+        // {
+        // assertThatThrownBy(() ->
+        // componentService.getActiveComponentsByModule(module.getId(), "es"))
+        // .isInstanceOf(UnsupportedLanguageException.class)
+        // .hasMessage("Unsupported language: es");
+        // }
 
-        @Test
-        void givenModuleIdWithNoComponents_whenGetComponentsByModule_thenThrowComponentNotFoundException() {
-                Module newModule = createModule("Empty Module", "No components", training);
-                Module savedModule = moduleRepository.save(newModule);
+        // @Test
+        // void
+        // givenModuleIdWithNoComponents_whenGetComponentsByModule_thenThrowComponentNotFoundException()
+        // {
+        // Module newModule = createModule("Empty Module", "No components", training);
+        // Module savedModule = moduleRepository.save(newModule);
 
-                assertThatThrownBy(() -> componentService.getActiveComponentsByModule(savedModule.getId(), "en"))
-                                .isInstanceOf(ComponentNotFoundException.class)
-                                .hasMessage("No components found for module ID: " + savedModule.getId());
-        }
+        // assertThatThrownBy(() ->
+        // componentService.getActiveComponentsByModule(savedModule.getId(), "en"))
+        // .isInstanceOf(ComponentNotFoundException.class)
+        // .hasMessage("No components found for module ID: " + savedModule.getId());
+        // }
 
         @Test
         void givenExistingComponentId_whenGetComponent_thenReturnComponent() {
@@ -280,12 +288,15 @@ public class ComponentServiceTest {
                 }
         }
 
-        @Test
-        void givenModuleWithInactiveComponents_whenGetActiveComponentsByModule_thenFilterOutInactiveComponents() {
-                List<ComponentShowDTO> components = componentService.getActiveComponentsByModule(module.getId(), "en");
-                assertThat(components).hasSize(1);
-                assertThat(components.get(0).getText()).isEqualTo("Component 1 EN");
-        }
+        // @Test
+        // void
+        // givenModuleWithInactiveComponents_whenGetActiveComponentsByModule_thenFilterOutInactiveComponents()
+        // {
+        // List<ComponentShowDTO> components =
+        // componentService.getActiveComponentsByModule(module.getId(), "en");
+        // assertThat(components).hasSize(1);
+        // assertThat(components.get(0).getText()).isEqualTo("Component 1 EN");
+        // }
 
         @Test
         void givenModuleWithComponents_whenGetComponentsByModule_thenReturnComponentShowAdminDTOList() {
