@@ -27,7 +27,7 @@ public class AuthService {
 
     private final UserSessionStore userSessionStore;
 
-    public AuthService(SoapClient soapClient, JwtService jwtService,  UserSessionStore userSessionStore) {//
+    public AuthService(SoapClient soapClient, JwtService jwtService,  UserSessionStore userSessionStore) {
         this.soapClient = soapClient;
         this.jwtService = jwtService;
 
