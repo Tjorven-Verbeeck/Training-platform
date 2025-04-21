@@ -40,9 +40,9 @@
       <p class="text-red-600 bg-red-100 px-3 py-1 rounded-full">
         {{ "INACTIVE" | translate }}
       </p>
-      }}@else {
+      }}@else { @if (userData.role == "Skipper") {
       <p>{{ module.progressPercentage }}% {{ "DONE" | translate }}</p>
-      }
+      }}
     </div>
   </div>
   <p class="text-sm text-gray-600">

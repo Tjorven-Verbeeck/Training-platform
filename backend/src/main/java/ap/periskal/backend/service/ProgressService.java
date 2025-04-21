@@ -2,6 +2,7 @@ package ap.periskal.backend.service;
 
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Optional;
 
 import org.springframework.stereotype.Service;
 import ap.periskal.backend.model.Module;
@@ -47,8 +48,12 @@ public class ProgressService {
     }
 
     public int calculateModuleProgress(Long moduleId, String userId) {
-        User user = userRepository.findByUserId(userId)
-                .orElseThrow(() -> new RuntimeException("User not found"));
+        Optional<User> optionalUser = userRepository.findByUserId(userId);
+        if (optionalUser.isEmpty()) {
+            return 0;
+        }
+
+        User user = optionalUser.get();
 
         List<Component> components = componentRepository.findByModuleIdAndActiveTrue(moduleId);
         if (components.isEmpty())
@@ -64,8 +69,12 @@ public class ProgressService {
     }
 
     public int calculateTrainingProgress(Long trainingId, String userId) {
-        User user = userRepository.findByUserId(userId)
-                .orElseThrow(() -> new RuntimeException("User not found"));
+        Optional<User> optionalUser = userRepository.findByUserId(userId);
+        if (optionalUser.isEmpty()) {
+            return 0;
+        }
+
+        User user = optionalUser.get();
 
         List<Module> modules = moduleRepository.findByTraining_IdAndActiveTrue(trainingId);
 

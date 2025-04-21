@@ -6,9 +6,11 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.Base64;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.stream.Collectors;
 
 import org.springframework.beans.factory.annotation.Value;
@@ -32,7 +34,6 @@ import ap.periskal.backend.repository.ComponentRepository;
 import ap.periskal.backend.repository.ModuleRepository;
 import ap.periskal.backend.repository.ProgressRepository;
 import ap.periskal.backend.repository.UserRepository;
-import lombok.extern.java.Log;
 import lombok.extern.slf4j.Slf4j;
 
 @Slf4j
@@ -128,15 +129,19 @@ public class ComponentService {
     }
 
     public List<ComponentShowDTO> getActiveComponentsByModule(Long moduleId, String userId, String language) {
-        User user = userRepository.findByUserId(userId)
-                .orElseThrow(() -> new RuntimeException("User not found"));
+        Optional<User> optionalUser = userRepository.findByUserId(userId);
 
         List<Component> components = componentRepository.findByModuleIdAndActiveTrue(moduleId);
 
-        List<Progress> progresses = progressRepository.findByUserAndComponentIn(user, components);
-
-        Map<Long, Boolean> progressMap = progresses.stream()
-                .collect(Collectors.toMap(p -> p.getComponent().getId(), Progress::isCompleted));
+        Map<Long, Boolean> progressMap;
+        if (optionalUser.isPresent()) {
+            User user = optionalUser.get();
+            List<Progress> progresses = progressRepository.findByUserAndComponentIn(user, components);
+            progressMap = progresses.stream()
+                    .collect(Collectors.toMap(p -> p.getComponent().getId(), Progress::isCompleted));
+        } else {
+            progressMap = Collections.emptyMap();
+        }
 
         return components.stream()
                 .map(component -> {
