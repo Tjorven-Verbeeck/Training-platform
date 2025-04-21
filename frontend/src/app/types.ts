@@ -86,3 +86,13 @@ export interface Progress{
     componentId: number;
     comleted: boolean;
 }
+
+export interface SkipperDTO {
+    id: string;
+    username: string;
+    role: string;
+    shipname: string;
+    products: string[];
+    firstname: string;
+    lastname: string;
+}

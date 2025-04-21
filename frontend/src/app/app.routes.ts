@@ -15,6 +15,7 @@ import { NotfoundComponent } from './notfound/notfound.component';
 import { SharedDashboardComponent } from './dashboards/shareddashboard/shareddashboard.component';
 import { ModuleContentComponent } from './module/modulecontent/modulecontent.component';
 import { ActivetrainingdetailComponent } from './training/activetrainingdetail/activetrainingdetail.component';
+import { SkippersListComponent } from './skipperslist/skipperslist.component';
 
 export const routes: Routes = [
     {path: 'administrator', component: SharedDashboardComponent, canActivate:[AuthGuard], data: { expectedRoles: ["Administrator"] }, children: [
@@ -27,6 +28,7 @@ export const routes: Routes = [
         {path:"edit-module/:id", component: ModuleEditComponent},
         {path:"edit-component/:id", component: ComponentEditComponent},
         {path:"module-detail/:id", component: ModuledetailComponent},
+        { path: "skippers", component: SkippersListComponent },
         
         {path:"", redirectTo: 'training-overview', pathMatch: "full"}
     ]},
@@ -38,6 +40,7 @@ export const routes: Routes = [
         {path:"training-detail/:id", component: TrainingdetailComponent},
         {path:"edit-training/:id", component: TrainingEditComponent},
         {path:"module-detail/:id", component: ModuledetailComponent},
+        { path: "skippers", component: SkippersListComponent },
         
         {path:"", redirectTo: 'training-overview', pathMatch: "full"}
     ]},

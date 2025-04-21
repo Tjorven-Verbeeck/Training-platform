@@ -8,6 +8,8 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
+import jakarta.persistence.Transient;
+import ap.periskal.backend.model.soap.Client;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -25,7 +27,12 @@ public class User {
     private Long id;
     @Column
     private String userId;
+    @Transient
     private String username;
+    @Transient
     private String role;
+    @Transient
     private List<String> products;
+    @Transient
+    private List<Client> skippers;
 }
