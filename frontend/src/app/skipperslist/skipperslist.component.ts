@@ -1,6 +1,6 @@
 import { Component, OnInit } from '@angular/core';
-import { SkippersListService } from './skipperslist.service';  // Adjust import path as necessary
-import { SkipperDTO } from '../types';  // Adjust import path as necessary
+import { SkippersListService } from './skipperslist.service';
+import { SkipperDTO } from '../types';
 
 @Component({
   selector: 'app-skipperslist',
@@ -18,7 +18,6 @@ export class SkippersListComponent implements OnInit {
     this.fetchSkippers();
   }
 
-  // Method to fetch skippers from the backend
   fetchSkippers(): void {
     this.skipperService.getAllSkipper().subscribe(
       (data) => {

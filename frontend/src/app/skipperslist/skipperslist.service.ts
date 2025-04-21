@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { BehaviorSubject, Observable } from 'rxjs';
 import { environment } from '../../environments/environment';
-import { SkipperDTO } from '../types';  // Adjust with your DTO import path
+import { SkipperDTO } from '../types';
 
 @Injectable({
   providedIn: 'root'
