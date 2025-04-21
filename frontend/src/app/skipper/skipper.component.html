@@ -1,1 +1,27 @@
-<p>skipper works!</p>
+<div class="grid grid-cols-3 gap-5 p-10 pt-5">
+  @for (skipper of skippers; track $index) {
+  <!-- Card  -->
+  <div
+    class="relative rounded-lg shadow-md bg-white overflow-hidden hover:shadow-lg transition-shadow cursor-pointer h-48 flex flex-col"
+  >
+    <div class="flex p-4">
+      <!-- Title and status -->
+      <div class="flex-1">
+        <h3 class="font-semibold text-lg text-gray-700">
+          {{ skipper.username }}
+        </h3>
+      </div>
+    </div>
+
+    <!-- Content Section -->
+    <div class="flex-1 overflow-y-auto">
+      <div class="px-4 pb-4">
+        <p class="text-sm text-gray-600">Firstname: {{ skipper.firstname }}</p>
+        <p class="text-sm text-gray-600">Lastname: {{ skipper.lastname }}</p>
+        <p class="text-sm text-gray-600">Shipname: {{ skipper.shipname }}</p>
+        <p class="text-sm text-gray-600">Products: {{ skipper.products }}</p>
+      </div>
+    </div>
+  </div>
+  }
+</div>

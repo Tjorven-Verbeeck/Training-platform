@@ -1,7 +1,9 @@
-import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Component } from '@angular/core';
-import { BehaviorSubject, Observable } from 'rxjs';
-import { environment } from '../../environments/environment';
+import { SkipperService } from './skipper.service';
+import { Router } from '@angular/router';
+import { AuthService } from '../auth/auth.service';
+import { Skipper } from '../types';
+
 
 @Component({
   selector: 'app-skipper',
@@ -11,5 +13,21 @@ import { environment } from '../../environments/environment';
   styleUrl: './skipper.component.css'
 })
 export class SkipperComponent {
-  
+  skippers: Skipper[] | undefined;
+  userData: any = [];
+
+  constructor(private service: SkipperService, private authService: AuthService){
+        }
+
+  async ngOnInit() {
+    this.service.getAllSkipper().subscribe(p =>{
+      this.skippers = p
+    })
+    try {
+      this.userData = await this.authService.getUserData();
+    } catch (error) {
+      console.error('Error fetching user data:', error);
+      this.userData = null;
+    }
+  }
 }
