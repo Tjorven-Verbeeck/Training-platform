@@ -14,7 +14,6 @@ import ap.periskal.backend.service.AuthService;
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.extern.slf4j.Slf4j;
 
-@CrossOrigin(origins = "http://localhost:4200", allowCredentials = "true", allowedHeaders = "Authorization")
 @Slf4j
 @RestController
 @RequestMapping("/skippers")
