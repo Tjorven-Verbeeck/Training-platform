@@ -78,10 +78,12 @@ export interface ConfirmResult {
     id?: number;
 }
 
-export interface Skipper {
-    firstname: string;
-    lastname: string;
+export interface SkipperDTO {
+    id: string;
     username: string;
+    role: string;
     shipname: string;
     products: string[];
+    firstname: string;
+    lastname: string;
 }

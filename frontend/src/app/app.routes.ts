@@ -16,6 +16,7 @@ import { SharedDashboardComponent } from './dashboards/shareddashboard/shareddas
 import { ModuleContentComponent } from './module/modulecontent/modulecontent.component';
 import { ActivetrainingdetailComponent } from './training/activetrainingdetail/activetrainingdetail.component';
 import { SkipperComponent } from './skipper/skipper.component';
+import { SkippersListComponent } from './skipperslist/skipperslist.component';
 
 export const routes: Routes = [
     {path: 'administrator', component: SharedDashboardComponent, canActivate:[AuthGuard], data: { expectedRoles: ["Administrator"] }, children: [
@@ -29,6 +30,8 @@ export const routes: Routes = [
         {path:"edit-component/:id", component: ComponentEditComponent},
         {path:"module-detail/:id", component: ModuledetailComponent},
         {path:"skipper-overview", component: SkipperComponent},
+        { path: "skippers", component: SkippersListComponent },
+        
         {path:"", redirectTo: 'training-overview', pathMatch: "full"}
     ]},
     {path: 'support', component: SharedDashboardComponent, canActivate:[AuthGuard], data: { expectedRoles: ["Administrator", "Support"] }, children: [
@@ -40,6 +43,8 @@ export const routes: Routes = [
         {path:"edit-training/:id", component: TrainingEditComponent},
         {path:"module-detail/:id", component: ModuledetailComponent},
         {path:"skipper-overview", component: SkipperComponent},
+        { path: "skippers", component: SkippersListComponent },
+        
         {path:"", redirectTo: 'training-overview', pathMatch: "full"}
     ]},
     {path: 'fleetmanager', component: SharedDashboardComponent, canActivate:[AuthGuard], data: { expectedRoles: ["Administrator", "Support", "Fleetmanager"] }, children: [
