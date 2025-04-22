@@ -2,5 +2,6 @@
     "SELECT_LANGUAGE": "Langue",
     "TRAINING_OVERVIEW": "Aperçu De L'Entraînement",
     "CREATE_TRAINING": "Créer Un Entraînement",
+    "SHOW_SKIPPER": "Montrer les skippers",
     "LOGOUT": "Déconnexion"
 }

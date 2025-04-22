@@ -10,17 +10,13 @@ import { CommonModule } from '@angular/common';
 @Component({
   selector: 'app-alltrainingoverview',
   standalone: true,
-  imports: [ConfirmdialogComponent, RouterLink, RouterLinkActive, SharedModule, CommonModule],
+  imports: [RouterLink, RouterLinkActive, SharedModule, CommonModule],
   templateUrl: './alltrainingoverview.component.html',
   styleUrl: './alltrainingoverview.component.css'
 })
 export class AlltrainingoverviewComponent {
   training: Training[] | undefined;
-  visibleUser: String = "";  
   userData: any = [];
-  isConfirmOpen = false;
-  selectedItemId? :number;
-  selectedItemName? :string;
   products: any = ["All"] ;
   showTraining: Training[]| undefined;
   selectedProduct: string = "All";
@@ -42,10 +38,7 @@ export class AlltrainingoverviewComponent {
           this.userData = null;
         }
       }
-  
-    
-  
-    
+
       navigateToEdit(id: number | undefined) {
         this.router.navigate(['/' + this.userData.role?.toLowerCase() + '/edit-training', id]);
       }

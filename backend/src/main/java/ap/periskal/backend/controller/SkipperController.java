@@ -15,7 +15,7 @@ import lombok.extern.slf4j.Slf4j;
 
 @Slf4j
 @RestController
-@RequestMapping("/skippers")
+@RequestMapping("/skipper")
 public class SkipperController {
 
     private final AuthService authService;
@@ -30,6 +30,5 @@ public class SkipperController {
         UserDTO userDTO = authService.getUserFromRequest(request);
 
         return ResponseEntity.ok(userDTO.getSkippers());
-
     }
 }

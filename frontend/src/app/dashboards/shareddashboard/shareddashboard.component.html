@@ -42,6 +42,15 @@
               {{ "CREATE_TRAINING" | translate }}
             </a>
           </li>
+          <li [appShowIfRole]="['Administrator', 'Support', 'Fleetmanager']">
+            <a
+              routerLink="/{{ userData.role?.toLowerCase() }}/skipper-overview"
+              routerLinkActive="active-link"
+              class="block px-2 py-2 rounded hover:bg-gray-100 text-gray-700 font-bold"
+            >
+              {{ "SHOW_SKIPPER" | translate }}
+            </a>
+          </li>
         </ul>
       </nav>
 
