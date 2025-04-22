@@ -143,19 +143,19 @@ public class AuthControllerTest {
                                 .andExpect(jsonPath("$.statusCode").value(HttpStatus.NOT_FOUND.value()));
         }
 
-        // @Test
-        // void givenAuthenticatedUser_whenGetUserData_thenReturnStatusOkAndUserData()
-        // throws Exception {
-        // UserDTO user = new UserDTO("john_doe", "ADMIN", Arrays.asList("AES",
-        // "Pilot"), null); //
-        // when(authService.getUserFromRequest(any())).thenReturn(user);
+        @Test
+        void givenAuthenticatedUser_whenGetUserData_thenReturnStatusOkAndUserData()
+                        throws Exception {
+                UserDTO user = new UserDTO("123", "john_doe", "ADMIN", Arrays.asList("AES",
+                                "Pilot"), null);
+                when(authService.getUserFromRequest(any())).thenReturn(user);
 
-        // ResultActions resultActions = mockMvc.perform(get("/auth/user"));
+                ResultActions resultActions = mockMvc.perform(get("/auth/user"));
 
-        // resultActions
-        // .andExpect(status().isOk())
-        // .andExpect(content().json(objectMapper.writeValueAsString(user)));
-        // }
+                resultActions
+                                .andExpect(status().isOk())
+                                .andExpect(content().json(objectMapper.writeValueAsString(user)));
+        }
 
         @Test
         void givenNoAuthenticatedUser_whenGetUserData_thenReturnStatusUnauthorized() throws Exception {

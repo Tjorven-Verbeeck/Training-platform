@@ -133,6 +133,12 @@ public class ComponentService {
 
         List<Component> components = componentRepository.findByModuleIdAndActiveTrue(moduleId);
 
+        if (components.isEmpty()) {
+            String message = "No components found for module ID: " + moduleId;
+            log.error(message);
+            throw new ComponentNotFoundException(message);
+        }
+
         Map<Long, Boolean> progressMap;
         if (optionalUser.isPresent()) {
             User user = optionalUser.get();

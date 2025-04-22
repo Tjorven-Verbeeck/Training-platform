@@ -7,6 +7,7 @@ import static org.mockito.Mockito.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
+import java.security.Principal;
 import java.util.Arrays;
 import java.util.List;
 
@@ -125,79 +126,75 @@ public class TrainingControllerTest {
                 verify(trainingService).getTraining(id);
         }
 
-        // @Test
-        // void
-        // givenActiveTrainings_whenGetActiveTrainingForUser_thenReturnsActiveTrainings()
-        // throws Exception {
+        @Test
+        void givenActiveTrainings_whenGetActiveTrainingForUser_thenReturnsActiveTrainings()
+                        throws Exception {
 
-        // TrainingBannerDTO training1 = createTrainingBannerDTO(1L, true, "Training 1
-        // English",
-        // "Description of Training 1 in English", "");
-        // TrainingBannerDTO training2 = createTrainingBannerDTO(2L, true, "Training 2
-        // English",
-        // "Description of Training 2 in English", "");
-        // List<TrainingBannerDTO> activeTrainings = Arrays.asList(training1,
-        // training2);
-        // when(trainingService.getActiveTrainingsForUser("en")).thenReturn(activeTrainings);
+                TrainingBannerDTO training1 = createTrainingBannerDTO(1L, true, "Training 1 English",
+                                "Description of Training 1 in English", "");
+                TrainingBannerDTO training2 = createTrainingBannerDTO(2L, true, "Training 2 English",
+                                "Description of Training 2 in English", "");
+                List<TrainingBannerDTO> activeTrainings = Arrays.asList(training1,
+                                training2);
+                when(trainingService.getActiveTrainingsForUser("en", "testClient")).thenReturn(activeTrainings);
 
-        // ResultActions result = mockMvc.perform(get("/training/active")
-        // .header("Accept-Language", "en"));
+                Principal mockPrincipal = () -> "testClient";
+                ResultActions result = mockMvc.perform(get("/training/active")
+                                .header("Accept-Language", "en")
+                                .principal(mockPrincipal));
 
-        // result.andExpect(status().isOk())
-        // .andExpect(content().contentType(MediaType.APPLICATION_JSON))
-        // .andExpect(jsonPath("$[0].id").value(1))
-        // .andExpect(jsonPath("$[0].name").value("Training 1 English"))
-        // .andExpect(jsonPath("$[0].description").value("Description of Training 1 in
-        // English"))
-        // .andExpect(jsonPath("$[0].active").value(true))
-        // .andExpect(jsonPath("$[1].id").value(2))
-        // .andExpect(jsonPath("$[1].name").value("Training 2 English"))
-        // .andExpect(jsonPath("$[1].description").value("Description of Training 2 in
-        // English"))
-        // .andExpect(jsonPath("$[1].active").value(true));
-        // verify(trainingService).getActiveTrainingsForUser("en");
-        // }
+                result.andExpect(status().isOk())
+                                .andExpect(content().contentType(MediaType.APPLICATION_JSON))
+                                .andExpect(jsonPath("$[0].id").value(1))
+                                .andExpect(jsonPath("$[0].name").value("Training 1 English"))
+                                .andExpect(jsonPath("$[0].description").value("Description of Training 1 in English"))
+                                .andExpect(jsonPath("$[0].active").value(true))
+                                .andExpect(jsonPath("$[1].id").value(2))
+                                .andExpect(jsonPath("$[1].name").value("Training 2 English"))
+                                .andExpect(jsonPath("$[1].description").value("Description of Training 2 in English"))
+                                .andExpect(jsonPath("$[1].active").value(true));
+                verify(trainingService).getActiveTrainingsForUser("en", "testClient");
+        }
 
-        // @Test
-        // void
-        // givenActiveTraining_whenGetActiveTrainingForUser_thenReturnsActiveTraining()
-        // throws Exception {
+        @Test
+        void givenActiveTraining_whenGetActiveTrainingForUser_thenReturnsActiveTraining()
+                        throws Exception {
 
-        // TrainingBannerDTO training1 = createTrainingBannerDTO(1L, true, "Training 1
-        // English",
-        // "Description of Training 1 in English", "");
+                TrainingBannerDTO training1 = createTrainingBannerDTO(1L, true, "Training 1 English",
+                                "Description of Training 1 in English", "");
 
-        // when(trainingService.getActiveTrainingForUser(1L,
-        // "en")).thenReturn(training1);
+                when(trainingService.getActiveTrainingForUser(1L, "en", "testClient")).thenReturn(training1);
 
-        // ResultActions result = mockMvc.perform(get("/training/active/1")
-        // .header("Accept-Language", "en"));
+                Principal mockPrincipal = () -> "testClient";
+                ResultActions result = mockMvc.perform(get("/training/active/1")
+                                .header("Accept-Language", "en")
+                                .principal(mockPrincipal));
 
-        // result.andExpect(status().isOk())
-        // .andExpect(content().contentType(MediaType.APPLICATION_JSON))
-        // .andExpect(jsonPath("$.id").value(1L))
-        // .andExpect(jsonPath("$.name").value("Training 1 English"))
-        // .andExpect(jsonPath("$.description").value("Description of Training 1 in
-        // English"))
-        // .andExpect(jsonPath("$.active").value(true));
-        // verify(trainingService).getActiveTrainingForUser(1L, "en");
-        // }
+                result.andExpect(status().isOk())
+                                .andExpect(content().contentType(MediaType.APPLICATION_JSON))
+                                .andExpect(jsonPath("$.id").value(1L))
+                                .andExpect(jsonPath("$.name").value("Training 1 English"))
+                                .andExpect(jsonPath("$.description").value("Description of Training 1 in English"))
+                                .andExpect(jsonPath("$.active").value(true));
+                verify(trainingService).getActiveTrainingForUser(1L, "en", "testClient");
+        }
 
-        // @Test
-        // void
-        // givenNoActiveTrainings_whenGetActiveTrainingForUser_thenReturnsNotFound()
-        // throws Exception {
-        // String errorMessage = "No active trainings found.";
-        // when(trainingService.getActiveTrainingsForUser("en")).thenThrow(new
-        // TrainingNotFoundException(errorMessage));
+        @Test
+        void givenNoActiveTrainings_whenGetActiveTrainingForUser_thenReturnsNotFound()
+                        throws Exception {
+                String errorMessage = "No active trainings found.";
+                when(trainingService.getActiveTrainingsForUser("en", "testClient"))
+                                .thenThrow(new TrainingNotFoundException(errorMessage));
 
-        // ResultActions result = mockMvc.perform(get("/training/active")
-        // .header("Accept-Language", "en"));
+                Principal mockPrincipal = () -> "testClient";
+                ResultActions result = mockMvc.perform(get("/training/active")
+                                .header("Accept-Language", "en")
+                                .principal(mockPrincipal));
 
-        // result.andExpect(status().isNotFound())
-        // .andExpect(jsonPath("$.message").value(errorMessage));
-        // verify(trainingService).getActiveTrainingsForUser("en");
-        // }
+                result.andExpect(status().isNotFound())
+                                .andExpect(jsonPath("$.message").value(errorMessage));
+                verify(trainingService).getActiveTrainingsForUser("en", "testClient");
+        }
 
         // endregion
         // region POST Tests

@@ -5,6 +5,7 @@ import static org.mockito.Mockito.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
+import java.security.Principal;
 import java.util.Arrays;
 import java.util.List;
 
@@ -111,37 +112,38 @@ public class ModuleControllerTest {
                 verify(moduleService).getModuleDTO(moduleId);
         }
 
-        // @Test
-        // void
-        // givenValidIdAndLanguage_whenGetActiveModulesForTraining_thenReturnsActiveModules()
-        // throws Exception {
-        // Long trainingId = 1L;
-        // String language = "en";
+        @Test
+        void givenValidIdAndLanguage_whenGetActiveModulesForTraining_thenReturnsActiveModules()
+                        throws Exception {
+                Long trainingId = 1L;
+                String language = "en";
 
-        // ActiveModuleDTO module1 = new ActiveModuleDTO(1L, true, "Active Module 1",
-        // "Active Description 1", 1L);
-        // ActiveModuleDTO module2 = new ActiveModuleDTO(2L, true, "Active Module 2",
-        // "Active Description 2", 2L);
+                ActiveModuleDTO module1 = new ActiveModuleDTO(1L, true, "Active Module 1",
+                                "Active Description 1", 1L, 0);
+                ActiveModuleDTO module2 = new ActiveModuleDTO(2L, true, "Active Module 2",
+                                "Active Description 2", 2L, 0);
 
-        // List<ActiveModuleDTO> activeModules = Arrays.asList(module1, module2);
+                List<ActiveModuleDTO> activeModules = Arrays.asList(module1, module2);
 
-        // when(moduleService.getActiveModulesForTraining(trainingId,
-        // language)).thenReturn(activeModules);
+                when(moduleService.getActiveModulesForTraining(trainingId,
+                                language, "testClient")).thenReturn(activeModules);
 
-        // ResultActions result = mockMvc.perform(get("/module/active/{id}", trainingId)
-        // .header("Accept-Language", language));
+                Principal mockPrincipal = () -> "testClient";
+                ResultActions result = mockMvc.perform(get("/module/active/{id}", trainingId)
+                                .header("Accept-Language", language)
+                                .principal(mockPrincipal));
 
-        // result.andExpect(status().isOk())
-        // .andExpect(content().contentType(MediaType.APPLICATION_JSON))
-        // .andExpect(jsonPath("$[0].id").value(1))
-        // .andExpect(jsonPath("$[0].name").value("Active Module 1"))
-        // .andExpect(jsonPath("$[0].description").value("Active Description 1"))
-        // .andExpect(jsonPath("$[1].id").value(2))
-        // .andExpect(jsonPath("$[1].name").value("Active Module 2"))
-        // .andExpect(jsonPath("$[1].description").value("Active Description 2"));
+                result.andExpect(status().isOk())
+                                .andExpect(content().contentType(MediaType.APPLICATION_JSON))
+                                .andExpect(jsonPath("$[0].id").value(1))
+                                .andExpect(jsonPath("$[0].name").value("Active Module 1"))
+                                .andExpect(jsonPath("$[0].description").value("Active Description 1"))
+                                .andExpect(jsonPath("$[1].id").value(2))
+                                .andExpect(jsonPath("$[1].name").value("Active Module 2"))
+                                .andExpect(jsonPath("$[1].description").value("Active Description 2"));
 
-        // verify(moduleService).getActiveModulesForTraining(trainingId, language);
-        // }
+                verify(moduleService).getActiveModulesForTraining(trainingId, language, "testClient");
+        }
         // endregion
         // region POST Tests
 

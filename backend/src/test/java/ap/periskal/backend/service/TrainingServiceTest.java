@@ -360,98 +360,86 @@ public class TrainingServiceTest {
                 }
         }
 
-        // @ParameterizedTest
-        // @ValueSource(strings = { "en", "nl", "de", "fr" })
-        // void
-        // givenActiveTrainingWithLanguage_whenGetActiveTrainingForUser_thenReturnCorrectName(String
-        // lang) {
-        // trainingRepository.deleteAll();
-        // Training activeTraining = createTrainingWithLanguage(true, "Active Training",
-        // "Description",
-        // "Dutch Name", "Dutch Desc", "German Name", "German Desc", "French Name",
-        // "French Desc");
-        // trainingRepository.save(activeTraining);
+        @ParameterizedTest
+        @ValueSource(strings = { "en", "nl", "de", "fr" })
+        void givenActiveTrainingWithLanguage_whenGetActiveTrainingForUser_thenReturnCorrectName(String lang) {
+                trainingRepository.deleteAll();
+                Training activeTraining = createTrainingWithLanguage(true, "Active Training",
+                                "Description",
+                                "Dutch Name", "Dutch Desc", "German Name", "German Desc", "French Name",
+                                "French Desc");
+                trainingRepository.save(activeTraining);
 
-        // List<TrainingBannerDTO> activeTrainings =
-        // trainingService.getActiveTrainingsForUser(lang);
+                List<TrainingBannerDTO> activeTrainings = trainingService.getActiveTrainingsForUser(lang, "testClient");
 
-        // assertThat(activeTrainings).hasSize(1);
-        // String expectedName = switch (lang) {
-        // case "nl" -> activeTraining.getNameDutch();
-        // case "de" -> activeTraining.getNameGerman();
-        // case "fr" -> activeTraining.getNameFrench();
-        // case "en" -> activeTraining.getNameEnglish();
-        // default -> throw new IllegalStateException("Unexpected language: " + lang);
-        // };
-        // assertThat(activeTrainings.get(0).getName()).isEqualTo(expectedName);
-        // }
+                assertThat(activeTrainings).hasSize(1);
+                String expectedName = switch (lang) {
+                        case "nl" -> activeTraining.getNameDutch();
+                        case "de" -> activeTraining.getNameGerman();
+                        case "fr" -> activeTraining.getNameFrench();
+                        case "en" -> activeTraining.getNameEnglish();
+                        default -> throw new IllegalStateException("Unexpected language: " + lang);
+                };
+                assertThat(activeTrainings.get(0).getName()).isEqualTo(expectedName);
+        }
 
-        // @Test
-        // void
-        // givenNoActiveTrainings_whenGetActiveTrainingForUser_thenThrowTrainingNotFoundException()
-        // {
-        // trainingRepository.deleteAll();
+        @Test
+        void givenNoActiveTrainings_whenGetActiveTrainingForUser_thenThrowTrainingNotFoundException() {
+                trainingRepository.deleteAll();
 
-        // assertThatThrownBy(() -> trainingService.getActiveTrainingsForUser("en"))
-        // .isInstanceOf(TrainingNotFoundException.class)
-        // .hasMessage("No active trainings found.");
-        // }
+                assertThatThrownBy(() -> trainingService.getActiveTrainingsForUser("en", "testClient"))
+                                .isInstanceOf(TrainingNotFoundException.class)
+                                .hasMessage("No active trainings found.");
+        }
 
-        // @Test
-        // void
-        // givenTrainingWithMissingTranslations_whenGetActiveTrainingForUser_thenFallbackToEnglish()
-        // {
-        // Training training = createTraining("English Name", "English Description",
-        // null, null, null, null, null,
-        // null);
-        // training.setActive(true);
-        // trainingRepository.save(training);
+        @Test
+        void givenTrainingWithMissingTranslations_whenGetActiveTrainingForUser_thenFallbackToEnglish() {
+                Training training = createTraining("English Name", "English Description",
+                                null, null, null, null, null,
+                                null);
+                training.setActive(true);
+                trainingRepository.save(training);
 
-        // List<TrainingBannerDTO> result =
-        // trainingService.getActiveTrainingsForUser("nl");
+                List<TrainingBannerDTO> result = trainingService.getActiveTrainingsForUser("nl", "testClient");
 
-        // assertThat(result)
-        // .hasSize(1)
-        // .extracting(TrainingBannerDTO::getName, TrainingBannerDTO::getDescription)
-        // .containsExactly(tuple("English Name", "English Description"));
-        // }
+                assertThat(result)
+                                .hasSize(1)
+                                .extracting(TrainingBannerDTO::getName, TrainingBannerDTO::getDescription)
+                                .containsExactly(tuple("English Name", "English Description"));
+        }
 
-        // @Test
-        // void
-        // givenActiveTrainingWithValidId_whenGetActiveTrainingForUser_thenReturnCorrectDTO()
-        // {
+        @Test
+        void givenActiveTrainingWithValidId_whenGetActiveTrainingForUser_thenReturnCorrectDTO() {
 
-        // Training activeTraining = createTrainingWithLanguage(true, "English Name",
-        // "English Description",
-        // "Dutch Name", "Dutch Desc", "German Name", "German Desc", "French Name",
-        // "French Desc");
-        // trainingRepository.save(activeTraining);
-        // Long trainingId = activeTraining.getId();
-        // String lang = "de";
+                Training activeTraining = createTrainingWithLanguage(true, "English Name",
+                                "English Description",
+                                "Dutch Name", "Dutch Desc", "German Name", "German Desc", "French Name",
+                                "French Desc");
+                trainingRepository.save(activeTraining);
+                Long trainingId = activeTraining.getId();
+                String lang = "de";
 
-        // TrainingBannerDTO result =
-        // trainingService.getActiveTrainingForUser(trainingId, lang);
+                TrainingBannerDTO result = trainingService.getActiveTrainingForUser(trainingId, lang, "testClient");
 
-        // assertThat(result).isNotNull();
-        // assertThat(result.getName()).isEqualTo(activeTraining.getNameGerman());
-        // assertThat(result.getDescription()).isEqualTo(activeTraining.getDescriptionGerman());
-        // }
+                assertThat(result).isNotNull();
+                assertThat(result.getName()).isEqualTo(activeTraining.getNameGerman());
+                assertThat(result.getDescription()).isEqualTo(activeTraining.getDescriptionGerman());
+        }
 
-        // @Test
-        // void givenInactiveTraining_whenGetActiveTrainingForUser_thenReturnNull() {
+        @Test
+        void givenInactiveTraining_whenGetActiveTrainingForUser_thenReturnNull() {
 
-        // Training inactiveTraining = createTraining("Inactive Training",
-        // "Description", null, null, null, null,
-        // null, null);
-        // inactiveTraining.setActive(false);
-        // trainingRepository.save(inactiveTraining);
-        // Long trainingId = inactiveTraining.getId();
+                Training inactiveTraining = createTraining("Inactive Training",
+                                "Description", null, null, null, null,
+                                null, null);
+                inactiveTraining.setActive(false);
+                trainingRepository.save(inactiveTraining);
+                Long trainingId = inactiveTraining.getId();
 
-        // TrainingBannerDTO result =
-        // trainingService.getActiveTrainingForUser(trainingId, "en");
+                TrainingBannerDTO result = trainingService.getActiveTrainingForUser(trainingId, "en", "testClient");
 
-        // assertThat(result).isNull();
-        // }
+                assertThat(result).isNull();
+        }
 
         // endregion
         // region --- Helper Methods ---

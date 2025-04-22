@@ -306,42 +306,36 @@ public class ModuleServiceTest {
                 .hasMessage("Module not found with ID: " + invalidModuleId);
     }
 
-    // @Test
-    // void
-    // givenTrainingWithActiveModules_whenGetActiveModulesForTraining_thenReturnCorrectModules()
-    // {
-    // Training training = trainingRepository.save(new Training());
-    // moduleRepository.save(Module.builder()
-    // .training(training)
-    // .nameEnglish("Active Module")
-    // .descriptionEnglish("Active Module Description")
-    // .active(true)
-    // .build());
+    @Test
+    void givenTrainingWithActiveModules_whenGetActiveModulesForTraining_thenReturnCorrectModules() {
+        Training training = trainingRepository.save(new Training());
+        moduleRepository.save(Module.builder()
+                .training(training)
+                .nameEnglish("Active Module")
+                .descriptionEnglish("Active Module Description")
+                .active(true)
+                .build());
 
-    // List<ActiveModuleDTO> activeModules =
-    // moduleService.getActiveModulesForTraining(training.getId(), "en");
+        List<ActiveModuleDTO> activeModules = moduleService.getActiveModulesForTraining(training.getId(), "en",
+                "testClient");
 
-    // assertThat(activeModules)
-    // .hasSize(1)
-    // .extracting(ActiveModuleDTO::getName, ActiveModuleDTO::getDescription);
+        assertThat(activeModules)
+                .hasSize(1)
+                .extracting(ActiveModuleDTO::getName, ActiveModuleDTO::getDescription);
 
-    // assertThat(activeModules.get(0).getName()).isEqualTo("Active Module");
-    // assertThat(activeModules.get(0).getDescription()).isEqualTo("Active Module
-    // Description");
+        assertThat(activeModules.get(0).getName()).isEqualTo("Active Module");
+        assertThat(activeModules.get(0).getDescription()).isEqualTo("Active Module Description");
 
-    // }
+    }
 
-    // @Test
-    // void
-    // givenTrainingWithNoActiveModules_whenGetActiveModulesForTraining_thenThrowException()
-    // {
-    // Training training = trainingRepository.save(new Training());
+    @Test
+    void givenTrainingWithNoActiveModules_whenGetActiveModulesForTraining_thenThrowException() {
+        Training training = trainingRepository.save(new Training());
 
-    // assertThatThrownBy(() ->
-    // moduleService.getActiveModulesForTraining(training.getId(), "en"))
-    // .isInstanceOf(IllegalArgumentException.class)
-    // .hasMessage("No modules found for training ID: " + training.getId());
-    // }
+        assertThatThrownBy(() -> moduleService.getActiveModulesForTraining(training.getId(), "en", "testClient"))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessage("No modules found for training ID: " + training.getId());
+    }
     // endregion
     // region --- Helper Methods ---
 
@@ -431,41 +425,40 @@ public class ModuleServiceTest {
         return builder.build();
     }
 
-    // @ParameterizedTest
-    // @ValueSource(strings = { "en", "nl", "de", "fr" })
-    // void
-    // givenTrainingWithActiveModulesInDifferentLanguages_whenGetActiveModulesForTraining_thenReturnCorrectLanguage(
-    // String lang) {
-    // Training training = trainingRepository.save(new Training());
-    // Module activeModule = moduleRepository.save(Module.builder()
-    // .training(training)
-    // .nameEnglish("English Module")
-    // .descriptionEnglish("English Description")
-    // .nameDutch("Dutch Module")
-    // .descriptionDutch("Dutch Description")
-    // .nameGerman("German Module")
-    // .descriptionGerman("German Description")
-    // .nameFrench("French Module")
-    // .descriptionFrench("French Description")
-    // .active(true)
-    // .build());
+    @ParameterizedTest
+    @ValueSource(strings = { "en", "nl", "de", "fr" })
+    void givenTrainingWithActiveModulesInDifferentLanguages_whenGetActiveModulesForTraining_thenReturnCorrectLanguage(
+            String lang) {
+        Training training = trainingRepository.save(new Training());
+        Module activeModule = moduleRepository.save(Module.builder()
+                .training(training)
+                .nameEnglish("English Module")
+                .descriptionEnglish("English Description")
+                .nameDutch("Dutch Module")
+                .descriptionDutch("Dutch Description")
+                .nameGerman("German Module")
+                .descriptionGerman("German Description")
+                .nameFrench("French Module")
+                .descriptionFrench("French Description")
+                .active(true)
+                .build());
 
-    // List<ActiveModuleDTO> activeModules =
-    // moduleService.getActiveModulesForTraining(training.getId(), lang);
+        List<ActiveModuleDTO> activeModules = moduleService.getActiveModulesForTraining(training.getId(), lang,
+                "testClient");
 
-    // String expectedName = switch (lang) {
-    // case "nl" -> activeModule.getNameDutch();
-    // case "de" -> activeModule.getNameGerman();
-    // case "fr" -> activeModule.getNameFrench();
-    // case "en" -> activeModule.getNameEnglish();
-    // default -> throw new IllegalStateException("Unexpected language: " + lang);
-    // };
+        String expectedName = switch (lang) {
+            case "nl" -> activeModule.getNameDutch();
+            case "de" -> activeModule.getNameGerman();
+            case "fr" -> activeModule.getNameFrench();
+            case "en" -> activeModule.getNameEnglish();
+            default -> throw new IllegalStateException("Unexpected language: " + lang);
+        };
 
-    // assertThat(activeModules)
-    // .hasSize(1)
-    // .extracting(ActiveModuleDTO::getName)
-    // .containsExactly(expectedName);
-    // }
+        assertThat(activeModules)
+                .hasSize(1)
+                .extracting(ActiveModuleDTO::getName)
+                .containsExactly(expectedName);
+    }
 
     // endregion
 }

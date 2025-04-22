@@ -1,7 +1,6 @@
 package ap.periskal.backend.controller;
 
 import java.security.Principal;
-import java.util.List;
 
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PostMapping;
