@@ -161,11 +161,7 @@
       <div class="text-center">
         <app-modulelist [training]="training" [editing]="true"></app-modulelist>
         <button
-          [routerLink]="
-            training?.id
-              ? ['/administrator/module-creation', training.id]
-              : ['/administrator/module-creation']
-          "
+          [routerLink]="['/administrator/module-creation', training.id]"
           routerLinkActive="active-link"
           class="mt-4 px-4 py-2 bg-periskal-primary text-white rounded hover:bg-periskal-hover"
         >

@@ -160,38 +160,10 @@
   <div class="step-content">
     <div class="border border-gray-200 bg-white rounded p-6 mb-6">
       <div class="text-center">
-        <div
-          *ngFor="let module of trainingModules; let i = index"
-          class="p-4 rounded-lg shadow-inner bg-gray-50 mb-3 text-left"
-        >
-          <div class="flex justify-between">
-            <h3 class="font-semibold">
-              {{ module[getLanguageField("name")] }}
-            </h3>
-            <div class="flex items-center">
-              <p
-                [ngClass]="{
-                  'text-green-600 bg-green-100': module.active,
-                  'text-red-600 bg-red-100': !module.active
-                }"
-                class="px-3 py-1 rounded-full"
-              >
-                {{ (module.active ? "ACTIVE" : "INACTIVE") | translate }}
-              </p>
-            </div>
-          </div>
-          <p class="text-sm text-gray-600">
-            {{ module[getLanguageField("description")] }}
-          </p>
-        </div>
-
-        @if (trainingModules.length === 0) {
         <p class="text-gray-500">
           {{ "NO_MODULES" | translate }} {{ "CLICK" | translate }}
           <span class="font-semibold">{{ "ADD_MODULE" | translate }}</span>
         </p>
-        }
-
         <button
           routerLink="/administrator/module-creation"
           routerLinkActive="active-link"
