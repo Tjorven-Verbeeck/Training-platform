@@ -15,7 +15,7 @@ import { SaveServiceService } from '../../save-service.service';
 @Component({
   selector: 'app-trainingedit',
   standalone: true,
-  imports: [NgClass, SharedModule, RouterLink],
+  imports: [NgClass, SharedModule, RouterLink, ModulelistComponent],
   templateUrl: './training-edit.component.html',
   styleUrls: ['./training-edit.component.css']
 })
