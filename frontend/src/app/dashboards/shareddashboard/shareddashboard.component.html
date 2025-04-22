@@ -51,6 +51,17 @@
               {{ "SHOW_SKIPPER" | translate }}
             </a>
           </li>
+          @if (userData.role == "Skipper") {
+          <li>
+            <a
+              routerLink="/{{ userData.role?.toLowerCase() }}/progress"
+              routerLinkActive="active-link"
+              class="block px-2 py-2 rounded hover:bg-gray-100 text-gray-700 font-bold"
+            >
+              {{ "MY_PROGRESS" | translate }}
+            </a>
+          </li>
+          }
         </ul>
       </nav>
 
