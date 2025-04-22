@@ -28,6 +28,7 @@ export const routes: Routes = [
         {path:"edit-module/:id", component: ModuleEditComponent},
         {path:"module-creation/:id", component: ModulecreationComponent},
         {path:"edit-component/:id", component: ComponentEditComponent},
+        {path:"component-creation/:trainingId/:moduleId", component: ComponentcreationComponent},
         {path:"module-detail/:id", component: ModuledetailComponent},
         {path:"skipper-overview", component: SkipperComponent},
         {path:"", redirectTo: 'training-overview', pathMatch: "full"}
@@ -39,6 +40,10 @@ export const routes: Routes = [
         {path:"component-creation", component: ComponentcreationComponent},
         {path:"training-detail/:id", component: TrainingdetailComponent},
         {path:"edit-training/:id", component: TrainingEditComponent},
+        {path:"edit-module/:id", component: ModuleEditComponent},
+        {path:"module-creation/:id", component: ModulecreationComponent},
+        {path:"edit-component/:id", component: ComponentEditComponent},
+        {path:"component-creation/:trainingId/:moduleId", component: ComponentcreationComponent},
         {path:"module-detail/:id", component: ModuledetailComponent},
         {path:"skipper-overview", component: SkipperComponent},
         {path:"", redirectTo: 'training-overview', pathMatch: "full"}

@@ -26,8 +26,8 @@ export class ComponentcreationComponent {
   selectedVideo: File | null = null;
   imagePreviewUrls: { [key: string]: string } = {};
   videoPreviewUrls: { [key: string]: string } = {};
-  moduleId?: number;
-  trainingId?: number;
+  moduleId?: number | null;
+  trainingId?: number | null;
   userData: any = [];
   languages = ['English', 'Dutch', 'French', 'German'];
   currentLanguage: string = 'English';
@@ -41,12 +41,13 @@ export class ComponentcreationComponent {
     private route: ActivatedRoute,
     private authService: AuthService
   ) {
-    this.route.queryParams.subscribe((params) => {
-      this.moduleId = +params['moduleId'];
-      this.trainingId = +params['trainingId'];
+    this.route.paramMap.subscribe((params) => {
+      const trainingId = params.get('trainingId');
+      this.trainingId = trainingId ? +trainingId : null;
+      const moduleId = params.get('moduleId');
+      this.moduleId = moduleId ? +moduleId : null;
     });
     console.log('Module ID:', this.moduleId);
-
   }
 
   async ngOnInit() {
@@ -94,22 +95,13 @@ export class ComponentcreationComponent {
   }
 
   saveComponentData(): void {
-    const isMediaSave = !this.moduleId;
+    const moduleExists = !!this.moduleId && this.moduleId != -1;
     this.loading = true;
     this.saveMessage = undefined;
 
     const formData = new FormData();
 
-    if (!isMediaSave) {
-      this.component.moduleId = this.moduleId!;
-      formData.append('component', new Blob([JSON.stringify(this.component)], {type: 'application/json'}))
-  }
-    
-    if (this.moduleId) {
-      this.component.moduleId = this.moduleId;
-    }
-
-    
+    this.component.moduleId = this.moduleId!;
     formData.append('component', new Blob([JSON.stringify(this.component)], { type: 'application/json' }));
 
     
@@ -127,17 +119,13 @@ export class ComponentcreationComponent {
       formData.append(`text_${lang}`, this.componentTexts[lang]);
     });
     
-    const savePromise = isMediaSave
+    const savePromise = !moduleExists
       ? this.service.saveComponentMedia(formData)
-      : this.service.createComponent(formData);
+      : this.service.createComponent(formData)      
 
     savePromise
-      .then((response) => {
-        if (isMediaSave) {
-          console.log("it is save")
-          
+      .then((response) => {          
           if (response.imagePathEnglish  || response.videoPathEnglish || response.videoPathDutch || response.imagePathDutch || response.videoPathGerman || response.imagePathGerman || response.videoPathFrench || response.imagePathFrench || (!this.selectedImage && !this.selectedVideo)) {
-           console.log("its being done");
             this.component.imagePathEnglish = response.imagePathEnglish;
             this.component.videoPathEnglish = response.videoPathEnglish;
             this.component.imagePathDutch = response.imagePathDutch;
@@ -152,36 +140,27 @@ export class ComponentcreationComponent {
             throw new Error("No media path returned");
           }
 
-
         setTimeout(() => {
-          if (this.trainingId) {
-            this.router.navigate(['/' + this.userData.role?.toLowerCase() + '/module-creation'], { queryParams: { trainingId: this.trainingId } });
-          } else {
+          if (this.trainingId && moduleExists) {
+            this.router.navigate(['/' + this.userData.role?.toLowerCase() + '/edit-module/' + this.trainingId]);          
+          } else if (this.trainingId && !moduleExists) {
+            this.service.addComponent(this.component);
+            this.router.navigate(['/' + this.userData.role?.toLowerCase() + '/module-creation/' + this.trainingId]);          
+          }else {
+            this.service.addComponent(this.component);
             this.router.navigate(['/' + this.userData.role?.toLowerCase() + '/module-creation']);
           }
         }, 1000);
-      }})
+      })
 
       .catch(() => {
         this.isSuccess = false;
-        this.saveMessage = isMediaSave ? 'MEDIA_UPLOAD_FAILURE' : 'COMPONENT_CREATE_FAILURE';
+        this.saveMessage = 'COMPONENT_CREATE_FAILURE';
       })
       .finally(() => {
         this.loading = false;
         setTimeout(() => (this.saveMessage = undefined), 3000);
       });
-
-
-    if (isMediaSave) {
-      this.service.addComponent(this.component);
-      setTimeout(() => {
-        if (this.trainingId) {
-          this.router.navigate(['/' + this.userData.role?.toLowerCase() + '/module-creation'], { queryParams: { trainingId: this.trainingId } });
-        } else {
-          this.router.navigate(['/' + this.userData.role?.toLowerCase() + '/module-creation']);
-        }
-      }, 1000);
-    }
   }
 
 

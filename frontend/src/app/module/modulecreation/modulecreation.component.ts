@@ -40,7 +40,6 @@ export class ModulecreationComponent {
     ) {
         this.route.paramMap.subscribe(params => {
             const id = params.get('id');
-            console.log(id)
             this.trainingId = id ? +id : null;
             if (this.trainingId) {
                 const currentModule = this.moduleService.getCurrentModule();
@@ -140,12 +139,12 @@ export class ModulecreationComponent {
     }
 
     navigateToComponentCreation() {
-        this.router.navigate(['/' + this.userData.role?.toLowerCase() + '/component-creation'], { 
-            queryParams: { 
-                moduleId: this.module.id, 
-                trainingId: this.trainingId 
-            } 
-        });
+        this.router.navigate([
+            '/' + this.userData.role?.toLowerCase(),
+            'component-creation',
+            this.trainingId,
+            this.module.id | -1
+          ]);          
     }
 
     isLanguageFilled(lang: string): boolean {
