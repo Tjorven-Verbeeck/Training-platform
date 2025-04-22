@@ -28,13 +28,14 @@ export class SaveServiceService {
   private moduleDescriptionDutch: string = "";
   private moduleActive: boolean = false ;
   private trainingImage?: File;
+  private product: string= "";
   
   setTrainingDetails(
     nameEnglish: string, descriptionEnglish: string,
     nameGerman: string, descriptionGerman: string,
     nameFrench: string, descriptionFrench: string,
     nameDutch: string, descriptionDutch: string,
-    trainingActive: boolean,
+    trainingActive: boolean,product: string,
     image?: File
   ) {
     this.trainingNameEnglish = nameEnglish;
@@ -48,6 +49,7 @@ export class SaveServiceService {
 
     this.trainingImage = image;
     this.trainingActive = trainingActive;
+    this.product = product
   }
 
   
@@ -159,6 +161,7 @@ export class SaveServiceService {
     this.trainingNameDutch = '';
     this.trainingDescriptionDutch = '';
     this.trainingActive = false
+    this.product = ""
     
 
     this.moduleNameEnglish = '';
@@ -174,6 +177,9 @@ export class SaveServiceService {
   }
   getModuleActive(): boolean{
     return this.moduleActive;
+  }
+  getProduct(): string{
+    return this.product
   }
  
 }

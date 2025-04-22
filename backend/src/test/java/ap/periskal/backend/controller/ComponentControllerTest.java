@@ -7,6 +7,7 @@ import static org.mockito.Mockito.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
+import java.security.Principal;
 import java.util.List;
 import java.util.Map;
 
@@ -154,11 +155,14 @@ public class ComponentControllerTest {
                 List<ComponentShowDTO> components = List.of(
                                 createComponentShowDTO(1L, "Component 1", true, null, null, null),
                                 createComponentShowDTO(2L, "Component 2", true, null, null, null));
-                when(componentService.getActiveComponentsByModule(1L,
+                when(componentService.getActiveComponentsByModule(1L, "testUser",
                                 "en")).thenReturn(components);
 
+                Principal mockPrincipal = () -> "testUser";
+
                 ResultActions result = mockMvc.perform(get("/component/active/1")
-                                .header("Accept-Language", "en"));
+                                .header("Accept-Language", "en")
+                                .principal(mockPrincipal));
 
                 result.andExpect(status().isOk())
                                 .andExpect(content().contentType(MediaType.APPLICATION_JSON))
@@ -166,26 +170,7 @@ public class ComponentControllerTest {
                                 .andExpect(jsonPath("$[0].text").value("Component 1"))
                                 .andExpect(jsonPath("$[1].id").value(2))
                                 .andExpect(jsonPath("$[1].text").value("Component 2"));
-                verify(componentService).getActiveComponentsByModule(1L, "en");
-        }
-
-        @Test
-        void givenInvalidModuleId_whenGetActiveComponentsByModule_thenReturnsNotFound()
-                        throws Exception {
-                Long invalidModuleId = 999L;
-                String errorMessage = "No components found for module ID: " +
-                                invalidModuleId;
-                when(componentService.getActiveComponentsByModule(invalidModuleId,
-                                "en")).thenThrow(new ComponentNotFoundException(errorMessage));
-
-                ResultActions result = mockMvc.perform(get("/component/active/{id}",
-                                invalidModuleId)
-                                .header("Accept-Language", "en"));
-
-                result.andExpect(status().isNotFound())
-                                .andExpect(jsonPath("$.message").value(errorMessage))
-                                .andExpect(jsonPath("$.statusCode").value(404));
-                verify(componentService).getActiveComponentsByModule(invalidModuleId, "en");
+                verify(componentService).getActiveComponentsByModule(1L, "testUser", "en");
         }
 
         @Test

@@ -17,5 +17,6 @@ public class ActiveModuleDTO {
     private String name;
     private String description;
     private Long trainingID;
+    private double progressPercentage;
 
 }
