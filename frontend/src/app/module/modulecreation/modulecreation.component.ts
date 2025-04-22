@@ -25,7 +25,7 @@ export class ModulecreationComponent {
     saveMessage?: string;
     isSuccess?: boolean;
     loading: boolean = false;
-    trainingId?: number;
+    trainingId?: number | null;
     userData: any = [];
 
     moduleComponents: ComponentDTO[] = [];
@@ -38,8 +38,10 @@ export class ModulecreationComponent {
         private route: ActivatedRoute,
         private authService: AuthService
     ) {
-        this.route.queryParams.subscribe(params => {
-            this.trainingId = +params['trainingId'];
+        this.route.paramMap.subscribe(params => {
+            const id = params.get('id');
+            console.log(id)
+            this.trainingId = id ? +id : null;
             if (this.trainingId) {
                 const currentModule = this.moduleService.getCurrentModule();
                 if (currentModule) {
@@ -70,6 +72,7 @@ export class ModulecreationComponent {
             currentModule.descriptionFrench = this.saveService.getModuleDescription('French');
             currentModule.nameDutch = this.saveService.getModuleName('Dutch');
             currentModule.descriptionDutch = this.saveService.getModuleDescription('Dutch');
+            currentModule.active = this.saveService.getModuleActive();
         }
         try {
             this.userData = await this.authService.getUserData();
@@ -119,7 +122,7 @@ export class ModulecreationComponent {
                     this.isSuccess = true;
                     this.saveMessage = "MODULE_CREATE_SUCCESS";
                     this.saveService.resetModule();
-                    setTimeout(() => this.router.navigate([`/${this.userData.role?.toLowerCase()}/training-creation`]), 1000);
+                    setTimeout(() => this.router.navigate([`/${this.userData.role?.toLowerCase()}/edit-training/${this.trainingId}`]), 1000);
                 })
                 .catch(() => {
                     this.isSuccess = false;

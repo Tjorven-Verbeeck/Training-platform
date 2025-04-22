@@ -26,6 +26,7 @@ export const routes: Routes = [
         {path:"training-detail/:id", component: TrainingdetailComponent},
         {path:"edit-training/:id", component: TrainingEditComponent},
         {path:"edit-module/:id", component: ModuleEditComponent},
+        {path:"module-creation/:id", component: ModulecreationComponent},
         {path:"edit-component/:id", component: ComponentEditComponent},
         {path:"module-detail/:id", component: ModuledetailComponent},
         {path:"skipper-overview", component: SkipperComponent},
