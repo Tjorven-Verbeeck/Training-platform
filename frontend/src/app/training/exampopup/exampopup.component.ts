@@ -5,8 +5,8 @@ import { SharedModule } from '../../../shared/shared.module';
   selector: 'app-createexampopup',
   standalone: true,
   imports: [SharedModule],
-  templateUrl: './createexampopup.component.html',
-  styleUrl: './createexampopup.component.css'
+  templateUrl: './exampopup.component.html',
+  styleUrl: './exampopup.component.css'
 })
 export class CreateexampopupComponent {
   languages = ['English', 'Dutch', 'French', 'German'];

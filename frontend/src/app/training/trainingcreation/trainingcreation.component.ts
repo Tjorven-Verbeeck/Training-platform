@@ -8,7 +8,7 @@ import { ComponentService } from '../../component/component.service';
 import { SharedModule } from '../../../shared/shared.module';
 import { SaveServiceService } from '../../save-service.service';
 import { AuthService } from '../../auth/auth.service';
-import { ExamPopupService } from '../createexampopup/exampopup.service';
+import { ExamPopupService } from '../exampopup/exampopup.service';
 
 @Component({
   selector: 'app-trainingcreation',

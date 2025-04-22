@@ -36,5 +36,9 @@
     "PRODUCT": "Produkt:",
     "EXAM_POPUP_QUESTION": "Möchten Sie eine Prüfung hinzufügen?",
     "YES": "Ja",
-    "NO": "Nein"
+    "NO": "Nein",
+    "EXAM_LENGTH": "Prüfungsdauer in minuten",
+    "EXAM_MINIMUM_SCORE": "Mindestprüfungspunktzahl in Prozent",
+    "EXAM_SETTINGS": "Prüfungseinstellungen",
+    "EXAM_STATUS": "Prüfungsstatus"
 }

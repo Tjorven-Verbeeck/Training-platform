@@ -87,3 +87,9 @@ export interface SkipperDTO {
     firstname: string;
     lastname: string;
 }
+
+export interface ExamDTO {
+    time: number;
+    minimumScore: number;
+    active: boolean;
+}

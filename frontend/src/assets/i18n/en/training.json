@@ -36,5 +36,9 @@
     "PRODUCT": "Product:",
     "EXAM_POPUP_QUESTION": "Do you want to add an exam?",
     "YES": "Yes",
-    "NO": "No"
+    "NO": "No",
+    "EXAM_LENGTH": "Exam duration in minutes",
+    "EXAM_MINIMUM_SCORE": "Minimum exam score in percent",
+    "EXAM_SETTINGS": "Exam settings",
+    "EXAM_STATUS": "Exam status"
 }

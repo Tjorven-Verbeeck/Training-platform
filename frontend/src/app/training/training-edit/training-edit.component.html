@@ -199,8 +199,82 @@
   <!-- Step 3: Exam Configuration -->
   @if (currentStep ===3) {
   <div class="step-content">
-    <div class="border border-gray-200 bg-white rounded p-6 mb-6">
-      examen stuff
+    <div class="border border-gray-200 bg-white rounded p-6 mb-6 shadow-md">
+      <div class="flex space-x-4 mb-4">
+        <div class="w-1/2">
+          <label class="block text-gray-700 font-semibold mb-2">
+            {{ "EXAM_LENGTH" | translate }}
+          </label>
+          <input
+            type="text"
+            [(ngModel)]="exam.time"
+            maxlength="3"
+            class="w-full border border-gray-300 p-2 rounded"
+            [placeholder]="180"
+          />
+        </div>
+
+        <div class="w-1/2">
+          <label class="block text-gray-700 font-semibold mb-2">
+            {{ "EXAM_MINIMUM_SCORE" | translate }}
+          </label>
+          <input
+            type="text"
+            [(ngModel)]="exam.minimumScore"
+            maxlength="3"
+            class="w-full border border-gray-300 p-2 rounded"
+            [placeholder]="80"
+          />
+        </div>
+      </div>
+
+      <div
+        class="border-2 border-full border-gray-300 bg-gray-100 rounded p-6 mb-6"
+      >
+        <!-- Optional placeholder content -->
+        <p class="text-gray-400 italic text-center">
+          {{ "EXAM_SETTINGS_PLACEHOLDER" | translate }}
+        </p>
+      </div>
+
+      <h3 class="text-lg font-semibold text-gray-700 mb-4">
+        {{ "EXAM_SETTINGS" | translate }}
+      </h3>
+      <div class="flex items-center space-x-4 mb-4">
+        <span>{{ "EXAM_STATUS" | translate }}</span>
+        <label class="flex items-center cursor-pointer">
+          <input
+            type="checkbox"
+            class="sr-only"
+            [(ngModel)]="exam.active"
+            (change)="toggleActive($event)"
+          />
+          <div
+            [ngClass]="{
+              'bg-green-500': exam.active,
+              'bg-red-500': !exam.active
+            }"
+            class="w-12 h-6 rounded-full relative transition-colors duration-200"
+          >
+            <div
+              [ngClass]="{
+                'translate-x-6': exam.active,
+                'translate-x-1': !exam.active
+              }"
+              class="absolute top-1 w-4 h-4 bg-white rounded-full transition-transform duration-200"
+            ></div>
+          </div>
+          <span
+            [ngClass]="{
+              'text-green-700': exam.active,
+              'text-red-700': !exam.active
+            }"
+            class="ml-2"
+          >
+            {{ exam.active ? "Active" : "Inactive" }}
+          </span>
+        </label>
+      </div>
     </div>
   </div>
   }

@@ -1,7 +1,7 @@
 import { Component, OnInit, OnDestroy } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { TrainingService } from '../training.service';
-import { ModuleDTO, Training } from '../../types';
+import { ExamDTO, ModuleDTO, Training } from '../../types';
 import { NgClass } from '@angular/common';
 import { SharedModule } from '../../../shared/shared.module';
 import { ModulelistComponent } from "../../module/modulelist/modulelist.component";
@@ -26,6 +26,7 @@ export class TrainingEditComponent {
   messages: string[] = ["TITLE_DESC_REQUIRED", "TRAINING_UPDATE_SUCCESS", "TRAINING_UPDATE_FAILURE"];
   currentStep: number = 1;
   training: Training = {} as Training;
+  exam: ExamDTO = {} as ExamDTO;
   saveMessage?: string;
   isSuccess?: boolean;
   loading: boolean = false;
@@ -128,6 +129,7 @@ export class TrainingEditComponent {
         .then(() => {
           this.isSuccess = true;
           this.saveMessage = this.messages[1];
+          this.router.navigate([`/${this.userData.role?.toLowerCase()}/training-overview`]);
         })
         .catch(() => {
           this.isSuccess = false;

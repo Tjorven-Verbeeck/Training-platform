@@ -1,6 +1,6 @@
 import { ApplicationRef, ComponentRef, Injectable, Injector } from '@angular/core';
 import { createComponent } from '@angular/core';
-import { CreateexampopupComponent } from './createexampopup.component';
+import { CreateexampopupComponent } from './exampopup.component';
 
 @Injectable({ providedIn: 'root' })
 export class ExamPopupService {
