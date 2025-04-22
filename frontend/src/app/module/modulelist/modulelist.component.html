@@ -41,7 +41,10 @@
         {{ "INACTIVE" | translate }}
       </p>
       }}@else { @if (userData.role == "Skipper") {
-      <p>{{ module.progressPercentage }}% {{ "DONE" | translate }}</p>
+      <div class="grid-cols-2">
+        <p>{{ module.progressPercentage }}% {{ "DONE" | translate }}</p>
+        <P> {{ getTimeAgo(module.time) }}</P>
+      </div>
       }}
     </div>
   </div>

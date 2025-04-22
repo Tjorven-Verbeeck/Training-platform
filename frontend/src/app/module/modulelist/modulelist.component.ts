@@ -5,6 +5,7 @@ import { RouterLink } from '@angular/router';
 import { AuthService } from '../../auth/auth.service';
 import { CommonModule } from '@angular/common';
 import { SharedModule } from '../../../shared/shared.module';
+import { TranslateService } from '@ngx-translate/core';
 
 @Component({
   selector: 'app-modulelist',
@@ -22,7 +23,7 @@ export class ModulelistComponent implements OnChanges {
   modules: ModuleDTO[] = [];
   userData: any = [];
 
-  constructor(private service: ModuleService, private authService: AuthService) {
+  constructor(private service: ModuleService, private authService: AuthService,private translate: TranslateService) {
 
   }
   async ngOnChanges(changes: SimpleChanges): Promise<void> {
@@ -103,6 +104,37 @@ export class ModulelistComponent implements OnChanges {
     } else {
       return `/${role}/module-detail/${module.id}`;
     }
+  }
+  
+  getTimeAgo(dateString: string): string {
+    if (!dateString) return "";
+  
+    const time = new Date(dateString).getTime();
+    const now = Date.now();
+    const diffMs = now - time;
+  
+    const seconds = Math.floor(diffMs / 1000);
+    const minutes = Math.floor(seconds / 60);
+    const hours = Math.floor(minutes / 60);
+    const days = Math.floor(hours / 24);
+  
+    let timeAgoText = '';
+  
+    if (days > 0) {
+      const key = days === 1 ? 'TIME_AGO.DAY' : 'TIME_AGO.DAYS';
+      timeAgoText = this.translate.instant(key, { count: days });
+    } else if (hours > 0) {
+      const key = hours === 1 ? 'TIME_AGO.HOUR' : 'TIME_AGO.HOURS';
+      timeAgoText = this.translate.instant(key, { count: hours });
+    } else if (minutes > 0) {
+      const key = minutes === 1 ? 'TIME_AGO.MINUTE' : 'TIME_AGO.MINUTES';
+      timeAgoText = this.translate.instant(key, { count: minutes });
+    } else {
+      timeAgoText = this.translate.instant('TIME_AGO.JUST_NOW');
+    }
+  
+    const lastAccessed = this.translate.instant('LAST_ACCESSED'); 
+    return `${lastAccessed} ${timeAgoText}`;
   }
   
 
