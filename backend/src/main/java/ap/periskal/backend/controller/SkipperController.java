@@ -3,7 +3,6 @@ package ap.periskal.backend.controller;
 import java.util.List;
 
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
@@ -16,7 +15,7 @@ import lombok.extern.slf4j.Slf4j;
 
 @Slf4j
 @RestController
-@RequestMapping("/skippers")
+@RequestMapping("/skipper")
 public class SkipperController {
 
     private final AuthService authService;
@@ -27,10 +26,9 @@ public class SkipperController {
 
     @GetMapping
     public ResponseEntity<List<Client>> getSkippers(HttpServletRequest request) {
-        
-        UserDTO userDTO = authService.getUserFromRequest(request);
-        
-        return ResponseEntity.ok(userDTO.getSkippers());
 
+        UserDTO userDTO = authService.getUserFromRequest(request);
+
+        return ResponseEntity.ok(userDTO.getSkippers());
     }
 }
