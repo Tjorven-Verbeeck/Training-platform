@@ -33,5 +33,8 @@
     "TRAINING_UPDATE_SUCCESS": "Training Erfolgreich Aktualisiert",
     "TRAINING_UPDATE_FAILURE": "Fehler Beim Aktualisieren Des Trainings",
     "SELECT_PRODUCT": "Produkt auswählen",
-    "PRODUCT": "Produkt:"
+    "PRODUCT": "Produkt:",
+    "EXAM_POPUP_QUESTION": "Möchten Sie eine Prüfung hinzufügen?",
+    "YES": "Ja",
+    "NO": "Nein"
 }

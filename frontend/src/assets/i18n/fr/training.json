@@ -33,6 +33,9 @@
     "COMPLETION": "Sur 3 terminés",
     "GO_FOR_CERTIFICATE": "Obtenir le certificat",
     "SELECT_PRODUCT": "Sélectionner un produit",
-    "PRODUCT": "Produit:"
+    "PRODUCT": "Produit:",
+    "EXAM_POPUP_QUESTION": "Voulez-vous ajouter un examen?",
+    "YES": "Oui",
+    "NO": "Non"
 }
 

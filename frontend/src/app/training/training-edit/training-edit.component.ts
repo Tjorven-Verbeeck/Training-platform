@@ -52,6 +52,10 @@ export class TrainingEditComponent {
       this.route.params.pipe(first()).subscribe(params => {
         const trainingId = +params['id'];
         if (trainingId) {
+          const step = history.state.step;
+          if (step) {
+            this.setStep(step);
+          }
           this.trainingService.getTraining(trainingId).then(training => {
             this.training = training;
             this.trainingModules = training.modules || [];

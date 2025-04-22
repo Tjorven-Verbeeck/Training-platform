@@ -33,5 +33,8 @@
     "COMPLETION": "Van 3 voltooid",
     "GO_FOR_CERTIFICATE": "Certificaat behalen",
     "SELECT_PRODUCT": "Selecteer product",
-    "PRODUCT": "Product:"
+    "PRODUCT": "Product:",
+    "EXAM_POPUP_QUESTION": "Wil je een examen toevoegen?",
+    "YES": "Ja",
+    "NO": "Nee"
 }

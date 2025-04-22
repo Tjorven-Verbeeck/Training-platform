@@ -8,6 +8,7 @@ import { ComponentService } from '../../component/component.service';
 import { SharedModule } from '../../../shared/shared.module';
 import { SaveServiceService } from '../../save-service.service';
 import { AuthService } from '../../auth/auth.service';
+import { ExamPopupService } from '../createexampopup/exampopup.service';
 
 @Component({
   selector: 'app-trainingcreation',
@@ -19,7 +20,7 @@ import { AuthService } from '../../auth/auth.service';
 export class TrainingcreationComponent {
   languages = ['English', 'Dutch', 'French', 'German'];
   currentLanguage = 'English';
-  steps: string[] = ["BASIC_SETUP", "MODULES", "EXAM", "PREVIEW"];
+  steps: string[] = ["BASIC_SETUP", "MODULES", "PREVIEW"];
   messages: string[] = ["TITLE_DESC_REQUIRED", "TRAINING_CREATE_SUCCESS", "TRAINING_CREATE_FAILURE"];
   currentStep: number = 1;
   training: Training = {} as Training;
@@ -39,7 +40,8 @@ export class TrainingcreationComponent {
     private componentService: ComponentService, 
     private saveService: SaveServiceService,
     private router: Router,
-    private authService: AuthService
+    private authService: AuthService,
+    private popupService: ExamPopupService
   ) {}
 
   setLanguage(language: string) {
@@ -77,7 +79,6 @@ export class TrainingcreationComponent {
 
   setStep(step: number) {
     this.currentStep = step;
-
     
     this.saveService.setTrainingDetails(
       this.training.nameEnglish, this.training.descriptionEnglish, 
@@ -121,20 +122,24 @@ export class TrainingcreationComponent {
 
     const formData = new FormData();
     formData.append('training', new Blob([JSON.stringify(this.training)], { type: 'application/json' }));
-
     
     if (this.selectedFile) {
       formData.append('imageFile', this.selectedFile);
     }
-
     
     this.trainingService.saveTraining(formData)
-      .then(() => {
+      .then((createdTraining) => {
         this.training = {} as Training; 
-        this.selectedFile = undefined;  
-        this.isSuccess = true;  
+        this.selectedFile = undefined;
+        this.isSuccess = true;
         this.saveMessage = this.messages[1];  
-        this.router.navigate([`/${this.userData.role?.toLowerCase()}/training-overview`])
+        this.popupService.showConfirmPopup().then((confirmed) => {
+          if (confirmed) {
+            this.router.navigate([`/${this.userData.role?.toLowerCase()}/edit-training/` + createdTraining.id], {state: { step: 3 }});
+          } else if (!confirmed) {
+            this.router.navigate([`/${this.userData.role?.toLowerCase()}/training-overview`]);
+          }  
+        });
       })
       .catch(() => {
         this.isSuccess = false;  
