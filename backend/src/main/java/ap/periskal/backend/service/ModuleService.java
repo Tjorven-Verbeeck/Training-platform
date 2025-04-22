@@ -11,9 +11,13 @@ import org.springframework.stereotype.Service;
 import ap.periskal.backend.dto.ActiveModuleDTO;
 import ap.periskal.backend.dto.ComponentDTO;
 import ap.periskal.backend.dto.ModuleDTO;
+import ap.periskal.backend.dto.QuestionDTO;
+import ap.periskal.backend.dto.OptionDTO;
 import ap.periskal.backend.model.Component;
 import ap.periskal.backend.model.Module;
 import ap.periskal.backend.model.Training;
+import ap.periskal.backend.model.Question;
+import ap.periskal.backend.model.Option;
 import ap.periskal.backend.repository.ModuleRepository;
 import ap.periskal.backend.repository.TrainingRepository;
 
@@ -103,6 +107,36 @@ public class ModuleService {
             module.setComponents(components);
         }
 
+        if (moduleDTO.getQuestions() != null && !moduleDTO.getQuestions().isEmpty()) {
+            List<Question> questions = moduleDTO.getQuestions().stream()
+                    .map(questionDTO -> {
+                        Question question = Question.builder()
+                                .type(questionDTO.getType())
+                                .textEnglish(questionDTO.getTextEnglish())
+                                .textGerman(questionDTO.getTextGerman())
+                                .textFrench(questionDTO.getTextFrench())
+                                .textDutch(questionDTO.getTextDutch())
+                                .module(module)
+                                .build();
+                        if (questionDTO.getOptions() != null && !questionDTO.getOptions().isEmpty()) {
+                            List<Option> options = questionDTO.getOptions().stream()
+                                    .map(optionDTO -> Option.builder()
+                                            .textEnglish(optionDTO.getTextEnglish())
+                                            .textGerman(optionDTO.getTextGerman())
+                                            .textFrench(optionDTO.getTextFrench())
+                                            .textDutch(optionDTO.getTextDutch())
+                                            .isCorrect(optionDTO.getIsCorrect())
+                                            .question(question)
+                                            .build())
+                                    .collect(Collectors.toList());
+                            question.setOptions(options);
+                        }
+                        return question;
+                    })
+                    .collect(Collectors.toList());
+            module.setQuestions(questions);
+        }
+
         Module savedModule = moduleRepository.save(module);
         return convertToDTO(savedModule);
     }
@@ -171,8 +205,27 @@ public class ModuleService {
                                 .moduleId(module.getId())
                                 .build())
                         .collect(Collectors.toList()))
+                .questions(module.getQuestions().stream()
+                        .map(question -> QuestionDTO.builder()
+                                .id(question.getId())
+                                .type(question.getType())
+                                .textEnglish(question.getTextEnglish())
+                                .textGerman(question.getTextGerman())
+                                .textFrench(question.getTextFrench())
+                                .textDutch(question.getTextDutch())
+                                .options(question.getOptions().stream()
+                                        .map(option -> OptionDTO.builder()
+                                                .id(option.getId())
+                                                .textEnglish(option.getTextEnglish())
+                                                .textGerman(option.getTextGerman())
+                                                .textFrench(option.getTextFrench())
+                                                .textDutch(option.getTextDutch())
+                                                .isCorrect(option.getIsCorrect())
+                                                .build())
+                                        .collect(Collectors.toList()))
+                                .build())
+                        .collect(Collectors.toList()))
                 .build();
-
     }
 
     public ActiveModuleDTO convertToActiveDTO(Module module, String lang) {
@@ -196,13 +249,12 @@ public class ModuleService {
                 name = module.getNameEnglish();
                 description = module.getDescriptionEnglish();
                 break;
-
             default:
                 name = module.getNameEnglish();
                 description = module.getDescriptionEnglish();
                 break;
         }
-        if (name == "" || name.isEmpty()) {
+        if (name == null || name.isEmpty()) {
             name = module.getNameEnglish();
             description = module.getDescriptionEnglish();
         }
@@ -213,7 +265,6 @@ public class ModuleService {
                 .description(description)
                 .trainingID(module.getTraining().getId())
                 .build();
-
     }
 
     private boolean isLanguageFieldsValid(String name, String description) {
@@ -237,6 +288,21 @@ public class ModuleService {
         }
         if (!isLanguageFieldsValid(moduleDTO.getNameFrench(), moduleDTO.getDescriptionFrench())) {
             throw new InvalidModuleDataException("Both name and description must be filled or both empty for French");
+        }
+
+        if (moduleDTO.getQuestions() != null) {
+            for (QuestionDTO questionDTO : moduleDTO.getQuestions()) {
+                if (isBlank(questionDTO.getTextEnglish())) {
+                    throw new InvalidModuleDataException("English question text cannot be empty");
+                }
+                if (questionDTO.getOptions() != null) {
+                    for (OptionDTO optionDTO : questionDTO.getOptions()) {
+                        if (isBlank(optionDTO.getTextEnglish())) {
+                            throw new InvalidModuleDataException("English option text cannot be empty");
+                        }
+                    }
+                }
+            }
         }
     }
 
