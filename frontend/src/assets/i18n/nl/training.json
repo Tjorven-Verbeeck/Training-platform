@@ -34,5 +34,16 @@
     "GO_FOR_CERTIFICATE": "Certificaat behalen",
     "SELECT_PRODUCT": "Selecteer product",
     "PRODUCT": "Product:",
-    "MY_PROGRESS": "Mijn progressie"
+    "MY_PROGRESS": "Mijn progressie",
+    "TIME_AGO": {
+        "JUST_NOW": "Zojuist",
+        "MINUTE": "{{count}} minuut geleden",
+        "MINUTES": "{{count}} minuten geleden",
+        "HOUR": "{{count}} uur geleden",
+        "HOURS": "{{count}} uur geleden",
+        "DAY": "{{count}} dag geleden",
+        "DAYS": "{{count}} dagen geleden"
+    },
+    "LAST_ACCESSED": "laatst geopend: "
+          
 }

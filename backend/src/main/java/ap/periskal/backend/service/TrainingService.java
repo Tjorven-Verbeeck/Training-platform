@@ -235,7 +235,8 @@ public class TrainingService {
                 training.getActive(), name,
                 description,
                 loadBase64Image(bannerPath),
-                training.getProduct(), progressService.calculateTrainingProgress(training.getId(), userID));
+                training.getProduct(), progressService.calculateTrainingProgress(training.getId(), userID),
+                progressService.getLatestProgressTimeForTraining(training.getId(), userID));
     }
 
     private void validateTrainingDTO(TrainingDTO trainingDTO) {

@@ -6,6 +6,7 @@
   import { Router, RouterLink, RouterLinkActive } from '@angular/router';
   import { CommonModule } from '@angular/common';
   import { AuthService } from '../../auth/auth.service';
+import { TranslateService } from '@ngx-translate/core';
 
   @Component({
     selector: 'app-activetrainingoverview',
@@ -26,7 +27,7 @@
     selectedProduct: string = "All";
     searchText: string = '';
       
-        constructor(private service: TrainingService, private router: Router, private authService: AuthService){
+        constructor(private service: TrainingService, private router: Router, private authService: AuthService,private translate: TranslateService){
         }
       
         async ngOnInit() {
@@ -71,6 +72,33 @@
         applyFilter(product: string) {
           this.selectedProduct = product;
           this.applyCombinedFilter();
+        }
+        getTimeAgo(dateString: string): string {
+          if (!dateString) return this.translate.instant('TIME_AGO.JUST_NOW');
+          
+          const time = new Date(dateString).getTime();
+          const now = Date.now();
+          const diffMs = now - time;
+        
+          const seconds = Math.floor(diffMs / 1000);
+          const minutes = Math.floor(seconds / 60);
+          const hours = Math.floor(minutes / 60);
+          const days = Math.floor(hours / 24);
+        
+          if (days > 0) {
+            const key = days === 1 ? 'TIME_AGO.DAY' : 'TIME_AGO.DAYS';
+            return this.translate.instant(key, { count: days });
+          }
+          if (hours > 0) {
+            const key = hours === 1 ? 'TIME_AGO.HOUR' : 'TIME_AGO.HOURS';
+            return this.translate.instant(key, { count: hours });
+          }
+          if (minutes > 0) {
+            const key = minutes === 1 ? 'TIME_AGO.MINUTE' : 'TIME_AGO.MINUTES';
+            return this.translate.instant(key, { count: minutes });
+          }
+        
+          return this.translate.instant('TIME_AGO.JUST_NOW');
         }
         
           }

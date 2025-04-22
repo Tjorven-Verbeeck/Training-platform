@@ -17,6 +17,7 @@ export interface Training {
     bannerBase64?: string;
     product: string;
     progressPercentage: number;
+    time: string;
 
     modules?: ModuleDTO[]; 
     [key: string]: any;
@@ -40,6 +41,7 @@ export interface ModuleDTO {
     trainingID: number;
     components?: ComponentDTO[]
     progressPercentage: number;
+    time: string;
     [key: string]: any;
 }
 

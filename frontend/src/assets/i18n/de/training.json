@@ -34,5 +34,15 @@
     "TRAINING_UPDATE_FAILURE": "Fehler Beim Aktualisieren Des Trainings",
     "SELECT_PRODUCT": "Produkt auswählen",
     "PRODUCT": "Produkt:",
-    "MY_PROGRESS": "Mein Fortschritt"
+    "MY_PROGRESS": "Mein Fortschritt",
+    "TIME_AGO": {
+        "JUST_NOW": "Gerade eben",
+        "MINUTE": "Vor {{count}} Minute",
+        "MINUTES": "Vor {{count}} Minuten",
+        "HOUR": "Vor {{count}} Stunde",
+        "HOURS": "Vor {{count}} Stunden",
+        "DAY": "Vor {{count}} Tag",
+        "DAYS": "Vor {{count}} Tagen"
+      },
+      "LAST_ACCESSED": "Zuletzt aufgerufen: "
 }
