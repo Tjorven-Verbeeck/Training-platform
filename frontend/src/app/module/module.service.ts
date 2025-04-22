@@ -22,7 +22,8 @@ export class ModuleService {
     nameDutch: '', descriptionDutch: '',
     trainingID: 0,
     components: [],
-    questions: []
+    questions: [],
+    progressPercentage: 0
   };
 
   constructor(private http: HttpClient) { }
