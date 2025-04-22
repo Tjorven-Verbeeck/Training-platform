@@ -30,7 +30,8 @@
     "ACTIVE": "Actief",
     "INACTIVE": "Inactief",
     "MODULE_PROGRESS": "Modulevoortgang",
-    "COMPLETION": "Van 3 voltooid",
+    "COMPLETION": "Modules voltooid",
     "GO_FOR_CERTIFICATE": "Certificaat behalen",
-    "SELECT_PRODUCT": "Selecteer product"
+    "SELECT_PRODUCT": "Selecteer product",
+    "PRODUCT": "Product:"
 }

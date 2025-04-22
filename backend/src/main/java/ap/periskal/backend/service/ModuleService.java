@@ -27,10 +27,13 @@ public class ModuleService {
 
     private final ModuleRepository moduleRepository;
     private final TrainingRepository trainingRepository;
+    private final ProgressService progressService;
 
-    public ModuleService(ModuleRepository moduleRepository, TrainingRepository trainingRepository) {
+    public ModuleService(ModuleRepository moduleRepository, TrainingRepository trainingRepository,
+            ProgressService progressService) {
         this.moduleRepository = moduleRepository;
         this.trainingRepository = trainingRepository;
+        this.progressService = progressService;
     }
 
     public ModuleDTO updateModule(ModuleDTO moduleDTO) {
@@ -153,13 +156,13 @@ public class ModuleService {
                 .collect(Collectors.toList());
     }
 
-    public List<ActiveModuleDTO> getActiveModulesForTraining(Long id, String lang) {
+    public List<ActiveModuleDTO> getActiveModulesForTraining(Long id, String lang, String userID) {
         List<Module> modules = moduleRepository.findByTraining_IdAndActiveTrue(id);
         if (modules == null || modules.isEmpty()) {
             throw new IllegalArgumentException("No modules found for training ID: " + id);
         }
         return modules.stream()
-                .map(module -> convertToActiveDTO(module, lang))
+                .map(module -> convertToActiveDTO(module, lang, userID))
                 .collect(Collectors.toList());
     }
 
@@ -228,7 +231,7 @@ public class ModuleService {
                 .build();
     }
 
-    public ActiveModuleDTO convertToActiveDTO(Module module, String lang) {
+    public ActiveModuleDTO convertToActiveDTO(Module module, String lang, String userId) {
         String name = "";
         String description = "";
 
@@ -264,6 +267,7 @@ public class ModuleService {
                 .name(name)
                 .description(description)
                 .trainingID(module.getTraining().getId())
+                .progressPercentage(progressService.calculateModuleProgress(module.getId(), userId))
                 .build();
     }
 

@@ -10,9 +10,12 @@ import ap.periskal.backend.exception.validation.UnsupportedLanguageException;
 import ap.periskal.backend.model.Component;
 import ap.periskal.backend.model.Module;
 import ap.periskal.backend.model.Training;
+import ap.periskal.backend.model.User;
 import ap.periskal.backend.repository.ComponentRepository;
 import ap.periskal.backend.repository.ModuleRepository;
 import ap.periskal.backend.repository.TrainingRepository;
+import ap.periskal.backend.repository.UserRepository;
+
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -29,14 +32,18 @@ import java.nio.file.Paths;
 import java.util.Base64;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.ArgumentMatchers.isNull;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.mockStatic;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
 
 @SpringBootTest
 @ActiveProfiles("test")
@@ -48,16 +55,19 @@ public class ComponentServiceTest {
         private final ComponentRepository componentRepository;
         private final ModuleRepository moduleRepository;
         private final TrainingRepository trainingRepository;
+        private final UserRepository userRepository;
 
         private Training training;
         private Module module;
 
         public ComponentServiceTest(ComponentService componentService, ComponentRepository componentRepository,
-                        ModuleRepository moduleRepository, TrainingRepository trainingRepository) {
+                        ModuleRepository moduleRepository, TrainingRepository trainingRepository,
+                        UserRepository userRepository) {
                 this.componentService = componentService;
                 this.componentRepository = componentRepository;
                 this.moduleRepository = moduleRepository;
                 this.trainingRepository = trainingRepository;
+                this.userRepository = userRepository;
         }
 
         @BeforeEach
@@ -65,12 +75,17 @@ public class ComponentServiceTest {
                 componentRepository.deleteAll();
                 moduleRepository.deleteAll();
                 trainingRepository.deleteAll();
+                userRepository.deleteAll();
 
                 training = createTraining("Test Training", "Description of Test Training");
                 training = trainingRepository.save(training);
 
                 module = createModule("Test Module", "Description of Test Module", training);
                 module = moduleRepository.save(module);
+
+                User user = new User();
+                user.setUserId("testClient");
+                user = userRepository.save(user);
 
                 componentRepository.saveAll(List.of(
                                 createComponent("Component 1 EN", "Component 1 NL", "Component 1 DE", "Component 1 FR",
@@ -194,6 +209,7 @@ public class ComponentServiceTest {
                 };
 
                 List<ComponentShowDTO> components = componentService.getActiveComponentsByModule(module.getId(),
+                                "testClient",
                                 langCode);
 
                 assertThat(components).hasSize(1);
@@ -203,7 +219,8 @@ public class ComponentServiceTest {
 
         @Test
         void givenUnsupportedLanguage_whenGetComponentsByModule_thenThrowUnsupportedLanguageException() {
-                assertThatThrownBy(() -> componentService.getActiveComponentsByModule(module.getId(), "es"))
+                assertThatThrownBy(
+                                () -> componentService.getActiveComponentsByModule(module.getId(), "testClient", "es"))
                                 .isInstanceOf(UnsupportedLanguageException.class)
                                 .hasMessage("Unsupported language: es");
         }
@@ -213,7 +230,8 @@ public class ComponentServiceTest {
                 Module newModule = createModule("Empty Module", "No components", training);
                 Module savedModule = moduleRepository.save(newModule);
 
-                assertThatThrownBy(() -> componentService.getActiveComponentsByModule(savedModule.getId(), "en"))
+                assertThatThrownBy(() -> componentService.getActiveComponentsByModule(savedModule.getId(), "testClient",
+                                "en"))
                                 .isInstanceOf(ComponentNotFoundException.class)
                                 .hasMessage("No components found for module ID: " + savedModule.getId());
         }
@@ -282,7 +300,8 @@ public class ComponentServiceTest {
 
         @Test
         void givenModuleWithInactiveComponents_whenGetActiveComponentsByModule_thenFilterOutInactiveComponents() {
-                List<ComponentShowDTO> components = componentService.getActiveComponentsByModule(module.getId(), "en");
+                List<ComponentShowDTO> components = componentService.getActiveComponentsByModule(module.getId(),
+                                "testClient", "en");
                 assertThat(components).hasSize(1);
                 assertThat(components.get(0).getText()).isEqualTo("Component 1 EN");
         }
@@ -410,6 +429,19 @@ public class ComponentServiceTest {
                                         .isEqualTo("data:image/jpeg;base64,"
                                                         + Base64.getEncoder().encodeToString(mockImageBytes));
                 }
+        }
+
+        @Test
+        void getActiveComponentsByModule_userNotFound_progressMapIsEmpty() {
+
+                List<ComponentShowDTO> result = componentService.getActiveComponentsByModule(
+                                module.getId(), "unknownUser", "en");
+
+                assertThat(result).isNotEmpty();
+                assertThat(result).allSatisfy(dto -> {
+                        assertThat(dto.getActive()).isTrue();
+                        assertThat(dto.getProgress()).isFalse();
+                });
         }
 
         // endregion

@@ -316,8 +316,8 @@ public class ModuleServiceTest {
                 .active(true)
                 .build());
 
-
-        List<ActiveModuleDTO> activeModules = moduleService.getActiveModulesForTraining(training.getId(), "en");
+        List<ActiveModuleDTO> activeModules = moduleService.getActiveModulesForTraining(training.getId(), "en",
+                "testClient");
 
         assertThat(activeModules)
                 .hasSize(1)
@@ -332,7 +332,7 @@ public class ModuleServiceTest {
     void givenTrainingWithNoActiveModules_whenGetActiveModulesForTraining_thenThrowException() {
         Training training = trainingRepository.save(new Training());
 
-        assertThatThrownBy(() -> moduleService.getActiveModulesForTraining(training.getId(), "en"))
+        assertThatThrownBy(() -> moduleService.getActiveModulesForTraining(training.getId(), "en", "testClient"))
                 .isInstanceOf(IllegalArgumentException.class)
                 .hasMessage("No modules found for training ID: " + training.getId());
     }
@@ -443,7 +443,8 @@ public class ModuleServiceTest {
                 .active(true)
                 .build());
 
-        List<ActiveModuleDTO> activeModules = moduleService.getActiveModulesForTraining(training.getId(), lang);
+        List<ActiveModuleDTO> activeModules = moduleService.getActiveModulesForTraining(training.getId(), lang,
+                "testClient");
 
         String expectedName = switch (lang) {
             case "nl" -> activeModule.getNameDutch();

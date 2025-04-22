@@ -4,6 +4,7 @@ import org.springframework.web.multipart.MultipartFile;
 
 import ap.periskal.backend.service.TrainingService;
 
+import java.security.Principal;
 import java.util.List;
 
 import ap.periskal.backend.dto.TrainingBannerAdminDTO;
@@ -55,15 +56,17 @@ public class TrainingController {
 
     @GetMapping("/active")
     public ResponseEntity<List<TrainingBannerDTO>> getAllActiveTrainingForUser(
-            @RequestHeader("Accept-Language") String language) {
-        List<TrainingBannerDTO> result = trainingService.getActiveTrainingsForUser(language);
+            @RequestHeader("Accept-Language") String language, Principal principal) {
+        String userid = principal.getName();
+        List<TrainingBannerDTO> result = trainingService.getActiveTrainingsForUser(language, userid);
         return ResponseEntity.ok(result);
     }
 
     @GetMapping("/active/{id}")
     public ResponseEntity<TrainingBannerDTO> getActiveTrainingForUser(@PathVariable Long id,
-            @RequestHeader("Accept-Language") String language) {
-        TrainingBannerDTO result = trainingService.getActiveTrainingForUser(id, language);
+            @RequestHeader("Accept-Language") String language, Principal principal) {
+        String userId = principal.getName();
+        TrainingBannerDTO result = trainingService.getActiveTrainingForUser(id, language, userId);
         return ResponseEntity.ok(result);
     }
 

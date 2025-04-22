@@ -24,6 +24,7 @@ export class AuthGuard implements CanActivate {
       this.userData = data;
 
       if (expectedRoles.includes(this.userData.role)) {
+        console.log(this.userData);
         return true;
       }
 

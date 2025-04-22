@@ -34,12 +34,14 @@ import lombok.extern.slf4j.Slf4j;
 public class TrainingService {
 
     private final TrainingRepository trainingRepository;
+    private final ProgressService progressService;
 
     @Value("${upload.dir}/training/banner")
     String uploadDirBanner;
 
-    public TrainingService(TrainingRepository trainingRepository) {
+    public TrainingService(TrainingRepository trainingRepository, ProgressService progressService) {
         this.trainingRepository = trainingRepository;
+        this.progressService = progressService;
     }
 
     public TrainingDTO createTraining(TrainingDTO trainingDTO, MultipartFile image) throws Exception {
@@ -208,10 +210,10 @@ public class TrainingService {
         return convertToAdminBannerDTO(training);
     }
 
-    public List<TrainingBannerDTO> getActiveTrainingsForUser(String lang) {
+    public List<TrainingBannerDTO> getActiveTrainingsForUser(String lang, String userId) {
         List<TrainingBannerDTO> activeTrainings = trainingRepository.findByActiveTrue()
                 .stream()
-                .map(training -> convertToTrainingBannerDTO(training, lang))
+                .map(training -> convertToTrainingBannerDTO(training, lang, userId))
                 .collect(Collectors.toList());
         if (activeTrainings.isEmpty()) {
             String message = "No active trainings found.";
@@ -221,7 +223,7 @@ public class TrainingService {
         return activeTrainings;
     }
 
-    private TrainingBannerDTO convertToTrainingBannerDTO(Training training, String lang) {
+    private TrainingBannerDTO convertToTrainingBannerDTO(Training training, String lang, String userID) {
         String name, description, bannerPath;
 
         switch (lang) {
@@ -265,7 +267,7 @@ public class TrainingService {
                 training.getActive(), name,
                 description,
                 loadBase64Image(bannerPath),
-                training.getProduct());
+                training.getProduct(), progressService.calculateTrainingProgress(training.getId(), userID));
     }
 
     private void validateTrainingDTO(TrainingDTO trainingDTO) {
@@ -400,8 +402,8 @@ public class TrainingService {
         }
     }
 
-    public TrainingBannerDTO getActiveTrainingForUser(Long id, String lang) {
+    public TrainingBannerDTO getActiveTrainingForUser(Long id, String lang, String userId) {
         return trainingRepository.findByIdAndActiveTrue(id)
-                .map(training -> convertToTrainingBannerDTO(training, lang)).orElse(null);
+                .map(training -> convertToTrainingBannerDTO(training, lang, userId)).orElse(null);
     }
 }

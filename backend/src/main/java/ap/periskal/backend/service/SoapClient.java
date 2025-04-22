@@ -1,5 +1,7 @@
 package ap.periskal.backend.service;
 
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.stereotype.Service;
 import org.springframework.ws.client.core.support.WebServiceGatewaySupport;
 import org.springframework.ws.soap.client.core.SoapActionCallback;
 
@@ -11,9 +13,6 @@ import ap.periskal.backend.model.soap.AuthenticateResponse;
 import ap.periskal.backend.security.CredentialEncoder;
 import lombok.Getter;
 import lombok.extern.slf4j.Slf4j;
-
-import org.springframework.beans.factory.annotation.Value;
-import org.springframework.stereotype.Service;
 
 @Getter
 @Slf4j
@@ -74,4 +73,5 @@ public class SoapClient extends WebServiceGatewaySupport {
             return null;
         }
     }
+    
 }

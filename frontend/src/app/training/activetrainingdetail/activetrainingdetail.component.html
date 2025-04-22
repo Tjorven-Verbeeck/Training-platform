@@ -16,20 +16,6 @@
 
         <h2 class="text-xl font-bold">{{ training?.name }}</h2>
       </div>
-
-      <div>
-        <p class="text-gray-600">
-          @if (training?.active) {
-          <span class="text-green-600 bg-green-100 px-3 py-1 rounded-full">{{
-            "ACTIVE" | translate
-          }}</span>
-          } @else {
-          <span class="text-red-600 bg-red-100 px-3 py-1 rounded-full">{{
-            "INACTIVE" | translate
-          }}</span>
-          }
-        </p>
-      </div>
     </div>
 
     <p class="text-gray-600 mt-4">{{ training?.description }}</p>
@@ -45,12 +31,22 @@
         <h3 class="font-semibold text-lg">
           {{ "MODULE_PROGRESS" | translate }}
         </h3>
-        <div class="w-full bg-gray-200 rounded-full h-2.5">
-          <div class="bg-yellow-500 h-2.5 rounded-full" style="width: 0%"></div>
+
+        @if (userData.role == "Skipper") {
+
+        <div class="flex items-center gap-2">
+          <div class="w-full bg-gray-200 rounded-full h-2.5">
+            <div
+              class="bg-yellow-500 h-2.5 rounded-full"
+              [style.width.%]="training?.progressPercentage"
+            ></div>
+          </div>
+          <span class="text-sm font-medium text-gray-700 whitespace-nowrap">
+            {{ training?.progressPercentage }}%
+          </span>
         </div>
-        <p class="text-sm text-gray-500 mt-1">
-          {{ "COMPLETION" | translate }}
-        </p>
+
+        }
       </div>
 
       <div class="mt-4 flex justify-between space-x-10">

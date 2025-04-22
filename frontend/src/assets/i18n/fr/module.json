@@ -15,5 +15,6 @@
     "MODULE_UPDATE_SUCCESS": "Module mis à jour avec succès",
     "MODULE_UPDATE_FAILURE": "Échec de la mise à jour du module",
     "NO_COMPONENTS": "Aucun composant ajouté pour le moment.",
-    "ADD_COMPONENT": "Ajouter un composant"
+    "ADD_COMPONENT": "Ajouter un composant",
+    "DONE": "Fait"
 }

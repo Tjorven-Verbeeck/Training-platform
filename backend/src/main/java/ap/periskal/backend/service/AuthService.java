@@ -1,5 +1,11 @@
 package ap.periskal.backend.service;
 
+import java.util.List;
+
+import org.springframework.http.ResponseCookie;
+import org.springframework.stereotype.Service;
+
+import ap.periskal.backend.configuration.UserSessionStore;
 import ap.periskal.backend.dto.UserDTO;
 import ap.periskal.backend.exception.authentication.InvalidCredentialsException;
 import ap.periskal.backend.exception.authentication.InvalidTokenException;
@@ -7,12 +13,7 @@ import ap.periskal.backend.exception.authentication.MissingTokenException;
 import ap.periskal.backend.model.Credential;
 import ap.periskal.backend.model.soap.AuthenticateDongleResponse;
 import ap.periskal.backend.model.soap.AuthenticateResponse;
-
-import java.util.List;
-
-import org.springframework.http.ResponseCookie;
-import org.springframework.stereotype.Service;
-
+import ap.periskal.backend.model.soap.AuthenticateResult;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.extern.slf4j.Slf4j;
@@ -23,14 +24,26 @@ public class AuthService {
 
     private final SoapClient soapClient;
     private final JwtService jwtService;
+    private final UserService userService;
+    private final UserSessionStore userSessionStore;
 
-    public AuthService(SoapClient soapClient, JwtService jwtService) {
+    public AuthService(SoapClient soapClient, JwtService jwtService, UserSessionStore userSessionStore,
+            UserService userService) {
         this.soapClient = soapClient;
         this.jwtService = jwtService;
+        this.userService = userService;
+        this.userSessionStore = userSessionStore;
+
     }
 
     public void authenticateAndSetCookie(Credential credentials, HttpServletResponse response) {
         AuthenticateResponse authResponse = soapClient.authenticateUser(credentials);
+
+        if (authResponse == null || authResponse.getAuthenticateResult() == null) {
+            throw new InvalidCredentialsException("Invalid credentials provided");
+        }
+
+        AuthenticateResult result = authResponse.getAuthenticateResult();
 
         if (authResponse != null && authResponse.getAuthenticateResult() != null) {
             log.info("SOAP authentication successful for user '{}'", credentials.getUsername());
@@ -54,6 +67,9 @@ public class AuthService {
         } else {
             throw new InvalidCredentialsException("Invalid credentials provided");
         }
+
+        userSessionStore.store(result.getId(), result);
+
     }
 
     public void authenticateWithDongleAndSetCookie(String dongleToken, HttpServletResponse response) {
@@ -68,6 +84,8 @@ public class AuthService {
                     + authResponse.getAuthenticateDongleResult().getLastname();
             List<String> products = authResponse.getAuthenticateDongleResult().getProducts();
             String jwtToken = jwtService.generateToken(userId, name, role, products);
+
+            userService.getOrCreateUser(userId);
 
             ResponseCookie jwtCookie = ResponseCookie.from("token", jwtToken)
                     .httpOnly(true)
@@ -102,6 +120,7 @@ public class AuthService {
             throw new MissingTokenException("No token found");
         }
 
+        String userId = jwtService.extractId(token);
         String userName = jwtService.extractName(token);
         String role = jwtService.extractRole(token);
         List<String> products = jwtService.extractProducts(token);
@@ -109,6 +128,13 @@ public class AuthService {
         if (userName == null || role == null) {
             throw new InvalidTokenException("Invalid token");
         }
-        return new UserDTO(userName, role, products);
+        UserDTO userDTO = new UserDTO(userId, userName, role, products, List.of());
+
+        AuthenticateResult result = userSessionStore.get(userId);
+        if (result != null && result.getSkippers() != null) {
+            userDTO.setSkippers(result.getSkippers().getClients());
+        }
+
+        return userDTO;
     }
 }
