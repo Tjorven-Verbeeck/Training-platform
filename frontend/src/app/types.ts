@@ -17,6 +17,9 @@ export interface Training {
     bannerBase64?: string;
     product: string;
     progressPercentage: number;
+    examDuration?: number;
+    minimumExamScore?: number;
+    examActive: boolean;
 
     modules?: ModuleDTO[]; 
     [key: string]: any;
@@ -40,6 +43,7 @@ export interface ModuleDTO {
     trainingID: number;
     components?: ComponentDTO[]
     questions?: QuestionDTO[];
+    questionAmount?: number;
     progressPercentage: number;
     [key: string]: any;
 }
@@ -115,10 +119,4 @@ export interface SkipperDTO {
     products: string[];
     firstname: string;
     lastname: string;
-}
-
-export interface ExamDTO {
-    time: number;
-    minimumScore: number;
-    active: boolean;
 }

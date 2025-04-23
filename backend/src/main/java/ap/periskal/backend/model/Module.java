@@ -38,6 +38,9 @@ public class Module {
     private Boolean active = false;
 
     @Column
+    private Long questionAmount;
+
+    @Column
     private String nameEnglish;
 
     @Lob

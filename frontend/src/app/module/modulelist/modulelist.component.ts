@@ -9,14 +9,14 @@ import { SharedModule } from '../../../shared/shared.module';
 @Component({
   selector: 'app-modulelist',
   standalone: true,
-  imports: [RouterLink, CommonModule,SharedModule],
+  imports: [RouterLink, CommonModule, SharedModule],
   templateUrl: './modulelist.component.html',
   styleUrl: './modulelist.component.css'
 })
 
 export class ModulelistComponent implements OnChanges {
-
   @Input() editing?: boolean = false
+  @Input() exam?: boolean = false
   @Input() training?: Training
   @Input() language?: String = "English"
   modules: ModuleDTO[] = [];
@@ -33,7 +33,6 @@ export class ModulelistComponent implements OnChanges {
       this.userData = null;
     }
   
-    
     if ((changes['training'] && changes['training'].currentValue) || 
         (changes['language'] && !changes['language'].firstChange)) {
       this.fetchModules();
@@ -62,22 +61,17 @@ export class ModulelistComponent implements OnChanges {
         p =>{ this.modules = p}
       );
     }
-  
   }
   
-
-
   private translateModule(module: ModuleDTO): ModuleDTO {
     return {
       ...module,
       name: this.getTranslatedName(module),
-      description: this.getTranslatedDescription(module)
+      description: this.getTranslatedDescription(module),
     };
   }
 
   private getTranslatedName(module: ModuleDTO): string {
-    
-
     return (
       (this.language === "Dutch" ? module.nameDutch :
       this.language === "French" ? module.nameFrench :
@@ -87,8 +81,6 @@ export class ModulelistComponent implements OnChanges {
   }
 
   private getTranslatedDescription(module: ModuleDTO): string {
-    
-
     return (
       (this.language === "Dutch" ? module.descriptionDutch :
       this.language === "French" ? module.descriptionFrench :
@@ -105,6 +97,8 @@ export class ModulelistComponent implements OnChanges {
     }
   }
   
-
-
+  saveQuestionAmount(module: ModuleDTO) {
+    this.service.updateModule(module)
+    console.log(module.questionAmount)
+  }
 }

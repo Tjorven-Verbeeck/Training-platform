@@ -70,6 +70,16 @@ public class Training {
     @Column
     private String product;
 
+    @Column
+    private Long examDuration;
+
+    @Column
+    private Long minimumExamScore;
+
+    @Column
+    @Builder.Default
+    private boolean examActive = false;
+
     @OneToMany(mappedBy = "training", cascade = CascadeType.ALL)
     @JsonManagedReference
     private List<Module> modules;

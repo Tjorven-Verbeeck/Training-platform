@@ -60,7 +60,6 @@ export class TrainingService {
   async getTraining(id: number): Promise<Training> {
     return await lastValueFrom(this.http.get<Training>(`${this.apiUrl}/${id}`, { headers: this.getHeaders() }));
   }
-
   
   getActiveTrainingForUser(): Observable<Training[]> {
     return this.languageChanged.pipe(

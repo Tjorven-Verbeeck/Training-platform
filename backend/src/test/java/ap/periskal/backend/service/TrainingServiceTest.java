@@ -487,7 +487,7 @@ public class TrainingServiceTest {
                         String nameFrench, String descriptionFrench) {
                 return new Training(null, false, nameEnglish, descriptionEnglish, "",
                                 nameDutch, descriptionDutch, nameGerman, descriptionGerman, nameFrench,
-                                descriptionFrench, null, null);
+                                descriptionFrench, null, null, null, false, null);
         }
 
         private Training createTrainingWithLanguage(boolean active, String nameEnglish, String descriptionEnglish,
@@ -496,6 +496,6 @@ public class TrainingServiceTest {
                         String nameFrench, String descriptionFrench) {
                 return new Training(null, active, nameEnglish, descriptionEnglish, "",
                                 nameDutch, descriptionDutch, nameGerman, descriptionGerman, nameFrench,
-                                descriptionFrench, null, null);
+                                descriptionFrench, null, null, null, false, null);
         }
 }

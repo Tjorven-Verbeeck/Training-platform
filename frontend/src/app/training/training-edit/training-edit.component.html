@@ -159,7 +159,11 @@
   <div class="step-content">
     <div class="border border-gray-200 bg-white rounded p-6 mb-6">
       <div class="text-center">
-        <app-modulelist [training]="training" [editing]="true"></app-modulelist>
+        <app-modulelist
+          [training]="training"
+          [language]="currentLanguage"
+          [editing]="true"
+        ></app-modulelist>
         <button
           [routerLink]="[
             '/' + userData.role?.toLowerCase(),
@@ -188,10 +192,12 @@
           </label>
           <input
             type="text"
-            [(ngModel)]="exam.time"
+            [(ngModel)]="training.examDuration"
             maxlength="3"
+            pattern="\d*"
+            inputmode="numeric"
             class="w-full border border-gray-300 p-2 rounded"
-            [placeholder]="180"
+            placeholder="180"
           />
         </div>
 
@@ -201,22 +207,21 @@
           </label>
           <input
             type="text"
-            [(ngModel)]="exam.minimumScore"
+            [(ngModel)]="training.minimumExamScore"
             maxlength="3"
+            pattern="\d*"
+            inputmode="numeric"
             class="w-full border border-gray-300 p-2 rounded"
-            [placeholder]="80"
+            placeholder="80"
           />
         </div>
       </div>
 
-      <div
-        class="border-2 border-full border-gray-300 bg-gray-100 rounded p-6 mb-6"
-      >
-        <!-- Optional placeholder content -->
-        <p class="text-gray-400 italic text-center">
-          {{ "EXAM_SETTINGS_PLACEHOLDER" | translate }}
-        </p>
-      </div>
+      <app-modulelist
+        [training]="training"
+        [language]="currentLanguage"
+        [exam]="true"
+      ></app-modulelist>
 
       <h3 class="text-lg font-semibold text-gray-700 mb-4">
         {{ "EXAM_SETTINGS" | translate }}
@@ -227,32 +232,32 @@
           <input
             type="checkbox"
             class="sr-only"
-            [(ngModel)]="exam.active"
+            [(ngModel)]="training.examActive"
             (change)="toggleActive($event)"
           />
           <div
             [ngClass]="{
-              'bg-green-500': exam.active,
-              'bg-red-500': !exam.active
+              'bg-green-500': training.examActive,
+              'bg-red-500': !training.examActive
             }"
             class="w-12 h-6 rounded-full relative transition-colors duration-200"
           >
             <div
               [ngClass]="{
-                'translate-x-6': exam.active,
-                'translate-x-1': !exam.active
+                'translate-x-6': training.examActive,
+                'translate-x-1': !training.examActive
               }"
               class="absolute top-1 w-4 h-4 bg-white rounded-full transition-transform duration-200"
             ></div>
           </div>
           <span
             [ngClass]="{
-              'text-green-700': exam.active,
-              'text-red-700': !exam.active
+              'text-green-700': training.examActive,
+              'text-red-700': !training.examActive
             }"
             class="ml-2"
           >
-            {{ exam.active ? "Active" : "Inactive" }}
+            {{ training.examActive ? "Active" : "Inactive" }}
           </span>
         </label>
       </div>
@@ -275,11 +280,10 @@
       </p>
       <h3 class="mt-4 font-semibold text-lg">{{ "MODULES" | translate }}</h3>
       <ul class="mt-2">
-        @for (module of trainingModules; track $index) {
-        <li class="p-2 border-b">
-          {{ module.name }}
-        </li>
-        }
+        <app-modulelist
+          [training]="training"
+          [language]="currentLanguage"
+        ></app-modulelist>
       </ul>
     </div>
   </div>

@@ -22,5 +22,7 @@ public class TrainingBannerAdminDTO {
     private String descriptionFrench;
     private String bannerBase64;
     private String product;
-
+    private Long examDuration;
+    private Long minimumExamScore;
+    private boolean examActive;
 }

@@ -27,5 +27,8 @@ public class TrainingDTO {
     private String nameFrench;
     private String descriptionFrench;
     private String product;
+    private Long examDuration;
+    private Long minimumExamScore;
+    private boolean examActive;
     private List<ModuleDTO> modules;
 }

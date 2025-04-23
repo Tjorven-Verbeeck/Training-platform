@@ -177,6 +177,9 @@ public class TrainingService {
         existingTraining.setNameFrench(trainingDTO.getNameFrench());
         existingTraining.setDescriptionFrench(trainingDTO.getDescriptionFrench());
         existingTraining.setProduct(trainingDTO.getProduct());
+        existingTraining.setExamDuration(trainingDTO.getExamDuration());
+        existingTraining.setMinimumExamScore(trainingDTO.getMinimumExamScore());
+        existingTraining.setExamActive(trainingDTO.isExamActive());
 
         if (imageFile != null && !imageFile.isEmpty()) {
             String bannerPath = GlobalService.createImage(imageFile, uploadDirBanner);
@@ -267,7 +270,10 @@ public class TrainingService {
                 training.getActive(), name,
                 description,
                 loadBase64Image(bannerPath),
-                training.getProduct(), progressService.calculateTrainingProgress(training.getId(), userID));
+                training.getProduct(), progressService.calculateTrainingProgress(training.getId(), userID),
+                training.getExamDuration(),
+                training.getMinimumExamScore(),
+                training.isExamActive());
     }
 
     private void validateTrainingDTO(TrainingDTO trainingDTO) {
@@ -294,7 +300,8 @@ public class TrainingService {
                         if (questionDTO.getOptions() != null) {
                             for (OptionDTO optionDTO : questionDTO.getOptions()) {
                                 if (optionDTO.getTextEnglish() == null || optionDTO.getTextEnglish().trim().isEmpty()) {
-                                    throw new InvalidTrainingDataException("Option text in English cannot be null or empty");
+                                    throw new InvalidTrainingDataException(
+                                            "Option text in English cannot be null or empty");
                                 }
                             }
                         }
@@ -318,6 +325,9 @@ public class TrainingService {
                 .nameFrench(training.getNameFrench())
                 .descriptionFrench(training.getDescriptionFrench())
                 .product(training.getProduct())
+                .examDuration(training.getExamDuration())
+                .minimumExamScore(training.getMinimumExamScore())
+                .examActive(training.isExamActive())
                 .modules(training.getModules() == null ? List.of()
                         : training.getModules().stream()
                                 .map(module -> ModuleDTO.builder()
@@ -359,11 +369,16 @@ public class TrainingService {
                                                                 .options(question.getOptions() == null ? List.of()
                                                                         : question.getOptions().stream()
                                                                                 .map(option -> OptionDTO.builder()
-                                                                                        .textEnglish(option.getTextEnglish())
-                                                                                        .textGerman(option.getTextGerman())
-                                                                                        .textFrench(option.getTextFrench())
-                                                                                        .textDutch(option.getTextDutch())
-                                                                                        .isCorrect(option.getIsCorrect())
+                                                                                        .textEnglish(
+                                                                                                option.getTextEnglish())
+                                                                                        .textGerman(
+                                                                                                option.getTextGerman())
+                                                                                        .textFrench(
+                                                                                                option.getTextFrench())
+                                                                                        .textDutch(
+                                                                                                option.getTextDutch())
+                                                                                        .isCorrect(
+                                                                                                option.getIsCorrect())
                                                                                         .build())
                                                                                 .collect(Collectors.toList()))
                                                                 .build())
@@ -386,7 +401,10 @@ public class TrainingService {
                 training.getNameFrench(),
                 training.getDescriptionFrench(),
                 loadBase64Image(training.getBannerPath()),
-                training.getProduct());
+                training.getProduct(),
+                training.getExamDuration(),
+                training.getMinimumExamScore(),
+                training.isExamActive());
     }
 
     private String loadBase64Image(String path) {
