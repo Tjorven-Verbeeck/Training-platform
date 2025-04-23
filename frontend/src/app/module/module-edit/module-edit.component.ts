@@ -1,5 +1,5 @@
 import { Component, Input } from '@angular/core';
-import { ModuleDTO } from '../../types';
+import { ModuleDTO, QuestionDTO } from '../../types';
 import { SharedModule } from '../../../shared/shared.module';
 import { ModuleService } from '../module.service';
 import { Router, RouterLink } from '@angular/router';
@@ -17,7 +17,7 @@ export class ModuleEditComponent {
   @Input("id") id: string =""; 
   languages = ['English', 'Dutch', 'French', 'German'];
   currentLanguage = 'English';  
-  steps: string[] = ["BASIC_SETUP", "COMPONENTS", "PREVIEW"]
+  steps: string[] = ["BASIC_SETUP", "COMPONENTS", "QUESTIONPOOL", "PREVIEW"]
   currentStep: number = 1
   module : ModuleDTO = {} as ModuleDTO
   saveMessage?: string
@@ -95,4 +95,29 @@ export class ModuleEditComponent {
     const langKey = (language || this.currentLanguage).toLowerCase();
     return `${fieldName}${langKey.charAt(0).toUpperCase() + langKey.slice(1)}`;
   }
+
+  // Method to add a question
+  addQuestion(): void {
+  this.module.questions!.push({
+    type:        'Multiple Choice',
+    textEnglish: '', textGerman: '', textFrench: '', textDutch: '',
+    options: [{ textEnglish: '', textGerman: '', textFrench: '', textDutch: '', isCorrect: false }]
+  });
+  }
+
+  // Method to remove a question
+  removeQuestion(idx: number): void {
+    this.module.questions!.splice(idx, 1);
+  }
+
+  // Method to add an option to a question
+  addOption(q: QuestionDTO): void {
+    q.options!.push({ textEnglish: '', textGerman: '', textFrench: '', textDutch: '', isCorrect: false });
+  }
+
+  // Method to remove an option from a question
+  removeOption(q: QuestionDTO, idx: number): void {
+    q.options!.splice(idx, 1);
+  }
+
 }
