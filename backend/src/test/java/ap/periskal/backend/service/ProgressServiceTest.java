@@ -10,6 +10,7 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.TestConstructor;
 
+import java.time.LocalDateTime;
 import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -107,6 +108,15 @@ public class ProgressServiceTest {
     }
 
     @Test
+    void calculateModuleProgress_shouldReturn0() {
+        progressService.updateProgress(user.getUserId(), component1.getId(), true);
+
+        int progressPercent = progressService.calculateModuleProgress(0L, user.getUserId());
+
+        assertThat(progressPercent).isEqualTo(0);
+    }
+
+    @Test
     void calculateTrainingProgress_shouldReturnCorrectPercentage() {
         progressService.updateProgress(user.getUserId(), component1.getId(), true);
         progressService.updateProgress(user.getUserId(), component2.getId(), true);
@@ -131,4 +141,53 @@ public class ProgressServiceTest {
 
         assertThat(progressPercent).isEqualTo(0);
     }
+
+    @Test
+    void getLatestProgressTimeForModule_shouldReturnLatestTimestamp() {
+
+        progressService.updateProgress(user.getUserId(), component1.getId(), true);
+
+        try {
+            Thread.sleep(10);
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+        }
+
+        progressService.updateProgress(user.getUserId(), component2.getId(), true);
+
+        var latest = progressService.getLatestProgressTimeForModule(module.getId(), user.getUserId());
+
+        assertThat(latest).isNotNull();
+        assertThat(latest).isEqualTo(
+                progressRepository.findByUserAndComponentIn(user, List.of(component1, component2))
+                        .stream()
+                        .map(Progress::getCompletedAt)
+                        .filter(t -> t != null)
+                        .max(LocalDateTime::compareTo)
+                        .orElse(null));
+    }
+
+    @Test
+    void getLatestProgressTimeForTraining_shouldReturnLatestTimestamp() {
+
+        progressService.updateProgress(user.getUserId(), component1.getId(), true);
+        try {
+            Thread.sleep(10);
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+        }
+        progressService.updateProgress(user.getUserId(), component2.getId(), true);
+
+        var latest = progressService.getLatestProgressTimeForTraining(training.getId(), user.getUserId());
+
+        assertThat(latest).isNotNull();
+        assertThat(latest).isEqualTo(
+                progressRepository.findByUserAndComponentIn(user, List.of(component1, component2))
+                        .stream()
+                        .map(Progress::getCompletedAt)
+                        .filter(t -> t != null)
+                        .max(LocalDateTime::compareTo)
+                        .orElse(null));
+    }
+
 }

@@ -23,6 +23,7 @@ export class ModuleService {
     trainingID: 0,
     components: [],
     questions: [],
+    time: "",
     progressPercentage: 0
   };
 

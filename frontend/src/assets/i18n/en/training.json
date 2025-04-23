@@ -33,5 +33,17 @@
     "COMPLETION": "Modules Completed",
     "GO_FOR_CERTIFICATE": "Go for Certificate",
     "SELECT_PRODUCT": "Select product",
-    "PRODUCT": "Product:"
+    "PRODUCT": "Product:",
+    "MY_PROGRESS": "My progress",
+    "TIME_AGO": {
+        "JUST_NOW": "Just now",
+        "MINUTE": "{{count}} minute ago",
+        "MINUTES": "{{count}} minutes ago",
+        "HOUR": "{{count}} hour ago",
+        "HOURS": "{{count}} hours ago",
+        "DAY": "{{count}} day ago",
+        "DAYS": "{{count}} days ago"
+      },
+      "LAST_ACCESSED": "Last accessed: ",
+      "NO_PROGRESS": "You have not started a training yet."
 }

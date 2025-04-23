@@ -268,6 +268,7 @@ public class ModuleService {
                 .description(description)
                 .trainingID(module.getTraining().getId())
                 .progressPercentage(progressService.calculateModuleProgress(module.getId(), userId))
+                .time(progressService.getLatestProgressTimeForModule(module.getId(), userId))
                 .build();
     }
 

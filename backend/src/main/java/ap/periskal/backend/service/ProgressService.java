@@ -95,4 +95,40 @@ public class ProgressService {
         return (int) Math.round((completedCount * 100.0) / components.size());
     }
 
+    public LocalDateTime getLatestProgressTimeForModule(Long moduleId, String userId) {
+        User user = userRepository.findByUserId(userId).orElse(null);
+        if (user == null)
+            return null;
+
+        List<Component> components = componentRepository.findByModuleIdAndActiveTrue(moduleId);
+        if (components.isEmpty())
+            return null;
+
+        return progressRepository.findByUserAndComponentIn(user, components).stream()
+                .map(Progress::getCompletedAt)
+                .filter(time -> time != null)
+                .max(LocalDateTime::compareTo)
+                .orElse(null);
+    }
+
+    public LocalDateTime getLatestProgressTimeForTraining(Long trainingId, String userId) {
+        User user = userRepository.findByUserId(userId).orElse(null);
+        if (user == null)
+            return null;
+
+        List<Module> modules = moduleRepository.findByTraining_IdAndActiveTrue(trainingId);
+        if (modules.isEmpty())
+            return null;
+
+        List<Component> components = componentRepository.findByModuleInAndActiveTrue(modules);
+        if (components.isEmpty())
+            return null;
+
+        return progressRepository.findByUserAndComponentIn(user, components).stream()
+                .map(Progress::getCompletedAt)
+                .filter(time -> time != null)
+                .max(LocalDateTime::compareTo)
+                .orElse(null);
+    }
+
 }

@@ -33,6 +33,19 @@
     "COMPLETION": "Modules terminés",
     "GO_FOR_CERTIFICATE": "Obtenir le certificat",
     "SELECT_PRODUCT": "Sélectionner un produit",
-    "PRODUCT": "Produit:"
+    "PRODUCT": "Produit:",
+    "MY_PROGRESS": "Mes progrès",
+        "TIME_AGO": {
+          "JUST_NOW": "À l'instant",
+          "MINUTE": "Il y a {{count}} minute",
+          "MINUTES": "Il y a {{count}} minutes",
+          "HOUR": "Il y a {{count}} heure",
+          "HOURS": "Il y a {{count}} heures",
+          "DAY": "Il y a {{count}} jour",
+          "DAYS": "Il y a {{count}} jours"
+        },
+      "LAST_ACCESSED": "Dernier accès: ",
+      "NO_PROGRESS": "Vous n'avez pas encore commencé une formation."
+      
 }
 
