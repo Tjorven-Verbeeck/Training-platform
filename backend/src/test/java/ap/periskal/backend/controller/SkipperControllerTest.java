@@ -247,6 +247,28 @@ public class SkipperControllerTest {
                         .andExpect(jsonPath("$[0].trainings").isEmpty());
         }
 
+        @Test
+        void givenMissingToken_whenGetProgress_thenReturnsUnauthorized() throws Exception {
+                when(authService.getUserFromRequest(any(HttpServletRequest.class)))
+                        .thenThrow(new MissingTokenException("No token found"));
+
+                ResultActions result = mockMvc.perform(get("/skipper/progress"));
+
+                result.andExpect(status().isUnauthorized())
+                        .andExpect(jsonPath("$.message").value("No token found"));
+        }
+
+        @Test
+        void givenInvalidToken_whenGetProgress_thenReturnsUnauthorized() throws Exception {
+                when(authService.getUserFromRequest(any(HttpServletRequest.class)))
+                        .thenThrow(new InvalidTokenException("Invalid token"));
+
+                ResultActions result = mockMvc.perform(get("/skipper/progress"));
+
+                result.andExpect(status().isUnauthorized())
+                        .andExpect(jsonPath("$.message").value("Invalid token"));
+        }
+
         // endregion
 
 }
