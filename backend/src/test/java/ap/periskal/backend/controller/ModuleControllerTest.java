@@ -118,10 +118,10 @@ public class ModuleControllerTest {
                 Long trainingId = 1L;
                 String language = "en";
 
-                ActiveModuleDTO module1 = new ActiveModuleDTO(1L, true, "Active Module 1",
-                                "Active Description 1", 1L, 0);
+                ActiveModuleDTO module1 = new ActiveModuleDTO(1L, true, "Active Module 1", "Active Description 1", 1L,
+                                0, null);
                 ActiveModuleDTO module2 = new ActiveModuleDTO(2L, true, "Active Module 2",
-                                "Active Description 2", 2L, 0);
+                                "Active Description 2", 2L, 0, null);
 
                 List<ActiveModuleDTO> activeModules = Arrays.asList(module1, module2);
 

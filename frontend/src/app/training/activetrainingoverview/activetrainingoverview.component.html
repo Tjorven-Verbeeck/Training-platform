@@ -63,7 +63,10 @@
         </div>
         @if (userData.role == "Skipper") {
 
-        <div class="mt-6 p-2">
+        <div class="p-2">
+          <span class="text-sm font-medium text-gray-700 whitespace-nowrap">
+            {{ getTimeAgo(item.time) }}
+          </span>
           <div class="flex items-center gap-2">
             <div class="w-full bg-gray-200 rounded-full h-2.5">
               <div

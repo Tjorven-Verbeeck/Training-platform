@@ -273,7 +273,8 @@ public class TrainingService {
                 training.getProduct(), progressService.calculateTrainingProgress(training.getId(), userID),
                 training.getExamDuration(),
                 training.getMinimumExamScore(),
-                training.isExamActive());
+                training.isExamActive(),
+                progressService.getLatestProgressTimeForTraining(training.getId(), userID));
     }
 
     private void validateTrainingDTO(TrainingDTO trainingDTO) {

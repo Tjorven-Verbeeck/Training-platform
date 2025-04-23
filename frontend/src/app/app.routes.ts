@@ -16,6 +16,7 @@ import { SharedDashboardComponent } from './dashboards/shareddashboard/shareddas
 import { ModuleContentComponent } from './module/modulecontent/modulecontent.component';
 import { ActivetrainingdetailComponent } from './training/activetrainingdetail/activetrainingdetail.component';
 import { SkipperComponent } from './skipper/skipper-overview.component';
+import { ProgresstrainingComponent } from './training/progresstraining/progresstraining.component';
 
 export const routes: Routes = [
     {path: 'administrator', component: SharedDashboardComponent, canActivate:[AuthGuard], data: { expectedRoles: ["Administrator"] }, children: [
@@ -59,6 +60,7 @@ export const routes: Routes = [
         {path:"training-overview", component: ActivetrainingoverviewComponent},
         {path:"training-detail/:id", component: ActivetrainingdetailComponent},
         {path:"training/:id/modules/:moduleId", component: ModuleContentComponent },
+        {path:"progress", component: ProgresstrainingComponent },
         {path:"", redirectTo: 'training-overview', pathMatch: "full"}
     ]},
     {path:"not-found", component: NotfoundComponent},

@@ -20,6 +20,7 @@ export interface Training {
     examDuration?: number;
     minimumExamScore?: number;
     examActive: boolean;
+    time: string;
 
     modules?: ModuleDTO[]; 
     [key: string]: any;
@@ -41,6 +42,7 @@ export interface ModuleDTO {
     descriptionDutch: string; 
 
     trainingID: number;
+    time: string;
     components?: ComponentDTO[]
     questions?: QuestionDTO[];
     questionAmount?: number;
@@ -119,4 +121,5 @@ export interface SkipperDTO {
     products: string[];
     firstname: string;
     lastname: string;
+    trainings: Training[];
 }

@@ -40,6 +40,19 @@
     "EXAM_LENGTH": "Durée de l'examen en minutes",
     "EXAM_MINIMUM_SCORE": "Score minimum à l'examen en pourcentage",
     "EXAM_SETTINGS": "Paramètres d'examen",
-    "EXAM_STATUS": "Statut de l'examen"
+    "EXAM_STATUS": "Statut de l'examen",
+    "MY_PROGRESS": "Mes progrès",
+        "TIME_AGO": {
+          "JUST_NOW": "À l'instant",
+          "MINUTE": "Il y a {{count}} minute",
+          "MINUTES": "Il y a {{count}} minutes",
+          "HOUR": "Il y a {{count}} heure",
+          "HOURS": "Il y a {{count}} heures",
+          "DAY": "Il y a {{count}} jour",
+          "DAYS": "Il y a {{count}} jours"
+        },
+      "LAST_ACCESSED": "Dernier accès: ",
+      "NO_PROGRESS": "Vous n'avez pas encore commencé une formation."
+      
 }
 
