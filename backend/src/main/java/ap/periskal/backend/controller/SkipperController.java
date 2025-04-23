@@ -49,7 +49,7 @@ public class SkipperController {
         return ResponseEntity.ok(userDTO.getSkippers());
     }
     
-    @GetMapping("/tijdelijk")
+    @GetMapping("/progress")
     public ResponseEntity<List<SkipperDTO>> getSkippersWithTrainingProgress(HttpServletRequest request) {
         UserDTO fleetManager = authService.getUserFromRequest(request);
 
@@ -107,10 +107,16 @@ public class SkipperController {
         return ResponseEntity.ok(skippersWithProgress);
     }
 
-
-
-    
 }
+
+
+
+
+
+
+
+
+
 
 
 
