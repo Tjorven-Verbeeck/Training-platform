@@ -44,7 +44,8 @@
           "DAY": "Il y a {{count}} jour",
           "DAYS": "Il y a {{count}} jours"
         },
-      "LAST_ACCESSED": "Dernier accès: "
+      "LAST_ACCESSED": "Dernier accès: ",
+      "NO_PROGRESS": "Vous n'avez pas encore commencé une formation."
       
 }
 

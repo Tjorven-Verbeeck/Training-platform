@@ -44,6 +44,7 @@
         "DAY": "{{count}} dag geleden",
         "DAYS": "{{count}} dagen geleden"
     },
-    "LAST_ACCESSED": "laatst geopend: "
+    "LAST_ACCESSED": "laatst geopend: ",
+      "NO_PROGRESS": "Je bent nog niet met een training begonnen."
           
 }

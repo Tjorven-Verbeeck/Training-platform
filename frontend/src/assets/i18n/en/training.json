@@ -44,5 +44,6 @@
         "DAY": "{{count}} day ago",
         "DAYS": "{{count}} days ago"
       },
-      "LAST_ACCESSED": "Last accessed: "
+      "LAST_ACCESSED": "Last accessed: ",
+      "NO_PROGRESS": "You have not started a training yet."
 }

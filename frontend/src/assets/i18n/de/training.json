@@ -44,5 +44,6 @@
         "DAY": "Vor {{count}} Tag",
         "DAYS": "Vor {{count}} Tagen"
       },
-      "LAST_ACCESSED": "Zuletzt aufgerufen: "
+      "LAST_ACCESSED": "Zuletzt aufgerufen: ",
+      "NO_PROGRESS": "Sie haben noch kein Training begonnen."
 }

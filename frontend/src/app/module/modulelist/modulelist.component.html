@@ -3,14 +3,22 @@
   class="p-4 rounded-lg shadow-inner bg-gray-50 mb-3"
   [routerLink]="getModuleLink(module)"
 >
-  <div class="flex justify-between">
-    <h3 class="font-semibold">
-      {{ module.name }}
-    </h3>
-    <div class="flex items-center">
+  <div class="flex justify-between items-start">
+    <!-- Left Side: Name + Description -->
+    <div>
+      <h3 class="font-semibold">
+        {{ module.name }}
+      </h3>
+      <p class="text-sm text-gray-600">
+        {{ module.description }}
+      </p>
+    </div>
+
+    <!-- Right Side: Buttons or Progress depending on role -->
+    <div class="flex flex-col items-end text-sm">
       @if (editing) {
       <button
-        class="text-black px-3 py-1 rounded mr-2 hover:bg-gray-200"
+        class="text-black px-3 py-1 rounded hover:bg-gray-200"
         routerLink="/{{ userData.role?.toLowerCase() }}/edit-module/{{
           module.id
         }}"
@@ -31,26 +39,25 @@
           />
         </svg>
       </button>
-      } @if (userData.role == "Administrator" || userData.role == "Support" ) {
-      @if (module.active) {
-      <p class="text-green-600 bg-green-100 px-3 py-1 rounded-full">
-        {{ "ACTIVE" | translate }}
+      } @if (userData.role == "Administrator" || userData.role == "Support") {
+      <p
+        [ngClass]="
+          module.active
+            ? 'text-green-600 bg-green-100'
+            : 'text-red-600 bg-red-100'
+        "
+        class="px-3 py-1 rounded-full"
+      >
+        {{ module.active ? ("ACTIVE" | translate) : ("INACTIVE" | translate) }}
       </p>
-      }@else {
-      <p class="text-red-600 bg-red-100 px-3 py-1 rounded-full">
-        {{ "INACTIVE" | translate }}
-      </p>
-      }}@else { @if (userData.role == "Skipper") {
-      <div class="grid-cols-2">
+      } @if (userData.role == "Skipper") {
+      <div class="text-right">
         <p>{{ module.progressPercentage }}% {{ "DONE" | translate }}</p>
-        <P> {{ getTimeAgo(module.time) }}</P>
+        <p>{{ getTimeAgo(module.time) }}</p>
       </div>
-      }}
+      }
     </div>
   </div>
-  <p class="text-sm text-gray-600">
-    {{ module.description }}
-  </p>
 </div>
 } } @else {
 <p>There are no modules in this training.</p>
