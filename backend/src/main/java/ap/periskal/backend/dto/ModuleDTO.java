@@ -26,4 +26,5 @@ public class ModuleDTO {
     private String descriptionFrench;
     private Long trainingID;
     private List<ComponentDTO> components;
+    private List<QuestionDTO> questions;
 }

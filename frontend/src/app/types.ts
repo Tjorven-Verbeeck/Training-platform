@@ -40,6 +40,7 @@ export interface ModuleDTO {
 
     trainingID: number;
     components?: ComponentDTO[]
+    questions?: QuestionDTO[];
     progressPercentage: number;
     time: string;
     [key: string]: any;
@@ -76,6 +77,25 @@ export interface ComponentDTO {
 
     progress: boolean; 
     
+    [key: string]: any;
+}
+
+export interface QuestionDTO {
+    type: 'Multiple Choice' | 'True/False';
+    textEnglish: string;
+    textGerman: string;
+    textFrench: string;
+    textDutch: string;
+    options: OptionDTO[];
+    [key: string]: any;
+}
+
+export interface OptionDTO {
+    textEnglish: string;
+    textGerman: string;
+    textFrench: string;
+    textDutch: string;
+    isCorrect: boolean;
     [key: string]: any;
 }
 

@@ -16,12 +16,16 @@ import ap.periskal.backend.dto.ComponentDTO;
 import ap.periskal.backend.dto.ModuleDTO;
 import ap.periskal.backend.dto.TrainingBannerDTO;
 import ap.periskal.backend.dto.TrainingDTO;
+import ap.periskal.backend.dto.QuestionDTO;
+import ap.periskal.backend.dto.OptionDTO;
 import ap.periskal.backend.exception.notfound.TrainingNotFoundException;
 import ap.periskal.backend.exception.validation.training.DuplicateTrainingException;
 import ap.periskal.backend.exception.validation.training.InvalidTrainingDataException;
 import ap.periskal.backend.model.Training;
 import ap.periskal.backend.model.Component;
 import ap.periskal.backend.model.Module;
+import ap.periskal.backend.model.Question;
+import ap.periskal.backend.model.Option;
 import ap.periskal.backend.repository.TrainingRepository;
 import lombok.extern.slf4j.Slf4j;
 
@@ -107,6 +111,39 @@ public class TrainingService {
                     }
                     module.setComponents(components);
                 }
+
+                if (moduleDTO.getQuestions() != null && !moduleDTO.getQuestions().isEmpty()) {
+                    List<Question> questions = new ArrayList<>();
+                    for (QuestionDTO questionDTO : moduleDTO.getQuestions()) {
+                        Question question = Question.builder()
+                                .type(questionDTO.getType())
+                                .textEnglish(questionDTO.getTextEnglish())
+                                .textGerman(questionDTO.getTextGerman())
+                                .textFrench(questionDTO.getTextFrench())
+                                .textDutch(questionDTO.getTextDutch())
+                                .build();
+                        question.setModule(module);
+
+                        if (questionDTO.getOptions() != null && !questionDTO.getOptions().isEmpty()) {
+                            List<Option> options = new ArrayList<>();
+                            for (OptionDTO optionDTO : questionDTO.getOptions()) {
+                                Option option = Option.builder()
+                                        .textEnglish(optionDTO.getTextEnglish())
+                                        .textGerman(optionDTO.getTextGerman())
+                                        .textFrench(optionDTO.getTextFrench())
+                                        .textDutch(optionDTO.getTextDutch())
+                                        .isCorrect(optionDTO.getIsCorrect())
+                                        .build();
+                                option.setQuestion(question);
+                                options.add(option);
+                            }
+                            question.setOptions(options);
+                        }
+                        questions.add(question);
+                    }
+                    module.setQuestions(questions);
+                }
+
                 modules.add(module);
             }
             training.setModules(modules);
@@ -133,9 +170,6 @@ public class TrainingService {
         existingTraining.setNameEnglish(trainingDTO.getNameEnglish());
         existingTraining.setDescriptionEnglish(trainingDTO.getDescriptionEnglish());
         existingTraining.setActive(trainingDTO.isActive());
-
-        existingTraining.setNameEnglish(trainingDTO.getNameEnglish());
-        existingTraining.setDescriptionEnglish(trainingDTO.getDescriptionEnglish());
         existingTraining.setNameDutch(trainingDTO.getNameDutch());
         existingTraining.setDescriptionDutch(trainingDTO.getDescriptionDutch());
         existingTraining.setNameGerman(trainingDTO.getNameGerman());
@@ -201,7 +235,6 @@ public class TrainingService {
                     name = training.getNameEnglish();
                     description = training.getDescriptionEnglish();
                 }
-
                 break;
             case "de":
                 if (training.getNameGerman() != null && !training.getNameGerman().isEmpty()) {
@@ -211,7 +244,6 @@ public class TrainingService {
                     name = training.getNameEnglish();
                     description = training.getDescriptionEnglish();
                 }
-
                 break;
             case "fr":
                 if (training.getNameFrench() != null && !training.getNameFrench().isEmpty()) {
@@ -245,6 +277,31 @@ public class TrainingService {
         }
         if (trainingDTO.getDescriptionEnglish() == null || trainingDTO.getDescriptionEnglish().trim().isEmpty()) {
             throw new InvalidTrainingDataException("Training description cannot be null or empty");
+        }
+
+        if (trainingDTO.getModules() != null) {
+            for (ModuleDTO moduleDTO : trainingDTO.getModules()) {
+                if (moduleDTO.getNameEnglish() == null || moduleDTO.getNameEnglish().trim().isEmpty()) {
+                    throw new InvalidTrainingDataException("Module name in English cannot be null or empty");
+                }
+                if (moduleDTO.getDescriptionEnglish() == null || moduleDTO.getDescriptionEnglish().trim().isEmpty()) {
+                    throw new InvalidTrainingDataException("Module description in English cannot be null or empty");
+                }
+                if (moduleDTO.getQuestions() != null) {
+                    for (QuestionDTO questionDTO : moduleDTO.getQuestions()) {
+                        if (questionDTO.getTextEnglish() == null || questionDTO.getTextEnglish().trim().isEmpty()) {
+                            throw new InvalidTrainingDataException("Question text in English cannot be null or empty");
+                        }
+                        if (questionDTO.getOptions() != null) {
+                            for (OptionDTO optionDTO : questionDTO.getOptions()) {
+                                if (optionDTO.getTextEnglish() == null || optionDTO.getTextEnglish().trim().isEmpty()) {
+                                    throw new InvalidTrainingDataException("Option text in English cannot be null or empty");
+                                }
+                            }
+                        }
+                    }
+                }
+            }
         }
     }
 
@@ -290,6 +347,26 @@ public class TrainingService {
                                                                 .textFrench(component.getTextFrench())
                                                                 .imagePathFrench(component.getImagePathFrench())
                                                                 .videoPathFrench(component.getVideoPathFrench())
+                                                                .build())
+                                                        .collect(Collectors.toList()))
+                                        .questions(module.getQuestions() == null ? List.of()
+                                                : module.getQuestions().stream()
+                                                        .map(question -> QuestionDTO.builder()
+                                                                .type(question.getType())
+                                                                .textEnglish(question.getTextEnglish())
+                                                                .textGerman(question.getTextGerman())
+                                                                .textFrench(question.getTextFrench())
+                                                                .textDutch(question.getTextDutch())
+                                                                .options(question.getOptions() == null ? List.of()
+                                                                        : question.getOptions().stream()
+                                                                                .map(option -> OptionDTO.builder()
+                                                                                        .textEnglish(option.getTextEnglish())
+                                                                                        .textGerman(option.getTextGerman())
+                                                                                        .textFrench(option.getTextFrench())
+                                                                                        .textDutch(option.getTextDutch())
+                                                                                        .isCorrect(option.getIsCorrect())
+                                                                                        .build())
+                                                                                .collect(Collectors.toList()))
                                                                 .build())
                                                         .collect(Collectors.toList()))
                                         .build())
