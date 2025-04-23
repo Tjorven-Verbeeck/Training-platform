@@ -10,7 +10,6 @@ import { SkipperDTO } from '../types';
 export class SkipperComponent implements OnInit{
   
   skippers: SkipperDTO[] = [];
-  skippersnum = 0;
   
   constructor(private skipperService: SkipperService) {}
   
@@ -22,8 +21,7 @@ export class SkipperComponent implements OnInit{
     this.skipperService.getAllSkipper().subscribe(
       (data) => {
         this.skippers = data;
-        console.log(this.skippers);
-        this.skippersnum = this.skippers.length;
+        
       },
       (error) => {
         console.error('Error fetching skippers:', error);
