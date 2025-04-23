@@ -39,10 +39,11 @@ export interface ModuleDTO {
     descriptionDutch: string; 
 
     trainingID: number;
-    components?: ComponentDTO[]
-    questions?: QuestionDTO[];
     progressPercentage: number;
     time: string;
+    components?: ComponentDTO[]
+    questions?: QuestionDTO[];
+    
     [key: string]: any;
 }
 
