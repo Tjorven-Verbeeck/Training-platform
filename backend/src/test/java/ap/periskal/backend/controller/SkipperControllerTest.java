@@ -50,6 +50,8 @@ public class SkipperControllerTest {
                                 .build();
         }
 
+        // region GET Tests
+
         @Test
         void givenValidUser_whenGetSkippers_thenReturnsSkippers() throws Exception {
                 Client skipper1 = createClient("1", "skipper1", "pass123", "John", "Doe", "Ship A", "SKIPPER",
@@ -245,6 +247,7 @@ public class SkipperControllerTest {
                         .andExpect(jsonPath("$[0].trainings").isEmpty());
         }
 
-        
+        // endregion
+
 }
 
