@@ -141,12 +141,16 @@ export class ModulecreationComponent implements OnInit {
   }
 
   navigateToComponentCreation(): void {
+    if (this.trainingId){
       this.router.navigate([
-          '/' + this.userData.role?.toLowerCase(),
-          'component-creation',
-          this.trainingId,
-          this.module.id | -1
-        ]);          
+        '/' + this.userData.role?.toLowerCase(),
+        'component-creation',
+        this.trainingId,
+        this.module.id | -1
+      ]); 
+    } else {
+      this.router.navigate(['/' + this.userData.role?.toLowerCase(), 'component-creation'])
+    }       
   }
 
   isLanguageFilled(lang: string): boolean {
