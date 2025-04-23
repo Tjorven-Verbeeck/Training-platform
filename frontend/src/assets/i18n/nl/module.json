@@ -15,5 +15,7 @@
     "MODULE_UPDATE_SUCCESS": "Module succesvol bijgewerkt",
     "MODULE_UPDATE_FAILURE": "Fout bij het bijwerken van de module",
     "NO_COMPONENTS": "Nog geen componenten toegevoegd.",
-    "ADD_COMPONENT": "Component toevoegen"
+    "ADD_COMPONENT": "Component toevoegen",
+    "DONE": "Gedaan"
+
 }

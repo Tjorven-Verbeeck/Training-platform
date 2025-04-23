@@ -2,6 +2,8 @@ package ap.periskal.backend.service;
 
 import ap.periskal.backend.dto.ComponentDTO;
 import ap.periskal.backend.dto.ModuleDTO;
+import ap.periskal.backend.dto.OptionDTO;
+import ap.periskal.backend.dto.QuestionDTO;
 import ap.periskal.backend.dto.TrainingBannerAdminDTO;
 import ap.periskal.backend.dto.TrainingBannerDTO;
 import ap.periskal.backend.dto.TrainingDTO;
@@ -102,6 +104,41 @@ public class TrainingServiceTest {
                 Optional<Training> foundTraining = trainingRepository.findById(savedTraining.getId());
                 assertThat(foundTraining).isPresent();
                 assertThat(foundTraining.get().getNameEnglish()).isEqualTo("New Training");
+        }
+
+        @Test
+        void givenTrainingWithModulesHavingQuestions_whenCreateTraining_thenReturnTrainingWithModulesAndQuestions()
+                        throws Exception {
+                QuestionDTO questionDTO = QuestionDTO.builder()
+                                .type("Multiple Choice")
+                                .textEnglish("What is 2+2?")
+                                .options(List.of(
+                                                OptionDTO.builder().textEnglish("3").isCorrect(false).build(),
+                                                OptionDTO.builder().textEnglish("4").isCorrect(true).build()))
+                                .build();
+                ModuleDTO moduleDTO = ModuleDTO.builder()
+                                .nameEnglish("Test Module")
+                                .descriptionEnglish("Test Module Description")
+                                .questions(List.of(questionDTO))
+                                .build();
+                TrainingDTO trainingDTO = TrainingDTO.builder()
+                                .nameEnglish("New Training")
+                                .descriptionEnglish("New Training Description")
+                                .modules(List.of(moduleDTO))
+                                .build();
+
+                TrainingDTO createdTraining = trainingService.createTraining(trainingDTO, null);
+
+                assertThat(createdTraining).isNotNull();
+                assertThat(createdTraining.getModules()).hasSize(1);
+                assertThat(createdTraining.getModules().get(0).getQuestions()).hasSize(1);
+                assertThat(createdTraining.getModules().get(0).getQuestions().get(0).getTextEnglish())
+                                .isEqualTo("What is 2+2?");
+                assertThat(createdTraining.getModules().get(0).getQuestions().get(0).getOptions()).hasSize(2);
+                assertThat(createdTraining.getModules().get(0).getQuestions().get(0).getOptions().get(1)
+                                .getTextEnglish()).isEqualTo("4");
+                assertThat(createdTraining.getModules().get(0).getQuestions().get(0).getOptions().get(1).getIsCorrect())
+                                .isTrue();
         }
 
         @Test
@@ -364,11 +401,13 @@ public class TrainingServiceTest {
         @ValueSource(strings = { "en", "nl", "de", "fr" })
         void givenActiveTrainingWithLanguage_whenGetActiveTrainingForUser_thenReturnCorrectName(String lang) {
                 trainingRepository.deleteAll();
-                Training activeTraining = createTrainingWithLanguage(true, "Active Training", "Description",
-                                "Dutch Name", "Dutch Desc", "German Name", "German Desc", "French Name", "French Desc");
+                Training activeTraining = createTrainingWithLanguage(true, "Active Training",
+                                "Description",
+                                "Dutch Name", "Dutch Desc", "German Name", "German Desc", "French Name",
+                                "French Desc");
                 trainingRepository.save(activeTraining);
 
-                List<TrainingBannerDTO> activeTrainings = trainingService.getActiveTrainingsForUser(lang);
+                List<TrainingBannerDTO> activeTrainings = trainingService.getActiveTrainingsForUser(lang, "testClient");
 
                 assertThat(activeTrainings).hasSize(1);
                 String expectedName = switch (lang) {
@@ -385,19 +424,20 @@ public class TrainingServiceTest {
         void givenNoActiveTrainings_whenGetActiveTrainingForUser_thenThrowTrainingNotFoundException() {
                 trainingRepository.deleteAll();
 
-                assertThatThrownBy(() -> trainingService.getActiveTrainingsForUser("en"))
+                assertThatThrownBy(() -> trainingService.getActiveTrainingsForUser("en", "testClient"))
                                 .isInstanceOf(TrainingNotFoundException.class)
                                 .hasMessage("No active trainings found.");
         }
 
         @Test
         void givenTrainingWithMissingTranslations_whenGetActiveTrainingForUser_thenFallbackToEnglish() {
-                Training training = createTraining("English Name", "English Description", null, null, null, null, null,
+                Training training = createTraining("English Name", "English Description",
+                                null, null, null, null, null,
                                 null);
                 training.setActive(true);
                 trainingRepository.save(training);
 
-                List<TrainingBannerDTO> result = trainingService.getActiveTrainingsForUser("nl");
+                List<TrainingBannerDTO> result = trainingService.getActiveTrainingsForUser("nl", "testClient");
 
                 assertThat(result)
                                 .hasSize(1)
@@ -408,13 +448,15 @@ public class TrainingServiceTest {
         @Test
         void givenActiveTrainingWithValidId_whenGetActiveTrainingForUser_thenReturnCorrectDTO() {
 
-                Training activeTraining = createTrainingWithLanguage(true, "English Name", "English Description",
-                                "Dutch Name", "Dutch Desc", "German Name", "German Desc", "French Name", "French Desc");
+                Training activeTraining = createTrainingWithLanguage(true, "English Name",
+                                "English Description",
+                                "Dutch Name", "Dutch Desc", "German Name", "German Desc", "French Name",
+                                "French Desc");
                 trainingRepository.save(activeTraining);
                 Long trainingId = activeTraining.getId();
                 String lang = "de";
 
-                TrainingBannerDTO result = trainingService.getActiveTrainingForUser(trainingId, lang);
+                TrainingBannerDTO result = trainingService.getActiveTrainingForUser(trainingId, lang, "testClient");
 
                 assertThat(result).isNotNull();
                 assertThat(result.getName()).isEqualTo(activeTraining.getNameGerman());
@@ -424,13 +466,14 @@ public class TrainingServiceTest {
         @Test
         void givenInactiveTraining_whenGetActiveTrainingForUser_thenReturnNull() {
 
-                Training inactiveTraining = createTraining("Inactive Training", "Description", null, null, null, null,
+                Training inactiveTraining = createTraining("Inactive Training",
+                                "Description", null, null, null, null,
                                 null, null);
                 inactiveTraining.setActive(false);
                 trainingRepository.save(inactiveTraining);
                 Long trainingId = inactiveTraining.getId();
 
-                TrainingBannerDTO result = trainingService.getActiveTrainingForUser(trainingId, "en");
+                TrainingBannerDTO result = trainingService.getActiveTrainingForUser(trainingId, "en", "testClient");
 
                 assertThat(result).isNull();
         }

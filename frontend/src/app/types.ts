@@ -16,6 +16,7 @@ export interface Training {
     bannerPath?: string; 
     bannerBase64?: string;
     product: string;
+    progressPercentage: number;
 
     modules?: ModuleDTO[]; 
     [key: string]: any;
@@ -38,6 +39,8 @@ export interface ModuleDTO {
 
     trainingID: number;
     components?: ComponentDTO[]
+    questions?: QuestionDTO[];
+    progressPercentage: number;
     [key: string]: any;
 }
 
@@ -69,13 +72,39 @@ export interface ComponentDTO {
     base64MediaDutch?: string|null;
     base64MediaGerman?: string|null;
     base64MediaFrench?: string|null;
+
+    progress: boolean; 
     
+    [key: string]: any;
+}
+
+export interface QuestionDTO {
+    type: 'Multiple Choice' | 'True/False';
+    textEnglish: string;
+    textGerman: string;
+    textFrench: string;
+    textDutch: string;
+    options: OptionDTO[];
+    [key: string]: any;
+}
+
+export interface OptionDTO {
+    textEnglish: string;
+    textGerman: string;
+    textFrench: string;
+    textDutch: string;
+    isCorrect: boolean;
     [key: string]: any;
 }
 
 export interface ConfirmResult {
     confirmed: boolean;
     id?: number;
+}
+export interface Progress{
+    userId: number;
+    componentId: number;
+    comleted: boolean;
 }
 
 export interface SkipperDTO {

@@ -3,6 +3,8 @@ package ap.periskal.backend.service;
 import ap.periskal.backend.dto.ActiveModuleDTO;
 import ap.periskal.backend.dto.ComponentDTO;
 import ap.periskal.backend.dto.ModuleDTO;
+import ap.periskal.backend.dto.OptionDTO;
+import ap.periskal.backend.dto.QuestionDTO;
 import ap.periskal.backend.exception.notfound.ModuleNotFoundException;
 import ap.periskal.backend.exception.notfound.TrainingNotFoundException;
 import ap.periskal.backend.exception.validation.module.InvalidModuleDataException;
@@ -105,6 +107,75 @@ public class ModuleServiceTest {
         assertThat(createdModule.getComponents()).hasSize(1);
         assertThat(createdModule.getComponents().get(0).getTextEnglish()).isEqualTo("Component 1");
         assertThat(createdModule.getComponents().get(0).isActive()).isTrue();
+    }
+
+    @Test
+    void givenModuleWithQuestionsAndOptions_whenCreateModule_thenReturnModuleWithQuestionsAndOptions() {
+        QuestionDTO questionDTO = QuestionDTO.builder()
+                .type("Multiple Choice")
+                .textEnglish("What is 2+2?")
+                .options(List.of(
+                        OptionDTO.builder().textEnglish("3").isCorrect(false).build(),
+                        OptionDTO.builder().textEnglish("4").isCorrect(true).build()))
+                .build();
+        ModuleDTO moduleDTO = ModuleDTO.builder()
+                .nameEnglish("Test Module")
+                .descriptionEnglish("Test Module Description")
+                .trainingID(training1.getId())
+                .questions(List.of(questionDTO))
+                .build();
+
+        ModuleDTO createdModule = moduleService.createModule(moduleDTO);
+
+        assertThat(createdModule).isNotNull();
+        assertThat(createdModule.getQuestions()).hasSize(1);
+        assertThat(createdModule.getQuestions().get(0).getTextEnglish()).isEqualTo("What is 2+2?");
+        assertThat(createdModule.getQuestions().get(0).getOptions()).hasSize(2);
+        assertThat(createdModule.getQuestions().get(0).getOptions().get(0).getTextEnglish()).isEqualTo("3");
+        assertThat(createdModule.getQuestions().get(0).getOptions().get(1).getTextEnglish()).isEqualTo("4");
+        assertThat(createdModule.getQuestions().get(0).getOptions().get(1).getIsCorrect()).isTrue();
+    }
+
+    @Test
+    void givenModuleWithQuestionMissingEnglishText_whenCreateModule_thenThrowInvalidModuleDataException() {
+        QuestionDTO questionDTO = QuestionDTO.builder()
+                .type("Multiple Choice")
+                .textEnglish("")
+                .options(List.of(
+                        OptionDTO.builder().textEnglish("3").isCorrect(false).build(),
+                        OptionDTO.builder().textEnglish("4").isCorrect(true).build()))
+                .build();
+        ModuleDTO moduleDTO = ModuleDTO.builder()
+                .nameEnglish("Test Module")
+                .descriptionEnglish("Test Module Description")
+                .trainingID(training1.getId())
+                .questions(List.of(questionDTO))
+                .build();
+
+        assertThatThrownBy(() -> moduleService.createModule(moduleDTO))
+                .isInstanceOf(InvalidModuleDataException.class)
+                .hasMessage("English question text cannot be empty");
+    }
+
+    @Test
+    void givenModuleWithOptionMissingEnglishText_whenCreateModule_thenThrowInvalidModuleDataException() {
+        QuestionDTO questionDTO = QuestionDTO.builder()
+                .type("Multiple Choice")
+                .textEnglish("What is 2+2?")
+                .options(List.of(
+                        OptionDTO.builder().textEnglish("").isCorrect(false).build(),
+                        OptionDTO.builder().textEnglish("4").isCorrect(true).build()))
+                .build();
+        ModuleDTO moduleDTO = ModuleDTO.builder()
+                .nameEnglish("Test Module")
+                .descriptionEnglish("Test Module Description")
+                .trainingID(training1.getId())
+                .questions(List.of(questionDTO))
+                .build();
+
+        assertThatThrownBy(() -> moduleService.createModule(moduleDTO))
+                .isInstanceOf(InvalidModuleDataException.class)
+                .hasMessage("English option text cannot be empty");
     }
 
     @Test
@@ -316,8 +387,8 @@ public class ModuleServiceTest {
                 .active(true)
                 .build());
 
-
-        List<ActiveModuleDTO> activeModules = moduleService.getActiveModulesForTraining(training.getId(), "en");
+        List<ActiveModuleDTO> activeModules = moduleService.getActiveModulesForTraining(training.getId(), "en",
+                "testClient");
 
         assertThat(activeModules)
                 .hasSize(1)
@@ -332,7 +403,7 @@ public class ModuleServiceTest {
     void givenTrainingWithNoActiveModules_whenGetActiveModulesForTraining_thenThrowException() {
         Training training = trainingRepository.save(new Training());
 
-        assertThatThrownBy(() -> moduleService.getActiveModulesForTraining(training.getId(), "en"))
+        assertThatThrownBy(() -> moduleService.getActiveModulesForTraining(training.getId(), "en", "testClient"))
                 .isInstanceOf(IllegalArgumentException.class)
                 .hasMessage("No modules found for training ID: " + training.getId());
     }
@@ -443,7 +514,8 @@ public class ModuleServiceTest {
                 .active(true)
                 .build());
 
-        List<ActiveModuleDTO> activeModules = moduleService.getActiveModulesForTraining(training.getId(), lang);
+        List<ActiveModuleDTO> activeModules = moduleService.getActiveModulesForTraining(training.getId(), lang,
+                "testClient");
 
         String expectedName = switch (lang) {
             case "nl" -> activeModule.getNameDutch();

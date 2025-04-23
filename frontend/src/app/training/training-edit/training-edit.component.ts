@@ -86,7 +86,7 @@ export class TrainingEditComponent {
         this.training.nameEnglish, this.training.descriptionEnglish, 
         this.training.nameGerman, this.training.descriptionGerman, 
         this.training.nameFrench, this.training.descriptionFrench, 
-        this.training.nameDutch, this.training.descriptionDutch,this.training.active, 
+        this.training.nameDutch, this.training.descriptionDutch,this.training.active,this.training.product, 
         this.selectedFile 
       );
     }

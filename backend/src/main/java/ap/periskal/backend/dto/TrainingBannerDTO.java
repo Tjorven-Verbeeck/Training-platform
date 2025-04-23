@@ -16,4 +16,5 @@ public class TrainingBannerDTO {
     private String description;
     private String bannerBase64;
     private String product;
+    private double progressPercentage;
 }

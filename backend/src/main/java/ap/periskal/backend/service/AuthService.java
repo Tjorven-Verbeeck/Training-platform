@@ -24,13 +24,14 @@ public class AuthService {
 
     private final SoapClient soapClient;
     private final JwtService jwtService;
-
+    private final UserService userService;
     private final UserSessionStore userSessionStore;
 
-    public AuthService(SoapClient soapClient, JwtService jwtService,  UserSessionStore userSessionStore) {
+    public AuthService(SoapClient soapClient, JwtService jwtService, UserSessionStore userSessionStore,
+            UserService userService) {
         this.soapClient = soapClient;
         this.jwtService = jwtService;
-
+        this.userService = userService;
         this.userSessionStore = userSessionStore;
 
     }
@@ -84,6 +85,8 @@ public class AuthService {
             List<String> products = authResponse.getAuthenticateDongleResult().getProducts();
             String jwtToken = jwtService.generateToken(userId, name, role, products);
 
+            userService.getOrCreateUser(userId);
+
             ResponseCookie jwtCookie = ResponseCookie.from("token", jwtToken)
                     .httpOnly(true)
                     .path("/")
@@ -125,7 +128,7 @@ public class AuthService {
         if (userName == null || role == null) {
             throw new InvalidTokenException("Invalid token");
         }
-        UserDTO userDTO = new UserDTO(userName, role, products, List.of());
+        UserDTO userDTO = new UserDTO(userId, userName, role, products, List.of());
 
         AuthenticateResult result = userSessionStore.get(userId);
         if (result != null && result.getSkippers() != null) {

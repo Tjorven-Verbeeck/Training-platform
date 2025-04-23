@@ -32,12 +32,15 @@ public class AuthServiceTest {
     private JwtService jwtServiceMock;
     private UserSessionStore userSessionStoreMock;
 
+    private UserService userServiceMock;
+
     @BeforeEach
     void setUp() {
         soapClientMock = mock(SoapClient.class);
         jwtServiceMock = mock(JwtService.class);
+        userServiceMock = mock(UserService.class);
         userSessionStoreMock = mock(UserSessionStore.class);
-        authService = new AuthService(soapClientMock, jwtServiceMock, userSessionStoreMock);
+        authService = new AuthService(soapClientMock, jwtServiceMock, userSessionStoreMock, userServiceMock);
     }
 
     @Test

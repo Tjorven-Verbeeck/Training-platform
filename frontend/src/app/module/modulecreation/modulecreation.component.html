@@ -5,44 +5,32 @@
 </div>
 <div class="flex justify-center space-x-8 mb-12">
   @for (step of steps; track $index) {
-  <button
-    class="step-btn flex items-center cursor-pointer"
-    (click)="setStep($index + 1)"
-  >
-    <div
-      [ngClass]="{
+  <button class="step-btn flex items-center cursor-pointer" (click)="setStep($index + 1)">
+    <div [ngClass]="{
         'bg-periskal-primary': currentStep >= $index + 1,
         'bg-gray-300 text-gray-500': currentStep < $index + 1
-      }"
-      class="w-8 h-8 flex items-center justify-center rounded-full text-white font-bold mr-2"
-    >
+      }" class="w-8 h-8 flex items-center justify-center rounded-full text-white font-bold mr-2">
       {{ $index + 1 }}
     </div>
-    <span
-      [ngClass]="{
+    <span [ngClass]="{
         'font-semibold text-gray-700': currentStep == $index + 1,
         'text-gray-500': currentStep !== $index + 1
-      }"
-    >
+      }">
       {{ step | translate }}
-    </span></button
-  >}
+    </span>
+  </button>}
 </div>
 
 <!-- Language Selection Buttons -->
 <div class="flex justify-center space-x-4 mb-8">
   @for (lang of languages; track $index) {
-  <button
-    (click)="setLanguage(lang)"
-    [ngClass]="{
+  <button (click)="setLanguage(lang)" [ngClass]="{
       'bg-periskal-primary text-white': currentLanguage === lang,
       'bg-green-400 text-white':
         isLanguageFilled(lang) && currentLanguage !== lang,
       'bg-gray-300 text-gray-700':
         !isLanguageFilled(lang) && currentLanguage !== lang
-    }"
-    class="px-4 py-2 rounded"
-  >
+    }" class="px-4 py-2 rounded">
     {{ lang | translate }}
   </button>
   }
@@ -53,14 +41,9 @@
   <div class="border border-gray-200 bg-white rounded p-6 mb-6 shadow-md">
     <label class="block text-gray-700 font-semibold mb-2">{{
       "MODULE_TITLE" | translate
-    }}</label>
-    <input
-      type="text"
-      [(ngModel)]="module[getLanguageField('name')]"
-      maxlength="128"
-      class="w-full border border-gray-300 p-2 rounded mb-4"
-      [placeholder]="'MODULE_TITLE_PLACEHOLDER' | translate"
-    />
+      }}</label>
+    <input type="text" [(ngModel)]="module[getLanguageField('name')]" maxlength="128"
+      class="w-full border border-gray-300 p-2 rounded mb-4" [placeholder]="'MODULE_TITLE_PLACEHOLDER' | translate" />
     <div class="flex justify-end">
       <span class="text-gray-500 text-sm">
         {{ (module[getLanguageField('name')]?.length || 0) }}/128
@@ -68,14 +51,10 @@
     </div>
     <label class="block text-gray-700 font-semibold mb-2">{{
       "MODULE_DESCRIPTION" | translate
-    }}</label>
-    <textarea
-      [(ngModel)]="module[getLanguageField('description')]"
-      maxlength="255"
-      class="w-full border border-gray-300 p-2 rounded mb-4"
-      rows="4"
-      [placeholder]="'MODULE_DESCRIPTION_PLACEHOLDER' | translate"
-    ></textarea>
+      }}</label>
+    <textarea [(ngModel)]="module[getLanguageField('description')]" maxlength="255"
+      class="w-full border border-gray-300 p-2 rounded mb-4" rows="4"
+      [placeholder]="'MODULE_DESCRIPTION_PLACEHOLDER' | translate"></textarea>
     <div class="flex justify-end">
       <span class="text-gray-500 text-sm">
         {{ (module[getLanguageField('description')]?.length || 0) }}/255
@@ -87,34 +66,20 @@
     <div class="flex items-center space-x-4 mb-4">
       <span>{{ "MODULE_STATUS" | translate }}</span>
       <label class="flex items-center cursor-pointer">
-        <input
-          type="checkbox"
-          class="sr-only"
-          [(ngModel)]="module.active"
-          (change)="toggleActive($event)"
-        />
-        <div
-          [ngClass]="{
+        <input type="checkbox" class="sr-only" [(ngModel)]="module.active" (change)="toggleActive($event)" />
+        <div [ngClass]="{
             'bg-green-500': module.active,
             'bg-red-500': !module.active
-          }"
-          class="w-12 h-6 rounded-full relative transition-colors duration-200"
-        >
-          <div
-            [ngClass]="{
+          }" class="w-12 h-6 rounded-full relative transition-colors duration-200">
+          <div [ngClass]="{
               'translate-x-6': module.active,
               'translate-x-1': !module.active
-            }"
-            class="absolute top-1 w-4 h-4 bg-white rounded-full transition-transform duration-200"
-          ></div>
+            }" class="absolute top-1 w-4 h-4 bg-white rounded-full transition-transform duration-200"></div>
         </div>
-        <span
-          [ngClass]="{
+        <span [ngClass]="{
             'text-green-700': module.active,
             'text-red-700': !module.active
-          }"
-          class="ml-2"
-        >
+          }" class="ml-2">
           {{ module.active ? "Active" : "Inactive" }}
         </span>
       </label>
@@ -130,29 +95,85 @@
         <div class="flex justify-between">
           <h3 class="font-semibold">{{ item[getLanguageField("text")] }}</h3>
           <div class="flex items-center">
-            <p
-              [ngClass]="{
+            <p [ngClass]="{
                 'text-green-600 bg-green-100': item.active,
                 'text-red-600 bg-red-100': !item.active
-              }"
-              class="px-3 py-1 rounded-full"
-            >
+              }" class="px-3 py-1 rounded-full">
               {{ (item.active ? "ACTIVE" : "INACTIVE") | translate }}
             </p>
           </div>
         </div>
       </div>
       }
-      <button
-        (click)="navigateToComponentCreation()"
-        class="mt-4 px-4 py-2 bg-periskal-primary text-white rounded hover:bg-periskal-hover"
-      >
+      <button (click)="navigateToComponentCreation()"
+        class="mt-4 px-4 py-2 bg-periskal-primary text-white rounded hover:bg-periskal-hover">
         {{ "ADD_COMPONENT" | translate }}
       </button>
     </div>
   </div>
 </div>
 } @if (currentStep == 3) {
+<div class="step-content">
+  <div class="border border-gray-200 bg-white rounded p-6 mb-6">
+
+    <!-- 1) Add Question -->
+    <div class="text-right mb-4">
+      <button (click)="addQuestion()" class="px-4 py-2 bg-periskal-primary text-white rounded hover:bg-periskal-hover">
+        {{ "ADD_QUESTION" | translate }}
+      </button>
+    </div>
+
+    <!-- 2) Question Cards -->
+    @for (q of module.questions; track $index) {
+    <div class="border border-gray-300 rounded p-4 mb-6">
+      <div class="flex justify-between items-center mb-3">
+        <h4 class="font-semibold">{{ 'QUESTION' | translate }} {{ $index + 1 }}</h4>
+        <button (click)="removeQuestion($index)"
+          class="text-red-500 hover:text-red-700 text-xl leading-none">&times;</button>
+      </div>
+
+      <!-- Question Type -->
+      <label class="block font-medium mb-1">{{ 'QUESTION_TYPE' | translate }}</label>
+      <select [(ngModel)]="q.type" class="w-full border p-2 rounded mb-4">
+        <option>Multiple Choice</option>
+        <option>True/False</option>
+      </select>
+
+      <!-- Multilingual Question Text -->
+      <label class="block font-medium mb-1">{{ 'QUESTION_TEXT' | translate }}</label>
+      <textarea [(ngModel)]="q[getLanguageField('text')]" class="w-full border p-2 rounded mb-4" rows="3"
+        [placeholder]="'QUESTION_TEXT_PLACEHOLDER' | translate">
+          </textarea>
+
+      <label class="block font-medium mb-2">{{ 'ANSWER_OPTIONS' | translate }}</label>
+
+      @for (opt of q.options; track opt; let oi = $index) {
+      <div class="flex items-center mb-2">
+        <!-- Multilingual Option Text -->
+        <input type="text" [(ngModel)]="opt[getLanguageField('text')]" class="flex-1 border p-2 rounded mr-2"
+          [placeholder]="'ANSWER_OPTION' | translate" />
+
+        <!-- Correct Checkbox -->
+        <label class="flex items-center space-x-1 mr-2">
+          <input type="checkbox" [(ngModel)]="opt.isCorrect" />
+          <span>{{ 'CORRECT' | translate }}</span>
+        </label>
+
+        <!-- Remove Option -->
+        <button (click)="removeOption(q, oi)" class="text-red-500 hover:text-red-700">&times;</button>
+      </div>
+      }
+
+      <!-- Add Option -->
+      <button (click)="addOption(q)" class="mt-2 px-3 py-1 bg-green-500 text-white rounded hover:bg-green-600">
+        {{ 'ADD_OPTION' | translate }}
+      </button>
+    </div>
+    }
+  </div>
+</div>
+
+} @if (currentStep == 4) {
 <div class="step-content">
   <div class="border border-gray-200 bg-white rounded p-6 mb-6">
     <h3 class="text-lg font-semibold text-gray-700 mb-4">
@@ -163,13 +184,10 @@
       <div class="flex justify-between">
         <h3 class="font-semibold">{{ item[getLanguageField("text")] }}</h3>
         <div class="flex items-center">
-          <p
-            [ngClass]="{
+          <p [ngClass]="{
               'text-green-600 bg-green-100': item.active,
               'text-red-600 bg-red-100': !item.active
-            }"
-            class="px-3 py-1 rounded-full"
-          >
+            }" class="px-3 py-1 rounded-full">
             {{ (item.active ? "ACTIVE" : "INACTIVE") | translate }}
           </p>
         </div>
@@ -182,47 +200,27 @@
 
 <div class="flex justify-start space-x-30 ml-1">
   @if (currentStep != 1) {
-  <button
-    class="px-4 py-2 rounded cursor-pointer bg-gray-200 text-gray-700 hover:bg-gray-300"
-    (click)="setStep(currentStep - 1)"
-  >
+  <button class="px-4 py-2 rounded cursor-pointer bg-gray-200 text-gray-700 hover:bg-gray-300"
+    (click)="setStep(currentStep - 1)">
     {{ "PREVIOUS" | translate }}
   </button>
   } @if (currentStep != steps.length) {
-  <button
-    class="px-4 py-2 rounded cursor-pointer bg-periskal-primary text-white hover:bg-periskal-hover"
-    (click)="setStep(currentStep + 1)"
-  >
+  <button class="px-4 py-2 rounded cursor-pointer bg-periskal-primary text-white hover:bg-periskal-hover"
+    (click)="setStep(currentStep + 1)">
     {{ "NEXT" | translate }}
   </button>
   } @else {
-  <button
-    class="px-4 py-2 rounded cursor-pointer text-white transition-all duration-200"
-    [ngClass]="{
+  <button class="px-4 py-2 rounded cursor-pointer text-white transition-all duration-200" [ngClass]="{
       'bg-periskal-primary hover:bg-periskal-hover': !loading,
       'bg-yellow-700 cursor-not-allowed': loading
-    }"
-    [disabled]="loading"
-    (click)="saveModule()"
-  >
+    }" [disabled]="loading" (click)="saveModule()">
     @if (!loading) {
     <span>{{ "SAVE_MODULE" | translate }}</span>
     } @else {
     <span class="flex items-center">
       <svg class="animate-spin h-5 w-5 mr-2 text-white" viewBox="0 0 24 24">
-        <circle
-          class="opacity-25"
-          cx="12"
-          cy="12"
-          r="10"
-          stroke="currentColor"
-          stroke-width="4"
-        ></circle>
-        <path
-          class="opacity-75"
-          fill="currentColor"
-          d="M4 12a8 8 0 018-8v4l4-4-4-4v4a8 8 0 00-8 8h4z"
-        ></path>
+        <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+        <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v4l4-4-4-4v4a8 8 0 00-8 8h4z"></path>
       </svg>
       {{ "SAVING" | translate }}
     </span>
@@ -232,10 +230,8 @@
 </div>
 <div class="relative w-full mt-4">
   @if (saveMessage && currentStep == steps.length) {
-  <div
-    [ngClass]="{ 'bg-green-500': isSuccess, 'bg-red-500': !isSuccess }"
-    class="absolute left-0 mt-2 px-4 py-2 rounded text-white shadow-lg"
-  >
+  <div [ngClass]="{ 'bg-green-500': isSuccess, 'bg-red-500': !isSuccess }"
+    class="absolute left-0 mt-2 px-4 py-2 rounded text-white shadow-lg">
     {{ saveMessage | translate }}
   </div>
   }

@@ -67,10 +67,12 @@ export class TrainingcreationComponent {
     
     this.selectedFile = this.saveService.getTrainingImage();
     this.training.active = this.saveService.getTrainingActive();
+    this.training.product = this.saveService.getProduct();
 
     try {
       this.userData = await this.authService.getUserData();
       this.products = this.userData.products
+      this.training.product = this.products[0]
     } catch (error) {
       console.error('Error fetching user data:', error);
       this.userData = null;
@@ -84,7 +86,7 @@ export class TrainingcreationComponent {
       this.training.nameEnglish, this.training.descriptionEnglish, 
       this.training.nameGerman, this.training.descriptionGerman, 
       this.training.nameFrench, this.training.descriptionFrench, 
-      this.training.nameDutch, this.training.descriptionDutch,this.training.active, 
+      this.training.nameDutch, this.training.descriptionDutch,this.training.active,this.training.product, 
       this.selectedFile 
     );
   }

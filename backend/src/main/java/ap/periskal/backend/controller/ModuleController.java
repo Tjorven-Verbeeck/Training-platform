@@ -8,6 +8,8 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+
+import java.security.Principal;
 import java.util.List;
 
 @Slf4j
@@ -41,8 +43,9 @@ public class ModuleController {
 
     @GetMapping("/active/{id}")
     public ResponseEntity<List<ActiveModuleDTO>> getActiveModuleForTraining(@PathVariable Long id,
-            @RequestHeader("Accept-Language") String language) {
-        List<ActiveModuleDTO> modules = moduleService.getActiveModulesForTraining(id, language);
+            @RequestHeader("Accept-Language") String language, Principal principal) {
+        String userId = principal.getName();
+        List<ActiveModuleDTO> modules = moduleService.getActiveModulesForTraining(id, language, userId);
         return ResponseEntity.ok(modules);
     }
 

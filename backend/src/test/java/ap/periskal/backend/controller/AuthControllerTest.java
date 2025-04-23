@@ -144,8 +144,10 @@ public class AuthControllerTest {
         }
 
         @Test
-        void givenAuthenticatedUser_whenGetUserData_thenReturnStatusOkAndUserData() throws Exception {
-                UserDTO user = new UserDTO("john_doe", "ADMIN", Arrays.asList("AES", "Pilot"), null); //
+        void givenAuthenticatedUser_whenGetUserData_thenReturnStatusOkAndUserData()
+                        throws Exception {
+                UserDTO user = new UserDTO("123", "john_doe", "ADMIN", Arrays.asList("AES",
+                                "Pilot"), null);
                 when(authService.getUserFromRequest(any())).thenReturn(user);
 
                 ResultActions resultActions = mockMvc.perform(get("/auth/user"));
