@@ -1,35 +1,44 @@
-<div class="grid grid-cols-3 gap-5 p-10 pt-5">
+<div class="flex flex-col gap-6 p-6">
+
   @for (skipper of skippers; track $index) { @if ($index < skippersnum) {
-  <!-- Card  -->
-  <div
-    class="relative rounded-lg shadow-md bg-white overflow-hidden hover:shadow-lg transition-shadow cursor-pointer h-48 flex flex-col"
-  >
-    <div class="flex p-4">
-      <!-- Title and status -->
-      <div class="flex-1">
-        <h3 class="font-semibold text-lg text-gray-700">
-          {{ skipper.username }}
-        </h3>
-      </div>
+
+  <div class="rounded-2xl shadow-lg bg-white p-5 hover:shadow-xl transition-all flex flex-col gap-3">
+    <div class="flex items-center justify-between">
+      <h3 class="text-xl font-semibold text-gray-800">
+        {{ skipper.username || 'No username' }}
+      </h3>
+      <span class="text-sm text-gray-400">{{ skipper.id }}</span>
     </div>
 
-    <!-- Content Section -->
-    <div class="flex-1 overflow-y-auto">
-      <div class="px-4 pb-4">
-        <p class="text-sm text-gray-600">Firstname: {{ skipper.firstname }}</p>
-        <p class="text-sm text-gray-600">Lastname: {{ skipper.lastname }}</p>
-        <p class="text-sm text-gray-600">Shipname: {{ skipper.shipname }}</p>
-        <p class="text-sm text-gray-600">Products: {{ skipper.products }}</p>
-        <p class="text-sm text-gray-600"> Training progress </p>
+    <div class="text-sm text-gray-600 space-y-1">
+      <p><strong>Firstname:</strong> {{ skipper.firstname }}</p>
+      <p><strong>Lastname:</strong> {{ skipper.lastname }}</p>
+      <p><strong>Ship:</strong> {{ skipper.shipname }}</p>
+      <p><strong>Products:</strong> {{ skipper.products?.join(', ') }}</p>
+    </div>
+
+    <div class="mt-2">
+      <p class="text-sm font-medium text-gray-700 mb-1">Training Progress</p>
+      <div class="space-y-2">
+        @for (training of skipper.trainings; track $index) {
+          @if (training.progressPercentage > 0) {
         <div>
-          @for (training of skipper.trainings; track $index) {
-          <p class="text-xs text-gray-600">
-            {{ training.name || 'No name' }} - {{ training.progressPercentage }}%
-          </p>
-        }
+          <div class="flex justify-between text-xs text-gray-600 mb-1">
+            <span>{{ training.name || 'No name' }}</span>
+            <span>{{ training.progressPercentage }}%</span>
+          </div>
+          <div class="w-full bg-gray-200 rounded-full h-2">
+            <div
+              class="bg-blue-500 h-2.5 rounded-full"
+              [style.width.%]="training.progressPercentage"
+            ></div>
+          </div>
         </div>
-      </div>
+      }
+    }
+    </div>
     </div>
   </div>
-  } }
+  }
+}
 </div>
