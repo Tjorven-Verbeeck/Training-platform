@@ -243,6 +243,9 @@ public class TrainingServiceTest {
                                 .nameEnglish("Updated Training")
                                 .descriptionEnglish("Updated Description")
                                 .active(true)
+                                .examDuration(180l)
+                                .minimumExamScore(80l)
+                                .examActive(true)
                                 .build();
 
                 TrainingDTO updatedTraining = trainingService.updateTraining(id, updateDTO, null);
@@ -250,8 +253,10 @@ public class TrainingServiceTest {
                 assertThat(updatedTraining)
                                 .isNotNull()
                                 .extracting(TrainingDTO::getId, TrainingDTO::getNameEnglish,
-                                                TrainingDTO::getDescriptionEnglish, TrainingDTO::isActive)
-                                .containsExactly(id, "Updated Training", "Updated Description", true);
+                                                TrainingDTO::getDescriptionEnglish, TrainingDTO::isActive,
+                                                TrainingDTO::getExamDuration, TrainingDTO::getMinimumExamScore,
+                                                TrainingDTO::isExamActive)
+                                .containsExactly(id, "Updated Training", "Updated Description", true, 180l, 80l, true);
         }
 
         @Test
