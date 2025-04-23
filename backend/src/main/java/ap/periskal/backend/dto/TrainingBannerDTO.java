@@ -19,5 +19,8 @@ public class TrainingBannerDTO {
     private String bannerBase64;
     private String product;
     private double progressPercentage;
+    private Long examDuration;
+    private Long minimumExamScore;
+    private boolean examActive;
     private LocalDateTime time;
 }

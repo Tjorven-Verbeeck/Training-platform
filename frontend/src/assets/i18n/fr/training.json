@@ -34,6 +34,13 @@
     "GO_FOR_CERTIFICATE": "Obtenir le certificat",
     "SELECT_PRODUCT": "Sélectionner un produit",
     "PRODUCT": "Produit:",
+    "EXAM_POPUP_QUESTION": "Voulez-vous ajouter un examen?",
+    "YES": "Oui",
+    "NO": "Non",
+    "EXAM_LENGTH": "Durée de l'examen en minutes",
+    "EXAM_MINIMUM_SCORE": "Score minimum à l'examen en pourcentage",
+    "EXAM_SETTINGS": "Paramètres d'examen",
+    "EXAM_STATUS": "Statut de l'examen",
     "MY_PROGRESS": "Mes progrès",
         "TIME_AGO": {
           "JUST_NOW": "À l'instant",

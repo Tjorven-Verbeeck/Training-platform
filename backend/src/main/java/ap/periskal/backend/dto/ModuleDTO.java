@@ -16,6 +16,7 @@ import lombok.Setter;
 public class ModuleDTO {
     private Long id;
     private boolean active;
+    private Long questionAmount;
     private String nameEnglish;
     private String descriptionEnglish;
     private String nameDutch;

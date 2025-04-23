@@ -54,8 +54,8 @@ public class ModuleService {
         module.setDescriptionGerman(moduleDTO.getDescriptionGerman());
         module.setNameFrench(moduleDTO.getNameFrench());
         module.setDescriptionFrench(moduleDTO.getDescriptionFrench());
+        module.setQuestionAmount(moduleDTO.getQuestionAmount());
         module.setActive(moduleDTO.isActive());
-
         Module savedModule = moduleRepository.save(module);
         return convertToDTO(savedModule);
     }
@@ -180,6 +180,7 @@ public class ModuleService {
         return ModuleDTO.builder()
                 .id(module.getId())
                 .active(module.getActive())
+                .questionAmount(module.getQuestionAmount())
                 .nameEnglish(module.getNameEnglish())
                 .descriptionEnglish(module.getDescriptionEnglish())
                 .nameGerman(module.getNameGerman())

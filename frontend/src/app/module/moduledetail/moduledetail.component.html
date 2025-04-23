@@ -6,7 +6,8 @@
       <button
         (click)="setLanguage(lang)"
         [ngClass]="{
-          'bg-periskal-primary text-white': currentLanguage === lang
+          'bg-periskal-primary text-white': currentLanguage === lang,
+          'bg-gray-300 text-gray-700': currentLanguage !== lang
         }"
         class="px-4 py-2 rounded"
       >

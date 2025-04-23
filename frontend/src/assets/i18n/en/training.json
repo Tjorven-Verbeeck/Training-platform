@@ -34,6 +34,13 @@
     "GO_FOR_CERTIFICATE": "Go for Certificate",
     "SELECT_PRODUCT": "Select product",
     "PRODUCT": "Product:",
+    "EXAM_POPUP_QUESTION": "Do you want to add an exam?",
+    "YES": "Yes",
+    "NO": "No",
+    "EXAM_LENGTH": "Exam duration in minutes",
+    "EXAM_MINIMUM_SCORE": "Minimum exam score in percent",
+    "EXAM_SETTINGS": "Exam settings",
+    "EXAM_STATUS": "Exam status",
     "MY_PROGRESS": "My progress",
     "TIME_AGO": {
         "JUST_NOW": "Just now",

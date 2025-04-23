@@ -34,6 +34,13 @@
     "TRAINING_UPDATE_FAILURE": "Fehler Beim Aktualisieren Des Trainings",
     "SELECT_PRODUCT": "Produkt auswählen",
     "PRODUCT": "Produkt:",
+    "EXAM_POPUP_QUESTION": "Möchten Sie eine Prüfung hinzufügen?",
+    "YES": "Ja",
+    "NO": "Nein",
+    "EXAM_LENGTH": "Prüfungsdauer in minuten",
+    "EXAM_MINIMUM_SCORE": "Mindestprüfungspunktzahl in Prozent",
+    "EXAM_SETTINGS": "Prüfungseinstellungen",
+    "EXAM_STATUS": "Prüfungsstatus",
     "MY_PROGRESS": "Mein Fortschritt",
     "TIME_AGO": {
         "JUST_NOW": "Gerade eben",

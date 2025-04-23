@@ -82,7 +82,7 @@
       />
       <div class="flex justify-end">
         <span class="text-gray-500 text-sm">
-          {{ (training[getLanguageField('name')]?.length || 0) }}/128
+          {{ training[getLanguageField("name")]?.length || 0 }}/128
         </span>
       </div>
       <label class="block text-gray-700 font-semibold mb-2">{{
@@ -97,7 +97,7 @@
       ></textarea>
       <div class="flex justify-end">
         <span class="text-gray-500 text-sm">
-          {{ (training[getLanguageField('description')]?.length || 0) }}/255
+          {{ training[getLanguageField("description")]?.length || 0 }}/255
         </span>
       </div>
       <label class="block text-gray-700 font-semibold mb-2"
@@ -159,32 +159,17 @@
   <div class="step-content">
     <div class="border border-gray-200 bg-white rounded p-6 mb-6">
       <div class="text-center">
-        <div
-          *ngFor="let module of trainingModules; let i = index"
-          class="p-4 rounded-lg shadow-inner bg-gray-50 mb-3 text-left"
-        >
-          <div class="flex justify-between">
-            <h3 class="font-semibold">{{ module.name }}</h3>
-            <div class="flex items-center">
-              <p
-                [ngClass]="{
-                  'text-green-600 bg-green-100': module.active,
-                  'text-red-600 bg-red-100': !module.active
-                }"
-                class="px-3 py-1 rounded-full"
-              >
-                {{ (module.active ? "ACTIVE" : "INACTIVE") | translate }}
-              </p>
-            </div>
-          </div>
-          <p class="text-sm text-gray-600">{{ module.description }}</p>
-        </div>
-        <p *ngIf="trainingModules.length == 0" class="text-gray-500">
-          {{ "NO_MODULES" | translate }} {{ "CLICK" | translate }}
-          <span class="font-semibold">{{ "ADD_MODULE" | translate }}</span>
-        </p>
+        <app-modulelist
+          [training]="training"
+          [language]="currentLanguage"
+          [editing]="true"
+        ></app-modulelist>
         <button
-          routerLink="/administrator/module-creation"
+          [routerLink]="[
+            '/' + userData.role?.toLowerCase(),
+            'module-creation',
+            training.id
+          ]"
           routerLinkActive="active-link"
           class="mt-4 px-4 py-2 bg-periskal-primary text-white rounded hover:bg-periskal-hover"
         >
@@ -199,11 +184,85 @@
   <!-- Step 3: Exam Configuration -->
   @if (currentStep ===3) {
   <div class="step-content">
-    <div class="border border-gray-200 bg-white rounded p-6 mb-6">
-      examen stuff
+    <div class="border border-gray-200 bg-white rounded p-6 mb-6 shadow-md">
+      <div class="flex space-x-4 mb-4">
+        <div class="w-1/2">
+          <label class="block text-gray-700 font-semibold mb-2">
+            {{ "EXAM_LENGTH" | translate }}
+          </label>
+          <input
+            type="number"
+            [(ngModel)]="training.examDuration"
+            [attr.data-min]="0"
+            [attr.data-max]="720"
+            (input)="clampDynamic($event)"
+            class="w-full border border-gray-300 p-2 rounded"
+            placeholder="180"
+          />
+        </div>
+
+        <div class="w-1/2">
+          <label class="block text-gray-700 font-semibold mb-2">
+            {{ "EXAM_MINIMUM_SCORE" | translate }}
+          </label>
+          <input
+            type="number"
+            [(ngModel)]="training.minimumExamScore"
+            [attr.data-min]="0"
+            [attr.data-max]="100"
+            (input)="clampDynamic($event)"
+            class="w-full border border-gray-300 p-2 rounded"
+            placeholder="80"
+          />
+        </div>
+      </div>
+
+      <app-modulelist
+        [training]="training"
+        [language]="currentLanguage"
+        [exam]="true"
+      ></app-modulelist>
+
+      <h3 class="text-lg font-semibold text-gray-700 mb-4">
+        {{ "EXAM_SETTINGS" | translate }}
+      </h3>
+      <div class="flex items-center space-x-4 mb-4">
+        <span>{{ "EXAM_STATUS" | translate }}</span>
+        <label class="flex items-center cursor-pointer">
+          <input
+            type="checkbox"
+            class="sr-only"
+            [(ngModel)]="training.examActive"
+            (change)="toggleActive($event)"
+          />
+          <div
+            [ngClass]="{
+              'bg-green-500': training.examActive,
+              'bg-red-500': !training.examActive
+            }"
+            class="w-12 h-6 rounded-full relative transition-colors duration-200"
+          >
+            <div
+              [ngClass]="{
+                'translate-x-6': training.examActive,
+                'translate-x-1': !training.examActive
+              }"
+              class="absolute top-1 w-4 h-4 bg-white rounded-full transition-transform duration-200"
+            ></div>
+          </div>
+          <span
+            [ngClass]="{
+              'text-green-700': training.examActive,
+              'text-red-700': !training.examActive
+            }"
+            class="ml-2"
+          >
+            {{ training.examActive ? "Active" : "Inactive" }}
+          </span>
+        </label>
+      </div>
     </div>
   </div>
-
   }
 
   <!-- Step 4: Preview -->
@@ -221,11 +280,10 @@
       </p>
       <h3 class="mt-4 font-semibold text-lg">{{ "MODULES" | translate }}</h3>
       <ul class="mt-2">
-        @for (module of trainingModules; track $index) {
-        <li class="p-2 border-b">
-          {{ module.name }}
-        </li>
-        }
+        <app-modulelist
+          [training]="training"
+          [language]="currentLanguage"
+        ></app-modulelist>
       </ul>
     </div>
   </div>

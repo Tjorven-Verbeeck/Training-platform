@@ -15,7 +15,7 @@ import { SaveServiceService } from '../../save-service.service';
 @Component({
   selector: 'app-trainingedit',
   standalone: true,
-  imports: [NgClass, SharedModule, RouterLink],
+  imports: [NgClass, SharedModule, RouterLink, ModulelistComponent],
   templateUrl: './training-edit.component.html',
   styleUrls: ['./training-edit.component.css']
 })
@@ -52,10 +52,15 @@ export class TrainingEditComponent {
       this.route.params.pipe(first()).subscribe(params => {
         const trainingId = +params['id'];
         if (trainingId) {
+          const step = history.state.step;
+          if (step) {
+            this.setStep(step);
+          }
           this.trainingService.getTraining(trainingId).then(training => {
             this.training = training;
             this.trainingModules = training.modules || [];
             console.log('Loaded training for editing:', this.training);
+            console.log(this.training.modules)
           }).catch(error => {
             console.error('Error loading training:', error);
           });
@@ -124,6 +129,7 @@ export class TrainingEditComponent {
         .then(() => {
           this.isSuccess = true;
           this.saveMessage = this.messages[1];
+          this.router.navigate([`/${this.userData.role?.toLowerCase()}/training-overview`]);
         })
         .catch(() => {
           this.isSuccess = false;
@@ -145,5 +151,17 @@ export class TrainingEditComponent {
     getLanguageField(fieldName: string, language?: string): string {
       const langKey = (language || this.currentLanguage).toLowerCase();
       return `${fieldName}${langKey.charAt(0).toUpperCase() + langKey.slice(1)}`;
+    }
+
+    clampDynamic(event: any): void {
+      const input = event.target;
+      const min = parseInt(input.getAttribute('data-min') || '-Infinity', 10);
+      const max = parseInt(input.getAttribute('data-max') || 'Infinity', 10);
+      let value = +input.value;
+    
+      if (value > max) value = max;
+      if (value < min) value = min;
+    
+      input.value = value;
     }
   }
