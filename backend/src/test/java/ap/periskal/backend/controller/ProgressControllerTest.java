@@ -36,6 +36,8 @@ public class ProgressControllerTest {
                 .build();
     }
 
+    // region PUT tests
+
     @Test
     void testUpdateProgress_successful() throws Exception {
         ProgressDTO dto = new ProgressDTO(1L, true);
@@ -67,5 +69,17 @@ public class ProgressControllerTest {
                 .andExpect(jsonPath("$.message").value("Component not found"))
                 .andExpect(jsonPath("$.statusCode").value(404));
     }
+
+    @Test
+    void testUpdateProgress_missingPrincipal_returnsUnauthorized() throws Exception {
+        ProgressDTO dto = new ProgressDTO(1L, true);
+
+        mockMvc.perform(post("/progress/update")
+            .contentType(MediaType.APPLICATION_JSON)
+            .content(objectMapper.writeValueAsString(dto)))
+            .andExpect(status().isUnauthorized());
+    }
+
+    // endregion
 
 }

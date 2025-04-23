@@ -9,7 +9,7 @@ import { SkipperDTO } from '../types';
 })
 export class SkipperService {
 
-  private apiUrl = `${environment.apiUrl}/skipper`;
+  private apiUrl = `${environment.apiUrl}/skipper/progress`;
   
   languageChanged = new BehaviorSubject<string>(localStorage.getItem('selectedLang') || 'en');
 

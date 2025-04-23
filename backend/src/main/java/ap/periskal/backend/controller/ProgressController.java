@@ -1,7 +1,9 @@
 package ap.periskal.backend.controller;
 
 import java.security.Principal;
+import java.util.Map;
 
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -25,6 +27,11 @@ public class ProgressController {
 
     @PostMapping("/update")
     public ResponseEntity<?> updateProgress(@RequestBody ProgressDTO dto, Principal principal) {
+        if (principal == null) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+                .body(Map.of("message", "Unauthorized", "statusCode", 401));
+        }
+        
         String userId = principal.getName();
         progressService.updateProgress(userId, dto.getComponentId(), dto.isCompleted());
         return ResponseEntity.ok().build();
