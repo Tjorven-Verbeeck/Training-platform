@@ -191,11 +191,11 @@
             {{ "EXAM_LENGTH" | translate }}
           </label>
           <input
-            type="text"
+            type="number"
             [(ngModel)]="training.examDuration"
-            maxlength="3"
-            pattern="\d*"
-            inputmode="numeric"
+            [attr.data-min]="0"
+            [attr.data-max]="720"
+            (input)="clampDynamic($event)"
             class="w-full border border-gray-300 p-2 rounded"
             placeholder="180"
           />
@@ -206,11 +206,11 @@
             {{ "EXAM_MINIMUM_SCORE" | translate }}
           </label>
           <input
-            type="text"
+            type="number"
             [(ngModel)]="training.minimumExamScore"
-            maxlength="3"
-            pattern="\d*"
-            inputmode="numeric"
+            [attr.data-min]="0"
+            [attr.data-max]="100"
+            (input)="clampDynamic($event)"
             class="w-full border border-gray-300 p-2 rounded"
             placeholder="80"
           />

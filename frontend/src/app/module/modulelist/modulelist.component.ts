@@ -99,6 +99,18 @@ export class ModulelistComponent implements OnChanges {
   
   saveQuestionAmount(module: ModuleDTO) {
     this.service.updateModule(module)
-    console.log(module.questionAmount)
   }
+
+  clampDynamic(event: any): void {
+    const input = event.target;
+    const min = parseInt(input.getAttribute('data-min') || '-Infinity', 10);
+    const max = parseInt(input.getAttribute('data-max') || 'Infinity', 10);
+    let value = +input.value;
+  
+    if (value > max) value = max;
+    if (value < min) value = min;
+  
+    input.value = value;
+  }
+  
 }

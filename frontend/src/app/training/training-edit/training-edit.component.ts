@@ -152,4 +152,16 @@ export class TrainingEditComponent {
       const langKey = (language || this.currentLanguage).toLowerCase();
       return `${fieldName}${langKey.charAt(0).toUpperCase() + langKey.slice(1)}`;
     }
+
+    clampDynamic(event: any): void {
+      const input = event.target;
+      const min = parseInt(input.getAttribute('data-min') || '-Infinity', 10);
+      const max = parseInt(input.getAttribute('data-max') || 'Infinity', 10);
+      let value = +input.value;
+    
+      if (value > max) value = max;
+      if (value < min) value = min;
+    
+      input.value = value;
+    }
   }

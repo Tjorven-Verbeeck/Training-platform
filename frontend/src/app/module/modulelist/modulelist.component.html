@@ -14,10 +14,10 @@
       <input
         type="number"
         [(ngModel)]="module.questionAmount"
+        [attr.data-min]="0"
+        [attr.data-max]="50"
         (blur)="saveQuestionAmount(module)"
-        maxlength="3"
-        pattern="\d*"
-        inputmode="numeric"
+        (input)="clampDynamic($event)"
         class="w-full border border-gray-300 p-2 rounded"
         placeholder="10"
       />
