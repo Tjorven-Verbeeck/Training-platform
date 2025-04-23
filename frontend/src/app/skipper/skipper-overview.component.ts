@@ -22,6 +22,7 @@ export class SkipperComponent implements OnInit{
     this.skipperService.getAllSkipper().subscribe(
       (data) => {
         this.skippers = data;
+        console.log(this.skippers);
         this.skippersnum = this.skippers.length;
       },
       (error) => {

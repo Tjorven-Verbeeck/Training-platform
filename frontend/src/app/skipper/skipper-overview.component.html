@@ -20,6 +20,14 @@
         <p class="text-sm text-gray-600">Lastname: {{ skipper.lastname }}</p>
         <p class="text-sm text-gray-600">Shipname: {{ skipper.shipname }}</p>
         <p class="text-sm text-gray-600">Products: {{ skipper.products }}</p>
+        <p class="text-sm text-gray-600"> Training progress </p>
+        <div>
+          @for (training of skipper.trainings; track $index) {
+          <p class="text-xs text-gray-600">
+            {{ training.name || 'No name' }} - {{ training.progressPercentage }}%
+          </p>
+        }
+        </div>
       </div>
     </div>
   </div>

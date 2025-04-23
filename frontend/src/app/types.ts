@@ -95,4 +95,5 @@ export interface SkipperDTO {
     products: string[];
     firstname: string;
     lastname: string;
+    trainings: Training[];
 }
