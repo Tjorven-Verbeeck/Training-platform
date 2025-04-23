@@ -74,4 +74,8 @@ public class Module {
     @JsonManagedReference
     @Builder.Default
     private List<Component> components = new ArrayList<>();
+
+    @OneToMany(mappedBy = "module", cascade = CascadeType.ALL, orphanRemoval = true)
+    @Builder.Default
+    private List<Question> questions = new ArrayList<>();
 }

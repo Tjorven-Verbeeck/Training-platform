@@ -11,22 +11,61 @@ import { Observable } from 'rxjs';
 export class ModuleService {
   private apiUrl = `${environment.apiUrl}/module`;
   private modules: ModuleDTO[] = [];
-  private currentModule: ModuleDTO | null = null;
+  private currentModule: ModuleDTO = {
+    id: 0,
+    name: '',
+    description: '',
+    active: false,
+    nameEnglish: '', descriptionEnglish: '',
+    nameGerman: '', descriptionGerman: '',
+    nameFrench: '', descriptionFrench: '',
+    nameDutch: '', descriptionDutch: '',
+    trainingID: 0,
+    components: [],
+    questions: [],
+    progressPercentage: 0
+  };
 
   constructor(private http: HttpClient) { }
 
   languageChanged = new BehaviorSubject<string>(localStorage.getItem('selectedLang') || 'en');
-    private getHeaders(): HttpHeaders {
+  
+  private getHeaders(): HttpHeaders {
       const lang = localStorage.getItem('selectedLang') || 'en';
       return new HttpHeaders({ 'Accept-Language': lang });
-    }
+  }
+
+  getCurrentModule(): ModuleDTO {
+    return this.currentModule;
+  }
+
+  setCurrentModule(module: ModuleDTO): void {
+    this.currentModule = module;
+  }
+
+  setModuleDetails(
+    nameEn: string, descEn: string,
+    nameDe: string, descDe: string,
+    nameFr: string, descFr: string,
+    nameNl: string, descNl: string,
+    active: boolean
+  ) {
+    const mod = this.getCurrentModule()!;
+    Object.assign(mod, {
+      nameEnglish: nameEn, descriptionEnglish: descEn,
+      nameGerman:  nameDe, descriptionGerman:  descDe,
+      nameFrench:  nameFr, descriptionFrench:  descFr,
+      nameDutch:   nameNl, descriptionDutch:   descNl,
+      active
+    });
+  }
 
   async createModule(module: ModuleDTO): Promise<ModuleDTO> {
     try {
       console.log('Creating module:', module);
-      const createdModule = await lastValueFrom(this.http.post<ModuleDTO>(this.apiUrl, module));
-      this.clearCurrentModule();
-      return createdModule;
+      const created = await lastValueFrom(this.http.post<ModuleDTO>(this.apiUrl, module));
+      this.resetModule();
+      return created;
     } catch (error: any) {
       console.error("Error creating module:", error);
       if (error.status === 400 && error.error) {
@@ -39,18 +78,34 @@ export class ModuleService {
 
   async updateModule(module: ModuleDTO): Promise<ModuleDTO> {
     try {
-      return await lastValueFrom(this.http.put<ModuleDTO>(this.apiUrl, module)
-      );
+      const updated = await lastValueFrom(this.http.put<ModuleDTO>(this.apiUrl, module))
+      this.resetModule()
+      return updated
     } catch (error) {
       console.error("Error updating module:", error)
       throw new Error("Failed to update module")
     }
   }
 
-  addModule(module: ModuleDTO) {
-    this.modules.push(module);
-    this.clearCurrentModule();
-    console.log('Added module:', module);
+  addModule(module: ModuleDTO): void {
+    this.modules.push({...module});
+    console.log('Added module:')
+    console.log('Current modules:', this.modules)
+    this.resetModule();
+  }
+
+  getModuleName(language: 'English' | 'German' | 'French' | 'Dutch'): string {
+    const field = `name${language}` as keyof ModuleDTO;
+    return this.currentModule[field] || '';
+  }
+
+  getModuleDescription(language: 'English' | 'German' | 'French' | 'Dutch'): string {
+    const field = `description${language}` as keyof ModuleDTO;
+    return this.currentModule[field] || '';
+  }
+
+  isModuleActive(): boolean {
+    return this.currentModule.active;
   }
 
   getModules(): ModuleDTO[] {
@@ -64,6 +119,7 @@ export class ModuleService {
   getSpecificTrainingModules(id: number | undefined): Observable<ModuleDTO[]> {
     return this.http.get<ModuleDTO[]>(this.apiUrl + "/all/" + id)
   }
+
   getActiveTrainingModules(id: number|undefined): Observable<ModuleDTO[]>{
     return this.languageChanged.pipe(
           switchMap((lang) => this.http.get<ModuleDTO[]>(`${this.apiUrl}/active/` + id, { headers: this.getHeaders() }))
@@ -74,19 +130,20 @@ export class ModuleService {
     return this.http.get<ModuleDTO>(this.apiUrl + "/" + id)
   }
 
-  setCurrentModule(module: ModuleDTO): void {
-    this.currentModule = module;
-  }
-
-  getCurrentModule(): ModuleDTO | null {
-    return this.currentModule;
-  }
-
-  clearCurrentModule(): void {
-    this.currentModule = null;
+  resetModule(): void {
+    Object.assign(this.currentModule, {
+      id: 0,
+      name: '',
+      description: '',
+      active: false,
+      nameEnglish: '', descriptionEnglish: '',
+      nameGerman: '', descriptionGerman: '',
+      nameFrench: '', descriptionFrench: '',
+      nameDutch: '', descriptionDutch: '',
+      trainingID: 0,
+      components: [],
+      questions: []
+    });
   }
 
 }
-
-
-
