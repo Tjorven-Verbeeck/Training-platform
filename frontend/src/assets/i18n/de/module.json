@@ -15,6 +15,13 @@
     "UPDATE_MODULE": "Modul Aktualisieren",
     "MODULE_UPDATE_SUCCESS": "Modul Erfolgreich Aktualisiert",
     "MODULE_UPDATE_FAILURE": "Fehler Beim Aktualisieren Des Moduls",
-    "DONE": "Erledigt"
-
+    "DONE": "Erledigt",
+    "QUESTIONPOOL": "Fragenpool",
+    "ADD_OPTION": "Option hinzufügen",
+    "ANSWER_OPTIONS": "Antwortoptionen",
+    "ANSWER_OPTION": "Antwortoption",
+    "QUESTION_TEXT_PLACEHOLDER": "Platzhalter für Fragentext",
+    "QUESTION_TYPE": "Fragentyp",
+    "QUESTION_TEXT": "Fragentext",
+    "ADD_QUESTION": "Frage hinzufügen"
 }

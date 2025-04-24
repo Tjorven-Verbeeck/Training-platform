@@ -16,5 +16,13 @@
     "MODULE_UPDATE_FAILURE": "Échec de la mise à jour du module",
     "NO_COMPONENTS": "Aucun composant ajouté pour le moment.",
     "ADD_COMPONENT": "Ajouter un composant",
-    "DONE": "Fait"
+    "DONE": "Fait",
+    "QUESTIONPOOL": "Pool de questions",
+    "ADD_OPTION": "Ajouter une option",
+    "ANSWER_OPTIONS": "Options de réponse",
+    "ANSWER_OPTION": "Option de réponse",
+    "QUESTION_TEXT_PLACEHOLDER": "Espace réservé pour le texte de la question",
+    "QUESTION_TYPE": "Type de question",
+    "QUESTION_TEXT": "Texte de la question",
+    "ADD_QUESTION": "Ajouter une question"
 }

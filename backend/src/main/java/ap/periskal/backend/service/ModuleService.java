@@ -2,24 +2,25 @@ package ap.periskal.backend.service;
 
 import java.util.List;
 import java.util.stream.Collectors;
-import ap.periskal.backend.exception.notfound.ModuleNotFoundException;
-import ap.periskal.backend.exception.notfound.TrainingNotFoundException;
-import ap.periskal.backend.exception.validation.module.InvalidModuleDataException;
-import lombok.extern.slf4j.Slf4j;
+
 import org.springframework.stereotype.Service;
 
 import ap.periskal.backend.dto.ActiveModuleDTO;
 import ap.periskal.backend.dto.ComponentDTO;
 import ap.periskal.backend.dto.ModuleDTO;
-import ap.periskal.backend.dto.QuestionDTO;
 import ap.periskal.backend.dto.OptionDTO;
+import ap.periskal.backend.dto.QuestionDTO;
+import ap.periskal.backend.exception.notfound.ModuleNotFoundException;
+import ap.periskal.backend.exception.notfound.TrainingNotFoundException;
+import ap.periskal.backend.exception.validation.module.InvalidModuleDataException;
 import ap.periskal.backend.model.Component;
 import ap.periskal.backend.model.Module;
-import ap.periskal.backend.model.Training;
-import ap.periskal.backend.model.Question;
 import ap.periskal.backend.model.Option;
+import ap.periskal.backend.model.Question;
+import ap.periskal.backend.model.Training;
 import ap.periskal.backend.repository.ModuleRepository;
 import ap.periskal.backend.repository.TrainingRepository;
+import lombok.extern.slf4j.Slf4j;
 
 @Slf4j
 @Service
@@ -56,6 +57,45 @@ public class ModuleService {
         module.setDescriptionFrench(moduleDTO.getDescriptionFrench());
         module.setQuestionAmount(moduleDTO.getQuestionAmount());
         module.setActive(moduleDTO.isActive());
+
+        
+        if (moduleDTO.getQuestions() != null) {
+            module.getQuestions().clear();
+            List<Question> updatedQuestions = moduleDTO.getQuestions().stream()
+                    .map(questionDTO -> {
+                        Question question = Question.builder()
+                                .id(questionDTO.getId())
+                                .type(questionDTO.getType())
+                                .textEnglish(questionDTO.getTextEnglish())
+                                .textGerman(questionDTO.getTextGerman())
+                                .textFrench(questionDTO.getTextFrench())
+                                .textDutch(questionDTO.getTextDutch())
+                                .module(module)
+                                .build();
+        
+                        if (questionDTO.getOptions() != null) {
+                            List<Option> options = questionDTO.getOptions().stream()
+                                    .map(optionDTO -> Option.builder()
+                                            .id(optionDTO.getId())
+                                            .textEnglish(optionDTO.getTextEnglish())
+                                            .textGerman(optionDTO.getTextGerman())
+                                            .textFrench(optionDTO.getTextFrench())
+                                            .textDutch(optionDTO.getTextDutch())
+                                            .isCorrect(optionDTO.getIsCorrect())
+                                            .question(question)
+                                            .build())
+                                    .collect(Collectors.toList());
+                            question.setOptions(options);
+                        }
+        
+                        return question;
+                    })
+                    .collect(Collectors.toList());
+        
+            module.getQuestions().addAll(updatedQuestions);
+        }
+
+
         Module savedModule = moduleRepository.save(module);
         return convertToDTO(savedModule);
     }

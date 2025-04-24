@@ -16,6 +16,13 @@
     "MODULE_UPDATE_FAILURE": "Fout bij het bijwerken van de module",
     "NO_COMPONENTS": "Nog geen componenten toegevoegd.",
     "ADD_COMPONENT": "Component toevoegen",
-    "DONE": "Gedaan"
-
+    "DONE": "Gedaan",
+    "QUESTIONPOOL": "Vragenpool",
+    "ADD_OPTION": "Antwoord toevoegen",
+    "ANSWER_OPTIONS": "Antwoordmogelijkheden",
+    "ANSWER_OPTION": "Antwoord",
+    "QUESTION_TEXT_PLACEHOLDER": "Vraagtekst",
+    "QUESTION_TYPE": "Vraagtype",
+    "QUESTION_TEXT": "Vraagstelling",
+    "ADD_QUESTION": "Vraag toevoegen"
 }

@@ -1,5 +1,22 @@
 package ap.periskal.backend.service;
 
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+import java.util.stream.Collectors;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.test.context.ActiveProfiles;
+import org.springframework.test.context.TestConstructor;
+
 import ap.periskal.backend.dto.ActiveModuleDTO;
 import ap.periskal.backend.dto.ComponentDTO;
 import ap.periskal.backend.dto.ModuleDTO;
@@ -9,22 +26,11 @@ import ap.periskal.backend.exception.notfound.ModuleNotFoundException;
 import ap.periskal.backend.exception.notfound.TrainingNotFoundException;
 import ap.periskal.backend.exception.validation.module.InvalidModuleDataException;
 import ap.periskal.backend.model.Module;
+import ap.periskal.backend.model.Question;
 import ap.periskal.backend.model.Training;
 import ap.periskal.backend.repository.ModuleRepository;
 import ap.periskal.backend.repository.TrainingRepository;
 import jakarta.transaction.Transactional;
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Test;
-import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.ValueSource;
-import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.test.context.ActiveProfiles;
-import org.springframework.test.context.TestConstructor;
-
-import java.util.List;
-
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 @SpringBootTest
 @ActiveProfiles("test")
@@ -238,7 +244,7 @@ public class ModuleServiceTest {
 
         // endregion
         // region --- Update Tests ---
-
+        
         @Test
         void givenExistingModuleIdAndValidData_whenUpdateModule_thenReturnUpdatedModule() {
                 Module existingModule = moduleRepository.findAll().get(0);
@@ -311,6 +317,121 @@ public class ModuleServiceTest {
                 assertThatThrownBy(() -> moduleService.updateModule(moduleDTO2))
                                 .isInstanceOf(InvalidModuleDataException.class)
                                 .hasMessage(expectedMessage);
+        }
+
+        @Test
+        void givenInvalidQuestionData_whenUpdateModule_thenThrowInvalidQuestionDataException() {
+            Module existingModule = moduleRepository.findAll().get(0);
+            existingModule.setNameEnglish("Updated Module");
+            existingModule.setDescriptionEnglish("Updated Description");
+        
+            List<QuestionDTO> invalidQuestions = Arrays.asList(
+                QuestionDTO.builder()
+                    .id(1L)
+                    .type("Multiple Choice")
+                    .textEnglish("") // Invalid question text
+                    .options(new ArrayList<>())
+                    .build()
+            );
+        
+            ModuleDTO moduleDTO = ModuleDTO.builder()
+                    .id(existingModule.getId())
+                    .nameEnglish(existingModule.getNameEnglish())
+                    .descriptionEnglish(existingModule.getDescriptionEnglish())
+                    .questions(invalidQuestions)
+                    .build();
+        
+            assertThatThrownBy(() -> moduleService.updateModule(moduleDTO))
+                    .isInstanceOf(InvalidModuleDataException.class)
+                    .hasMessage("English question text cannot be empty");
+        }
+        
+        @Test
+        void givenValidModule_whenUpdateModuleName_thenModuleNameIsUpdated() {
+                Module existingModule = moduleRepository.findAll().get(0);
+    
+                ModuleDTO updatedDTO = ModuleDTO.builder()
+                        .id(existingModule.getId())
+                        .nameEnglish("Updated Name")
+                        .descriptionEnglish(existingModule.getDescriptionEnglish())
+                        .nameGerman(existingModule.getNameGerman())
+                        .descriptionGerman(existingModule.getDescriptionGerman())
+                        .nameFrench(existingModule.getNameFrench())
+                        .descriptionFrench(existingModule.getDescriptionFrench())
+                        .nameDutch(existingModule.getNameDutch())
+                        .descriptionDutch(existingModule.getDescriptionDutch())
+                        .questionAmount(existingModule.getQuestionAmount())
+                        .active(existingModule.getActive())
+                        .questions(existingModule.getQuestions().stream().map(q ->
+                                QuestionDTO.builder()
+                                        .id(q.getId())
+                                        .type(q.getType())
+                                        .textEnglish(q.getTextEnglish())
+                                        .textGerman(q.getTextGerman())
+                                        .textFrench(q.getTextFrench())
+                                        .textDutch(q.getTextDutch())
+                                        .options(q.getOptions().stream().map(o ->
+                                                OptionDTO.builder()
+                                                        .id(o.getId())
+                                                        .textEnglish(o.getTextEnglish())
+                                                        .textGerman(o.getTextGerman())
+                                                        .textFrench(o.getTextFrench())
+                                                        .textDutch(o.getTextDutch())
+                                                        .isCorrect(o.getIsCorrect())
+                                                        .build()
+                                        ).collect(Collectors.toList()))
+                                        .build()
+                        ).collect(Collectors.toList()))
+                        .build();
+
+                ModuleDTO result = moduleService.updateModule(updatedDTO);
+                assertThat(result.getNameEnglish()).isEqualTo("Updated Name");
+        }
+
+        @Test
+        void givenExistingModuleWithQuestion_whenUpdateQuestionText_thenQuestionTextIsUpdated() {
+            Training training = createTraining("Training 1", "Description of Training 1");
+            training = trainingRepository.save(training);
+        
+            Module module = createModule("Module 1", "Description of Module 1", training);
+            module = moduleRepository.save(module);
+        
+            Question question = Question.builder()
+                    .type("MULTIPLE_CHOICE")
+                    .textEnglish("Original English Question")
+                    .textGerman("Original German Question")
+                    .textFrench("Original French Question")
+                    .textDutch("Original Dutch Question")
+                    .module(module)
+                    .build();
+        
+            List<Question> questions = new ArrayList<>();
+            questions.add(question);
+            module.setQuestions(questions);
+        
+            moduleRepository.save(module);
+        
+            QuestionDTO updatedQuestionDTO = new QuestionDTO();
+            updatedQuestionDTO.setId(question.getId());
+            updatedQuestionDTO.setTextEnglish("Updated English Question Text");
+        
+            ModuleDTO moduleDTO = ModuleDTO.builder()
+                    .id(module.getId())
+                    .nameEnglish("Updated Module Name")
+                    .descriptionEnglish("Updated Module descriopton")
+                    .questions(List.of(updatedQuestionDTO))
+                    .build();
+        
+            ModuleDTO updatedModule = moduleService.updateModule(moduleDTO);
+        
+            assertNotNull(updatedModule);
+            assertNotNull(updatedModule.getQuestions());
+            assertEquals(1, updatedModule.getQuestions().size());
+            assertEquals("Updated English Question Text", updatedModule.getQuestions().get(0).getTextEnglish());
+        
+            Module savedModule = moduleRepository.findById(updatedModule.getId()).orElseThrow();
+            Question savedQuestion = savedModule.getQuestions().get(0);
+            assertEquals("Updated English Question Text", savedQuestion.getTextEnglish());
         }
 
         // endregion
