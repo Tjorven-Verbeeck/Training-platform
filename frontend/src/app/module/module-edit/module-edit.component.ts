@@ -96,7 +96,6 @@ export class ModuleEditComponent {
     return `${fieldName}${langKey.charAt(0).toUpperCase() + langKey.slice(1)}`;
   }
 
-  // Method to add a question
   addQuestion(): void {
   this.module.questions!.push({
     type:        'Multiple Choice',
@@ -105,17 +104,14 @@ export class ModuleEditComponent {
   });
   }
 
-  // Method to remove a question
   removeQuestion(idx: number): void {
     this.module.questions!.splice(idx, 1);
   }
 
-  // Method to add an option to a question
   addOption(q: QuestionDTO): void {
     q.options!.push({ textEnglish: '', textGerman: '', textFrench: '', textDutch: '', isCorrect: false });
   }
 
-  // Method to remove an option from a question
   removeOption(q: QuestionDTO, idx: number): void {
     q.options!.splice(idx, 1);
   }
