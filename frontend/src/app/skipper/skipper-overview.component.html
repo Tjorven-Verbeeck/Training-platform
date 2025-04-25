@@ -4,7 +4,7 @@
   <div class="rounded-2xl shadow-lg bg-white p-5 hover:shadow-xl transition-all flex flex-col gap-3">
     <div class="flex items-center justify-between">
       <div class="flex flex-col items-start">
-        <p class="text-sm text-gray-500">{{ 'USERNAME' | translate }}</p>
+        <p class="text-sm text-gray-500"> {{skipper.role}} {{ 'USERNAME' | translate }}</p>
         <h3 class="text-2xl font-semibold text-gray-800">
           {{ skipper.username || "No username" }}
         </h3>
@@ -19,7 +19,7 @@
       </div>
       <div>
         <p><strong>{{ 'SHIP' | translate }}:</strong> {{ skipper.shipname }}</p>
-        <p><strong>{{ 'PRODUCTS' | translate }}:</strong> {{ skipper.products.join(", ") }}</p>
+        <p><strong>{{ 'PRODUCTS' | translate }}:</strong> {{ skipper.products?.join(", ") }}</p>
       </div>
     </div>
     
