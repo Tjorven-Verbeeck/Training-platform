@@ -1,5 +1,29 @@
 package ap.periskal.backend.service;
 
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
+import java.util.Base64;
+import java.util.List;
+import java.util.Optional;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.assertj.core.api.Assertions.tuple;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
+import org.mockito.MockedStatic;
+import org.mockito.Mockito;
+import static org.mockito.Mockito.mockStatic;
+import static org.mockito.Mockito.when;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.test.context.ActiveProfiles;
+import org.springframework.test.context.TestConstructor;
+import org.springframework.web.multipart.MultipartFile;
+
 import ap.periskal.backend.dto.ComponentDTO;
 import ap.periskal.backend.dto.ModuleDTO;
 import ap.periskal.backend.dto.OptionDTO;
@@ -14,30 +38,6 @@ import ap.periskal.backend.model.Training;
 import ap.periskal.backend.repository.ModuleRepository;
 import ap.periskal.backend.repository.TrainingRepository;
 import jakarta.transaction.Transactional;
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Test;
-import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.ValueSource;
-import org.mockito.MockedStatic;
-import org.mockito.Mockito;
-import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.test.context.ActiveProfiles;
-import org.springframework.test.context.TestConstructor;
-import org.springframework.web.multipart.MultipartFile;
-
-import java.io.IOException;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.nio.file.Paths;
-import java.util.Base64;
-import java.util.List;
-import java.util.Optional;
-
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
-import static org.assertj.core.api.Assertions.tuple;
-import static org.mockito.Mockito.mockStatic;
-import static org.mockito.Mockito.when;
 
 @SpringBootTest
 @ActiveProfiles("test")
@@ -349,9 +349,9 @@ public class TrainingServiceTest {
         void givenEmptyDatabase_whenGetAllTraining_thenThrowTrainingNotFoundException() {
                 trainingRepository.deleteAll();
 
-                assertThatThrownBy(() -> trainingService.getAllTraining())
-                                .isInstanceOf(TrainingNotFoundException.class)
-                                .hasMessage("No trainings found.");
+                List<TrainingBannerAdminDTO> result = trainingService.getAllTraining();
+
+                assertThat(result).isEmpty();
         }
 
         @Test
@@ -429,9 +429,9 @@ public class TrainingServiceTest {
         void givenNoActiveTrainings_whenGetActiveTrainingForUser_thenThrowTrainingNotFoundException() {
                 trainingRepository.deleteAll();
 
-                assertThatThrownBy(() -> trainingService.getActiveTrainingsForUser("en", "testClient"))
-                                .isInstanceOf(TrainingNotFoundException.class)
-                                .hasMessage("No active trainings found.");
+                List<TrainingBannerDTO> result = trainingService.getActiveTrainingsForUser("en", "testClient");
+
+                assertThat(result).isEmpty();
         }
 
         @Test
