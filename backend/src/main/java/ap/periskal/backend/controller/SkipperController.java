@@ -51,13 +51,13 @@ public class SkipperController {
     
     @GetMapping("/progress")
     public ResponseEntity<List<SkipperDTO>> getSkippersWithTrainingProgress(HttpServletRequest request) {
-        UserDTO fleetManager = authService.getUserFromRequest(request);
+        UserDTO dto = authService.getUserFromRequest(request);
 
         System.out.println("\n\n\n\n\n\n");
-        System.out.println("User: " + fleetManager.getUserId() + " - " + fleetManager.getUsername());
+        System.out.println("User: " + dto.getUserId() + " - " + dto.getUsername());
         System.out.println("\n\n\n\n\n\n");
 
-        List<Client> skippers = fleetManager.getSkippers();
+        List<Client> skippers = dto.getSkippers();
 
         List<SkipperDTO> skippersWithProgress = new ArrayList<>();
 
@@ -67,7 +67,6 @@ public class SkipperController {
             System.out.println("\n\n\n\n\n\n");
             System.out.println(client.getUsername());
             System.out.println("\n\n\n\n\n\n");
-
 
             if (optionalUser.isEmpty()) {
                 skippersWithProgress.add(SkipperDTO.builder()
@@ -95,7 +94,6 @@ public class SkipperController {
 
             List<TrainingBannerDTO> trainingsWithProgress = activeTrainings.stream().map(training -> {
                 int progress = progressService.calculateTrainingProgress(training.getId(), user.getUserId());
-                System.out.println("Calculated progress for training " + training.getId() + " (" + training.getNameEnglish() + "): " + progress + "%");
                 return TrainingBannerDTO.builder()
                     .id(training.getId())
                     .name(training.getNameEnglish())
@@ -108,16 +106,9 @@ public class SkipperController {
                 }).toList();
             
             if (trainingsWithProgress.isEmpty()) {
-                skippersWithProgress.add(SkipperDTO.builder()
-                .userId(client.getId())
-                .username(client.getUsername())
-                .firstname(client.getFirstname()) 
-                .lastname(client.getLastname())   
-                .shipname(client.getShipname())  
-                .products(client.getProducts())
-                .trainings(List.of(null))
-                .build());
-            } else {
+                trainingsWithProgress = List.of(null);
+            }
+
             skippersWithProgress.add(SkipperDTO.builder()
                 .userId(client.getId())
                 .username(client.getUsername())
@@ -127,7 +118,6 @@ public class SkipperController {
                 .products(client.getProducts())
                 .trainings(trainingsWithProgress)
                 .build());
-            }
         }
 
         return ResponseEntity.ok(skippersWithProgress);
