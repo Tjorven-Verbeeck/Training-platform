@@ -53,7 +53,9 @@ public class SkipperController {
     public ResponseEntity<List<SkipperDTO>> getSkippersWithTrainingProgress(HttpServletRequest request) {
         UserDTO fleetManager = authService.getUserFromRequest(request);
 
-        System.out.println("Fleet Manager: " + fleetManager.getUserId() + " - " + fleetManager.getUsername());
+        System.out.println("\n\n\n\n\n\n");
+        System.out.println("User: " + fleetManager.getUserId() + " - " + fleetManager.getUsername());
+        System.out.println("\n\n\n\n\n\n");
 
         List<Client> skippers = fleetManager.getSkippers();
 
@@ -62,10 +64,18 @@ public class SkipperController {
         for (Client client : skippers) {
             Optional<User> optionalUser = userRepository.findByUserId(client.getId());
 
+            System.out.println("\n\n\n\n\n\n");
+            System.out.println(client.getUsername());
+            System.out.println("\n\n\n\n\n\n");
+
+
             if (optionalUser.isEmpty()) {
                 skippersWithProgress.add(SkipperDTO.builder()
                     .userId(client.getId())
                     .username(client.getUsername())
+                    .firstname(client.getFirstname())
+                    .lastname(client.getLastname())
+                    .shipname(client.getShipname())
                     .trainings(Collections.emptyList())
                     .build());
                 continue;
@@ -73,11 +83,15 @@ public class SkipperController {
 
             User user = optionalUser.get();
 
+            System.out.println("\n\n\n\n\n\n");
             System.out.println("User found: " + user.getUserId() + " - " + user.getUsername());
+            System.out.println("\n\n\n\n\n\n");
 
             List<Training> activeTrainings = trainingRepository.findByActiveTrue();
 
+            System.out.println("\n\n\n\n\n\n");
             System.out.println("Number of active trainings: " + activeTrainings.size());
+            System.out.println("\n\n\n\n\n\n");
 
             List<TrainingBannerDTO> trainingsWithProgress = activeTrainings.stream().map(training -> {
                 int progress = progressService.calculateTrainingProgress(training.getId(), user.getUserId());
@@ -92,7 +106,18 @@ public class SkipperController {
                     .progressPercentage(progress)
                     .build();
                 }).toList();
-
+            
+            if (trainingsWithProgress.isEmpty()) {
+                skippersWithProgress.add(SkipperDTO.builder()
+                .userId(client.getId())
+                .username(client.getUsername())
+                .firstname(client.getFirstname()) 
+                .lastname(client.getLastname())   
+                .shipname(client.getShipname())  
+                .products(client.getProducts())
+                .trainings(List.of(null))
+                .build());
+            } else {
             skippersWithProgress.add(SkipperDTO.builder()
                 .userId(client.getId())
                 .username(client.getUsername())
@@ -102,12 +127,10 @@ public class SkipperController {
                 .products(client.getProducts())
                 .trainings(trainingsWithProgress)
                 .build());
+            }
         }
 
         return ResponseEntity.ok(skippersWithProgress);
     }
 
 }
-
-
-

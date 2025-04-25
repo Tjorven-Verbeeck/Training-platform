@@ -21,7 +21,10 @@ export class SkipperComponent implements OnInit{
     this.skipperService.getAllSkipper().subscribe(
       (data) => {
         this.skippers = data;
-        
+        this.skippers.forEach(element => {
+          console.log(element.firstname);
+        });
+        console.log("==============\n"+this.skippers[2].role);
       },
       (error) => {
         console.error('Error fetching skippers:', error);
