@@ -18,6 +18,8 @@ public class SkipperDTO {
     private String firstname;
     private String lastname;
     private String shipname;
+    private String role;
+    
     private List<String> products;
 
     private List<TrainingBannerDTO> trainings;
