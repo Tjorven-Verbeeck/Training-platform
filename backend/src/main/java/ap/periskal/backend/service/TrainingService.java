@@ -222,7 +222,7 @@ public class TrainingService {
         if (activeTrainings.isEmpty()) {
             String message = "No active trainings found.";
             log.warn(message);
-            throw new TrainingNotFoundException(message);
+            return new ArrayList<>();
         }
         return activeTrainings;
     }
