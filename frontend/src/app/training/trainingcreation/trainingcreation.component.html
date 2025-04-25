@@ -165,7 +165,7 @@
           <span class="font-semibold">{{ "ADD_MODULE" | translate }}</span>
         </p>
         <button
-          routerLink="/administrator/module-creation"
+          routerLink="/{{userData.role?.toLowerCase()}}/module-creation"
           routerLinkActive="active-link"
           class="mt-4 px-4 py-2 bg-periskal-primary text-white rounded hover:bg-periskal-hover"
         >
