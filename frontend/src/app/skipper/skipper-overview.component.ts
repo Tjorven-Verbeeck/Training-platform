@@ -18,26 +18,20 @@ import { TranslateModule, TranslateService } from '@ngx-translate/core';
 export class SkipperComponent implements OnInit {
   
   skippers: SkipperDTO[] = [];
-
   
   constructor(private skipperService: SkipperService, private authService: AuthService, private translate : TranslateService) {}
   
   async ngOnInit() {
     this.fetchSkippers();
-    const storedLang = localStorage.getItem('selectedLang') || 'en';
-    //this.translate.use(storedLang);
-    console.log('Language used in Skipper:', storedLang);
   }
   
   fetchSkippers(): void {
     this.skipperService.getAllSkipper().subscribe(
       (data) => {
         this.skippers = data;
-        this.skippers.forEach(element => {
-          console.log(element.trainings.length == 0);
-          console.log(element.id);
+        this.skippers.forEach(s => {
+          console.log(s.id);
         });
-        console.log("==============\n"+this.skippers[2].role);
       },
       (error) => {
         console.error('Error fetching skippers:', error);

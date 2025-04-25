@@ -53,20 +53,12 @@ public class SkipperController {
     public ResponseEntity<List<SkipperDTO>> getSkippersWithTrainingProgress(HttpServletRequest request) {
         UserDTO dto = authService.getUserFromRequest(request);
 
-        System.out.println("\n\n\n\n\n\n");
-        System.out.println("User: " + dto.getUserId() + " - " + dto.getUsername());
-        System.out.println("\n\n\n\n\n\n");
-
         List<Client> skippers = dto.getSkippers();
 
         List<SkipperDTO> skippersWithProgress = new ArrayList<>();
 
         for (Client client : skippers) {
             Optional<User> optionalUser = userRepository.findByUserId(client.getId());
-
-            System.out.println("\n\n\n\n\n\n");
-            System.out.println(client.getUsername());
-            System.out.println("\n\n\n\n\n\n");
 
             if (optionalUser.isEmpty()) {
                 skippersWithProgress.add(SkipperDTO.builder()
@@ -84,15 +76,7 @@ public class SkipperController {
 
             User user = optionalUser.get();
 
-            System.out.println("\n\n\n\n\n\n");
-            System.out.println("User found: " + user.getUserId() + " - " + user.getUsername());
-            System.out.println("\n\n\n\n\n\n");
-
             List<Training> activeTrainings = trainingRepository.findByActiveTrue();
-
-            System.out.println("\n\n\n\n\n\n");
-            System.out.println("Number of active trainings: " + activeTrainings.size());
-            System.out.println("\n\n\n\n\n\n");
 
             List<TrainingBannerDTO> trainingsWithProgress = activeTrainings.stream().map(training -> {
                 int progress = progressService.calculateTrainingProgress(training.getId(), user.getUserId());
