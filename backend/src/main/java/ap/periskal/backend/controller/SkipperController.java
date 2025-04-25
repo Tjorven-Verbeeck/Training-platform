@@ -76,6 +76,7 @@ public class SkipperController {
                     .lastname(client.getLastname())
                     .shipname(client.getShipname())
                     .role(client.getRole())
+                    .products(client.getProducts())
                     .trainings(Collections.emptyList())
                     .build());
                 continue;

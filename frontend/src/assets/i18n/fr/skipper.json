@@ -4,5 +4,8 @@
     "LASTNAME": "Nom de famille",
     "SHIP": "Nom du navire",
     "PRODUCTS": "Produits",
-    "TRAINING_PROGRESS": "Progression - Training"
+    "TRAINING_PROGRESS": "Progression - Training",
+    "NO_TRAINING_STARTED": "Aucune progression de formation ou pas encore commencée",
+    "SHOW_PROGRESS": "Afficher la progression",
+    "HIDE_PROGRESS": "Masquer la progression"
 }

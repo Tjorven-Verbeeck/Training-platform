@@ -4,5 +4,8 @@
     "LASTNAME": "Achternaam",
     "SHIP": "Schip",
     "PRODUCTS": "Producten",
-    "TRAINING_PROGRESS": "Training Progressie"
+    "TRAINING_PROGRESS": "Training Progressie",
+    "NO_TRAINING_STARTED": "Geen trainingsvoortgang of nog geen begonnen",
+    "SHOW_PROGRESS": "Toon voortgang",
+    "HIDE_PROGRESS": "Verberg voortgang"
 }

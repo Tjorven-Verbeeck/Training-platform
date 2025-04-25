@@ -4,7 +4,7 @@
   <div class="rounded-2xl shadow-lg bg-white p-5 hover:shadow-xl transition-all flex flex-col gap-3">
     <div class="flex items-center justify-between">
       <div class="flex flex-col items-start">
-        <p class="text-sm text-gray-500"> {{skipper.role}} {{ 'USERNAME' | translate }}</p>
+        <p class="text-sm text-gray-500"> {{skipper.role}}</p>
         <h3 class="text-2xl font-semibold text-gray-800">
           {{ skipper.username || "No username" }}
         </h3>
@@ -23,9 +23,20 @@
       </div>
     </div>
     
-    <div class="mt-2">
+    <!-- Toggle Button -->
+    <button 
+      class="text-blue-600 text-sm mt-3 self-start hover:underline focus:outline-none"
+      (click)="toggleSection.hidden = !toggleSection.hidden">
+      {{ toggleSection.hidden ? ('SHOW_PROGRESS' | translate) : ('HIDE_PROGRESS' | translate) }}
+    </button>
+
+    <div #toggleSection hidden class="mt-2">
       <p class="text-lg font-medium text-gray-700 mb-1">{{ 'TRAINING_PROGRESS' | translate }}</p>
+      
       <div class="space-y-2">
+        @if (skipper.trainings.length === 0) {
+          <p class="text-gray-500 italic">{{ 'NO_TRAINING_STARTED' | translate }}</p>
+        }
         @for (training of skipper.trainings; track $index) { @if
         (training.progressPercentage > 0) {
         <div>

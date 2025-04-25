@@ -34,7 +34,8 @@ export class SkipperComponent implements OnInit {
       (data) => {
         this.skippers = data;
         this.skippers.forEach(element => {
-          console.log(element.firstname);
+          console.log(element.trainings.length == 0);
+          console.log(element.id);
         });
         console.log("==============\n"+this.skippers[2].role);
       },
