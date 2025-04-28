@@ -3,29 +3,30 @@ package ap.periskal.backend.service;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
-import java.util.Base64;
 import java.util.ArrayList;
+import java.util.Base64;
 import java.util.List;
 import java.util.stream.Collectors;
 
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
-import ap.periskal.backend.dto.TrainingBannerAdminDTO;
+
 import ap.periskal.backend.dto.ComponentDTO;
 import ap.periskal.backend.dto.ModuleDTO;
+import ap.periskal.backend.dto.OptionDTO;
+import ap.periskal.backend.dto.QuestionDTO;
+import ap.periskal.backend.dto.TrainingBannerAdminDTO;
 import ap.periskal.backend.dto.TrainingBannerDTO;
 import ap.periskal.backend.dto.TrainingDTO;
-import ap.periskal.backend.dto.QuestionDTO;
-import ap.periskal.backend.dto.OptionDTO;
 import ap.periskal.backend.exception.notfound.TrainingNotFoundException;
 import ap.periskal.backend.exception.validation.training.DuplicateTrainingException;
 import ap.periskal.backend.exception.validation.training.InvalidTrainingDataException;
-import ap.periskal.backend.model.Training;
 import ap.periskal.backend.model.Component;
 import ap.periskal.backend.model.Module;
-import ap.periskal.backend.model.Question;
 import ap.periskal.backend.model.Option;
+import ap.periskal.backend.model.Question;
+import ap.periskal.backend.model.Training;
 import ap.periskal.backend.repository.TrainingRepository;
 import lombok.extern.slf4j.Slf4j;
 
@@ -198,7 +199,7 @@ public class TrainingService {
         if (trainings.isEmpty()) {
             String message = "No trainings found.";
             log.error(message);
-            throw new TrainingNotFoundException(message);
+            return new ArrayList<>();
         }
         return trainings;
     }
@@ -221,7 +222,7 @@ public class TrainingService {
         if (activeTrainings.isEmpty()) {
             String message = "No active trainings found.";
             log.warn(message);
-            throw new TrainingNotFoundException(message);
+            return new ArrayList<>();
         }
         return activeTrainings;
     }

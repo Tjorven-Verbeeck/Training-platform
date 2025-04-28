@@ -1,0 +1,11 @@
+{
+    "USERNAME": "Username",
+    "FIRSTNAME": "First Name",
+    "LASTNAME": "Last Name",
+    "SHIP": "Ship",
+    "PRODUCTS": "Products",
+    "TRAINING_PROGRESS": "Training Progress",
+    "NO_TRAINING_STARTED": "No training progress or none started",
+    "SHOW_PROGRESS": "Show Progress",
+  "HIDE_PROGRESS": "Hide Progress"
+}
