@@ -1,5 +1,25 @@
 package ap.periskal.backend.controller;
 
+import java.util.List;
+import java.util.Optional;
+
+import static org.hamcrest.Matchers.containsInAnyOrder;
+import static org.hamcrest.Matchers.hasSize;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+import org.springframework.http.MediaType;
+import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.ResultActions;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+import org.springframework.test.web.servlet.setup.MockMvcBuilders;
+
 import ap.periskal.backend.dto.UserDTO;
 import ap.periskal.backend.exception.GlobalExceptionHandler;
 import ap.periskal.backend.exception.authentication.InvalidTokenException;
@@ -7,28 +27,11 @@ import ap.periskal.backend.exception.authentication.MissingTokenException;
 import ap.periskal.backend.model.Training;
 import ap.periskal.backend.model.User;
 import ap.periskal.backend.model.soap.Client;
+import ap.periskal.backend.repository.TrainingRepository;
+import ap.periskal.backend.repository.UserRepository;
 import ap.periskal.backend.service.AuthService;
 import ap.periskal.backend.service.ProgressService;
 import jakarta.servlet.http.HttpServletRequest;
-
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Test;
-import org.springframework.http.MediaType;
-import org.springframework.test.web.servlet.MockMvc;
-import org.springframework.test.web.servlet.ResultActions;
-import org.springframework.test.web.servlet.setup.MockMvcBuilders;
-
-import java.util.List;
-import java.util.Optional;
-
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.*;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
-
-import ap.periskal.backend.repository.ProgressRepository;
-import ap.periskal.backend.repository.TrainingRepository;
-import ap.periskal.backend.repository.UserRepository;
 
 public class SkipperControllerTest {
 
@@ -269,7 +272,73 @@ public class SkipperControllerTest {
                         .andExpect(jsonPath("$.message").value("Invalid token"));
         }
 
+        @Test
+        void givenFleetmanagerWithSkippers_whenGetFleetProducts_thenReturnsDistinctProducts() throws Exception {
+            Client skipper1 = createClient("1", "skipper1", "pass123", "John", "Doe", "Ship A", "SKIPPER",
+                            List.of("ProductA", "ProductB"));
+            Client skipper2 = createClient("2", "skipper2", "pass456", "Jane", "Smith", "Ship B", "SKIPPER",
+                            List.of("ProductB", "ProductC"));
+        
+            UserDTO fleetManager = new UserDTO("manager1", "fleetmanager", "Fleetmanager", List.of(), List.of(skipper1, skipper2));
+        
+            when(authService.getUserFromRequest(any(HttpServletRequest.class))).thenReturn(fleetManager);
+        
+            ResultActions result = mockMvc.perform(get("/skipper/fleetproducts"));
+        
+            result.andExpect(status().isOk())
+                    .andExpect(content().contentType(MediaType.APPLICATION_JSON))
+                    .andExpect(jsonPath("$").isArray())
+                    .andExpect(jsonPath("$", hasSize(3)))
+                    .andExpect(jsonPath("$", containsInAnyOrder("ProductA", "ProductB", "ProductC")));
+        }
+        
+        @Test
+        void givenNonFleetmanager_whenGetFleetProducts_thenReturnsForbidden() throws Exception {
+            UserDTO skipper = new UserDTO("skipper1", "normaluser", "Skipper", List.of("ProductX"), List.of());
+        
+            when(authService.getUserFromRequest(any(HttpServletRequest.class))).thenReturn(skipper);
+        
+            ResultActions result = mockMvc.perform(get("/skipper/fleetproducts"));
+        
+            result.andExpect(status().isForbidden());
+        }
+
+        @Test
+        void givenInvalidToken_whenGetFleetProducts_thenReturnsUnauthorized() throws Exception {
+            when(authService.getUserFromRequest(any(HttpServletRequest.class)))
+                    .thenThrow(new InvalidTokenException("Invalid token"));
+        
+            ResultActions result = mockMvc.perform(get("/skipper/fleetproducts"));
+        
+            result.andExpect(status().isUnauthorized())
+                    .andExpect(jsonPath("$.message").value("Invalid token"));
+        }
+
+        @Test
+        void givenFleetmanagerWithSkippersButNoProducts_whenGetFleetProducts_thenReturnsEmptyList() throws Exception {
+            Client skipperWithNoProducts = createClient("1", "skipper1", "pass123", "John", "Doe", "Ship A", "SKIPPER", null);
+        
+            UserDTO userDTO = new UserDTO("manager1", "manager", "Fleetmanager", List.of("ProductX"), List.of(skipperWithNoProducts));
+        
+            when(authService.getUserFromRequest(any(HttpServletRequest.class))).thenReturn(userDTO);
+        
+            ResultActions result = mockMvc.perform(get("/skipper/fleetproducts"));
+        
+            result.andExpect(status().isOk())
+                    .andExpect(jsonPath("$.length()").value(0));
+        }
+        
+        @Test
+        void givenFleetmanagerWithNoSkippers_whenGetFleetProducts_thenReturnsEmptyList() throws Exception {
+            UserDTO fleetManager = new UserDTO("manager1", "fleetmanager", "Fleetmanager", List.of(), List.of()); // no clients
+        
+            when(authService.getUserFromRequest(any(HttpServletRequest.class))).thenReturn(fleetManager);
+        
+            ResultActions result = mockMvc.perform(get("/skipper/fleetproducts"));
+        
+            result.andExpect(status().isOk())
+                  .andExpect(jsonPath("$.length()").value(0));
+        }
+
         // endregion
-
 }
-
