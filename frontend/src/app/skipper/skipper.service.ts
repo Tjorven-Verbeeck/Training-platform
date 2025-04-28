@@ -19,6 +19,10 @@ export class SkipperService {
     return new HttpHeaders({ 'Accept-Language': lang });
   }
 
+  getFleetProducts(): Observable<string[]> {
+    return this.http.get<string[]>(`${environment.apiUrl}/skipper/fleetproducts`, { headers: this.getHeaders() });
+  }
+
   getAllSkipper(): Observable<SkipperDTO[]> {
     return this.http.get<SkipperDTO[]>(this.apiUrl, { headers: this.getHeaders() });
   }

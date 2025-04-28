@@ -7,6 +7,7 @@
   import { CommonModule } from '@angular/common';
   import { AuthService } from '../../auth/auth.service';
 import { TranslateService } from '@ngx-translate/core';
+import { SkipperService } from '../../skipper/skipper.service';
 
   @Component({
     selector: 'app-activetrainingoverview',
@@ -27,14 +28,25 @@ import { TranslateService } from '@ngx-translate/core';
     selectedProduct: string = "All";
     searchText: string = '';
       
-        constructor(private service: TrainingService, private router: Router, private authService: AuthService,private translate: TranslateService){
-        }
-      
+        constructor(
+          private service: TrainingService, 
+          private router: Router, 
+          private authService: AuthService, 
+          private translate: TranslateService, 
+          private skipperService: SkipperService
+        ){}
+
         async ngOnInit() {
           try {
             this.userData = await this.authService.getUserData();
             this.products = this.products.concat(this.userData.products);
-
+            if (this.userData.role === "Fleetmanager") {
+              this.skipperService.getFleetProducts().subscribe(products => {
+                this.products = ['All', ...products];
+              }, error => {
+                console.error('Failed to fetch fleet products', error);
+              });
+            }
           } catch (error) {
             console.error('Error fetching user data:', error);
             this.userData = null;

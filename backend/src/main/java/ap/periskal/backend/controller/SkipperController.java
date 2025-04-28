@@ -48,6 +48,31 @@ public class SkipperController {
 
         return ResponseEntity.ok(userDTO.getSkippers());
     }
+
+    @GetMapping("/fleetproducts")
+    public ResponseEntity<List<String>> getFleetProducts(HttpServletRequest request) {
+        UserDTO userDTO = authService.getUserFromRequest(request);
+    
+        if (!"Fleetmanager".equalsIgnoreCase(userDTO.getRole())) {
+            return ResponseEntity.status(403).build();
+        }
+
+        List<String> products = new ArrayList<>();
+        
+        if (userDTO.getSkippers() != null) {
+            for (Client skipper : userDTO.getSkippers()) {
+                if (skipper.getProducts() != null) {
+                    products.addAll(skipper.getProducts());
+                }
+            }
+        }
+    
+        List<String> distinctProducts = products.stream()
+            .distinct()
+            .toList();
+    
+        return ResponseEntity.ok(distinctProducts);
+    }
     
     @GetMapping("/progress")
     public ResponseEntity<List<SkipperDTO>> getSkippersWithTrainingProgress(HttpServletRequest request) {
