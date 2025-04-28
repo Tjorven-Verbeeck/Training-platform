@@ -3,6 +3,7 @@ package ap.periskal.backend.controller;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 
 import org.springframework.http.ResponseEntity;
@@ -105,6 +106,12 @@ public class SkipperController {
 
             List<TrainingBannerDTO> trainingsWithProgress = activeTrainings.stream().map(training -> {
                 int progress = progressService.calculateTrainingProgress(training.getId(), user.getUserId());
+                return Map.entry(training, progress);
+            })
+            .filter(entry -> entry.getValue() > 0)
+            .map(entry -> {
+                Training training = entry.getKey();
+                int progress = entry.getValue();
                 return TrainingBannerDTO.builder()
                     .id(training.getId())
                     .name(training.getNameEnglish())
@@ -117,7 +124,7 @@ public class SkipperController {
                 }).toList();
             
             if (trainingsWithProgress.isEmpty()) {
-                trainingsWithProgress = List.of(null);
+                trainingsWithProgress = new ArrayList<>();
             }
 
             skippersWithProgress.add(SkipperDTO.builder()
