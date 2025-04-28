@@ -7,5 +7,6 @@
     "TRAINING_PROGRESS": "Progression - Training",
     "NO_TRAINING_STARTED": "Aucune progression de formation ou pas encore commencée",
     "SHOW_PROGRESS": "Afficher la progression",
-    "HIDE_PROGRESS": "Masquer la progression"
+    "HIDE_PROGRESS": "Masquer la progression",
+    "ASSIGN_TRAINING": "Attribuer une formation"
 }

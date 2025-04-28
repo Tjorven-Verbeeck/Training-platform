@@ -7,5 +7,6 @@
     "TRAINING_PROGRESS": "Fortschritt - Schulung",
     "NO_TRAINING_STARTED": "Kein Trainingsfortschritt oder noch nicht begonnen",
     "SHOW_PROGRESS": "Zeige Fortschritt",
-    "HIDE_PROGRESS": "Verstecke Fortschritt"
+    "HIDE_PROGRESS": "Verstecke Fortschritt",
+    "ASSIGN_TRAINING": "Schulung zuordnen"
 }

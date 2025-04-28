@@ -38,4 +38,9 @@ export class SkipperComponent implements OnInit {
       }
     );
   }
+  openAssignTrainingModal(skipper: SkipperDTO) {
+    console.log('Assigning training to:', skipper);
+    // Here, you would open your modal and pass the skipper
+  }
+  
 }

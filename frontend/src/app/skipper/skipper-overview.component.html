@@ -1,10 +1,11 @@
 <div class="flex flex-col gap-6 p-6">
   @for (skipper of skippers; track $index) {
-
-  <div class="rounded-2xl shadow-lg bg-white p-5 hover:shadow-xl transition-all flex flex-col gap-3">
+  <div
+    class="rounded-2xl shadow-lg bg-white p-5 hover:shadow-xl transition-all flex flex-col gap-3 relative"
+  >
     <div class="flex items-center justify-between">
       <div class="flex flex-col items-start">
-        <p class="text-sm text-gray-500"> {{skipper.role}}</p>
+        <p class="text-sm text-gray-500">{{ skipper.role }}</p>
         <h3 class="text-2xl font-semibold text-gray-800">
           {{ skipper.username || "No username" }}
         </h3>
@@ -12,36 +13,64 @@
       <span class="text-sm text-gray-400">{{ skipper.id }}</span>
     </div>
 
-    <div class="grid grid-cols-2 gap-6 text-lg text-gray-600">
+    <!-- Yellow Assign Training button -->
+    <button
+      class="absolute top-5 right-5 bg-yellow-400 hover:bg-yellow-500 text-white font-semibold py-2 px-4 rounded-lg text-sm shadow-md transition-all"
+      (click)="openAssignTrainingModal(skipper)"
+    >
+      {{ "ASSIGN_TRAINING" | translate }}
+    </button>
+
+    <div class="grid grid-cols-2 gap-6 text-lg text-gray-600 mt-4">
       <div>
-        <p><strong>{{ 'FIRSTNAME' | translate }}:</strong> {{ skipper.firstname }}</p>
-        <p><strong>{{ 'LASTNAME' | translate }}:</strong> {{ skipper.lastname }}</p>
+        <p>
+          <strong>{{ "FIRSTNAME" | translate }}:</strong>
+          {{ skipper.firstname }}
+        </p>
+        <p>
+          <strong>{{ "LASTNAME" | translate }}:</strong> {{ skipper.lastname }}
+        </p>
       </div>
       <div>
-        <p><strong>{{ 'SHIP' | translate }}:</strong> {{ skipper.shipname }}</p>
-        <p><strong>{{ 'PRODUCTS' | translate }}:</strong> {{ skipper.products?.join(", ") }}</p>
+        <p>
+          <strong>{{ "SHIP" | translate }}:</strong> {{ skipper.shipname }}
+        </p>
+        <p>
+          <strong>{{ "PRODUCTS" | translate }}:</strong>
+          {{ skipper.products.join(", ") }}
+        </p>
       </div>
     </div>
-    
+
     <!-- Toggle Button -->
-    <button 
+    <button
       class="text-yellow-400 text-lg mt-3 self-start hover:underline hover:text-yellow-800 focus:outline-none"
-      (click)="toggleSection.hidden = !toggleSection.hidden">
-      {{ toggleSection.hidden ? ('SHOW_PROGRESS' | translate) : ('HIDE_PROGRESS' | translate) }}
+      (click)="toggleSection.hidden = !toggleSection.hidden"
+    >
+      {{
+        toggleSection.hidden
+          ? ("SHOW_PROGRESS" | translate)
+          : ("HIDE_PROGRESS" | translate)
+      }}
     </button>
 
     <div #toggleSection hidden class="mt-2">
-      <p class="text-lg font-medium text-gray-700 mb-1">{{ 'TRAINING_PROGRESS' | translate }}</p>
-      
+      <p class="text-lg font-medium text-gray-700 mb-1">
+        {{ "TRAINING_PROGRESS" | translate }}
+      </p>
+
       <div class="space-y-2">
         @if (skipper.trainings.length === 0) {
-          <p class="text-gray-500 italic">{{ 'NO_TRAINING_STARTED' | translate }}</p>
-        }
-        @for (training of skipper.trainings; track $index) { @if
+        <p class="text-gray-500 italic">
+          {{ "NO_TRAINING_STARTED" | translate }}
+        </p>
+        } @for (training of skipper.trainings; track $index) { @if
         (training.progressPercentage > 0) {
         <div>
           <div class="flex justify-between text-xs text-gray-600 mb-1">
-            <span class="text-lg font-semibold">{{ training.name || "No name" }}</span>
+            <span class="text-lg font-semibold">{{
+              training.name || "No name"
+            }}</span>
             <span class="text-sm">{{ training.progressPercentage }}%</span>
           </div>
           <div class="w-full bg-gray-200 rounded-full h-2">
