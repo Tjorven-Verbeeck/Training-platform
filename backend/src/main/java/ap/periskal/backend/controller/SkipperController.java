@@ -122,10 +122,6 @@ public class SkipperController {
                     .progressPercentage(progress)
                     .build();
                 }).toList();
-            
-            if (trainingsWithProgress.isEmpty()) {
-                trainingsWithProgress = new ArrayList<>();
-            }
 
             skippersWithProgress.add(SkipperDTO.builder()
                 .userId(client.getId())
