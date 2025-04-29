@@ -5,14 +5,10 @@ import static org.mockito.ArgumentMatchers.anyList;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
-import java.util.Collections;
 import java.util.List;
-import java.util.Optional;
 
 import static org.hamcrest.Matchers.containsInAnyOrder;
 import static org.hamcrest.Matchers.hasSize;
@@ -32,10 +28,7 @@ import ap.periskal.backend.exception.authentication.MissingTokenException;
 import ap.periskal.backend.model.Training;
 import ap.periskal.backend.model.User;
 import ap.periskal.backend.model.soap.Client;
-import ap.periskal.backend.repository.TrainingRepository;
-import ap.periskal.backend.repository.UserRepository;
 import ap.periskal.backend.service.AuthService;
-import ap.periskal.backend.service.ProgressService;
 import ap.periskal.backend.service.SkipperService;
 import jakarta.servlet.http.HttpServletRequest;
 
