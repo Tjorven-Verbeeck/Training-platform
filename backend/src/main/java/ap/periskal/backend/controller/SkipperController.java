@@ -42,7 +42,7 @@ public class SkipperController {
         this.progressService = progressService;
     }
 
-    @GetMapping("skippers")
+    @GetMapping("/skippers")
     public ResponseEntity<List<Client>> getSkippers(HttpServletRequest request) {
 
         UserDTO userDTO = authService.getUserFromRequest(request);
