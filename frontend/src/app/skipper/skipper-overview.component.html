@@ -7,7 +7,7 @@
       <div class="flex flex-col items-start">
         <p class="text-sm text-gray-500">{{ skipper.role }}</p>
         <h3 class="text-2xl font-semibold text-gray-800">
-          {{ skipper.username || "No username" }}
+          {{ skipper.firstname }} {{ skipper.lastname }}
         </h3>
       </div>
       <span class="text-sm text-gray-400">{{ skipper.userId }}</span>
@@ -35,8 +35,14 @@
         <p>
           <strong>{{ "LASTNAME" | translate }}:</strong> {{ skipper.lastname }}
         </p>
+        <p>
+          <strong>{{ "USERNAME" | translate }}:</strong> {{ skipper.username }}
+        </p>
       </div>
       <div>
+        <p>
+          <strong>{{ "ROLE" | translate }}:</strong> {{ skipper.role }}
+        </p>
         <p>
           <strong>{{ "SHIP" | translate }}:</strong> {{ skipper.shipname }}
         </p>

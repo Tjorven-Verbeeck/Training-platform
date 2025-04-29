@@ -1,5 +1,5 @@
 {
-    "USERNAME": "Username",
+    "USERNAME": "Nom Utilisateur",
     "FIRSTNAME": "Prénom",
     "LASTNAME": "Nom de famille",
     "SHIP": "Nom du navire",
@@ -13,5 +13,6 @@
     "SELECT_TRAINING": "Sélectionnez une formation",
     "CHOOSE_TRAINING": "Choisissez une formation",
     "CANCEL": "Annuler",
-    "CONFIRM_ASSIGN": "Confirmer"
+    "CONFIRM_ASSIGN": "Confirmer",
+    "ROLE": "Role"
 }

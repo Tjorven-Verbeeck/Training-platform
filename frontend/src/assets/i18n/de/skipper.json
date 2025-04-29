@@ -13,5 +13,6 @@
     "SELECT_TRAINING": "Training auswählen",
     "CHOOSE_TRAINING": "Wählen Sie eine Ausbildung",
     "CANCEL": "Stornieren",
-    "CONFIRM_ASSIGN": "Bestätigen"
+    "CONFIRM_ASSIGN": "Bestätigen",
+    "ROLE": "Rolle"
 }

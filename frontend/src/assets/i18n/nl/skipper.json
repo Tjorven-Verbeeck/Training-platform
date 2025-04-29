@@ -1,5 +1,5 @@
 {
-    "USERNAME": "Username",
+    "USERNAME": "Gebruikersnaam",
     "FIRSTNAME": "Voornaam",
     "LASTNAME": "Achternaam",
     "SHIP": "Schip",
@@ -13,5 +13,6 @@
     "SELECT_TRAINING": "Selcecteer training",
     "CHOOSE_TRAINING": "Kies training",
     "CANCEL": "Annuleer",
-    "CONFIRM_ASSIGN": "Bevestig"
+    "CONFIRM_ASSIGN": "Bevestig",
+    "ROLE": "Rol"
 }

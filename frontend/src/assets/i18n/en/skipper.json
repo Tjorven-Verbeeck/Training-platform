@@ -13,5 +13,7 @@
     "SELECT_TRAINING": "Select training",
     "CHOOSE_TRAINING": "Choose training",
     "CANCEL": "Cancel",
-    "CONFIRM_ASSIGN": "Confirm"
+    "CONFIRM_ASSIGN": "Confirm",
+    "ROLE": "Role"
+  
 }
