@@ -8,5 +8,10 @@
     "NO_TRAINING_STARTED": "Kein Trainingsfortschritt oder noch nicht begonnen",
     "SHOW_PROGRESS": "Zeige Fortschritt",
     "HIDE_PROGRESS": "Verstecke Fortschritt",
-    "ASSIGN_TRAINING": "Schulung zuordnen"
+    "ASSIGN_TRAINING": "Schulung zuordnen",
+    "TO":"Zu",
+    "SELECT_TRAINING": "Training auswählen",
+    "CHOOSE_TRAINING": "Wählen Sie eine Ausbildung",
+    "CANCEL": "Stornieren",
+    "CONFIRM_ASSIGN": "Bestätigen"
 }

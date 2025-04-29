@@ -7,6 +7,11 @@
     "TRAINING_PROGRESS": "Training Progress",
     "NO_TRAINING_STARTED": "No training progress or none started",
     "SHOW_PROGRESS": "Show Progress",
-  "HIDE_PROGRESS": "Hide Progress",
-    "ASSIGN_TRAINING": "Assign training"
+    "HIDE_PROGRESS": "Hide Progress",
+    "ASSIGN_TRAINING": "Assign training",
+    "TO":"To",
+    "SELECT_TRAINING": "Select training",
+    "CHOOSE_TRAINING": "Choose training",
+    "CANCEL": "Cancel",
+    "CONFIRM_ASSIGN": "Confirm"
 }

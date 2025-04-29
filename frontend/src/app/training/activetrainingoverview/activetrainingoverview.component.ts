@@ -2,7 +2,6 @@
   import { TrainingService } from '../training.service';
   import {  Training } from '../../types';
   import { SharedModule } from '../../../shared/shared.module';
-  import { ConfirmdialogComponent } from '../../confirmdialog/confirmdialog.component';
   import { Router, RouterLink, RouterLinkActive } from '@angular/router';
   import { CommonModule } from '@angular/common';
   import { AuthService } from '../../auth/auth.service';
@@ -11,7 +10,7 @@ import { TranslateService } from '@ngx-translate/core';
   @Component({
     selector: 'app-activetrainingoverview',
     standalone: true,
-    imports: [ConfirmdialogComponent, RouterLink, RouterLinkActive, SharedModule, CommonModule],
+    imports: [ RouterLink, RouterLinkActive, SharedModule, CommonModule],
     templateUrl: './activetrainingoverview.component.html',
     styleUrl: './activetrainingoverview.component.css'
   })
