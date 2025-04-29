@@ -67,7 +67,7 @@ public class SkipperControllerTest {
 
                 when(authService.getUserFromRequest(any(HttpServletRequest.class))).thenReturn(userDTO);
 
-                ResultActions result = mockMvc.perform(get("/skipper"));
+                ResultActions result = mockMvc.perform(get("/fleet/skippers"));
 
                 result.andExpect(status().isOk())
                                 .andExpect(content().contentType(MediaType.APPLICATION_JSON))
@@ -86,7 +86,7 @@ public class SkipperControllerTest {
                 when(authService.getUserFromRequest(any(HttpServletRequest.class)))
                                 .thenThrow(new MissingTokenException("No token found"));
 
-                ResultActions result = mockMvc.perform(get("/skipper"));
+                ResultActions result = mockMvc.perform(get("/fleet/skippers"));
 
                 result.andExpect(status().isUnauthorized())
                                 .andExpect(jsonPath("$.message").value("No token found"));
@@ -99,7 +99,7 @@ public class SkipperControllerTest {
                 when(authService.getUserFromRequest(any(HttpServletRequest.class)))
                                 .thenThrow(new InvalidTokenException("Invalid token"));
 
-                ResultActions result = mockMvc.perform(get("/skipper"));
+                ResultActions result = mockMvc.perform(get("/fleet/skippers"));
 
                 result.andExpect(status().isUnauthorized())
                                 .andExpect(jsonPath("$.message").value("Invalid token"));
@@ -145,7 +145,7 @@ public class SkipperControllerTest {
 
                 when(progressService.calculateTrainingProgress(999L, "SKIP001")).thenReturn(75);
 
-                ResultActions result = mockMvc.perform(get("/skipper/progress"));
+                ResultActions result = mockMvc.perform(get("/fleet/progress"));
 
                 result.andExpect(status().isOk())
                         .andExpect(jsonPath("$[0].userId").value("SKIP001"))
@@ -174,7 +174,7 @@ public class SkipperControllerTest {
                 when(trainingRepository.findByActiveTrue()).thenReturn(List.of(training));
                 when(progressService.calculateTrainingProgress(999L, "1")).thenReturn(80);
 
-                ResultActions result = mockMvc.perform(get("/skipper/progress"));
+                ResultActions result = mockMvc.perform(get("/fleet/progress"));
 
                 result.andExpect(status().isOk())
                 .andExpect(jsonPath("$[0].userId").value("1"))
@@ -189,7 +189,7 @@ public class SkipperControllerTest {
                 UserDTO manager = new UserDTO("MANAGERX", "admin", "FLEET", List.of("ProductZ"), List.of());
                 when(authService.getUserFromRequest(any(HttpServletRequest.class))).thenReturn(manager);
 
-                ResultActions result = mockMvc.perform(get("/skipper/progress"));
+                ResultActions result = mockMvc.perform(get("/fleet/progress"));
 
                 result.andExpect(status().isOk())
                         .andExpect(jsonPath("$").isEmpty());
@@ -227,7 +227,7 @@ public class SkipperControllerTest {
                 when(progressService.calculateTrainingProgress(999L, "SKIPX")).thenReturn(30);
                 when(progressService.calculateTrainingProgress(9999L, "SKIPX")).thenReturn(70);
 
-                ResultActions result = mockMvc.perform(get("/skipper/progress"));
+                ResultActions result = mockMvc.perform(get("/fleet/progress"));
 
                 result.andExpect(status().isOk())
                         .andExpect(jsonPath("$[0].trainings.length()").value(2))
@@ -243,7 +243,7 @@ public class SkipperControllerTest {
                 when(authService.getUserFromRequest(any(HttpServletRequest.class))).thenReturn(userDTO);
                 when(userRepository.findByUserId("42")).thenReturn(Optional.empty());
 
-                ResultActions result = mockMvc.perform(get("/skipper/progress"));
+                ResultActions result = mockMvc.perform(get("/fleet/progress"));
 
                 result.andExpect(status().isOk())
                         .andExpect(jsonPath("$[0].userId").value("42"))
@@ -255,7 +255,7 @@ public class SkipperControllerTest {
                 when(authService.getUserFromRequest(any(HttpServletRequest.class)))
                         .thenThrow(new MissingTokenException("No token found"));
 
-                ResultActions result = mockMvc.perform(get("/skipper/progress"));
+                ResultActions result = mockMvc.perform(get("/fleet/progress"));
 
                 result.andExpect(status().isUnauthorized())
                         .andExpect(jsonPath("$.message").value("No token found"));
@@ -266,7 +266,7 @@ public class SkipperControllerTest {
                 when(authService.getUserFromRequest(any(HttpServletRequest.class)))
                         .thenThrow(new InvalidTokenException("Invalid token"));
 
-                ResultActions result = mockMvc.perform(get("/skipper/progress"));
+                ResultActions result = mockMvc.perform(get("/fleet/progress"));
 
                 result.andExpect(status().isUnauthorized())
                         .andExpect(jsonPath("$.message").value("Invalid token"));
@@ -283,7 +283,7 @@ public class SkipperControllerTest {
         
             when(authService.getUserFromRequest(any(HttpServletRequest.class))).thenReturn(fleetManager);
         
-            ResultActions result = mockMvc.perform(get("/skipper/fleetproducts"));
+            ResultActions result = mockMvc.perform(get("/fleet/products"));
         
             result.andExpect(status().isOk())
                     .andExpect(content().contentType(MediaType.APPLICATION_JSON))
@@ -298,7 +298,7 @@ public class SkipperControllerTest {
         
             when(authService.getUserFromRequest(any(HttpServletRequest.class))).thenReturn(skipper);
         
-            ResultActions result = mockMvc.perform(get("/skipper/fleetproducts"));
+            ResultActions result = mockMvc.perform(get("/fleet/products"));
         
             result.andExpect(status().isForbidden());
         }
@@ -308,7 +308,7 @@ public class SkipperControllerTest {
             when(authService.getUserFromRequest(any(HttpServletRequest.class)))
                     .thenThrow(new InvalidTokenException("Invalid token"));
         
-            ResultActions result = mockMvc.perform(get("/skipper/fleetproducts"));
+            ResultActions result = mockMvc.perform(get("/fleet/products"));
         
             result.andExpect(status().isUnauthorized())
                     .andExpect(jsonPath("$.message").value("Invalid token"));
@@ -322,7 +322,7 @@ public class SkipperControllerTest {
         
             when(authService.getUserFromRequest(any(HttpServletRequest.class))).thenReturn(userDTO);
         
-            ResultActions result = mockMvc.perform(get("/skipper/fleetproducts"));
+            ResultActions result = mockMvc.perform(get("/fleet/products"));
         
             result.andExpect(status().isOk())
                     .andExpect(jsonPath("$.length()").value(0));
@@ -334,7 +334,7 @@ public class SkipperControllerTest {
         
             when(authService.getUserFromRequest(any(HttpServletRequest.class))).thenReturn(fleetManager);
         
-            ResultActions result = mockMvc.perform(get("/skipper/fleetproducts"));
+            ResultActions result = mockMvc.perform(get("/fleet/products"));
         
             result.andExpect(status().isOk())
                   .andExpect(jsonPath("$.length()").value(0));
