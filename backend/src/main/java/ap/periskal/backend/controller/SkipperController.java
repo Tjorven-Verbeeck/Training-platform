@@ -21,6 +21,7 @@ import ap.periskal.backend.repository.TrainingRepository;
 import ap.periskal.backend.repository.UserRepository;
 import ap.periskal.backend.service.AuthService;
 import ap.periskal.backend.service.ProgressService;
+import ap.periskal.backend.service.SkipperService;
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.extern.slf4j.Slf4j;
 
@@ -30,16 +31,11 @@ import lombok.extern.slf4j.Slf4j;
 public class SkipperController {
 
     private final AuthService authService;
+    private final SkipperService skipperService;
 
-    private final UserRepository userRepository;
-    private final TrainingRepository trainingRepository;
-    private final ProgressService progressService;
-
-    public SkipperController(AuthService authService, UserRepository userRepository, TrainingRepository trainingRepository, ProgressService progressService) {
+    public SkipperController(AuthService authService, SkipperService skipperService) {
         this.authService = authService;
-        this.userRepository = userRepository;
-        this.trainingRepository = trainingRepository;
-        this.progressService = progressService;
+        this.skipperService = skipperService;
     }
 
     @GetMapping("/skippers")
@@ -53,89 +49,18 @@ public class SkipperController {
     @GetMapping("/products")
     public ResponseEntity<List<String>> getFleetProducts(HttpServletRequest request) {
         UserDTO userDTO = authService.getUserFromRequest(request);
-    
+        
         if (!"Fleetmanager".equalsIgnoreCase(userDTO.getRole())) {
             return ResponseEntity.status(403).build();
         }
-
-        List<String> products = new ArrayList<>();
-        
-        if (userDTO.getSkippers() != null) {
-            for (Client skipper : userDTO.getSkippers()) {
-                if (skipper.getProducts() != null) {
-                    products.addAll(skipper.getProducts());
-                }
-            }
-        }
     
-        List<String> distinctProducts = products.stream()
-            .distinct()
-            .toList();
-    
-        return ResponseEntity.ok(distinctProducts);
+        return ResponseEntity.ok(skipperService.getDistinctProducts(userDTO.getSkippers()));
     }
     
     @GetMapping("/progress")
     public ResponseEntity<List<SkipperDTO>> getSkippersWithTrainingProgress(HttpServletRequest request) {
         UserDTO dto = authService.getUserFromRequest(request);
-
-        List<Client> skippers = dto.getSkippers();
-
-        List<SkipperDTO> skippersWithProgress = new ArrayList<>();
-
-        for (Client client : skippers) {
-            Optional<User> optionalUser = userRepository.findByUserId(client.getId());
-
-            if (optionalUser.isEmpty()) {
-                skippersWithProgress.add(SkipperDTO.builder()
-                    .userId(client.getId())
-                    .username(client.getUsername())
-                    .firstname(client.getFirstname())
-                    .lastname(client.getLastname())
-                    .shipname(client.getShipname())
-                    .role(client.getRole())
-                    .products(client.getProducts())
-                    .trainings(Collections.emptyList())
-                    .build());
-                continue;
-            }
-
-            User user = optionalUser.get();
-
-            List<Training> activeTrainings = trainingRepository.findByActiveTrue();
-
-            List<TrainingBannerDTO> trainingsWithProgress = activeTrainings.stream().map(training -> {
-                int progress = progressService.calculateTrainingProgress(training.getId(), user.getUserId());
-                return Map.entry(training, progress);
-            })
-            .filter(entry -> entry.getValue() > 0)
-            .map(entry -> {
-                Training training = entry.getKey();
-                int progress = entry.getValue();
-                return TrainingBannerDTO.builder()
-                    .id(training.getId())
-                    .name(training.getNameEnglish())
-                    .description(training.getDescriptionEnglish())
-                    .product(training.getProduct())
-                    .bannerBase64(training.getBannerPath())
-                    .active(training.getActive())
-                    .progressPercentage(progress)
-                    .build();
-                }).toList();
-
-            skippersWithProgress.add(SkipperDTO.builder()
-                .userId(client.getId())
-                .username(client.getUsername())
-                .firstname(client.getFirstname()) 
-                .lastname(client.getLastname())   
-                .shipname(client.getShipname())  
-                .products(client.getProducts())
-                .role(client.getRole())
-                .trainings(trainingsWithProgress)
-                .build());
-        }
-
-        return ResponseEntity.ok(skippersWithProgress);
+        return ResponseEntity.ok(skipperService.getSkippersWithProgress(dto.getSkippers()));
     }
 
 }
