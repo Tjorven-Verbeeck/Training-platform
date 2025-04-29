@@ -45,8 +45,8 @@ public class SkipperControllerTest {
 
                 SkipperController skipperController = new SkipperController(authService, skipperService);
                 mockMvc = MockMvcBuilders.standaloneSetup(skipperController)
-                        .setControllerAdvice(new GlobalExceptionHandler())
-                        .build();
+                                .setControllerAdvice(new GlobalExceptionHandler())
+                                .build();
         }
 
         // region GET Tests
@@ -119,46 +119,48 @@ public class SkipperControllerTest {
 
         @Test
         void givenSkipperWithMultipleFields_whenGetProgress_thenReturnsAllDetails() throws Exception {
-                Client skipper = createClient("1", "skipper1", "pass123", "John", "Doe", "Ship A", "SKIPPER", List.of("ProductA"));
-                UserDTO userDTO = new UserDTO("manager1", "manager", "FLEET_MANAGER", List.of("ProductX"), List.of(skipper));
+                Client skipper = createClient("1", "skipper1", "pass123", "John", "Doe", "Ship A", "SKIPPER",
+                                List.of("ProductA"));
+                UserDTO userDTO = new UserDTO("manager1", "manager", "FLEET_MANAGER", List.of("ProductX"),
+                                List.of(skipper));
 
                 TrainingBannerDTO trainingDTO = TrainingBannerDTO.builder()
-                        .id(999L)
-                        .name("Safety Training")
-                        .description("Stay safe!")
-                        .product("ProductA")
-                        .bannerBase64("path/to/banner")
-                        .active(true)
-                        .progressPercentage(80)
-                        .build();
+                                .id(999L)
+                                .name("Safety Training")
+                                .description("Stay safe!")
+                                .product("ProductA")
+                                .bannerBase64("path/to/banner")
+                                .active(true)
+                                .progressPercentage(80)
+                                .build();
 
                 SkipperDTO skipperDTO = SkipperDTO.builder()
-                        .userId("1")
-                        .username("skipper1")
-                        .firstname("John")
-                        .lastname("Doe")
-                        .shipname("Ship A")
-                        .products(List.of("ProductA"))
-                        .role("SKIPPER")
-                        .trainings(List.of(trainingDTO))
-                        .build();
+                                .userId("1")
+                                .username("skipper1")
+                                .firstname("John")
+                                .lastname("Doe")
+                                .shipname("Ship A")
+                                .products(List.of("ProductA"))
+                                .role("SKIPPER")
+                                .trainings(List.of(trainingDTO))
+                                .build();
 
                 when(authService.getUserFromRequest(any(HttpServletRequest.class))).thenReturn(userDTO);
                 when(skipperService.getSkippersWithProgress(anyList())).thenReturn(List.of(skipperDTO));
-            
+
                 SkipperController skipperController = new SkipperController(authService, skipperService);
                 mockMvc = MockMvcBuilders.standaloneSetup(skipperController)
-                        .setControllerAdvice(new GlobalExceptionHandler())
-                        .build();
+                                .setControllerAdvice(new GlobalExceptionHandler())
+                                .build();
 
                 ResultActions result = mockMvc.perform(get("/fleet/progress"));
 
                 result.andExpect(status().isOk())
-                        .andExpect(jsonPath("$[0].userId").value("1"))
-                        .andExpect(jsonPath("$[0].username").value("skipper1"))
-                        .andExpect(jsonPath("$[0].firstname").value("John"))
-                        .andExpect(jsonPath("$[0].trainings[0].name").value("Safety Training"))
-                        .andExpect(jsonPath("$[0].trainings[0].progressPercentage").value(80));
+                                .andExpect(jsonPath("$[0].userId").value("1"))
+                                .andExpect(jsonPath("$[0].username").value("skipper1"))
+                                .andExpect(jsonPath("$[0].firstname").value("John"))
+                                .andExpect(jsonPath("$[0].trainings[0].name").value("Safety Training"))
+                                .andExpect(jsonPath("$[0].trainings[0].progressPercentage").value(80));
         }
 
         @Test
@@ -169,180 +171,190 @@ public class SkipperControllerTest {
                 ResultActions result = mockMvc.perform(get("/fleet/progress"));
 
                 result.andExpect(status().isOk())
-                        .andExpect(jsonPath("$").isEmpty());
+                                .andExpect(jsonPath("$").isEmpty());
         }
 
         @Test
-	void givenSkipperWithMultipleTrainings_whenGetProgress_thenReturnsAllTrainings() throws Exception {
-		Client skipper = createClient("SKIPX", "multisailor", "123", "Alice", "Waves", "Bluebird", "SKIPPER", List.of("A"));
-		UserDTO userDTO = new UserDTO("managerZ", "manz", "FLEET", List.of("A"), List.of(skipper));
+        void givenSkipperWithMultipleTrainings_whenGetProgress_thenReturnsAllTrainings() throws Exception {
+                Client skipper = createClient("SKIPX", "multisailor", "123", "Alice", "Waves", "Bluebird", "SKIPPER",
+                                List.of("A"));
+                UserDTO userDTO = new UserDTO("managerZ", "manz", "FLEET", List.of("A"), List.of(skipper));
 
-		User user = new User();
-		user.setUserId("SKIPX");
-		user.setUsername("multisailor");
-		user.setProducts(List.of("A"));
+                User user = new User();
+                user.setUserId("SKIPX");
+                user.setUsername("multisailor");
+                user.setProducts(List.of("A"));
 
-		Training training1 = new Training();
-		training1.setId(999L);
-		training1.setNameEnglish("Intro Nav");
-		training1.setDescriptionEnglish("Intro Course");
-		training1.setProduct("A");
-		training1.setBannerPath("img1");
-		training1.setActive(true);
+                Training training1 = new Training();
+                training1.setId(999L);
+                training1.setNameEnglish("Intro Nav");
+                training1.setDescriptionEnglish("Intro Course");
+                training1.setProduct("A");
+                training1.setBannerPath("img1");
+                training1.setActive(true);
 
-		Training training2 = new Training();
-		training2.setId(9999L);
-		training2.setNameEnglish("Advanced Nav");
-		training2.setDescriptionEnglish("Advanced Course");
-		training2.setProduct("A");
-		training2.setBannerPath("img2");
-		training2.setActive(true);
+                Training training2 = new Training();
+                training2.setId(9999L);
+                training2.setNameEnglish("Advanced Nav");
+                training2.setDescriptionEnglish("Advanced Course");
+                training2.setProduct("A");
+                training2.setBannerPath("img2");
+                training2.setActive(true);
 
-		when(authService.getUserFromRequest(any(HttpServletRequest.class))).thenReturn(userDTO);
+                when(authService.getUserFromRequest(any(HttpServletRequest.class))).thenReturn(userDTO);
 
-		SkipperService skipperService = mock(SkipperService.class);
+                SkipperService skipperService = mock(SkipperService.class);
 
-		List<TrainingBannerDTO> trainingDTOs = List.of(
-				TrainingBannerDTO.builder()
-						.id(training1.getId())
-						.name(training1.getNameEnglish())
-						.description(training1.getDescriptionEnglish())
-						.product(training1.getProduct())
-						.bannerBase64(training1.getBannerPath())
-						.active(training1.getActive())
-						.progressPercentage(30)
-						.build(),
-				TrainingBannerDTO.builder()
-						.id(training2.getId())
-						.name(training2.getNameEnglish())
-						.description(training2.getDescriptionEnglish())
-						.product(training2.getProduct())
-						.bannerBase64(training2.getBannerPath())
-						.active(training2.getActive())
-						.progressPercentage(70)
-						.build()
-		);
+                List<TrainingBannerDTO> trainingDTOs = List.of(
+                                TrainingBannerDTO.builder()
+                                                .id(training1.getId())
+                                                .name(training1.getNameEnglish())
+                                                .description(training1.getDescriptionEnglish())
+                                                .product(training1.getProduct())
+                                                .bannerBase64(training1.getBannerPath())
+                                                .active(training1.getActive())
+                                                .progressPercentage(30)
+                                                .build(),
+                                TrainingBannerDTO.builder()
+                                                .id(training2.getId())
+                                                .name(training2.getNameEnglish())
+                                                .description(training2.getDescriptionEnglish())
+                                                .product(training2.getProduct())
+                                                .bannerBase64(training2.getBannerPath())
+                                                .active(training2.getActive())
+                                                .progressPercentage(70)
+                                                .build());
 
-		SkipperDTO skipperDTO = SkipperDTO.builder()
-				.userId("SKIPX")
-				.username("multisailor")
-				.firstname("Alice")
-				.lastname("Waves")
-				.shipname("Bluebird")
-				.products(List.of("A"))
-				.role("SKIPPER")
-				.trainings(trainingDTOs)
-				.build();
+                SkipperDTO skipperDTO = SkipperDTO.builder()
+                                .userId("SKIPX")
+                                .username("multisailor")
+                                .firstname("Alice")
+                                .lastname("Waves")
+                                .shipname("Bluebird")
+                                .products(List.of("A"))
+                                .role("SKIPPER")
+                                .trainings(trainingDTOs)
+                                .build();
 
-		when(skipperService.getSkippersWithProgress(anyList())).thenReturn(List.of(skipperDTO));
+                when(skipperService.getSkippersWithProgress(anyList())).thenReturn(List.of(skipperDTO));
 
-		SkipperController skipperController = new SkipperController(authService, skipperService);
+                SkipperController skipperController = new SkipperController(authService, skipperService);
 
-		mockMvc = MockMvcBuilders.standaloneSetup(skipperController)
-				.setControllerAdvice(new GlobalExceptionHandler())
-				.build();
+                mockMvc = MockMvcBuilders.standaloneSetup(skipperController)
+                                .setControllerAdvice(new GlobalExceptionHandler())
+                                .build();
 
-		ResultActions result = mockMvc.perform(get("/fleet/progress"));
+                ResultActions result = mockMvc.perform(get("/fleet/progress"));
 
-		result.andExpect(status().isOk())
-				.andExpect(jsonPath("$[0].trainings.length()").value(2))
-				.andExpect(jsonPath("$[0].trainings[0].progressPercentage").value(30))
-				.andExpect(jsonPath("$[0].trainings[1].progressPercentage").value(70));
-	}
+                result.andExpect(status().isOk())
+                                .andExpect(jsonPath("$[0].trainings.length()").value(2))
+                                .andExpect(jsonPath("$[0].trainings[0].progressPercentage").value(30))
+                                .andExpect(jsonPath("$[0].trainings[1].progressPercentage").value(70));
+        }
 
         @Test
         void givenMissingToken_whenGetProgress_thenReturnsUnauthorized() throws Exception {
                 when(authService.getUserFromRequest(any(HttpServletRequest.class)))
-                        .thenThrow(new MissingTokenException("No token found"));
+                                .thenThrow(new MissingTokenException("No token found"));
 
                 ResultActions result = mockMvc.perform(get("/fleet/progress"));
 
                 result.andExpect(status().isUnauthorized())
-                        .andExpect(jsonPath("$.message").value("No token found"));
+                                .andExpect(jsonPath("$.message").value("No token found"));
         }
 
         @Test
         void givenInvalidToken_whenGetProgress_thenReturnsUnauthorized() throws Exception {
                 when(authService.getUserFromRequest(any(HttpServletRequest.class)))
-                        .thenThrow(new InvalidTokenException("Invalid token"));
+                                .thenThrow(new InvalidTokenException("Invalid token"));
 
                 ResultActions result = mockMvc.perform(get("/fleet/progress"));
 
                 result.andExpect(status().isUnauthorized())
-                        .andExpect(jsonPath("$.message").value("Invalid token"));
+                                .andExpect(jsonPath("$.message").value("Invalid token"));
         }
 
         @Test
         void givenFleetmanagerWithSkippers_whenGetFleetProducts_thenReturnsDistinctProducts() throws Exception {
-                Client skipper1 = createClient("1", "skipper1", "pass123", "John", "Doe", "Ship A", "SKIPPER", List.of("ProductA", "ProductB"));
-                Client skipper2 = createClient("2", "skipper2", "pass456", "Jane", "Smith", "Ship B", "SKIPPER", List.of("ProductB", "ProductC"));
-                
-                UserDTO fleetManager = new UserDTO("manager1", "fleetmanager", "Fleetmanager", List.of(), List.of(skipper1, skipper2));
-            
-                when(skipperService.getDistinctProducts(anyList())).thenReturn(List.of("ProductA", "ProductB", "ProductC"));
+                Client skipper1 = createClient("1", "skipper1", "pass123", "John", "Doe", "Ship A", "SKIPPER",
+                                List.of("ProductA", "ProductB"));
+                Client skipper2 = createClient("2", "skipper2", "pass456", "Jane", "Smith", "Ship B", "SKIPPER",
+                                List.of("ProductB", "ProductC"));
+
+                UserDTO fleetManager = new UserDTO("manager1", "fleetmanager", "Fleetmanager", List.of(),
+                                List.of(skipper1, skipper2));
+
+                when(skipperService.getDistinctProducts(anyList()))
+                                .thenReturn(List.of("ProductA", "ProductB", "ProductC"));
                 when(authService.getUserFromRequest(any(HttpServletRequest.class))).thenReturn(fleetManager);
-            
+
                 SkipperController skipperController = new SkipperController(authService, skipperService);
-            
+
                 mockMvc = MockMvcBuilders.standaloneSetup(skipperController)
-                        .setControllerAdvice(new GlobalExceptionHandler())
-                        .build();
-            
+                                .setControllerAdvice(new GlobalExceptionHandler())
+                                .build();
+
                 ResultActions result = mockMvc.perform(get("/fleet/products"));
-            
+
                 result.andExpect(status().isOk())
-                        .andExpect(content().contentType(MediaType.APPLICATION_JSON))
-                        .andExpect(jsonPath("$").isArray())
-                        .andExpect(jsonPath("$", hasSize(3))) // Expecting 3 products
-                        .andExpect(jsonPath("$", containsInAnyOrder("ProductA", "ProductB", "ProductC"))); // Expect these exact products
+                                .andExpect(content().contentType(MediaType.APPLICATION_JSON))
+                                .andExpect(jsonPath("$").isArray())
+                                .andExpect(jsonPath("$", hasSize(3))) // Expecting 3 products
+                                .andExpect(jsonPath("$", containsInAnyOrder("ProductA", "ProductB", "ProductC"))); // Expect
+                                                                                                                   // these
+                                                                                                                   // exact
+                                                                                                                   // products
         }
-        
+
         @Test
         void givenNonFleetmanager_whenGetFleetProducts_thenReturnsForbidden() throws Exception {
-            UserDTO skipper = new UserDTO("skipper1", "normaluser", "Skipper", List.of("ProductX"), List.of());
-        
-            when(authService.getUserFromRequest(any(HttpServletRequest.class))).thenReturn(skipper);
-        
-            ResultActions result = mockMvc.perform(get("/fleet/products"));
-        
-            result.andExpect(status().isForbidden());
+                UserDTO skipper = new UserDTO("skipper1", "normaluser", "Skipper", List.of("ProductX"), List.of());
+
+                when(authService.getUserFromRequest(any(HttpServletRequest.class))).thenReturn(skipper);
+
+                ResultActions result = mockMvc.perform(get("/fleet/products"));
+
+                result.andExpect(status().isForbidden());
         }
 
         @Test
         void givenInvalidToken_whenGetFleetProducts_thenReturnsUnauthorized() throws Exception {
-            when(authService.getUserFromRequest(any(HttpServletRequest.class)))
-                    .thenThrow(new InvalidTokenException("Invalid token"));
-        
-            ResultActions result = mockMvc.perform(get("/fleet/products"));
-        
-            result.andExpect(status().isUnauthorized())
-                    .andExpect(jsonPath("$.message").value("Invalid token"));
+                when(authService.getUserFromRequest(any(HttpServletRequest.class)))
+                                .thenThrow(new InvalidTokenException("Invalid token"));
+
+                ResultActions result = mockMvc.perform(get("/fleet/products"));
+
+                result.andExpect(status().isUnauthorized())
+                                .andExpect(jsonPath("$.message").value("Invalid token"));
         }
 
         @Test
         void givenFleetmanagerWithSkippersButNoProducts_whenGetFleetProducts_thenReturnsEmptyList() throws Exception {
-            Client skipperWithNoProducts = createClient("1", "skipper1", "pass123", "John", "Doe", "Ship A", "SKIPPER", null);
-        
-            UserDTO userDTO = new UserDTO("manager1", "manager", "Fleetmanager", List.of("ProductX"), List.of(skipperWithNoProducts));
-        
-            when(authService.getUserFromRequest(any(HttpServletRequest.class))).thenReturn(userDTO);
-        
-            ResultActions result = mockMvc.perform(get("/fleet/products"));
-        
-            result.andExpect(status().isOk())
-                    .andExpect(jsonPath("$.length()").value(0));
+                Client skipperWithNoProducts = createClient("1", "skipper1", "pass123", "John", "Doe", "Ship A",
+                                "SKIPPER", null);
+
+                UserDTO userDTO = new UserDTO("manager1", "manager", "Fleetmanager", List.of("ProductX"),
+                                List.of(skipperWithNoProducts));
+
+                when(authService.getUserFromRequest(any(HttpServletRequest.class))).thenReturn(userDTO);
+
+                ResultActions result = mockMvc.perform(get("/fleet/products"));
+
+                result.andExpect(status().isOk())
+                                .andExpect(jsonPath("$.length()").value(0));
         }
-        
+
         @Test
         void givenFleetmanagerWithNoSkippers_whenGetFleetProducts_thenReturnsEmptyList() throws Exception {
-            UserDTO fleetManager = new UserDTO("manager1", "fleetmanager", "Fleetmanager", List.of(), List.of()); // no clients
-        
-            when(authService.getUserFromRequest(any(HttpServletRequest.class))).thenReturn(fleetManager);
-        
-            ResultActions result = mockMvc.perform(get("/fleet/products"));
-        
-            result.andExpect(status().isOk())
-                  .andExpect(jsonPath("$.length()").value(0));
+                UserDTO fleetManager = new UserDTO("manager1", "fleetmanager", "Fleetmanager", List.of(), List.of()); // no
+                                                                                                                      // clients
+
+                when(authService.getUserFromRequest(any(HttpServletRequest.class))).thenReturn(fleetManager);
+
+                ResultActions result = mockMvc.perform(get("/fleet/products"));
+
+                result.andExpect(status().isOk())
+                                .andExpect(jsonPath("$.length()").value(0));
         }
 
         // endregion
