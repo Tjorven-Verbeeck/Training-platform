@@ -9,7 +9,7 @@ import { SkipperDTO } from '../types';
 })
 export class SkipperService {
 
-  private apiUrl = `${environment.apiUrl}/skipper`;
+  private apiUrl = `${environment.apiUrl}/fleet`;
   
   languageChanged = new BehaviorSubject<string>(localStorage.getItem('selectedLang') || 'en');
 
@@ -20,7 +20,7 @@ export class SkipperService {
   }
 
   getFleetProducts(): Observable<string[]> {
-    return this.http.get<string[]>(`${this.apiUrl}/fleetproducts`, { headers: this.getHeaders() });
+    return this.http.get<string[]>(`${this.apiUrl}/products`, { headers: this.getHeaders() });
   }
 
   getAllSkipper(): Observable<SkipperDTO[]> {

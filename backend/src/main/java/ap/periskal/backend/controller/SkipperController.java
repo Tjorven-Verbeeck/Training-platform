@@ -26,7 +26,7 @@ import lombok.extern.slf4j.Slf4j;
 
 @Slf4j
 @RestController
-@RequestMapping("/skipper")
+@RequestMapping("/fleet")
 public class SkipperController {
 
     private final AuthService authService;
@@ -42,7 +42,7 @@ public class SkipperController {
         this.progressService = progressService;
     }
 
-    @GetMapping
+    @GetMapping("skippers")
     public ResponseEntity<List<Client>> getSkippers(HttpServletRequest request) {
 
         UserDTO userDTO = authService.getUserFromRequest(request);
@@ -50,7 +50,7 @@ public class SkipperController {
         return ResponseEntity.ok(userDTO.getSkippers());
     }
 
-    @GetMapping("/fleetproducts")
+    @GetMapping("/products")
     public ResponseEntity<List<String>> getFleetProducts(HttpServletRequest request) {
         UserDTO userDTO = authService.getUserFromRequest(request);
     
