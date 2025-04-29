@@ -114,7 +114,7 @@ export interface Progress{
 }
 
 export interface SkipperDTO {
-    id: string;
+    userId: string;
     username: string;
     role: string;
     shipname: string;

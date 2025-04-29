@@ -47,9 +47,7 @@ import { TranslateService } from '@ngx-translate/core';
           )  
         }
     
-        navigateToEdit(id: number | undefined) {
-          this.router.navigate(['/' + this.userData.role?.toLowerCase() + '/edit-training', id]);
-        }
+
 
         applyCombinedFilter() {
           const keyword = this.searchText?.toLowerCase() || '';

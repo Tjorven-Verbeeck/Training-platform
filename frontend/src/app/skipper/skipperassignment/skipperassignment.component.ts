@@ -1,0 +1,90 @@
+import { Component, OnInit } from '@angular/core';
+import {  Training } from '../../types';
+import { SharedModule } from '../../../shared/shared.module';
+import { Router, RouterLink, RouterLinkActive } from '@angular/router';
+import { CommonModule } from '@angular/common';
+import { AuthService } from '../../auth/auth.service';
+import { TranslateService } from '@ngx-translate/core';
+import { TrainingService } from '../../training/training.service';
+@Component({
+  selector: 'app-skipperassignment',
+  standalone: true,
+  imports: [RouterLink, RouterLinkActive, SharedModule, CommonModule],
+  templateUrl: './skipperassignment.component.html',
+  styleUrl: './skipperassignment.component.css'
+})
+export class SkipperassignmentComponent implements OnInit {
+ training: Training[] | undefined;
+    visibleUser: string = "";
+    userData: any = [];
+    isConfirmOpen = false;
+    selectedItemId? :number;
+    selectedItemName? :string;
+    products: any = ["All"] ;
+    showTraining: Training[]| undefined;
+    searchText: string = '';
+    selectedTrainings: any[] = [];
+      
+        constructor(private service: TrainingService, private router: Router, private authService: AuthService,private translate: TranslateService){
+        }
+      
+        async ngOnInit() {
+          try {
+            this.userData = await this.authService.getUserData();
+            this.products = this.products.concat(this.userData.products);
+
+          } catch (error) {
+            console.error('Error fetching user data:', error);
+            this.userData = null;
+          }
+          this.service.getActiveTrainingForUser().subscribe(
+            p=>{
+              this.training = p
+              this.applyFilter();
+            }
+            
+          )  
+        }
+    
+        
+
+        applyCombinedFilter() {
+          const keyword = this.searchText?.toLowerCase() || '';
+        
+          this.showTraining = this.training?.filter(item => {
+            
+
+            const matchesSearch =
+              item.name?.toLowerCase().includes(keyword) 
+        
+            return matchesSearch;
+          }) || [];
+        }
+        onSearchChange() {
+          this.applyCombinedFilter();
+        }
+        
+        applyFilter() {
+          this.applyCombinedFilter();
+        }
+        
+        
+        
+
+  toggleTrainingSelection(training: any) {
+    const index = this.selectedTrainings.findIndex(t => t.id === training.id);
+    if (index === -1) {
+      this.selectedTrainings.push(training);
+    } else {
+      this.selectedTrainings.splice(index, 1);
+    }
+  }
+
+  isSelected(training: any): boolean {
+    return this.selectedTrainings.some(t => t.id === training.id);
+  }
+
+  assignSelectedTraining(){
+
+  }
+}

@@ -19,24 +19,21 @@ import { TrainingService } from '../training/training.service';
 export class SkipperComponent implements OnInit {
   
   skippers: SkipperDTO[] = [];
-  training: Training[] | undefined = []; 
-  showAssignModal = false;
-  selectedSkipper: any = null;
-  selectedTrainingId: string | null = null;
-  dueDate: string | null = null;
+  userData: any = []
+
+
   
-  constructor(private skipperService: SkipperService, private authService: AuthService, private trainingService: TrainingService) {}
+  constructor(private skipperService: SkipperService, private authService: AuthService) {}
   
   async ngOnInit() {
-    this.fetchSkippers();
-  }
-
-  fetchActiveTraining(): void{
-    this.trainingService.getActiveTrainingForUser().subscribe(
-      p =>{
-        this.training = p
-      }
-    )
+    try{
+      this.userData = await this.authService.getUserData();
+      this.fetchSkippers();
+    } catch (error) {
+      console.error('Error fetching user data:', error);
+      this.userData = null;
+    }
+    
   }
   
   fetchSkippers(): void {
@@ -44,7 +41,7 @@ export class SkipperComponent implements OnInit {
       (data) => {
         this.skippers = data;
         this.skippers.forEach(s => {
-          console.log(s.id);
+          console.log(s.userId);
         });
       },
       (error) => {
@@ -53,33 +50,7 @@ export class SkipperComponent implements OnInit {
     );
   }
 
-  openAssignTrainingModal(skipper: any) {
-    this.selectedSkipper = skipper;
-    this.selectedTrainingId = null;
-    this.dueDate = null;
-    this.showAssignModal = true;
-    this.fetchActiveTraining();
-  }
-
-  closeAssignTrainingModal() {
-    this.showAssignModal = false;
-  }
-
-
-  assignTraining() {
-    if (!this.selectedTrainingId) return;
-
-    const payload = {
-      skipperId: this.selectedSkipper.id,
-      trainingId: this.selectedTrainingId,
-      dueDate: this.dueDate
-    };
-
-
-    console.log('Assigning training:', payload);
-
-    this.closeAssignTrainingModal();
-  }
+  
 
   
 }
