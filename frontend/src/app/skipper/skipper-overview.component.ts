@@ -1,18 +1,16 @@
 import { Component, OnInit } from '@angular/core';
 import { SkipperService } from './skipper.service';
-import { SkipperDTO, Training } from '../types';
-import { ConfirmdialogComponent } from '../confirmdialog/confirmdialog.component';
+import { SkipperDTO } from '../types';
 import { RouterLink, RouterLinkActive } from '@angular/router';
 import { SharedModule } from '../../shared/shared.module';
-import { CommonModule } from '@angular/common';
 import { AuthService } from '../auth/auth.service';
-import { TrainingService } from '../training/training.service';
+
 
 
 @Component({
   selector: 'app-skipper-overview',
   standalone: true,
-  imports: [ConfirmdialogComponent, RouterLink, RouterLinkActive, SharedModule],
+  imports: [ RouterLink, RouterLinkActive, SharedModule],
   templateUrl: './skipper-overview.component.html',
   styleUrl: './skipper-overview.component.css',
 })
@@ -40,6 +38,7 @@ export class SkipperComponent implements OnInit {
     this.skipperService.getAllSkipper().subscribe(
       (data) => {
         this.skippers = data;
+        console.log(this.skippers)
       },
       (error) => {
         console.error('Error fetching skippers:', error);

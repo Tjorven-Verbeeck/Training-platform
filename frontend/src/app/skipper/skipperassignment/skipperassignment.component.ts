@@ -1,11 +1,12 @@
 import { Component, OnInit } from '@angular/core';
 import {  Training } from '../../types';
 import { SharedModule } from '../../../shared/shared.module';
-import { Router, RouterLink, RouterLinkActive } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { CommonModule } from '@angular/common';
 import { AuthService } from '../../auth/auth.service';
 import { TranslateService } from '@ngx-translate/core';
 import { TrainingService } from '../../training/training.service';
+import { SkipperService } from '../skipper.service';
 @Component({
   selector: 'app-skipperassignment',
   standalone: true,
@@ -24,12 +25,14 @@ export class SkipperassignmentComponent implements OnInit {
     showTraining: Training[]| undefined;
     searchText: string = '';
     selectedTrainings: any[] = [];
+    userId: string = "";
       
-        constructor(private service: TrainingService, private router: Router, private authService: AuthService,private translate: TranslateService){
+        constructor(private service: TrainingService, private authService: AuthService,private skipperService: SkipperService,private route: ActivatedRoute,private router: Router ){
         }
       
         async ngOnInit() {
           try {
+            this.userId = this.route.snapshot.paramMap.get('userId') || '';
             this.userData = await this.authService.getUserData();
             this.products = this.products.concat(this.userData.products);
 
@@ -85,6 +88,10 @@ export class SkipperassignmentComponent implements OnInit {
   }
 
   assignSelectedTraining(){
+    const trainingIds = this.selectedTrainings.map(t => t.id);
+    this.skipperService.assignTrainings(this.userId, trainingIds).subscribe();
+    console.log("assigned")
+    this.router.navigate(['/' + this.userData.role?.toLowerCase() + '/skipper-overview']);
 
   }
 }

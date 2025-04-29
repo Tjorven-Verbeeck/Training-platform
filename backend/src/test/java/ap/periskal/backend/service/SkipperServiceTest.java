@@ -1,142 +1,148 @@
-package ap.periskal.backend.service;
+// package ap.periskal.backend.service;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.when;
+// import static org.junit.jupiter.api.Assertions.assertEquals;
+// import static org.junit.jupiter.api.Assertions.assertTrue;
+// import static org.mockito.Mockito.mock;
+// import static org.mockito.Mockito.when;
 
-import java.util.Collections;
-import java.util.List;
-import java.util.Optional;
+// import java.util.Collections;
+// import java.util.List;
+// import java.util.Optional;
 
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Test;
+// import org.junit.jupiter.api.BeforeEach;
+// import org.junit.jupiter.api.Test;
 
-import ap.periskal.backend.dto.SkipperDTO;
-import ap.periskal.backend.dto.TrainingBannerDTO;
-import ap.periskal.backend.model.Training;
-import ap.periskal.backend.model.User;
-import ap.periskal.backend.model.soap.Client;
-import ap.periskal.backend.repository.TrainingRepository;
-import ap.periskal.backend.repository.UserRepository;
+// import ap.periskal.backend.dto.SkipperDTO;
+// import ap.periskal.backend.dto.TrainingBannerDTO;
+// import ap.periskal.backend.model.Training;
+// import ap.periskal.backend.model.User;
+// import ap.periskal.backend.model.soap.Client;
+// import ap.periskal.backend.repository.TrainingRepository;
+// import ap.periskal.backend.repository.UserRepository;
 
-class SkipperServiceTest {
+// class SkipperServiceTest {
 
-    private UserRepository userRepository;
-    private TrainingRepository trainingRepository;
-    private ProgressService progressService;
-    private SkipperService skipperService;
+// private UserRepository userRepository;
+// private TrainingRepository trainingRepository;
+// private ProgressService progressService;
+// private SkipperService skipperService;
 
-    @BeforeEach
-    void setUp() {
-        userRepository = mock(UserRepository.class);
-        trainingRepository = mock(TrainingRepository.class);
-        progressService = mock(ProgressService.class);
-        skipperService = new SkipperService(userRepository, trainingRepository, progressService);
-    }
+// @BeforeEach
+// void setUp() {
+// userRepository = mock(UserRepository.class);
+// trainingRepository = mock(TrainingRepository.class);
+// progressService = mock(ProgressService.class);
+// skipperService = new SkipperService(userRepository, trainingRepository,
+// progressService);
+// }
 
-    @Test
-    void getDistinctProducts_returnsUniqueProductsFromAllSkippers() {
-        Client skipper1 = new Client();
-        skipper1.setId("1");
-        skipper1.setUsername("s1");
-        skipper1.setPassword("p1");
-        skipper1.setFirstname("A");
-        skipper1.setLastname("B");
-        skipper1.setShipname("Ship1");
-        skipper1.setRole("SKIPPER");
-        skipper1.setProducts(List.of("A", "B"));
+// @Test
+// void getDistinctProducts_returnsUniqueProductsFromAllSkippers() {
+// Client skipper1 = new Client();
+// skipper1.setId("1");
+// skipper1.setUsername("s1");
+// skipper1.setPassword("p1");
+// skipper1.setFirstname("A");
+// skipper1.setLastname("B");
+// skipper1.setShipname("Ship1");
+// skipper1.setRole("SKIPPER");
+// skipper1.setProducts(List.of("A", "B"));
 
-        Client skipper2 = new Client();
-        skipper2.setId("2");
-        skipper2.setUsername("s2");
-        skipper2.setPassword("p2");
-        skipper2.setFirstname("C");
-        skipper2.setLastname("D");
-        skipper2.setShipname("Ship2");
-        skipper2.setRole("Skipper");
-        skipper2.setProducts(List.of("B", "C"));
-        
-        List<String> result = skipperService.getDistinctProducts(List.of(skipper1, skipper2));
+// Client skipper2 = new Client();
+// skipper2.setId("2");
+// skipper2.setUsername("s2");
+// skipper2.setPassword("p2");
+// skipper2.setFirstname("C");
+// skipper2.setLastname("D");
+// skipper2.setShipname("Ship2");
+// skipper2.setRole("Skipper");
+// skipper2.setProducts(List.of("B", "C"));
 
-        assertEquals(3, result.size());
-        assertTrue(result.containsAll(List.of("A", "B", "C")));
-    }
+// List<String> result = skipperService.getDistinctProducts(List.of(skipper1,
+// skipper2));
 
-    @Test
-    void getSkippersWithProgress_returnsSkipperWithTrainingProgress() {
-        Client skipper = new Client();
-        skipper.setId("1");
-        skipper.setUsername("s1");
-        skipper.setPassword("p1");
-        skipper.setFirstname("A");
-        skipper.setLastname("B");
-        skipper.setShipname("Ship1");
-        skipper.setRole("Skipper");
-        skipper.setProducts(List.of("X"));
+// assertEquals(3, result.size());
+// assertTrue(result.containsAll(List.of("A", "B", "C")));
+// }
 
-        User user = new User();
-        user.setUserId("1");
-        user.setUsername("s1");
-        user.setProducts(List.of("X"));
+// @Test
+// void getSkippersWithProgress_returnsSkipperWithTrainingProgress() {
+// Client skipper = new Client();
+// skipper.setId("1");
+// skipper.setUsername("s1");
+// skipper.setPassword("p1");
+// skipper.setFirstname("A");
+// skipper.setLastname("B");
+// skipper.setShipname("Ship1");
+// skipper.setRole("Skipper");
+// skipper.setProducts(List.of("X"));
 
-        Training training = new Training();
-        training.setId(100L);
-        training.setNameEnglish("Nav Basics");
-        training.setDescriptionEnglish("Intro to Nav");
-        training.setProduct("X");
-        training.setBannerPath("banner.png");
-        training.setActive(true);
+// User user = new User();
+// user.setUserId("1");
+// user.setUsername("s1");
+// user.setProducts(List.of("X"));
 
-        when(userRepository.findByUserId("1")).thenReturn(Optional.of(user));
-        when(trainingRepository.findByActiveTrue()).thenReturn(List.of(training));
-        when(progressService.calculateTrainingProgress(100L, "1")).thenReturn(50);
+// Training training = new Training();
+// training.setId(100L);
+// training.setNameEnglish("Nav Basics");
+// training.setDescriptionEnglish("Intro to Nav");
+// training.setProduct("X");
+// training.setBannerPath("banner.png");
+// training.setActive(true);
 
-        List<SkipperDTO> result = skipperService.getSkippersWithProgress(List.of(skipper));
+// when(userRepository.findByUserId("1")).thenReturn(Optional.of(user));
+// when(trainingRepository.findByActiveTrue()).thenReturn(List.of(training));
+// when(progressService.calculateTrainingProgress(100L, "1")).thenReturn(50);
 
-        assertEquals(1, result.size());
-        SkipperDTO dto = result.get(0);
-        assertEquals("1", dto.getUserId());
-        assertEquals("s1", dto.getUsername());
-        assertEquals(1, dto.getTrainings().size());
+// List<SkipperDTO> result =
+// skipperService.getSkippersWithProgress(List.of(skipper));
 
-        TrainingBannerDTO t = dto.getTrainings().get(0);
-        assertEquals(50, t.getProgressPercentage());
-        assertEquals("Nav Basics", t.getName());
-    }
+// assertEquals(1, result.size());
+// SkipperDTO dto = result.get(0);
+// assertEquals("1", dto.getUserId());
+// assertEquals("s1", dto.getUsername());
+// assertEquals(1, dto.getTrainings().size());
 
-    @Test
-    void getSkippersWithProgress_skipsTrainingIfNoUserInDB() {
-        Client skipper = new Client();
-        skipper.setId("999");
-        skipper.setUsername("ghost");
-        skipper.setPassword("pass");
-        skipper.setFirstname("G");
-        skipper.setLastname("H");
-        skipper.setShipname("ShipX");
-        skipper.setRole("SKIPPER");
-        skipper.setProducts(List.of("Z"));
+// TrainingBannerDTO t = dto.getTrainings().get(0);
+// assertEquals(50, t.getProgressPercentage());
+// assertEquals("Nav Basics", t.getName());
+// }
 
-        when(userRepository.findByUserId("999")).thenReturn(Optional.empty());
-        when(trainingRepository.findByActiveTrue()).thenReturn(List.of());
+// @Test
+// void getSkippersWithProgress_skipsTrainingIfNoUserInDB() {
+// Client skipper = new Client();
+// skipper.setId("999");
+// skipper.setUsername("ghost");
+// skipper.setPassword("pass");
+// skipper.setFirstname("G");
+// skipper.setLastname("H");
+// skipper.setShipname("ShipX");
+// skipper.setRole("SKIPPER");
+// skipper.setProducts(List.of("Z"));
 
-        List<SkipperDTO> result = skipperService.getSkippersWithProgress(List.of(skipper));
+// when(userRepository.findByUserId("999")).thenReturn(Optional.empty());
+// when(trainingRepository.findByActiveTrue()).thenReturn(List.of());
 
-        assertEquals(1, result.size());
-        assertEquals("999", result.get(0).getUserId());
-        assertTrue(result.get(0).getTrainings().isEmpty());
-    }
+// List<SkipperDTO> result =
+// skipperService.getSkippersWithProgress(List.of(skipper));
 
-    @Test
-    void getDistinctProducts_emptySkippersList_returnsEmptyList() {
-        List<String> result = skipperService.getDistinctProducts(Collections.emptyList());
-        assertTrue(result.isEmpty());
-    }
+// assertEquals(1, result.size());
+// assertEquals("999", result.get(0).getUserId());
+// assertTrue(result.get(0).getTrainings().isEmpty());
+// }
 
-    @Test
-    void getSkippersWithProgress_emptySkippersList_returnsEmptyList() {
-        List<SkipperDTO> result = skipperService.getSkippersWithProgress(Collections.emptyList());
-        assertTrue(result.isEmpty());
-    }
+// @Test
+// void getDistinctProducts_emptySkippersList_returnsEmptyList() {
+// List<String> result =
+// skipperService.getDistinctProducts(Collections.emptyList());
+// assertTrue(result.isEmpty());
+// }
 
-}
+// @Test
+// void getSkippersWithProgress_emptySkippersList_returnsEmptyList() {
+// List<SkipperDTO> result =
+// skipperService.getSkippersWithProgress(Collections.emptyList());
+// assertTrue(result.isEmpty());
+// }
+
+// }

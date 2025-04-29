@@ -7,32 +7,42 @@ import java.util.Optional;
 
 import org.springframework.stereotype.Service;
 
+import ap.periskal.backend.dto.AssignTrainingRequestDTO;
 import ap.periskal.backend.dto.SkipperDTO;
 import ap.periskal.backend.dto.TrainingBannerDTO;
+import ap.periskal.backend.exception.notfound.UserNotFoundException;
 import ap.periskal.backend.model.Training;
+import ap.periskal.backend.model.TrainingAssignment;
 import ap.periskal.backend.model.User;
 import ap.periskal.backend.model.soap.Client;
+import ap.periskal.backend.repository.TrainingAssignmentRepository;
 import ap.periskal.backend.repository.TrainingRepository;
 import ap.periskal.backend.repository.UserRepository;
+import lombok.extern.slf4j.Slf4j;
 
+@Slf4j
 @Service
 public class SkipperService {
 
     private final UserRepository userRepository;
     private final TrainingRepository trainingRepository;
     private final ProgressService progressService;
+    private final TrainingAssignmentRepository trainingAssignmentRepository;
 
-    public SkipperService(UserRepository userRepository, TrainingRepository trainingRepository, ProgressService progressService) {
+    public SkipperService(UserRepository userRepository, TrainingRepository trainingRepository,
+            ProgressService progressService, TrainingAssignmentRepository trainingAssignmentRepository) {
         this.userRepository = userRepository;
         this.trainingRepository = trainingRepository;
         this.progressService = progressService;
+        this.trainingAssignmentRepository = trainingAssignmentRepository;
+
     }
 
     public List<String> getDistinctProducts(List<Client> skippers) {
         return skippers.stream()
-            .flatMap(skipper -> Optional.ofNullable(skipper.getProducts()).orElse(Collections.emptyList()).stream())
-            .distinct()
-            .toList();
+                .flatMap(skipper -> Optional.ofNullable(skipper.getProducts()).orElse(Collections.emptyList()).stream())
+                .distinct()
+                .toList();
     }
 
     public List<SkipperDTO> getSkippersWithProgress(List<Client> skippers) {
@@ -43,10 +53,10 @@ public class SkipperService {
             optionalUser = userRepository.findByUserId(client.getId());
 
             List<TrainingBannerDTO> trainings;
-            trainings = optionalUser.map(user ->
-                    {
+            trainings = optionalUser.map(user -> {
                 return activeTrainings.stream()
-                        .map(training -> Map.entry(training, progressService.calculateTrainingProgress(training.getId(), user.getUserId())))
+                        .map(training -> Map.entry(training,
+                                progressService.calculateTrainingProgress(training.getId(), user.getUserId())))
                         .filter(entry -> entry.getValue() > 0)
                         .map(entry -> {
                             Training training = entry.getKey();
@@ -61,19 +71,35 @@ public class SkipperService {
                                     .progressPercentage(progress)
                                     .build();
                         }).toList();
-            }
-            ).orElse(Collections.emptyList());
+            }).orElse(Collections.emptyList());
 
             return SkipperDTO.builder()
-                .userId(client.getId())
-                .username(client.getUsername())
-                .firstname(client.getFirstname())
-                .lastname(client.getLastname())
-                .shipname(client.getShipname())
-                .products(client.getProducts())
-                .role(client.getRole())
-                .trainings(trainings)
-                .build();
+                    .userId(client.getId())
+                    .username(client.getUsername())
+                    .firstname(client.getFirstname())
+                    .lastname(client.getLastname())
+                    .shipname(client.getShipname())
+                    .products(client.getProducts())
+                    .role(client.getRole())
+                    .trainings(trainings)
+                    .build();
         }).toList();
     }
+
+    public void AssignTraining(AssignTrainingRequestDTO request) {
+
+        if (request.getUserId() == null || request.getUserId() == "") {
+            throw new UserNotFoundException("User is not found");
+        }
+
+        request.getTrainingIds().forEach(
+                p -> {
+                    TrainingAssignment trainingAssignment = new TrainingAssignment();
+                    trainingAssignment.setSkipperId(request.getUserId());
+                    trainingAssignment.setTrainingId(p);
+                    trainingAssignmentRepository.save(trainingAssignment);
+                });
+
+    }
+
 }

@@ -2,7 +2,7 @@ import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { BehaviorSubject, Observable } from 'rxjs';
 import { environment } from '../../environments/environment';
-import { SkipperDTO } from '../types';
+import { SkipperDTO, Training } from '../types';
 
 @Injectable({
   providedIn: 'root'
@@ -14,16 +14,20 @@ export class SkipperService {
   languageChanged = new BehaviorSubject<string>(localStorage.getItem('selectedLang') || 'en');
 
   constructor(private http: HttpClient) {}
-  private getHeaders(): HttpHeaders {
-    const lang = localStorage.getItem('selectedLang') || 'en';
-    return new HttpHeaders({ 'Accept-Language': lang });
-  }
+  
 
   getFleetProducts(): Observable<string[]> {
-    return this.http.get<string[]>(`${this.apiUrl}/products`, { headers: this.getHeaders() });
+    return this.http.get<string[]>(`${this.apiUrl}/products`);
   }
 
   getAllSkipper(): Observable<SkipperDTO[]> {
-    return this.http.get<SkipperDTO[]>(`${this.apiUrl}/progress`, { headers: this.getHeaders() });
+    return this.http.get<SkipperDTO[]>(`${this.apiUrl}/progress`);
   }
+
+  assignTrainings(userId: string ,trainingIds: string[]): Observable<Training[]>{
+    const payload = { userId, trainingIds };
+    console.log(payload)
+    return this.http.post<Training[]>(this.apiUrl+ "/assign", payload)
+  }
+
 }

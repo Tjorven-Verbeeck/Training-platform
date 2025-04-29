@@ -14,5 +14,6 @@
     "CHOOSE_TRAINING": "Kies training",
     "CANCEL": "Annuleer",
     "CONFIRM_ASSIGN": "Bevestig",
-    "ROLE": "Rol"
+    "ROLE": "Rol",
+    "NO_SELECTION": "Niets geselecteerd"
 }

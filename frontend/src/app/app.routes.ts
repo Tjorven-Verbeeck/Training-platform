@@ -15,9 +15,9 @@ import { NotfoundComponent } from './notfound/notfound.component';
 import { SharedDashboardComponent } from './dashboards/shareddashboard/shareddashboard.component';
 import { ModuleContentComponent } from './module/modulecontent/modulecontent.component';
 import { ActivetrainingdetailComponent } from './training/activetrainingdetail/activetrainingdetail.component';
-import { SkipperComponent } from './skipper/skipper-overview.component';
 import { ProgresstrainingComponent } from './training/progresstraining/progresstraining.component';
 import { SkipperassignmentComponent } from './skipper/skipperassignment/skipperassignment.component';
+import { SkipperComponent } from './skipper/skipper-overview.component';
 
 export const routes: Routes = [
     {path: 'administrator', component: SharedDashboardComponent, canActivate:[AuthGuard], data: { expectedRoles: ["Administrator"] }, children: [
