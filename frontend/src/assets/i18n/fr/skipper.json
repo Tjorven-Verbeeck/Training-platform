@@ -15,5 +15,6 @@
     "CANCEL": "Annuler",
     "CONFIRM_ASSIGN": "Confirmer",
     "ROLE": "Role",
-    "NO_SELECTION": "Rien de sélectionné"
+    "NO_SELECTION": "Rien de sélectionné",
+    "SELECTED_TRAININGS": "Formation sélectionnée"
 }

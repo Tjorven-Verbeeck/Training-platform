@@ -15,5 +15,6 @@
     "CANCEL": "Annuleer",
     "CONFIRM_ASSIGN": "Bevestig",
     "ROLE": "Rol",
-    "NO_SELECTION": "Niets geselecteerd"
+    "NO_SELECTION": "Niets geselecteerd",
+    "SELECTED_TRAININGS": "Geslecteerde trainingen"
 }

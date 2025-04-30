@@ -123,3 +123,8 @@ export interface SkipperDTO {
     lastname: string;
     trainings: Training[];
 }
+export interface Assignment{
+    trainingId: number;
+    skipperId: string;
+
+}

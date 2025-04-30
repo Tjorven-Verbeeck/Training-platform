@@ -8,6 +8,7 @@ import java.util.Optional;
 
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -16,6 +17,7 @@ import ap.periskal.backend.dto.SkipperDTO;
 import ap.periskal.backend.dto.TrainingBannerDTO;
 import ap.periskal.backend.dto.UserDTO;
 import ap.periskal.backend.model.Training;
+import ap.periskal.backend.model.TrainingAssignment;
 import ap.periskal.backend.model.User;
 import ap.periskal.backend.model.soap.Client;
 import ap.periskal.backend.repository.TrainingRepository;
@@ -27,6 +29,7 @@ import jakarta.servlet.http.HttpServletRequest;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestParam;
 
 @Slf4j
 @RestController
@@ -72,6 +75,11 @@ public class SkipperController {
         skipperService.AssignTraining(request);
 
         return ResponseEntity.ok("Trainings Assigned to " + request.getUserId());
+    }
+
+    @GetMapping("/assign/{id}")
+    public ResponseEntity<List<TrainingAssignment>> getMethodName(@PathVariable String id) {
+        return ResponseEntity.ok(skipperService.GetAllAssignmentsForUser(id));
     }
 
 }

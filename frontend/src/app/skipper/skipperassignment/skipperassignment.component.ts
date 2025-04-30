@@ -1,10 +1,9 @@
 import { Component, OnInit } from '@angular/core';
-import {  Training } from '../../types';
+import {   Assignment, Training } from '../../types';
 import { SharedModule } from '../../../shared/shared.module';
 import { ActivatedRoute, Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { CommonModule } from '@angular/common';
 import { AuthService } from '../../auth/auth.service';
-import { TranslateService } from '@ngx-translate/core';
 import { TrainingService } from '../../training/training.service';
 import { SkipperService } from '../skipper.service';
 @Component({
@@ -26,6 +25,7 @@ export class SkipperassignmentComponent implements OnInit {
     searchText: string = '';
     selectedTrainings: any[] = [];
     userId: string = "";
+    assigned: Assignment[] |undefined; 
       
         constructor(private service: TrainingService, private authService: AuthService,private skipperService: SkipperService,private route: ActivatedRoute,private router: Router ){
         }
@@ -33,6 +33,10 @@ export class SkipperassignmentComponent implements OnInit {
         async ngOnInit() {
           try {
             this.userId = this.route.snapshot.paramMap.get('userId') || '';
+            this.skipperService.getAllAssignmentForUser(this.userId).subscribe(p=>{
+              this.assigned = p
+              console.log(this.assigned)
+            })
             this.userData = await this.authService.getUserData();
             this.products = this.products.concat(this.userData.products);
 
@@ -40,6 +44,7 @@ export class SkipperassignmentComponent implements OnInit {
             console.error('Error fetching user data:', error);
             this.userData = null;
           }
+          
           this.service.getActiveTrainingForUser().subscribe(
             p=>{
               this.training = p
@@ -94,4 +99,8 @@ export class SkipperassignmentComponent implements OnInit {
     this.router.navigate(['/' + this.userData.role?.toLowerCase() + '/skipper-overview']);
 
   }
+  isAssigned(training: Training): boolean {
+    return this.assigned?.some(a => a.trainingId === training.id) ?? false;
+  }
+  
 }

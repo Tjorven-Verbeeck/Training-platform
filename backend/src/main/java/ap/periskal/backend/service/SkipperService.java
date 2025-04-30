@@ -102,4 +102,8 @@ public class SkipperService {
 
     }
 
+    public List<TrainingAssignment> GetAllAssignmentsForUser(String userId) {
+        return trainingAssignmentRepository.findBySkipperId(userId);
+    }
+
 }

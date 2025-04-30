@@ -20,12 +20,13 @@
     <div class="grid grid-cols-2 gap-5 flex-grow">
       @for (item of showTraining; track $index) {
       <div
-        class="relative rounded-lg shadow-md bg-white hover:shadow-lg transition-shadow cursor-pointer h-52 flex flex-col justify-between border-2"
+        class="relative rounded-lg shadow-md bg-white hover:shadow-lg transition-shadow h-52 flex flex-col justify-between border-2"
         [ngClass]="{
           'border-green-500': isSelected(item),
-          'border-transparent': !isSelected(item)
+          'border-transparent': !isSelected(item),
+          'opacity-50 pointer-events-none': isAssigned(item)
         }"
-        (click)="toggleTrainingSelection(item)"
+        (click)="!isAssigned(item) && toggleTrainingSelection(item)"
       >
         <!-- Top: Banner + Info -->
         <div class="flex p-4">
@@ -48,13 +49,14 @@
           <p class="mb-2">{{ item.description }}</p>
         </div>
 
-        <!-- Checkbox Bottom Left -->
+        <!-- Show checkbox only if not assigned -->
+        @if (!isAssigned(item)) {
         <input
           type="checkbox"
           class="absolute bottom-2 right-2 w-5 h-5 accent-green-500 cursor-pointer"
           [checked]="isSelected(item)"
           (click)="$event.stopPropagation(); toggleTrainingSelection(item)"
-        />
+        />}
       </div>
       }
     </div>
