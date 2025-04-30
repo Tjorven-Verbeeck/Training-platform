@@ -23,11 +23,11 @@ export class SkipperService {
   getAllSkipper(): Observable<SkipperDTO[]> {
     return this.http.get<SkipperDTO[]>(`${this.apiUrl}/progress`);
   }
-
-  assignTrainings(userId: string ,trainingIds: string[]): Observable<Training[]>{
+  assignTrainings(userId: string, trainingIds: string[]): Observable<string> {
     const payload = { userId, trainingIds };
-    return this.http.post<Training[]>(this.apiUrl+ "/assign", payload)
+    return this.http.post<string>(this.apiUrl + "/assign", payload, {responseType: 'text' as 'json'});
   }
+  
 
   getAllAssignmentForUser(id: string): Observable<Assignment[]>{
     return this.http.get<Assignment[]>(this.apiUrl+ "/assign/" + id)
