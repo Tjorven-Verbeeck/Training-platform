@@ -19,6 +19,7 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
+import ap.periskal.backend.dto.AssignTrainingRequestDTO;
 import ap.periskal.backend.dto.SkipperDTO;
 import ap.periskal.backend.dto.TrainingBannerDTO;
 import ap.periskal.backend.dto.UserDTO;
@@ -26,6 +27,7 @@ import ap.periskal.backend.exception.GlobalExceptionHandler;
 import ap.periskal.backend.exception.authentication.InvalidTokenException;
 import ap.periskal.backend.exception.authentication.MissingTokenException;
 import ap.periskal.backend.model.Training;
+import ap.periskal.backend.model.TrainingAssignment;
 import ap.periskal.backend.model.User;
 import ap.periskal.backend.model.soap.Client;
 import ap.periskal.backend.service.AuthService;
@@ -355,6 +357,50 @@ public class SkipperControllerTest {
 
                 result.andExpect(status().isOk())
                                 .andExpect(jsonPath("$.length()").value(0));
+        }
+
+        @Test
+        void givenValidRequest_whenAssignTraining_thenReturnsSuccessMessage() throws Exception {
+                AssignTrainingRequestDTO requestDTO = new AssignTrainingRequestDTO();
+                requestDTO.setUserId("user123");
+                requestDTO.setTrainingIds(List.of(1L, 2L));
+
+                // No need to mock return for void method, just verify later
+
+                mockMvc.perform(post("/fleet/assign")
+                                .contentType(MediaType.APPLICATION_JSON)
+                                .content("""
+                                                {
+                                                    "userId": "user123",
+                                                    "trainingIds": [1, 2]
+                                                }
+                                                """))
+                                .andExpect(status().isOk())
+                                .andExpect(content().string("Trainings Assigned to user123"));
+
+                verify(skipperService).AssignTraining(any(AssignTrainingRequestDTO.class));
+        }
+
+        @Test
+        void givenUserId_whenGetAssignments_thenReturnsTrainingAssignments() throws Exception {
+                TrainingAssignment assignment1 = new TrainingAssignment();
+                assignment1.setSkipperId("user123");
+                assignment1.setTrainingId(1L);
+
+                TrainingAssignment assignment2 = new TrainingAssignment();
+                assignment2.setSkipperId("user123");
+                assignment2.setTrainingId(2L);
+
+                when(skipperService.GetAllAssignmentsForUser("user123")).thenReturn(List.of(assignment1, assignment2));
+
+                mockMvc.perform(get("/fleet/assign/user123"))
+                                .andExpect(status().isOk())
+                                .andExpect(content().contentType(MediaType.APPLICATION_JSON))
+                                .andExpect(jsonPath("$[0].skipperId").value("user123"))
+                                .andExpect(jsonPath("$[0].trainingId").value(1))
+                                .andExpect(jsonPath("$[1].trainingId").value(2));
+
+                verify(skipperService).GetAllAssignmentsForUser("user123");
         }
 
         // endregion

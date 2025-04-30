@@ -1,10 +1,6 @@
 package ap.periskal.backend.controller;
 
-import java.util.ArrayList;
-import java.util.Collections;
 import java.util.List;
-import java.util.Map;
-import java.util.Optional;
 
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -14,22 +10,16 @@ import org.springframework.web.bind.annotation.RestController;
 
 import ap.periskal.backend.dto.AssignTrainingRequestDTO;
 import ap.periskal.backend.dto.SkipperDTO;
-import ap.periskal.backend.dto.TrainingBannerDTO;
 import ap.periskal.backend.dto.UserDTO;
-import ap.periskal.backend.model.Training;
 import ap.periskal.backend.model.TrainingAssignment;
-import ap.periskal.backend.model.User;
 import ap.periskal.backend.model.soap.Client;
-import ap.periskal.backend.repository.TrainingRepository;
-import ap.periskal.backend.repository.UserRepository;
 import ap.periskal.backend.service.AuthService;
-import ap.periskal.backend.service.ProgressService;
+
 import ap.periskal.backend.service.SkipperService;
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestParam;
 
 @Slf4j
 @RestController
