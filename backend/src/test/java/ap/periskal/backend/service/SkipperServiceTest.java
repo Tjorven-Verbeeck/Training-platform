@@ -1,8 +1,12 @@
 package ap.periskal.backend.service;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import java.util.Collections;
@@ -12,11 +16,15 @@ import java.util.Optional;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
+import ap.periskal.backend.dto.AssignTrainingRequestDTO;
 import ap.periskal.backend.dto.SkipperDTO;
 import ap.periskal.backend.dto.TrainingBannerDTO;
+import ap.periskal.backend.exception.notfound.UserNotFoundException;
 import ap.periskal.backend.model.Training;
+import ap.periskal.backend.model.TrainingAssignment;
 import ap.periskal.backend.model.User;
 import ap.periskal.backend.model.soap.Client;
+import ap.periskal.backend.repository.TrainingAssignmentRepository;
 import ap.periskal.backend.repository.TrainingRepository;
 import ap.periskal.backend.repository.UserRepository;
 
@@ -26,13 +34,16 @@ class SkipperServiceTest {
     private TrainingRepository trainingRepository;
     private ProgressService progressService;
     private SkipperService skipperService;
+    private TrainingAssignmentRepository trainingAssignmentRepository;
 
     @BeforeEach
     void setUp() {
         userRepository = mock(UserRepository.class);
         trainingRepository = mock(TrainingRepository.class);
         progressService = mock(ProgressService.class);
-        skipperService = new SkipperService(userRepository, trainingRepository, progressService);
+        trainingAssignmentRepository = mock(TrainingAssignmentRepository.class);
+        skipperService = new SkipperService(userRepository, trainingRepository,
+                progressService, trainingAssignmentRepository);
     }
 
     @Test
@@ -56,8 +67,9 @@ class SkipperServiceTest {
         skipper2.setShipname("Ship2");
         skipper2.setRole("Skipper");
         skipper2.setProducts(List.of("B", "C"));
-        
-        List<String> result = skipperService.getDistinctProducts(List.of(skipper1, skipper2));
+
+        List<String> result = skipperService.getDistinctProducts(List.of(skipper1,
+                skipper2));
 
         assertEquals(3, result.size());
         assertTrue(result.containsAll(List.of("A", "B", "C")));
@@ -137,6 +149,44 @@ class SkipperServiceTest {
     void getSkippersWithProgress_emptySkippersList_returnsEmptyList() {
         List<SkipperDTO> result = skipperService.getSkippersWithProgress(Collections.emptyList());
         assertTrue(result.isEmpty());
+    }
+
+    @Test
+    void assignTraining_throwsException_whenUserIdIsEmpty() {
+        AssignTrainingRequestDTO dto = new AssignTrainingRequestDTO();
+        dto.setUserId(""); // Or null
+        dto.setTrainingIds(List.of(1L, 2L));
+
+        assertThrows(UserNotFoundException.class, () -> {
+            skipperService.AssignTraining(dto);
+        });
+    }
+
+    @Test
+    void assignTraining_savesAllAssignments() {
+        AssignTrainingRequestDTO dto = new AssignTrainingRequestDTO();
+        dto.setUserId("123");
+        dto.setTrainingIds(List.of(10L, 20L));
+
+        skipperService.AssignTraining(dto);
+
+        verify(trainingAssignmentRepository, times(2)).save(any(TrainingAssignment.class));
+    }
+
+    @Test
+    void getAllAssignmentsForUser_returnsAssignmentsFromRepo() {
+        String userId = "123";
+        List<TrainingAssignment> mockAssignments = List.of(
+                new TrainingAssignment(1L, 10L, userId),
+                new TrainingAssignment(2L, 20L, userId));
+
+        when(trainingAssignmentRepository.findBySkipperId(userId)).thenReturn(mockAssignments);
+
+        List<TrainingAssignment> result = skipperService.GetAllAssignmentsForUser(userId);
+
+        assertEquals(2, result.size());
+        assertEquals(10L, result.get(0).getTrainingId());
+        verify(trainingAssignmentRepository).findBySkipperId(userId);
     }
 
 }

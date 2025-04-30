@@ -1,8 +1,8 @@
+
 import { Component, OnInit } from '@angular/core';
 import { TrainingService } from '../training.service';
 import {  Training } from '../../types';
 import { SharedModule } from '../../../shared/shared.module';
-import { ConfirmdialogComponent } from '../../confirmdialog/confirmdialog.component';
 import { Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { CommonModule } from '@angular/common';
 import { AuthService } from '../../auth/auth.service';
@@ -12,7 +12,7 @@ import { SkipperService } from '../../skipper/skipper.service';
   @Component({
     selector: 'app-activetrainingoverview',
     standalone: true,
-    imports: [ConfirmdialogComponent, RouterLink, RouterLinkActive, SharedModule, CommonModule],
+    imports: [ RouterLink, RouterLinkActive, SharedModule, CommonModule],
     templateUrl: './activetrainingoverview.component.html',
     styleUrl: './activetrainingoverview.component.css'
   })
@@ -76,6 +76,7 @@ import { SkipperService } from '../../skipper/skipper.service';
       }) || [];
     }
     
+
     onSearchChange() {
       this.applyCombinedFilter();
     }
