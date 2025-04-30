@@ -33,6 +33,7 @@ export const routes: Routes = [
         {path:"component-creation/:trainingId/:moduleId", component: ComponentcreationComponent},
         {path:"module-detail/:id", component: ModuledetailComponent},
         {path:"skipper-overview", component: SkipperComponent},
+        {path: "assign/:userId", component: SkipperassignmentComponent},
         {path:"", redirectTo: 'training-overview', pathMatch: "full"}
     ]},
     {path: 'support', component: SharedDashboardComponent, canActivate:[AuthGuard], data: { expectedRoles: ["Administrator", "Support"] }, children: [
@@ -48,6 +49,7 @@ export const routes: Routes = [
         {path:"component-creation/:trainingId/:moduleId", component: ComponentcreationComponent},
         {path:"module-detail/:id", component: ModuledetailComponent},
         {path:"skipper-overview", component: SkipperComponent},
+        {path: "assign/:userId", component: SkipperassignmentComponent},
         {path:"", redirectTo: 'training-overview', pathMatch: "full"}
     ]},
     {path: 'fleetmanager', component: SharedDashboardComponent, canActivate:[AuthGuard], data: { expectedRoles: ["Administrator", "Support", "Fleetmanager"] }, children: [
