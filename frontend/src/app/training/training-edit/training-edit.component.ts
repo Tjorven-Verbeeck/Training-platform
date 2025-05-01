@@ -4,7 +4,7 @@ import { TrainingService } from '../training.service';
 import { ModuleDTO, Training } from '../../types';
 import { NgClass } from '@angular/common';
 import { SharedModule } from '../../../shared/shared.module';
-import { ModulelistComponent } from "../../module/modulelist/modulelist.component";
+import { ModulelistComponent } from "../../sharedui/modulelist/modulelist.component";
 import { AuthService } from '../../auth/auth.service';
 import { first, Subscription } from 'rxjs';
 import { TrainingcreationComponent } from '../trainingcreation/trainingcreation.component';

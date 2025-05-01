@@ -3,11 +3,12 @@ import { ModuleService } from '../module.service';
 import { ComponentDTO, ModuleDTO } from '../../types';
 import { ComponentService } from '../../component/component.service';
 import { SharedModule } from '../../../shared/shared.module';
+import { ImagewithpopupComponent } from "../../sharedui/imagewithpopup/imagewithpopup.component";
 
 @Component({
   selector: 'app-moduledetail',
   standalone: true,
-  imports: [SharedModule],
+  imports: [SharedModule, ImagewithpopupComponent],
   templateUrl: './moduledetail.component.html',
   styleUrl: './moduledetail.component.css'
 })
@@ -31,23 +32,23 @@ export class ModuledetailComponent implements OnInit {
 
   loading: boolean = true; 
 
-getComponentsForModule() {
-  if (this.module?.id) {
-    this.loading = true;
-    this.componentService.getComponentsForSpecificModule(this.module.id).subscribe(
-      p => {
-        this.components = p;
-        this.setLanguage(this.currentLanguage); 
-        this.loading = false; 
-        console.log("Components Loaded:", this.showComponent);
-      },
-      error => {
-        console.error("Error loading components", error);
-        this.loading = false; 
-      }
-    );
+  getComponentsForModule() {
+    if (this.module?.id) {
+      this.loading = true;
+      this.componentService.getComponentsForSpecificModule(this.module.id).subscribe(
+        p => {
+          this.components = p;
+          this.setLanguage(this.currentLanguage); 
+          this.loading = false; 
+          console.log("Components Loaded:", this.showComponent);
+        },
+        error => {
+          console.error("Error loading components", error);
+          this.loading = false; 
+        }
+      );
+    }
   }
-}
 
 
   setLanguage(language: string) {

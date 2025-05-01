@@ -2,7 +2,7 @@ import { Component, Input, OnInit } from '@angular/core';
 import { Training } from '../../types';
 import { TrainingService } from '../training.service';
 import { RouterLink, RouterLinkActive } from '@angular/router';
-import { ModulelistComponent } from "../../module/modulelist/modulelist.component";
+import { ModulelistComponent } from "../../sharedui/modulelist/modulelist.component";
 import { CommonModule } from '@angular/common';
 import { SharedModule } from '../../../shared/shared.module';
 import { AuthService } from '../../auth/auth.service';
