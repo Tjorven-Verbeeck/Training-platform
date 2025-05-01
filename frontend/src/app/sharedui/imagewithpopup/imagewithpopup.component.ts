@@ -8,7 +8,7 @@ import { Component, Input } from '@angular/core';
   styleUrl: './imagewithpopup.component.css'
 })
 export class ImagewithpopupComponent {
-  @Input() image?: string
+  @Input() image?: string | null
 
   showPopup = false;
 

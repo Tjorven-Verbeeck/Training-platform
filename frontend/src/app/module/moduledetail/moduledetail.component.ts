@@ -50,26 +50,25 @@ export class ModuledetailComponent implements OnInit {
     }
   }
 
-
   setLanguage(language: string) {
     this.currentLanguage = language;
     if (!this.components) return;
 
     this.showComponent = this.components.map(component => ({
       ...component,
-      text: this.getTextByLanguage(component, language),
-      base64Media: this.getMediaByLanguage(component, language),
+      text: this.getTextByLanguage(component),
+      base64Media: this.getMediaByLanguage(component),
       mediaType: component.mediaType  
     }));
     console.log("Updated showComponent:", this.showComponent);
   }
 
-  getTextByLanguage(component: ComponentDTO, language: string): string {
-    return component[`text${language}`] ?? `No ${language} text available`;
+  getTextByLanguage(component: ComponentDTO): string {
+    return component[`text${this.currentLanguage}`] ?? `No ${this.currentLanguage} text available`;
   }
 
-  getMediaByLanguage(component: ComponentDTO, language: string): string | null {
-    switch (language) {
+  getMediaByLanguage(component: ComponentDTO): string | null {
+    switch (this.currentLanguage) {
       case 'English': return component.base64MediaEnglish ?? null;
       case 'Dutch': return component.base64MediaDutch ?? null;  
       case 'German': return component.base64MediaGerman ?? null;
