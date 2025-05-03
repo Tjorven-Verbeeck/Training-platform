@@ -19,6 +19,9 @@ public class QuestionDTO {
     private String textGerman;
     private String textFrench;
     private String textDutch;
-    private Byte[] picture;
+    private Byte[] pictureEnglish;
+    private Byte[] pictureGerman;
+    private Byte[] pictureFrench;
+    private Byte[] pictureDutch;
     private List<OptionDTO> options;
 }

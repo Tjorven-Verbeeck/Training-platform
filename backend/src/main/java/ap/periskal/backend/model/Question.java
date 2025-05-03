@@ -43,8 +43,20 @@ public class Question {
     private String textDutch;
 
     @Lob
-    @Column(name = "picture", columnDefinition = "LONGBLOB")
-    private Byte[] picture;
+    @Column(name = "picture_english", columnDefinition = "LONGBLOB")
+    private Byte[] pictureEnglish;
+
+    @Lob
+    @Column(name = "picture_german", columnDefinition = "LONGBLOB")
+    private Byte[] pictureGerman;
+
+    @Lob
+    @Column(name = "picture_french", columnDefinition = "LONGBLOB")
+    private Byte[] pictureFrench;
+
+    @Lob
+    @Column(name = "picture_dutch", columnDefinition = "LONGBLOB")
+    private Byte[] pictureDutch;
 
     @OneToMany(mappedBy = "question", cascade = CascadeType.ALL, orphanRemoval = true)
     @Builder.Default

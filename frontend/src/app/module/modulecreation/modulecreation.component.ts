@@ -25,6 +25,7 @@ export class ModulecreationComponent implements OnInit {
   loading = false;
   trainingId?: number | null;
   userData: any = null;
+  questionImages: { [key: string]: File | null } = {};
 
   moduleComponents: ComponentDTO[] = [];
 
@@ -169,9 +170,8 @@ export class ModulecreationComponent implements OnInit {
   // Question‐pool methods
   addQuestion(): void {
     this.module.questions!.push({
-      type:        'Multiple Choice',
       textEnglish: '', textGerman: '', textFrench: '', textDutch: '',
-      options: [{ textEnglish: '', textGerman: '', textFrench: '', textDutch: '', isCorrect: false }]
+      options: [{ textEnglish: '', textGerman: '', textFrench: '', textDutch: '',imageEnglish: undefined, imageGerman: undefined, imageFrench: undefined, imageDutch: undefined,previewUrls: {}, isCorrect: false }]
     });
   }
 
@@ -186,4 +186,39 @@ export class ModulecreationComponent implements OnInit {
   removeOption(q: QuestionDTO, idx: number): void {
     q.options!.splice(idx, 1);
   }
+  onImageFileSelected(event: any, questionIndex: number): void {
+    const file = event.target.files[0];
+    if (!file) return;
+  
+    const question = this.module.questions![questionIndex];
+  
+    
+    switch (this.currentLanguage) {
+      case 'English':
+        question.imageEnglish = file;
+        break;
+      case 'German':
+        question.imageGerman = file;
+        break;
+      case 'French':
+        question.imageFrench = file;
+        break;
+      case 'Dutch':
+        question.imageDutch = file;
+        break;
+    }
+  
+    
+    const reader = new FileReader();
+    reader.onload = () => {
+      if (!question.previewUrls) question.previewUrls = {};
+      question.previewUrls[this.currentLanguage] = reader.result as string;
+    };
+    reader.readAsDataURL(file);
+  
+    event.target.value = '';
+  }
+  
+  
+  
 }

@@ -85,11 +85,15 @@ export interface ComponentDTO {
 }
 
 export interface QuestionDTO {
-    type: 'Multiple Choice' | 'True/False';
     textEnglish: string;
     textGerman: string;
     textFrench: string;
     textDutch: string;
+    imageEnglish?: File | Blob;
+    imageGerman?: File | Blob;
+    imageFrench?: File | Blob;
+    imageDutch?: File | Blob;
+    previewUrls?: { [key: string]: string };
     options: OptionDTO[];
     [key: string]: any;
 }

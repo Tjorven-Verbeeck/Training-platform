@@ -68,7 +68,10 @@ public class ModuleService {
                                 .textGerman(questionDTO.getTextGerman())
                                 .textFrench(questionDTO.getTextFrench())
                                 .textDutch(questionDTO.getTextDutch())
-                                .picture(questionDTO.getPicture())
+                                .pictureEnglish(questionDTO.getPictureEnglish())
+                                .pictureGerman(questionDTO.getPictureGerman())
+                                .pictureFrench(questionDTO.getPictureFrench())
+                                .pictureDutch(questionDTO.getPictureDutch())
                                 .module(module)
                                 .build();
 
@@ -156,7 +159,10 @@ public class ModuleService {
                                 .textGerman(questionDTO.getTextGerman())
                                 .textFrench(questionDTO.getTextFrench())
                                 .textDutch(questionDTO.getTextDutch())
-                                .picture(questionDTO.getPicture())
+                                .pictureEnglish(questionDTO.getPictureEnglish())
+                                .pictureGerman(questionDTO.getPictureGerman())
+                                .pictureFrench(questionDTO.getPictureFrench())
+                                .pictureDutch(questionDTO.getPictureDutch())
                                 .module(module)
                                 .build();
                         if (questionDTO.getOptions() != null && !questionDTO.getOptions().isEmpty()) {
@@ -254,7 +260,10 @@ public class ModuleService {
                                 .textGerman(question.getTextGerman())
                                 .textFrench(question.getTextFrench())
                                 .textDutch(question.getTextDutch())
-                                .picture(question.getPicture())
+                                .pictureEnglish(question.getPictureEnglish())
+                                .pictureGerman(question.getPictureGerman())
+                                .pictureFrench(question.getPictureFrench())
+                                .pictureDutch(question.getPictureDutch())
                                 .options(question.getOptions().stream()
                                         .map(option -> OptionDTO.builder()
                                                 .id(option.getId())
