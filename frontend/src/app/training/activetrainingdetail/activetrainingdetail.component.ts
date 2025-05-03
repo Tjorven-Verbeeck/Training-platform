@@ -1,6 +1,6 @@
 import { Component, Input, OnInit } from '@angular/core';
 import { RouterLink, RouterLinkActive } from '@angular/router';
-import { ModulelistComponent } from '../../module/modulelist/modulelist.component';
+import { ModulelistComponent } from '../../sharedui/modulelist/modulelist.component';
 import { SharedModule } from '../../../shared/shared.module';
 import { CommonModule } from '@angular/common';
 import { TrainingService } from '../training.service';

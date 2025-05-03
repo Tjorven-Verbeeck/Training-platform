@@ -7,11 +7,12 @@ import { AuthService } from '../../auth/auth.service';
 import { TrainingService } from '../../training/training.service';
 import { ProgressService } from '../../progress.service';
 import { SharedModule } from '../../../shared/shared.module';
+import { ImagewithpopupComponent } from "../../sharedui/imagewithpopup/imagewithpopup.component";
 
 @Component({
   selector: 'app-modulecontent',
   templateUrl: './modulecontent.component.html',
-  imports: [SharedModule],
+  imports: [SharedModule, ImagewithpopupComponent],
   styleUrls: ['./modulecontent.component.css'],
   standalone: true
 })
@@ -56,12 +57,10 @@ export class ModuleContentComponent implements OnInit, OnDestroy {
       }
     });
 
-    
     this.route.params.subscribe(params => {
       this.moduleId = +params['moduleId'];
       this.trainingId = +params['id'];
       
-
       this.fetchModule();       
       this.fetchModuleData();   
       this.fetchModuleComponents(); 
@@ -76,12 +75,10 @@ export class ModuleContentComponent implements OnInit, OnDestroy {
   }
 
   updateModuleContentLanguage() {
-    
     this.fetchModule();
     this.fetchModuleComponents();
   }
 
-  
   fetchModuleComponents(): void {
     this.loading = true; 
     this.error = null;
@@ -98,8 +95,7 @@ export class ModuleContentComponent implements OnInit, OnDestroy {
     });
   }
 
-  
-  fetchModule(): void {
+  fetchModule() {
     this.moduleService.getSpecificModule(this.moduleId).subscribe({
       next: (module: ModuleDTO) => {
         this.module = module;
@@ -110,18 +106,17 @@ export class ModuleContentComponent implements OnInit, OnDestroy {
     });
   }
 
-  
-  fetchModuleData(): void {
+  fetchModuleData() {
     this.moduleService.getSpecificTrainingModules(this.trainingId).subscribe(p => {
       this.modules = p ?? [];
     });
   }
 
-  goBack(): void {
+  goBack() {
     this.router.navigate([`${this.userData.role.toLowerCase()}/training-detail/${this.trainingId}`]);
   }
 
-  goToNextModule(): void {
+  goToNextModule() {
     this.currentIndex = this.modules!.findIndex(m => m.id === this.moduleId);
     const nextModule = this.modules![this.currentIndex + 1];
   
@@ -140,7 +135,8 @@ export class ModuleContentComponent implements OnInit, OnDestroy {
       console.log('Progress updated');
     });
   }
-  get moduleName(): string {
+  
+  get moduleName() {
     if (!this.module) return '';
   
     const langMap: { [key: string]: string } = {
@@ -155,7 +151,7 @@ export class ModuleContentComponent implements OnInit, OnDestroy {
     return name;
   }
   
-  get moduleDescription(): string {
+  get moduleDescription() {
     if (!this.module) return '';
   
     const langMap: { [key: string]: string } = {
