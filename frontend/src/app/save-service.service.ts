@@ -16,7 +16,8 @@ export class SaveServiceService {
   private trainingNameDutch: string = "";
   private trainingDescriptionDutch: string = "";
   private trainingActive: boolean = false;
-
+  private trainingImage?: File;
+  private product: string= "";
 
   private moduleNameEnglish: string = "";
   private moduleDescriptionEnglish: string = "";
@@ -27,8 +28,7 @@ export class SaveServiceService {
   private moduleNameDutch: string = "";
   private moduleDescriptionDutch: string = "";
   private moduleActive: boolean = false ;
-  private trainingImage?: File;
-  private product: string= "";
+  
   
   setTrainingDetails(
     nameEnglish: string, descriptionEnglish: string,
