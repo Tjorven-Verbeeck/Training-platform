@@ -29,8 +29,10 @@ public class TrainingController {
 
     @PostMapping(consumes = "multipart/form-data")
     public ResponseEntity<TrainingDTO> createTraining(@RequestPart("training") TrainingDTO trainingDTO,
-            @RequestPart(value = "imageFile", required = false) MultipartFile imageFile) throws Exception {
-        TrainingDTO newTraining = trainingService.createTraining(trainingDTO, imageFile);
+            @RequestPart(value = "imageFile", required = false) MultipartFile imageFile,
+            @RequestParam(value = "questionImages", required = false) List<MultipartFile> questionImages)
+            throws Exception {
+        TrainingDTO newTraining = trainingService.createTraining(trainingDTO, imageFile, questionImages);
         return ResponseEntity.status(HttpStatus.CREATED).body(newTraining);
     }
 

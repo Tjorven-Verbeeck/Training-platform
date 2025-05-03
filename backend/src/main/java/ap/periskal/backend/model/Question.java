@@ -1,4 +1,5 @@
 package ap.periskal.backend.model;
+
 import java.util.List;
 import java.util.ArrayList;
 
@@ -9,6 +10,7 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
+import jakarta.persistence.Lob;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.OneToMany;
 import lombok.AllArgsConstructor;
@@ -29,9 +31,6 @@ public class Question {
     private Long id;
 
     @Column
-    private String type; // "Multiple Choice" of "True/False"
-
-    @Column
     private String textEnglish;
 
     @Column
@@ -42,6 +41,10 @@ public class Question {
 
     @Column
     private String textDutch;
+
+    @Lob
+    @Column(name = "picture", columnDefinition = "LONGBLOB")
+    private Byte[] picture;
 
     @OneToMany(mappedBy = "question", cascade = CascadeType.ALL, orphanRemoval = true)
     @Builder.Default

@@ -58,21 +58,20 @@ public class ModuleService {
         module.setQuestionAmount(moduleDTO.getQuestionAmount());
         module.setActive(moduleDTO.isActive());
 
-        
         if (moduleDTO.getQuestions() != null) {
             module.getQuestions().clear();
             List<Question> updatedQuestions = moduleDTO.getQuestions().stream()
                     .map(questionDTO -> {
                         Question question = Question.builder()
                                 .id(questionDTO.getId())
-                                .type(questionDTO.getType())
                                 .textEnglish(questionDTO.getTextEnglish())
                                 .textGerman(questionDTO.getTextGerman())
                                 .textFrench(questionDTO.getTextFrench())
                                 .textDutch(questionDTO.getTextDutch())
+                                .picture(questionDTO.getPicture())
                                 .module(module)
                                 .build();
-        
+
                         if (questionDTO.getOptions() != null) {
                             List<Option> options = questionDTO.getOptions().stream()
                                     .map(optionDTO -> Option.builder()
@@ -87,14 +86,13 @@ public class ModuleService {
                                     .collect(Collectors.toList());
                             question.setOptions(options);
                         }
-        
+
                         return question;
                     })
                     .collect(Collectors.toList());
-        
+
             module.getQuestions().addAll(updatedQuestions);
         }
-
 
         Module savedModule = moduleRepository.save(module);
         return convertToDTO(savedModule);
@@ -154,11 +152,11 @@ public class ModuleService {
             List<Question> questions = moduleDTO.getQuestions().stream()
                     .map(questionDTO -> {
                         Question question = Question.builder()
-                                .type(questionDTO.getType())
                                 .textEnglish(questionDTO.getTextEnglish())
                                 .textGerman(questionDTO.getTextGerman())
                                 .textFrench(questionDTO.getTextFrench())
                                 .textDutch(questionDTO.getTextDutch())
+                                .picture(questionDTO.getPicture())
                                 .module(module)
                                 .build();
                         if (questionDTO.getOptions() != null && !questionDTO.getOptions().isEmpty()) {
@@ -252,11 +250,11 @@ public class ModuleService {
                 .questions(module.getQuestions().stream()
                         .map(question -> QuestionDTO.builder()
                                 .id(question.getId())
-                                .type(question.getType())
                                 .textEnglish(question.getTextEnglish())
                                 .textGerman(question.getTextGerman())
                                 .textFrench(question.getTextFrench())
                                 .textDutch(question.getTextDutch())
+                                .picture(question.getPicture())
                                 .options(question.getOptions().stream()
                                         .map(option -> OptionDTO.builder()
                                                 .id(option.getId())

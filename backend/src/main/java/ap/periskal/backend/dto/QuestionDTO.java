@@ -15,10 +15,10 @@ import lombok.Setter;
 @Builder
 public class QuestionDTO {
     private Long id;
-    private String type;
     private String textEnglish;
     private String textGerman;
     private String textFrench;
     private String textDutch;
+    private Byte[] picture;
     private List<OptionDTO> options;
 }

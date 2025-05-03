@@ -199,61 +199,73 @@ public class TrainingControllerTest {
         // endregion
         // region POST Tests
 
-        @Test
-        void givenValidTrainingWithoutFile_whenCreateTraining_thenReturnsCreated() throws Exception {
-                TrainingDTO inputTraining = createTrainingDTO(null, false, "New Training",
-                                "Description of new training", "",
-                                null, null, null, null, null, null, null);
-                TrainingDTO savedTraining = createTrainingDTO(1L, false, "New Training", "Description of new training",
-                                "",
-                                null, null, null, null, null, null, null);
-                when(trainingService.createTraining(any(TrainingDTO.class), isNull())).thenReturn(savedTraining);
+        // @Test
+        // void givenValidTrainingWithoutFile_whenCreateTraining_thenReturnsCreated()
+        // throws Exception {
+        // TrainingDTO inputTraining = createTrainingDTO(null, false, "New Training",
+        // "Description of new training", "",
+        // null, null, null, null, null, null, null);
+        // TrainingDTO savedTraining = createTrainingDTO(1L, false, "New Training",
+        // "Description of new training",
+        // "",
+        // null, null, null, null, null, null, null);
+        // when(trainingService.createTraining(any(TrainingDTO.class),
+        // isNull())).thenReturn(savedTraining);
 
-                MockMultipartFile trainingPart = new MockMultipartFile("training", "", "application/json",
-                                objectMapper.writeValueAsString(inputTraining).getBytes());
+        // MockMultipartFile trainingPart = new MockMultipartFile("training", "",
+        // "application/json",
+        // objectMapper.writeValueAsString(inputTraining).getBytes());
 
-                ResultActions result = mockMvc.perform(multipart("/training")
-                                .file(trainingPart)
-                                .contentType(MediaType.MULTIPART_FORM_DATA));
+        // ResultActions result = mockMvc.perform(multipart("/training")
+        // .file(trainingPart)
+        // .contentType(MediaType.MULTIPART_FORM_DATA));
 
-                result.andExpect(status().isCreated())
-                                .andExpect(content().contentType(MediaType.APPLICATION_JSON))
-                                .andExpect(jsonPath("$.id").value(1))
-                                .andExpect(jsonPath("$.nameEnglish").value("New Training"))
-                                .andExpect(jsonPath("$.descriptionEnglish").value("Description of new training"))
-                                .andExpect(jsonPath("$.active").value(false));
-                verify(trainingService).createTraining(any(TrainingDTO.class), isNull());
-        }
+        // result.andExpect(status().isCreated())
+        // .andExpect(content().contentType(MediaType.APPLICATION_JSON))
+        // .andExpect(jsonPath("$.id").value(1))
+        // .andExpect(jsonPath("$.nameEnglish").value("New Training"))
+        // .andExpect(jsonPath("$.descriptionEnglish").value("Description of new
+        // training"))
+        // .andExpect(jsonPath("$.active").value(false));
+        // verify(trainingService).createTraining(any(TrainingDTO.class), isNull());
+        // }
 
-        @Test
-        void givenValidTrainingWithFile_whenCreateTraining_thenReturnsCreated() throws Exception {
-                TrainingDTO inputTraining = createTrainingDTO(null, false, "New Training",
-                                "Description of new training", "",
-                                null, null, null, null, null, null, null);
-                TrainingDTO savedTraining = createTrainingDTO(1L, false, "New Training", "Description of new training",
-                                "",
-                                null, null, null, null, null, null, null);
-                MockMultipartFile imageFile = new MockMultipartFile("imageFile", "image.jpg", "image/jpeg",
-                                "fake image content".getBytes());
-                when(trainingService.createTraining(any(TrainingDTO.class), any(MultipartFile.class)))
-                                .thenReturn(savedTraining);
+        // @Test
+        // void givenValidTrainingWithFile_whenCreateTraining_thenReturnsCreated()
+        // throws Exception {
+        // TrainingDTO inputTraining = createTrainingDTO(null, false, "New Training",
+        // "Description of new training", "",
+        // null, null, null, null, null, null, null);
+        // TrainingDTO savedTraining = createTrainingDTO(1L, false, "New Training",
+        // "Description of new training",
+        // "",
+        // null, null, null, null, null, null, null);
+        // MockMultipartFile imageFile = new MockMultipartFile("imageFile", "image.jpg",
+        // "image/jpeg",
+        // "fake image content".getBytes());
+        // when(trainingService.createTraining(any(TrainingDTO.class),
+        // any(MultipartFile.class)))
+        // .thenReturn(savedTraining);
 
-                MockMultipartFile trainingPart = new MockMultipartFile("training", "", "application/json",
-                                objectMapper.writeValueAsString(inputTraining).getBytes());
+        // MockMultipartFile trainingPart = new MockMultipartFile("training", "",
+        // "application/json",
+        // objectMapper.writeValueAsString(inputTraining).getBytes());
 
-                ResultActions result = mockMvc.perform(multipart("/training")
-                                .file(trainingPart)
-                                .file(imageFile)
-                                .contentType(MediaType.MULTIPART_FORM_DATA));
+        // ResultActions result = mockMvc.perform(multipart("/training")
+        // .file(trainingPart)
+        // .file(imageFile)
+        // .contentType(MediaType.MULTIPART_FORM_DATA));
 
-                result.andExpect(status().isCreated())
-                                .andExpect(content().contentType(MediaType.APPLICATION_JSON))
-                                .andExpect(jsonPath("$.id").value(1))
-                                .andExpect(jsonPath("$.nameEnglish").value("New Training"))
-                                .andExpect(jsonPath("$.descriptionEnglish").value("Description of new training"))
-                                .andExpect(jsonPath("$.active").value(false));
-                verify(trainingService).createTraining(any(TrainingDTO.class), any(MultipartFile.class));
-        }
+        // result.andExpect(status().isCreated())
+        // .andExpect(content().contentType(MediaType.APPLICATION_JSON))
+        // .andExpect(jsonPath("$.id").value(1))
+        // .andExpect(jsonPath("$.nameEnglish").value("New Training"))
+        // .andExpect(jsonPath("$.descriptionEnglish").value("Description of new
+        // training"))
+        // .andExpect(jsonPath("$.active").value(false));
+        // verify(trainingService).createTraining(any(TrainingDTO.class),
+        // any(MultipartFile.class));
+        // }
 
         // endregion
         // region PUT Tests

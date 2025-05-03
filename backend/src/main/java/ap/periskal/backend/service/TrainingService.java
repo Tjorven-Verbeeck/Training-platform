@@ -1,5 +1,6 @@
 package ap.periskal.backend.service;
 
+import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
@@ -45,7 +46,8 @@ public class TrainingService {
         this.progressService = progressService;
     }
 
-    public TrainingDTO createTraining(TrainingDTO trainingDTO, MultipartFile image) throws Exception {
+    public TrainingDTO createTraining(TrainingDTO trainingDTO, MultipartFile image, List<MultipartFile> questionImages)
+            throws Exception {
         validateTrainingDTO(trainingDTO);
 
         if (trainingRepository.existsByNameEnglish(trainingDTO.getNameEnglish())) {
@@ -74,6 +76,7 @@ public class TrainingService {
 
         if (trainingDTO.getModules() != null && !trainingDTO.getModules().isEmpty()) {
             List<Module> modules = new ArrayList<>();
+            int questionIndex = 0;
             for (ModuleDTO moduleDTO : trainingDTO.getModules()) {
                 Module module = Module.builder()
                         .nameEnglish(moduleDTO.getNameEnglish())
@@ -116,14 +119,22 @@ public class TrainingService {
                 if (moduleDTO.getQuestions() != null && !moduleDTO.getQuestions().isEmpty()) {
                     List<Question> questions = new ArrayList<>();
                     for (QuestionDTO questionDTO : moduleDTO.getQuestions()) {
-                        Question question = Question.builder()
-                                .type(questionDTO.getType())
+                        Question.QuestionBuilder questionBuilder = Question.builder()
                                 .textEnglish(questionDTO.getTextEnglish())
                                 .textGerman(questionDTO.getTextGerman())
                                 .textFrench(questionDTO.getTextFrench())
-                                .textDutch(questionDTO.getTextDutch())
-                                .build();
+                                .textDutch(questionDTO.getTextDutch());
+
+                        if (questionImages != null && questionIndex < questionImages.size()) {
+                            MultipartFile imageFile = questionImages.get(questionIndex);
+                            if (imageFile != null && !imageFile.isEmpty()) {
+                                questionBuilder.picture(convertToByteArray(imageFile));
+                            }
+                        }
+
+                        Question question = questionBuilder.build();
                         question.setModule(module);
+                        questionIndex++;
 
                         if (questionDTO.getOptions() != null && !questionDTO.getOptions().isEmpty()) {
                             List<Option> options = new ArrayList<>();
@@ -363,11 +374,11 @@ public class TrainingService {
                                         .questions(module.getQuestions() == null ? List.of()
                                                 : module.getQuestions().stream()
                                                         .map(question -> QuestionDTO.builder()
-                                                                .type(question.getType())
                                                                 .textEnglish(question.getTextEnglish())
                                                                 .textGerman(question.getTextGerman())
                                                                 .textFrench(question.getTextFrench())
                                                                 .textDutch(question.getTextDutch())
+                                                                .picture(question.getPicture())
                                                                 .options(question.getOptions() == null ? List.of()
                                                                         : question.getOptions().stream()
                                                                                 .map(option -> OptionDTO.builder()
@@ -426,4 +437,14 @@ public class TrainingService {
         return trainingRepository.findByIdAndActiveTrue(id)
                 .map(training -> convertToTrainingBannerDTO(training, lang, userId)).orElse(null);
     }
+
+    private Byte[] convertToByteArray(MultipartFile file) throws IOException {
+        byte[] bytes = file.getBytes();
+        Byte[] byteObjects = new Byte[bytes.length];
+        for (int i = 0; i < bytes.length; i++) {
+            byteObjects[i] = bytes[i];
+        }
+        return byteObjects;
+    }
+
 }
