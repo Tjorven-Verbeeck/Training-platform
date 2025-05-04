@@ -59,32 +59,6 @@ public class ComponentService {
     @Value("${upload.dir}/component/image")
     private String uploadDirImage;
 
-    public ComponentDTO updateComponent(ComponentDTO componentDTO) {
-        Component component = componentRepository.findById(componentDTO.getId())
-                .orElseThrow(() -> {
-                    String message = "Component not found with ID: " + componentDTO.getId();
-                    log.error(message);
-                    return new ComponentNotFoundException(message);
-                });
-
-        component.setTextEnglish(componentDTO.getTextEnglish());
-        component.setActive(componentDTO.isActive());
-        component.setImagePathEnglish(componentDTO.getImagePathEnglish());
-        component.setVideoPathEnglish(componentDTO.getVideoPathEnglish());
-        component.setTextDutch(componentDTO.getTextDutch());
-        component.setImagePathDutch(componentDTO.getImagePathDutch());
-        component.setVideoPathDutch(componentDTO.getVideoPathDutch());
-        component.setTextGerman(componentDTO.getTextGerman());
-        component.setImagePathGerman(componentDTO.getImagePathGerman());
-        component.setVideoPathGerman(componentDTO.getVideoPathGerman());
-        component.setTextFrench(componentDTO.getTextFrench());
-        component.setImagePathFrench(componentDTO.getImagePathFrench());
-        component.setVideoPathFrench(componentDTO.getVideoPathFrench());
-
-        Component updatedComponent = componentRepository.save(component);
-        return convertToDTO(updatedComponent);
-    }
-
     public ComponentDTO createComponent(ComponentDTO componentDTO) {
         Module module = moduleRepository.findById(componentDTO.getModuleId())
                 .orElseThrow(() -> {
@@ -112,6 +86,32 @@ public class ComponentService {
         Component savedComponent = componentRepository.save(component);
         return convertToDTO(savedComponent);
 
+    }
+
+    public ComponentDTO updateComponent(ComponentDTO componentDTO) {
+        Component component = componentRepository.findById(componentDTO.getId())
+                .orElseThrow(() -> {
+                    String message = "Component not found with ID: " + componentDTO.getId();
+                    log.error(message);
+                    return new ComponentNotFoundException(message);
+                });
+
+        component.setTextEnglish(componentDTO.getTextEnglish());
+        component.setActive(componentDTO.isActive());
+        component.setImagePathEnglish(componentDTO.getImagePathEnglish());
+        component.setVideoPathEnglish(componentDTO.getVideoPathEnglish());
+        component.setTextDutch(componentDTO.getTextDutch());
+        component.setImagePathDutch(componentDTO.getImagePathDutch());
+        component.setVideoPathDutch(componentDTO.getVideoPathDutch());
+        component.setTextGerman(componentDTO.getTextGerman());
+        component.setImagePathGerman(componentDTO.getImagePathGerman());
+        component.setVideoPathGerman(componentDTO.getVideoPathGerman());
+        component.setTextFrench(componentDTO.getTextFrench());
+        component.setImagePathFrench(componentDTO.getImagePathFrench());
+        component.setVideoPathFrench(componentDTO.getVideoPathFrench());
+
+        Component updatedComponent = componentRepository.save(component);
+        return convertToDTO(updatedComponent);
     }
 
     public List<ComponentShowAdminDTO> getComponentsByModule(Long moduleId) {

@@ -50,25 +50,6 @@ public class ComponentController {
         return ResponseEntity.ok(mediaPaths);
     }
 
-    @PutMapping(consumes = "multipart/form-data")
-    public ResponseEntity<ComponentDTO> updateComponent(
-            @RequestPart("component") ComponentDTO componentDTO,
-            @RequestPart(value = "imageFileEnglish", required = false) MultipartFile imageFileEnglish,
-            @RequestPart(value = "videoFileEnglish", required = false) MultipartFile videoFileEnglish,
-            @RequestPart(value = "imageFileDutch", required = false) MultipartFile imageFileDutch,
-            @RequestPart(value = "videoFileDutch", required = false) MultipartFile videoFileDutch,
-            @RequestPart(value = "imageFileGerman", required = false) MultipartFile imageFileGerman,
-            @RequestPart(value = "videoFileGerman", required = false) MultipartFile videoFileGerman,
-            @RequestPart(value = "imageFileFrench", required = false) MultipartFile imageFileFrench,
-            @RequestPart(value = "videoFileFrench", required = false) MultipartFile videoFileFrench) {
-
-        Map<String, String> mediaPaths = componentService.saveComponentMedia(imageFileEnglish, videoFileEnglish,
-                imageFileDutch, videoFileDutch, imageFileGerman, videoFileGerman, imageFileFrench, videoFileFrench);
-        componentDTO.applyMediaPaths(mediaPaths);
-        ComponentDTO updatedComponent = componentService.updateComponent(componentDTO);
-        return ResponseEntity.ok(updatedComponent);
-    }
-
     @PostMapping(value = "/create", consumes = "multipart/form-data")
     public ResponseEntity<Map<String, Object>> createComponent(
             @RequestPart("component") ComponentDTO componentDTO,
@@ -91,6 +72,25 @@ public class ComponentController {
         response.putAll(mediaPaths);
 
         return ResponseEntity.ok(response);
+    }
+
+    @PutMapping(consumes = "multipart/form-data")
+    public ResponseEntity<ComponentDTO> updateComponent(
+            @RequestPart("component") ComponentDTO componentDTO,
+            @RequestPart(value = "imageFileEnglish", required = false) MultipartFile imageFileEnglish,
+            @RequestPart(value = "videoFileEnglish", required = false) MultipartFile videoFileEnglish,
+            @RequestPart(value = "imageFileDutch", required = false) MultipartFile imageFileDutch,
+            @RequestPart(value = "videoFileDutch", required = false) MultipartFile videoFileDutch,
+            @RequestPart(value = "imageFileGerman", required = false) MultipartFile imageFileGerman,
+            @RequestPart(value = "videoFileGerman", required = false) MultipartFile videoFileGerman,
+            @RequestPart(value = "imageFileFrench", required = false) MultipartFile imageFileFrench,
+            @RequestPart(value = "videoFileFrench", required = false) MultipartFile videoFileFrench) {
+
+        Map<String, String> mediaPaths = componentService.saveComponentMedia(imageFileEnglish, videoFileEnglish,
+                imageFileDutch, videoFileDutch, imageFileGerman, videoFileGerman, imageFileFrench, videoFileFrench);
+        componentDTO.applyMediaPaths(mediaPaths);
+        ComponentDTO updatedComponent = componentService.updateComponent(componentDTO);
+        return ResponseEntity.ok(updatedComponent);
     }
 
     @GetMapping("/all/{id}")

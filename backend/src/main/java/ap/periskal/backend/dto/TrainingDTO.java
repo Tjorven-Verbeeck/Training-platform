@@ -19,7 +19,6 @@ public class TrainingDTO {
     private boolean active;
     private String nameEnglish;
     private String descriptionEnglish;
-    private String bannerPath;
     private String nameDutch;
     private String descriptionDutch;
     private String nameGerman;

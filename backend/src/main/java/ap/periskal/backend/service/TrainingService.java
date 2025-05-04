@@ -1,8 +1,5 @@
 package ap.periskal.backend.service;
 
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.nio.file.Paths;
 import java.util.ArrayList;
 import java.util.Base64;
 import java.util.List;
@@ -45,7 +42,7 @@ public class TrainingService {
         this.progressService = progressService;
     }
 
-    public TrainingDTO createTraining(TrainingDTO trainingDTO, MultipartFile image) throws Exception {
+    public TrainingDTO createTraining(TrainingDTO trainingDTO, MultipartFile imageFile) throws Exception {
         validateTrainingDTO(trainingDTO);
 
         if (trainingRepository.existsByNameEnglish(trainingDTO.getNameEnglish())) {
@@ -53,15 +50,10 @@ public class TrainingService {
                     "Training with name '" + trainingDTO.getNameEnglish() + "' already exists");
         }
 
-        if (image != null && !image.isEmpty()) {
-            trainingDTO.setBannerPath(GlobalService.createImage(image, uploadDirBanner));
-        }
-
         Training training = Training.builder()
                 .active(trainingDTO.isActive())
                 .nameEnglish(trainingDTO.getNameEnglish())
                 .descriptionEnglish(trainingDTO.getDescriptionEnglish())
-                .bannerPath(trainingDTO.getBannerPath())
                 .nameDutch(trainingDTO.getNameDutch())
                 .descriptionDutch(trainingDTO.getDescriptionDutch())
                 .nameGerman(trainingDTO.getNameGerman())
@@ -71,6 +63,9 @@ public class TrainingService {
                 .modules(new ArrayList<>())
                 .product(trainingDTO.getProduct())
                 .build();
+        if (imageFile != null && !imageFile.isEmpty()) {
+            training.setBannerImage(imageFile.getBytes());
+        }
 
         if (trainingDTO.getModules() != null && !trainingDTO.getModules().isEmpty()) {
             List<Module> modules = new ArrayList<>();
@@ -183,8 +178,7 @@ public class TrainingService {
         existingTraining.setExamActive(trainingDTO.isExamActive());
 
         if (imageFile != null && !imageFile.isEmpty()) {
-            String bannerPath = GlobalService.createImage(imageFile, uploadDirBanner);
-            existingTraining.setBannerPath(bannerPath);
+            existingTraining.setBannerImage(imageFile.getBytes());
         }
 
         Training updatedTraining = trainingRepository.save(existingTraining);
@@ -228,8 +222,7 @@ public class TrainingService {
     }
 
     private TrainingBannerDTO convertToTrainingBannerDTO(Training training, String lang, String userID) {
-        String name, description, bannerPath;
-
+        String name, description;
         switch (lang) {
             case "nl":
                 if (training.getNameDutch() != null && !training.getNameDutch().isEmpty()) {
@@ -265,12 +258,11 @@ public class TrainingService {
                 break;
         }
 
-        bannerPath = training.getBannerPath();
         return new TrainingBannerDTO(
                 training.getId(),
                 training.getActive(), name,
                 description,
-                loadBase64Image(bannerPath),
+                encodeBannerImage(training.getBannerImage()),
                 training.getProduct(), progressService.calculateTrainingProgress(training.getId(), userID),
                 training.getExamDuration(),
                 training.getMinimumExamScore(),
@@ -319,7 +311,6 @@ public class TrainingService {
                 .active(training.getActive())
                 .nameEnglish(training.getNameEnglish())
                 .descriptionEnglish(training.getDescriptionEnglish())
-                .bannerPath(training.getBannerPath())
                 .nameDutch(training.getNameDutch())
                 .descriptionDutch(training.getDescriptionDutch())
                 .nameGerman(training.getNameGerman())
@@ -402,24 +393,18 @@ public class TrainingService {
                 training.getDescriptionGerman(),
                 training.getNameFrench(),
                 training.getDescriptionFrench(),
-                loadBase64Image(training.getBannerPath()),
+                encodeBannerImage(training.getBannerImage()),
                 training.getProduct(),
                 training.getExamDuration(),
                 training.getMinimumExamScore(),
                 training.isExamActive());
     }
 
-    private String loadBase64Image(String path) {
-        if (path == null) {
+    private String encodeBannerImage(byte[] imageBytes) {
+        if (imageBytes == null || imageBytes.length == 0) {
             return null;
         }
-        try {
-            Path filePath = Paths.get(path).normalize();
-            byte[] imageBytes = Files.readAllBytes(filePath);
-            return "data:image/jpeg;base64," + Base64.getEncoder().encodeToString(imageBytes);
-        } catch (Exception e) {
-            return null;
-        }
+        return "data:image/jpeg;base64," + Base64.getEncoder().encodeToString(imageBytes);
     }
 
     public TrainingBannerDTO getActiveTrainingForUser(Long id, String lang, String userId) {

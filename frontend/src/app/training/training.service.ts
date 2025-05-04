@@ -66,7 +66,6 @@ export class TrainingService {
       switchMap(() => this.http.get<Training[]>(`${this.apiUrl}/active`, { headers: this.getHeaders() }))
     );
   }
-
   
   updateLanguage(lang: string) {
     localStorage.setItem('selectedLang', lang);

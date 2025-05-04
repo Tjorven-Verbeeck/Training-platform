@@ -14,6 +14,7 @@ import { AuthService } from '../../auth/auth.service';
   templateUrl: './trainingdetail.component.html',
   styleUrl: './trainingdetail.component.css'
 })
+
 export class TrainingdetailComponent implements OnInit {
   @Input("id") id: number = 0;
   training?: Training;
@@ -27,8 +28,6 @@ export class TrainingdetailComponent implements OnInit {
   setLanguage(language: string) {
     this.currentLanguage = language;
     if (!this.training) return; 
-
-    
     if (this.currentLanguage === "English") {
       this.showTraining.name = this.training.nameEnglish ?? "no english name";
       this.showTraining.description = this.training.descriptionEnglish ?? "no english description";

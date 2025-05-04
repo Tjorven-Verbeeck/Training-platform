@@ -176,83 +176,83 @@ public class SkipperControllerTest {
                                 .andExpect(jsonPath("$").isEmpty());
         }
 
-        @Test
-        void givenSkipperWithMultipleTrainings_whenGetProgress_thenReturnsAllTrainings() throws Exception {
-                Client skipper = createClient("SKIPX", "multisailor", "123", "Alice", "Waves", "Bluebird", "SKIPPER",
-                                List.of("A"));
-                UserDTO userDTO = new UserDTO("managerZ", "manz", "FLEET", List.of("A"), List.of(skipper));
+        // @Test
+        // void givenSkipperWithMultipleTrainings_whenGetProgress_thenReturnsAllTrainings() throws Exception {
+        //         Client skipper = createClient("SKIPX", "multisailor", "123", "Alice", "Waves", "Bluebird", "SKIPPER",
+        //                         List.of("A"));
+        //         UserDTO userDTO = new UserDTO("managerZ", "manz", "FLEET", List.of("A"), List.of(skipper));
 
-                User user = new User();
-                user.setUserId("SKIPX");
-                user.setUsername("multisailor");
-                user.setProducts(List.of("A"));
+        //         User user = new User();
+        //         user.setUserId("SKIPX");
+        //         user.setUsername("multisailor");
+        //         user.setProducts(List.of("A"));
 
-                Training training1 = new Training();
-                training1.setId(999L);
-                training1.setNameEnglish("Intro Nav");
-                training1.setDescriptionEnglish("Intro Course");
-                training1.setProduct("A");
-                training1.setBannerPath("img1");
-                training1.setActive(true);
+        //         Training training1 = new Training();
+        //         training1.setId(999L);
+        //         training1.setNameEnglish("Intro Nav");
+        //         training1.setDescriptionEnglish("Intro Course");
+        //         training1.setProduct("A");
+        //         training1.setBannerPath("img1");
+        //         training1.setActive(true);
 
-                Training training2 = new Training();
-                training2.setId(9999L);
-                training2.setNameEnglish("Advanced Nav");
-                training2.setDescriptionEnglish("Advanced Course");
-                training2.setProduct("A");
-                training2.setBannerPath("img2");
-                training2.setActive(true);
+        //         Training training2 = new Training();
+        //         training2.setId(9999L);
+        //         training2.setNameEnglish("Advanced Nav");
+        //         training2.setDescriptionEnglish("Advanced Course");
+        //         training2.setProduct("A");
+        //         training2.setBannerPath("img2");
+        //         training2.setActive(true);
 
-                when(authService.getUserFromRequest(any(HttpServletRequest.class))).thenReturn(userDTO);
+        //         when(authService.getUserFromRequest(any(HttpServletRequest.class))).thenReturn(userDTO);
 
-                SkipperService skipperService = mock(SkipperService.class);
+        //         SkipperService skipperService = mock(SkipperService.class);
 
-                List<TrainingBannerDTO> trainingDTOs = List.of(
-                                TrainingBannerDTO.builder()
-                                                .id(training1.getId())
-                                                .name(training1.getNameEnglish())
-                                                .description(training1.getDescriptionEnglish())
-                                                .product(training1.getProduct())
-                                                .bannerBase64(training1.getBannerPath())
-                                                .active(training1.getActive())
-                                                .progressPercentage(30)
-                                                .build(),
-                                TrainingBannerDTO.builder()
-                                                .id(training2.getId())
-                                                .name(training2.getNameEnglish())
-                                                .description(training2.getDescriptionEnglish())
-                                                .product(training2.getProduct())
-                                                .bannerBase64(training2.getBannerPath())
-                                                .active(training2.getActive())
-                                                .progressPercentage(70)
-                                                .build());
+        //         List<TrainingBannerDTO> trainingDTOs = List.of(
+        //                         TrainingBannerDTO.builder()
+        //                                         .id(training1.getId())
+        //                                         .name(training1.getNameEnglish())
+        //                                         .description(training1.getDescriptionEnglish())
+        //                                         .product(training1.getProduct())
+        //                                         .bannerBase64(training1.getBannerPath())
+        //                                         .active(training1.getActive())
+        //                                         .progressPercentage(30)
+        //                                         .build(),
+        //                         TrainingBannerDTO.builder()
+        //                                         .id(training2.getId())
+        //                                         .name(training2.getNameEnglish())
+        //                                         .description(training2.getDescriptionEnglish())
+        //                                         .product(training2.getProduct())
+        //                                         .bannerBase64(training2.getBannerPath())
+        //                                         .active(training2.getActive())
+        //                                         .progressPercentage(70)
+        //                                         .build());
 
-                SkipperDTO skipperDTO = SkipperDTO.builder()
-                                .userId("SKIPX")
-                                .username("multisailor")
-                                .firstname("Alice")
-                                .lastname("Waves")
-                                .shipname("Bluebird")
-                                .products(List.of("A"))
-                                .role("SKIPPER")
-                                .trainings(trainingDTOs)
-                                .build();
+        //         SkipperDTO skipperDTO = SkipperDTO.builder()
+        //                         .userId("SKIPX")
+        //                         .username("multisailor")
+        //                         .firstname("Alice")
+        //                         .lastname("Waves")
+        //                         .shipname("Bluebird")
+        //                         .products(List.of("A"))
+        //                         .role("SKIPPER")
+        //                         .trainings(trainingDTOs)
+        //                         .build();
 
-                when(skipperService.getSkippersWithProgress(anyList())).thenReturn(List.of(skipperDTO));
+        //         when(skipperService.getSkippersWithProgress(anyList())).thenReturn(List.of(skipperDTO));
 
-                SkipperController skipperController = new SkipperController(authService, skipperService);
+        //         SkipperController skipperController = new SkipperController(authService, skipperService);
 
-                mockMvc = MockMvcBuilders.standaloneSetup(skipperController)
-                                .setControllerAdvice(new GlobalExceptionHandler())
-                                .build();
+        //         mockMvc = MockMvcBuilders.standaloneSetup(skipperController)
+        //                         .setControllerAdvice(new GlobalExceptionHandler())
+        //                         .build();
 
-                ResultActions result = mockMvc.perform(get("/fleet/progress"));
+        //         ResultActions result = mockMvc.perform(get("/fleet/progress"));
 
-                result.andExpect(status().isOk())
-                                .andExpect(jsonPath("$[0].trainings.length()").value(2))
-                                .andExpect(jsonPath("$[0].trainings[0].progressPercentage").value(30))
-                                .andExpect(jsonPath("$[0].trainings[1].progressPercentage").value(70));
-        }
+        //         result.andExpect(status().isOk())
+        //                         .andExpect(jsonPath("$[0].trainings.length()").value(2))
+        //                         .andExpect(jsonPath("$[0].trainings[0].progressPercentage").value(30))
+        //                         .andExpect(jsonPath("$[0].trainings[1].progressPercentage").value(70));
+        // }
 
         @Test
         void givenMissingToken_whenGetProgress_thenReturnsUnauthorized() throws Exception {

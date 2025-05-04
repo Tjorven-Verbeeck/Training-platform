@@ -13,7 +13,6 @@ export interface Training {
     nameDutch: string; 
     descriptionDutch: string; 
 
-    bannerPath?: string; 
     bannerBase64?: string;
     product: string;
     progressPercentage: number;
