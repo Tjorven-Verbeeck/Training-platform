@@ -64,14 +64,13 @@
         {{ module.active ? ("ACTIVE" | translate) : ("INACTIVE" | translate) }}
       </p>
       } @else if (userData.role == "Skipper") {
-      <p>{{ module.progressPercentage }}% {{ "DONE" | translate }}</p>
-      <p>{{ getTimeAgo(module.time) }}</p>
+      <div>
+        <p>{{ module.progressPercentage }}% {{ "DONE" | translate }}</p>
+        <p>{{ getTimeAgo(module.time) }}</p>
+      </div>
       }
     </div>
   </div>
-  <p class="text-sm text-gray-600 text-left">
-    {{ module.description }}
-  </p>
 </div>
 } } } @else {
 <p>There are no modules in this training.</p>

@@ -42,15 +42,11 @@
     </p>
 
     @if (component.mediaType === 'image/jpeg') {
-    <div class="overflow-hidden rounded-lg shadow-sm border">
-      <img
-        [src]="component.base64Media"
-        alt="Component Image"
-        class="w-full object-cover max-h-80 rounded-lg transition-transform hover:scale-105"
-      />
-    </div>
+    <app-imagewithpopup [image]="component.base64Media"> </app-imagewithpopup>
     } @if (component.mediaType === 'video/mp4') {
-    <div class="overflow-hidden rounded-lg shadow-sm border">
+    <div
+      class="overflow-hidden rounded-lg shadow-sm border max-w-[400px] cursor-pointer"
+    >
       <video
         controls
         class="w-full rounded-lg"

@@ -1,7 +1,7 @@
 import { Component, OnInit } from '@angular/core';
 import { TranslateService } from '@ngx-translate/core';
 import { SaveServiceService } from '../../save-service.service';
-import { RouterModule, RouterOutlet } from '@angular/router';
+import { Router, RouterModule, RouterOutlet } from '@angular/router';
 import { SharedModule } from '../../../shared/shared.module';
 import { AuthService } from '../../auth/auth.service';
 import { TrainingService } from '../../training/training.service';
@@ -29,7 +29,8 @@ export class SharedDashboardComponent implements OnInit {
     private translate: TranslateService,
     private saveService: SaveServiceService,
     private authService: AuthService,
-    private trainingService: TrainingService
+    private trainingService: TrainingService,
+    private router: Router
   ) {
     this.translate.setDefaultLang('en'); 
   }
@@ -76,6 +77,11 @@ export class SharedDashboardComponent implements OnInit {
 
   resetTraining() {
     this.saveService.resetAll();
+  }
+
+  isTrainingRouteActive(): boolean {
+    const url = this.router.url;
+    return url.includes('/training-overview') || url.includes('/training-detail') || url.includes('/module-detail');
   }
 
   logout() {

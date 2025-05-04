@@ -3,11 +3,12 @@ import { ModuleService } from '../module.service';
 import { ComponentDTO, ModuleDTO } from '../../types';
 import { ComponentService } from '../../component/component.service';
 import { SharedModule } from '../../../shared/shared.module';
+import { ImagewithpopupComponent } from "../../sharedui/imagewithpopup/imagewithpopup.component";
 
 @Component({
   selector: 'app-moduledetail',
   standalone: true,
-  imports: [SharedModule],
+  imports: [SharedModule, ImagewithpopupComponent],
   templateUrl: './moduledetail.component.html',
   styleUrl: './moduledetail.component.css'
 })
@@ -31,24 +32,23 @@ export class ModuledetailComponent implements OnInit {
 
   loading: boolean = true; 
 
-getComponentsForModule() {
-  if (this.module?.id) {
-    this.loading = true;
-    this.componentService.getComponentsForSpecificModule(this.module.id).subscribe(
-      p => {
-        this.components = p;
-        this.setLanguage(this.currentLanguage); 
-        this.loading = false; 
-        console.log("Components Loaded:", this.showComponent);
-      },
-      error => {
-        console.error("Error loading components", error);
-        this.loading = false; 
-      }
-    );
+  getComponentsForModule() {
+    if (this.module?.id) {
+      this.loading = true;
+      this.componentService.getComponentsForSpecificModule(this.module.id).subscribe(
+        p => {
+          this.components = p;
+          this.setLanguage(this.currentLanguage); 
+          this.loading = false; 
+          console.log("Components Loaded:", this.showComponent);
+        },
+        error => {
+          console.error("Error loading components", error);
+          this.loading = false; 
+        }
+      );
+    }
   }
-}
-
 
   setLanguage(language: string) {
     this.currentLanguage = language;
@@ -56,19 +56,19 @@ getComponentsForModule() {
 
     this.showComponent = this.components.map(component => ({
       ...component,
-      text: this.getTextByLanguage(component, language),
-      base64Media: this.getMediaByLanguage(component, language),
+      text: this.getTextByLanguage(component),
+      base64Media: this.getMediaByLanguage(component),
       mediaType: component.mediaType  
     }));
     console.log("Updated showComponent:", this.showComponent);
   }
 
-  getTextByLanguage(component: ComponentDTO, language: string): string {
-    return component[`text${language}`] ?? `No ${language} text available`;
+  getTextByLanguage(component: ComponentDTO): string {
+    return component[`text${this.currentLanguage}`] ?? `No ${this.currentLanguage} text available`;
   }
 
-  getMediaByLanguage(component: ComponentDTO, language: string): string | null {
-    switch (language) {
+  getMediaByLanguage(component: ComponentDTO): string | null {
+    switch (this.currentLanguage) {
       case 'English': return component.base64MediaEnglish ?? null;
       case 'Dutch': return component.base64MediaDutch ?? null;  
       case 'German': return component.base64MediaGerman ?? null;

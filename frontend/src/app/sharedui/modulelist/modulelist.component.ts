@@ -1,6 +1,6 @@
 import { Component, Input, OnChanges, OnInit, SimpleChange, SimpleChanges } from '@angular/core';
 import { ModuleDTO, Training } from '../../types';
-import { ModuleService } from '../module.service';
+import { ModuleService } from '../../module/module.service';
 import { RouterLink } from '@angular/router';
 import { AuthService } from '../../auth/auth.service';
 import { CommonModule } from '@angular/common';
