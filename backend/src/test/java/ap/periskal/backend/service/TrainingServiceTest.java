@@ -5,7 +5,9 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.Base64;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -17,6 +19,8 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.mockito.MockedStatic;
 import org.mockito.Mockito;
+
+import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.mockStatic;
 import static org.mockito.Mockito.when;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -83,172 +87,166 @@ public class TrainingServiceTest {
 
         // region --- Creation Tests ---
 
-        // @Test
-        // void givenValidTrainingWithoutFile_whenCreateTraining_thenTrainingIsSaved()
-        // throws Exception {
-        // TrainingDTO trainingDTO = TrainingDTO.builder()
-        // .active(false)
-        // .nameEnglish("New Training")
-        // .descriptionEnglish("Description of new training")
-        // .bannerPath("")
-        // .build();
+        @Test
+        void givenValidTrainingWithoutFile_whenCreateTraining_thenTrainingIsSaved()
+                        throws Exception {
+                TrainingDTO trainingDTO = TrainingDTO.builder()
+                                .active(false)
+                                .nameEnglish("New Training")
+                                .descriptionEnglish("Description of new training")
+                                .bannerPath("")
+                                .build();
 
-        // TrainingDTO savedTraining = trainingService.createTraining(trainingDTO,
-        // null);
+                TrainingDTO savedTraining = trainingService.createTraining(trainingDTO,
+                                null, null);
 
-        // assertThat(savedTraining).isNotNull();
-        // assertThat(savedTraining.getId()).isNotNull();
-        // assertThat(savedTraining)
-        // .extracting(TrainingDTO::getNameEnglish, TrainingDTO::getDescriptionEnglish,
-        // TrainingDTO::getBannerPath)
-        // .containsExactly("New Training", "Description of new training", "");
+                assertThat(savedTraining).isNotNull();
+                assertThat(savedTraining.getId()).isNotNull();
+                assertThat(savedTraining)
+                                .extracting(TrainingDTO::getNameEnglish, TrainingDTO::getDescriptionEnglish,
+                                                TrainingDTO::getBannerPath)
+                                .containsExactly("New Training", "Description of new training", "");
 
-        // Optional<Training> foundTraining =
-        // trainingRepository.findById(savedTraining.getId());
-        // assertThat(foundTraining).isPresent();
-        // assertThat(foundTraining.get().getNameEnglish()).isEqualTo("New Training");
-        // }
+                Optional<Training> foundTraining = trainingRepository.findById(savedTraining.getId());
+                assertThat(foundTraining).isPresent();
+                assertThat(foundTraining.get().getNameEnglish()).isEqualTo("New Training");
+        }
 
-        // @Test
-        // void
-        // givenTrainingWithModulesHavingQuestions_whenCreateTraining_thenReturnTrainingWithModulesAndQuestions()
-        // throws Exception {
-        // QuestionDTO questionDTO = QuestionDTO.builder()
-        // .type("Multiple Choice")
-        // .textEnglish("What is 2+2?")
-        // .options(List.of(
-        // OptionDTO.builder().textEnglish("3").isCorrect(false).build(),
-        // OptionDTO.builder().textEnglish("4").isCorrect(true).build()))
-        // .build();
-        // ModuleDTO moduleDTO = ModuleDTO.builder()
-        // .nameEnglish("Test Module")
-        // .descriptionEnglish("Test Module Description")
-        // .questions(List.of(questionDTO))
-        // .build();
-        // TrainingDTO trainingDTO = TrainingDTO.builder()
-        // .nameEnglish("New Training")
-        // .descriptionEnglish("New Training Description")
-        // .modules(List.of(moduleDTO))
-        // .build();
+        @Test
+        void givenTrainingWithModulesHavingQuestions_whenCreateTraining_thenReturnTrainingWithModulesAndQuestions()
+                        throws Exception {
+                QuestionDTO questionDTO = QuestionDTO.builder()
+                                .textEnglish("What is 2+2?")
+                                .options(List.of(
+                                                OptionDTO.builder().textEnglish("3").isCorrect(false).build(),
+                                                OptionDTO.builder().textEnglish("4").isCorrect(true).build()))
+                                .build();
 
-        // TrainingDTO createdTraining = trainingService.createTraining(trainingDTO,
-        // null);
+                ModuleDTO moduleDTO = ModuleDTO.builder()
+                                .nameEnglish("Test Module")
+                                .descriptionEnglish("Test Module Description")
+                                .questions(List.of(questionDTO))
+                                .build();
 
-        // assertThat(createdTraining).isNotNull();
-        // assertThat(createdTraining.getModules()).hasSize(1);
-        // assertThat(createdTraining.getModules().get(0).getQuestions()).hasSize(1);
-        // assertThat(createdTraining.getModules().get(0).getQuestions().get(0).getTextEnglish())
-        // .isEqualTo("What is 2+2?");
-        // assertThat(createdTraining.getModules().get(0).getQuestions().get(0).getOptions()).hasSize(2);
-        // assertThat(createdTraining.getModules().get(0).getQuestions().get(0).getOptions().get(1)
-        // .getTextEnglish()).isEqualTo("4");
-        // assertThat(createdTraining.getModules().get(0).getQuestions().get(0).getOptions().get(1).getIsCorrect())
-        // .isTrue();
-        // }
+                TrainingDTO trainingDTO = TrainingDTO.builder()
+                                .nameEnglish("New Training")
+                                .descriptionEnglish("New Training Description")
+                                .modules(List.of(moduleDTO))
+                                .build();
 
-        // @Test
-        // void
-        // givenValidTrainingWithFile_whenCreateTraining_thenTrainingAndBannerAreSaved()
-        // throws Exception {
-        // String expectedDir = trainingService.uploadDirBanner;
-        // String expectedExtension = "jpg";
-        // TrainingDTO trainingDTO = TrainingDTO.builder()
-        // .active(false)
-        // .nameEnglish("New Training")
-        // .descriptionEnglish("Description of new training")
-        // .build();
-        // when(mockFile.getOriginalFilename()).thenReturn("test-image.jpg");
-        // when(mockFile.getBytes()).thenReturn("dummy image content".getBytes());
-        // when(mockFile.isEmpty()).thenReturn(false);
+                Map<String, MultipartFile> questionImages = new HashMap<>();
+                MultipartFile questionImage = mock(MultipartFile.class);
+                when(questionImage.getOriginalFilename()).thenReturn("question-image.jpg");
+                when(questionImage.getBytes()).thenReturn("dummy image content".getBytes());
+                when(questionImage.isEmpty()).thenReturn(false);
+                questionImages.put("questionImages[0][0][en]", questionImage);
 
-        // TrainingDTO result = trainingService.createTraining(trainingDTO, mockFile);
+                TrainingDTO createdTraining = trainingService.createTraining(trainingDTO, null, questionImages);
 
-        // String bannerPath = result.getBannerPath();
-        // assertThat(bannerPath)
-        // .startsWith(expectedDir)
-        // .endsWith("." + expectedExtension);
-        // assertThat(result)
-        // .extracting(TrainingDTO::getNameEnglish, TrainingDTO::getDescriptionEnglish)
-        // .containsExactly("New Training", "Description of new training");
+                assertThat(createdTraining).isNotNull();
+                assertThat(createdTraining.getModules()).hasSize(1);
+                assertThat(createdTraining.getModules().get(0).getQuestions()).hasSize(1);
+                assertThat(createdTraining.getModules().get(0).getQuestions().get(0).getTextEnglish())
+                                .isEqualTo("What is 2+2?");
+                assertThat(createdTraining.getModules().get(0).getQuestions().get(0).getOptions()).hasSize(2);
+                assertThat(createdTraining.getModules().get(0).getQuestions().get(0).getOptions().get(1)
+                                .getTextEnglish()).isEqualTo("4");
 
-        // Path filePath = Paths.get(bannerPath);
-        // Files.deleteIfExists(filePath);
-        // }
+        }
 
-        // @Test
-        // void
-        // givenTrainingWithValidModulesAndComponents_whenCreateTraining_thenReturnTraining()
-        // throws Exception {
-        // ComponentDTO component1 = ComponentDTO.builder().textEnglish("New Component
-        // 1").build();
-        // ComponentDTO component2 = ComponentDTO.builder().textEnglish("New Component
-        // 2").build();
-        // ModuleDTO module1 = ModuleDTO.builder()
-        // .nameEnglish("New Module 1")
-        // .descriptionEnglish("New Module 1 Description")
-        // .components(List.of(component1, component2))
-        // .build();
-        // ComponentDTO component3 = ComponentDTO.builder().textEnglish("New Component
-        // 3").build();
-        // ComponentDTO component4 = ComponentDTO.builder().textEnglish("New Component
-        // 4").build();
-        // ModuleDTO module2 = ModuleDTO.builder()
-        // .nameEnglish("New Module 2")
-        // .descriptionEnglish("New Module 2 Description")
-        // .components(List.of(component3, component4))
-        // .build();
-        // TrainingDTO trainingDTO = TrainingDTO.builder()
-        // .active(false)
-        // .nameEnglish("New Training")
-        // .descriptionEnglish("Training description")
-        // .modules(List.of(module1, module2))
-        // .build();
+        @Test
+        void givenValidTrainingWithFile_whenCreateTraining_thenTrainingAndBannerAreSaved()
+                        throws Exception {
+                String expectedDir = trainingService.uploadDirBanner;
+                String expectedExtension = "jpg";
+                TrainingDTO trainingDTO = TrainingDTO.builder()
+                                .active(false)
+                                .nameEnglish("New Training")
+                                .descriptionEnglish("Description of new training")
+                                .build();
+                when(mockFile.getOriginalFilename()).thenReturn("test-image.jpg");
+                when(mockFile.getBytes()).thenReturn("dummy image content".getBytes());
+                when(mockFile.isEmpty()).thenReturn(false);
 
-        // TrainingDTO savedTraining = trainingService.createTraining(trainingDTO,
-        // null);
+                TrainingDTO result = trainingService.createTraining(trainingDTO, mockFile, null);
 
-        // assertThat(savedTraining).isNotNull();
-        // assertThat(savedTraining.getId()).isNotNull();
-        // assertThat(savedTraining)
-        // .extracting(TrainingDTO::getNameEnglish, TrainingDTO::getDescriptionEnglish)
-        // .containsExactly("New Training", "Training description");
-        // assertThat(savedTraining.getModules())
-        // .hasSize(2)
-        // .extracting(ModuleDTO::getNameEnglish)
-        // .containsExactlyInAnyOrder("New Module 1", "New Module 2");
-        // assertThat(savedTraining.getModules().get(0).getComponents())
-        // .hasSize(2)
-        // .extracting(ComponentDTO::getTextEnglish)
-        // .containsExactlyInAnyOrder("New Component 1", "New Component 2");
-        // }
+                String bannerPath = result.getBannerPath();
+                assertThat(bannerPath)
+                                .startsWith(expectedDir)
+                                .endsWith("." + expectedExtension);
+                assertThat(result)
+                                .extracting(TrainingDTO::getNameEnglish, TrainingDTO::getDescriptionEnglish)
+                                .containsExactly("New Training", "Description of new training");
 
-        // @Test
-        // void
-        // givenInvalidTrainingDTO_whenCreateTraining_thenThrowInvalidTrainingDataException()
-        // {
-        // TrainingDTO invalidDTO = TrainingDTO.builder()
-        // .nameEnglish("")
-        // .descriptionEnglish("Description")
-        // .build();
+                Path filePath = Paths.get(bannerPath);
+                Files.deleteIfExists(filePath);
+        }
 
-        // assertThatThrownBy(() -> trainingService.createTraining(invalidDTO, null))
-        // .isInstanceOf(InvalidTrainingDataException.class)
-        // .hasMessage("Training name cannot be null or empty");
-        // }
+        @Test
+        void givenTrainingWithValidModulesAndComponents_whenCreateTraining_thenReturnTraining()
+                        throws Exception {
+                ComponentDTO component1 = ComponentDTO.builder().textEnglish("New Component 1").build();
+                ComponentDTO component2 = ComponentDTO.builder().textEnglish("New Component 2").build();
+                ModuleDTO module1 = ModuleDTO.builder()
+                                .nameEnglish("New Module 1")
+                                .descriptionEnglish("New Module 1 Description")
+                                .components(List.of(component1, component2))
+                                .build();
+                ComponentDTO component3 = ComponentDTO.builder().textEnglish("New Component 3").build();
+                ComponentDTO component4 = ComponentDTO.builder().textEnglish("New Component 4").build();
+                ModuleDTO module2 = ModuleDTO.builder()
+                                .nameEnglish("New Module 2")
+                                .descriptionEnglish("New Module 2 Description")
+                                .components(List.of(component3, component4))
+                                .build();
+                TrainingDTO trainingDTO = TrainingDTO.builder()
+                                .active(false)
+                                .nameEnglish("New Training")
+                                .descriptionEnglish("Training description")
+                                .modules(List.of(module1, module2))
+                                .build();
 
-        // @Test
-        // void
-        // givenDuplicateTrainingName_whenCreateTraining_thenThrowDuplicateTrainingException()
-        // {
-        // TrainingDTO duplicateDTO = TrainingDTO.builder()
-        // .nameEnglish(TRAINING_NAME_1)
-        // .descriptionEnglish("New Description")
-        // .build();
+                TrainingDTO savedTraining = trainingService.createTraining(trainingDTO,
+                                null, null);
 
-        // assertThatThrownBy(() -> trainingService.createTraining(duplicateDTO, null))
-        // .isInstanceOf(DuplicateTrainingException.class)
-        // .hasMessage("Training with name '" + TRAINING_NAME_1 + "' already exists");
-        // }
+                assertThat(savedTraining).isNotNull();
+                assertThat(savedTraining.getId()).isNotNull();
+                assertThat(savedTraining)
+                                .extracting(TrainingDTO::getNameEnglish, TrainingDTO::getDescriptionEnglish)
+                                .containsExactly("New Training", "Training description");
+                assertThat(savedTraining.getModules())
+                                .hasSize(2)
+                                .extracting(ModuleDTO::getNameEnglish)
+                                .containsExactlyInAnyOrder("New Module 1", "New Module 2");
+                assertThat(savedTraining.getModules().get(0).getComponents())
+                                .hasSize(2)
+                                .extracting(ComponentDTO::getTextEnglish)
+                                .containsExactlyInAnyOrder("New Component 1", "New Component 2");
+        }
+
+        @Test
+        void givenInvalidTrainingDTO_whenCreateTraining_thenThrowInvalidTrainingDataException() {
+                TrainingDTO invalidDTO = TrainingDTO.builder()
+                                .nameEnglish("")
+                                .descriptionEnglish("Description")
+                                .build();
+
+                assertThatThrownBy(() -> trainingService.createTraining(invalidDTO, null, null))
+                                .isInstanceOf(InvalidTrainingDataException.class)
+                                .hasMessage("Training name cannot be null or empty");
+        }
+
+        @Test
+        void givenDuplicateTrainingName_whenCreateTraining_thenThrowDuplicateTrainingException() {
+                TrainingDTO duplicateDTO = TrainingDTO.builder()
+                                .nameEnglish(TRAINING_NAME_1)
+                                .descriptionEnglish("New Description")
+                                .build();
+
+                assertThatThrownBy(() -> trainingService.createTraining(duplicateDTO, null, null))
+                                .isInstanceOf(DuplicateTrainingException.class)
+                                .hasMessage("Training with name '" + TRAINING_NAME_1 + "' already exists");
+        }
 
         // endregion
         // region --- Update Tests ---

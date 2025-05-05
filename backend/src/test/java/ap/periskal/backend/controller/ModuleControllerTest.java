@@ -1,6 +1,7 @@
 package ap.periskal.backend.controller;
 
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyMap;
 import static org.mockito.Mockito.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
@@ -11,6 +12,7 @@ import java.util.List;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.springframework.http.HttpMethod;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
@@ -24,6 +26,8 @@ import ap.periskal.backend.exception.notfound.TrainingNotFoundException;
 import ap.periskal.backend.exception.validation.module.InvalidModuleDataException;
 import ap.periskal.backend.service.ModuleService;
 import com.fasterxml.jackson.databind.ObjectMapper;
+
+import org.springframework.mock.web.MockMultipartFile;
 
 public class ModuleControllerTest {
 
@@ -147,126 +151,159 @@ public class ModuleControllerTest {
         // endregion
         // region POST Tests
 
-        // @Test
-        // void givenValidData_whenCreateModule_thenReturnsCreated() throws Exception {
-        // ModuleDTO inputModule = createModuleDTO(null, "New Module", "New
-        // Description", 1L, false);
-        // ModuleDTO createdModule = createModuleDTO(1L, "New Module", "New
-        // Description", 1L, false);
-        // when(moduleService.createModule(any(ModuleDTO.class))).thenReturn(createdModule);
+        @Test
+        void givenValidData_whenCreateModule_thenReturnsCreated() throws Exception {
+                ModuleDTO inputModule = createModuleDTO(null, "New Module", "New Description", 1L, false);
+                ModuleDTO createdModule = createModuleDTO(1L, "New Module", "New Description", 1L, false);
 
-        // ResultActions result = mockMvc.perform(post("/module")
-        // .contentType(MediaType.APPLICATION_JSON)
-        // .content(objectMapper.writeValueAsString(inputModule)));
+                MockMultipartFile modulePart = new MockMultipartFile(
+                                "module",
+                                "module.json",
+                                MediaType.APPLICATION_JSON_VALUE,
+                                objectMapper.writeValueAsBytes(inputModule));
+                when(moduleService.createModule(any(ModuleDTO.class), anyMap()))
+                                .thenReturn(createdModule);
 
-        // result.andExpect(status().isCreated())
-        // .andExpect(content().contentType(MediaType.APPLICATION_JSON))
-        // .andExpect(jsonPath("$.id").value(1))
-        // .andExpect(jsonPath("$.nameEnglish").value("New Module"))
-        // .andExpect(jsonPath("$.descriptionEnglish").value("New Description"))
-        // .andExpect(jsonPath("$.trainingID").value(1))
-        // .andExpect(jsonPath("$.active").value(false));
-        // verify(moduleService).createModule(any(ModuleDTO.class));
-        // }
+                mockMvc.perform(multipart("/module")
+                                .file(modulePart)
+                                .contentType(MediaType.MULTIPART_FORM_DATA))
+                                .andExpect(status().isCreated())
+                                .andExpect(content().contentType(MediaType.APPLICATION_JSON))
+                                .andExpect(jsonPath("$.id").value(1))
+                                .andExpect(jsonPath("$.nameEnglish").value("New Module"))
+                                .andExpect(jsonPath("$.descriptionEnglish").value("New Description"))
+                                .andExpect(jsonPath("$.trainingID").value(1))
+                                .andExpect(jsonPath("$.active").value(false));
 
-        // @Test
-        // void givenInvalidData_whenCreateModule_thenReturnsBadRequest() throws
-        // Exception {
-        // ModuleDTO invalidModule = createModuleDTO(null, null, "Description", 1L,
-        // false);
-        // String errorMessage = "English module name cannot be empty";
-        // when(moduleService.createModule(any(ModuleDTO.class)))
-        // .thenThrow(new InvalidModuleDataException(errorMessage));
+                verify(moduleService).createModule(any(ModuleDTO.class), anyMap());
+        }
 
-        // ResultActions result = mockMvc.perform(post("/module")
-        // .contentType(MediaType.APPLICATION_JSON)
-        // .content(objectMapper.writeValueAsString(invalidModule)));
+        @Test
+        void givenInvalidData_whenCreateModule_thenReturnsBadRequest() throws Exception {
 
-        // result.andExpect(status().isBadRequest())
-        // .andExpect(jsonPath("$.message").value(errorMessage));
-        // verify(moduleService).createModule(any(ModuleDTO.class));
-        // }
+                ModuleDTO invalidModule = createModuleDTO(null, null, "Description", 1L, false);
+                String json = objectMapper.writeValueAsString(invalidModule);
+                MockMultipartFile modulePart = new MockMultipartFile(
+                                "module",
+                                "module.json",
+                                MediaType.APPLICATION_JSON_VALUE,
+                                json.getBytes());
 
-        // @Test
-        // void givenInvalidTrainingId_whenCreateModule_thenReturnsNotFound() throws
-        // Exception {
-        // Long invalidTrainingId = 999L;
-        // ModuleDTO module = createModuleDTO(null, "New Module", "Description",
-        // invalidTrainingId, false);
-        // String errorMessage = "Training not found with ID: " + invalidTrainingId;
-        // when(moduleService.createModule(any(ModuleDTO.class)))
-        // .thenThrow(new TrainingNotFoundException(errorMessage));
+                String errorMessage = "English module name cannot be empty";
+                when(moduleService.createModule(any(ModuleDTO.class), anyMap()))
+                                .thenThrow(new InvalidModuleDataException(errorMessage));
 
-        // ResultActions result = mockMvc.perform(post("/module")
-        // .contentType(MediaType.APPLICATION_JSON)
-        // .content(objectMapper.writeValueAsString(module)));
+                mockMvc.perform(multipart("/module")
+                                .file(modulePart)
+                                .contentType(MediaType.MULTIPART_FORM_DATA))
+                                .andExpect(status().isBadRequest())
+                                .andExpect(jsonPath("$.message").value(errorMessage));
 
-        // result.andExpect(status().isNotFound())
-        // .andExpect(jsonPath("$.message").value(errorMessage));
-        // verify(moduleService).createModule(any(ModuleDTO.class));
-        // }
+                verify(moduleService).createModule(any(ModuleDTO.class), anyMap());
+        }
+
+        @Test
+        void givenInvalidTrainingId_whenCreateModule_thenReturnsNotFound() throws Exception {
+                Long invalidTrainingId = 999L;
+                ModuleDTO module = createModuleDTO(null, "New Module", "Description", invalidTrainingId, false);
+                String errorMessage = "Training not found with ID: " + invalidTrainingId;
+
+                when(moduleService.createModule(any(ModuleDTO.class), anyMap()))
+                                .thenThrow(new TrainingNotFoundException(errorMessage));
+
+                MockMultipartFile modulePart = new MockMultipartFile(
+                                "module",
+                                "module.json",
+                                MediaType.APPLICATION_JSON_VALUE,
+                                objectMapper.writeValueAsBytes(module));
+
+                mockMvc.perform(multipart("/module")
+                                .file(modulePart)
+                                .contentType(MediaType.MULTIPART_FORM_DATA))
+                                .andExpect(status().isNotFound())
+                                .andExpect(jsonPath("$.message").value(errorMessage));
+
+                verify(moduleService).createModule(any(ModuleDTO.class), anyMap());
+        }
 
         // endregion
+
         // region PUT Tests
 
-        // @Test
-        // void givenValidData_whenUpdateModule_thenReturnsUpdatedModule() throws
-        // Exception {
-        // ModuleDTO inputModule = createModuleDTO(1L, "Updated Module", "Updated
-        // Description", 1L, true);
-        // ModuleDTO updatedModule = createModuleDTO(1L, "Updated Module", "Updated
-        // Description", 1L, true);
-        // when(moduleService.updateModule(any(ModuleDTO.class))).thenReturn(updatedModule);
+        @Test
+        void givenValidData_whenUpdateModule_thenReturnsUpdatedModule() throws Exception {
+                ModuleDTO inputModule = createModuleDTO(1L, "Updated Module", "Updated Description", 1L, true);
+                ModuleDTO updatedModule = createModuleDTO(1L, "Updated Module", "Updated Description", 1L, true);
 
-        // ResultActions result = mockMvc.perform(put("/module")
-        // .contentType(MediaType.APPLICATION_JSON)
-        // .content(objectMapper.writeValueAsString(inputModule)));
+                when(moduleService.updateModule(any(ModuleDTO.class), anyMap()))
+                                .thenReturn(updatedModule);
 
-        // result.andExpect(status().isOk())
-        // .andExpect(content().contentType(MediaType.APPLICATION_JSON))
-        // .andExpect(jsonPath("$.id").value(1))
-        // .andExpect(jsonPath("$.nameEnglish").value("Updated Module"))
-        // .andExpect(jsonPath("$.descriptionEnglish").value("Updated Description"))
-        // .andExpect(jsonPath("$.trainingID").value(1))
-        // .andExpect(jsonPath("$.active").value(true));
-        // verify(moduleService).updateModule(any(ModuleDTO.class));
-        // }
+                MockMultipartFile modulePart = new MockMultipartFile(
+                                "module",
+                                "module.json",
+                                MediaType.APPLICATION_JSON_VALUE,
+                                objectMapper.writeValueAsBytes(inputModule));
 
-        // @Test
-        // void givenInvalidId_whenUpdateModule_thenReturnsNotFound() throws Exception {
-        // Long invalidModuleId = 999L;
-        // ModuleDTO module = createModuleDTO(invalidModuleId, "Updated Module",
-        // "Description", 1L, false);
-        // String errorMessage = "Module not found with ID: " + invalidModuleId;
-        // when(moduleService.updateModule(any(ModuleDTO.class)))
-        // .thenThrow(new ModuleNotFoundException(errorMessage));
+                mockMvc.perform(multipart(HttpMethod.PUT, "/module")
+                                .file(modulePart)
+                                .contentType(MediaType.MULTIPART_FORM_DATA))
+                                .andExpect(status().isOk())
+                                .andExpect(content().contentType(MediaType.APPLICATION_JSON))
+                                .andExpect(jsonPath("$.id").value(1))
+                                .andExpect(jsonPath("$.nameEnglish").value("Updated Module"))
+                                .andExpect(jsonPath("$.descriptionEnglish").value("Updated Description"))
+                                .andExpect(jsonPath("$.trainingID").value(1))
+                                .andExpect(jsonPath("$.active").value(true));
 
-        // ResultActions result = mockMvc.perform(put("/module")
-        // .contentType(MediaType.APPLICATION_JSON)
-        // .content(objectMapper.writeValueAsString(module)));
+                verify(moduleService).updateModule(any(ModuleDTO.class), anyMap());
+        }
 
-        // result.andExpect(status().isNotFound())
-        // .andExpect(jsonPath("$.message").value(errorMessage));
-        // verify(moduleService).updateModule(any(ModuleDTO.class));
-        // }
+        @Test
+        void givenInvalidId_whenUpdateModule_thenReturnsNotFound() throws Exception {
+                Long invalidModuleId = 999L;
+                ModuleDTO module = createModuleDTO(invalidModuleId, "Updated Module", "Description", 1L, false);
+                String errorMessage = "Module not found with ID: " + invalidModuleId;
 
-        // @Test
-        // void givenInvalidData_whenUpdateModule_thenReturnsBadRequest() throws
-        // Exception {
-        // ModuleDTO invalidModule = createModuleDTO(1L, null, "Description", 1L,
-        // false);
-        // String errorMessage = "English module name cannot be empty";
-        // when(moduleService.updateModule(any(ModuleDTO.class)))
-        // .thenThrow(new InvalidModuleDataException(errorMessage));
+                when(moduleService.updateModule(any(ModuleDTO.class), anyMap()))
+                                .thenThrow(new ModuleNotFoundException(errorMessage));
 
-        // ResultActions result = mockMvc.perform(put("/module")
-        // .contentType(MediaType.APPLICATION_JSON)
-        // .content(objectMapper.writeValueAsString(invalidModule)));
+                MockMultipartFile modulePart = new MockMultipartFile(
+                                "module",
+                                "module.json",
+                                MediaType.APPLICATION_JSON_VALUE,
+                                objectMapper.writeValueAsBytes(module));
 
-        // result.andExpect(status().isBadRequest())
-        // .andExpect(jsonPath("$.message").value(errorMessage));
-        // verify(moduleService).updateModule(any(ModuleDTO.class));
-        // }
+                mockMvc.perform(multipart(HttpMethod.PUT, "/module")
+                                .file(modulePart)
+                                .contentType(MediaType.MULTIPART_FORM_DATA))
+                                .andExpect(status().isNotFound())
+                                .andExpect(jsonPath("$.message").value(errorMessage));
+
+                verify(moduleService).updateModule(any(ModuleDTO.class), anyMap());
+        }
+
+        @Test
+        void givenInvalidData_whenUpdateModule_thenReturnsBadRequest() throws Exception {
+                ModuleDTO invalidModule = createModuleDTO(1L, null, "Description", 1L, false);
+                String errorMessage = "English module name cannot be empty";
+
+                when(moduleService.updateModule(any(ModuleDTO.class), anyMap()))
+                                .thenThrow(new InvalidModuleDataException(errorMessage));
+
+                MockMultipartFile modulePart = new MockMultipartFile(
+                                "module",
+                                "module.json",
+                                MediaType.APPLICATION_JSON_VALUE,
+                                objectMapper.writeValueAsBytes(invalidModule));
+
+                mockMvc.perform(multipart(HttpMethod.PUT, "/module")
+                                .file(modulePart)
+                                .contentType(MediaType.MULTIPART_FORM_DATA))
+                                .andExpect(status().isBadRequest())
+                                .andExpect(jsonPath("$.message").value(errorMessage));
+
+                verify(moduleService).updateModule(any(ModuleDTO.class), anyMap());
+        }
 
         // endregion
         // Helper Methods

@@ -27,14 +27,14 @@ public class ModuleController {
 
     @PostMapping()
     public ResponseEntity<ModuleDTO> createModule(@RequestPart("module") ModuleDTO moduleDTO,
-            @RequestParam(required = false) Map<String, MultipartFile> questionImages) {
+            @RequestParam(required = false) Map<String, MultipartFile> questionImages) throws Exception {
         ModuleDTO createdModule = moduleService.createModule(moduleDTO, questionImages);
         return ResponseEntity.status(HttpStatus.CREATED).body(createdModule);
     }
 
     @PutMapping()
     public ResponseEntity<ModuleDTO> updateModule(@RequestPart("module") ModuleDTO moduleDTO,
-            @RequestParam(required = false) Map<String, MultipartFile> questionImages) {
+            @RequestParam(required = false) Map<String, MultipartFile> questionImages) throws Exception {
         ModuleDTO updatedModule = moduleService.updateModule(moduleDTO, questionImages);
         return ResponseEntity.ok(updatedModule);
     }

@@ -43,7 +43,7 @@ public class ModuleService {
 
     public ModuleDTO createModule(
             ModuleDTO moduleDTO,
-            Map<String, MultipartFile> questionImages) {
+            Map<String, MultipartFile> questionImages) throws Exception {
 
         validateModuleDTO(moduleDTO);
 
@@ -112,33 +112,13 @@ public class ModuleService {
                     MultipartFile fr = questionImages.get(baseKey + "[fr]");
                     MultipartFile nl = questionImages.get(baseKey + "[nl]");
                     if (en != null && !en.isEmpty())
-                        try {
-                            qb.pictureEnglish(toBytes(en));
-                        } catch (IOException e) {
-
-                            e.printStackTrace();
-                        }
+                        qb.pictureEnglish(toBytes(en));
                     if (de != null && !de.isEmpty())
-                        try {
-                            qb.pictureGerman(toBytes(de));
-                        } catch (IOException e) {
-
-                            e.printStackTrace();
-                        }
+                        qb.pictureGerman(toBytes(de));
                     if (fr != null && !fr.isEmpty())
-                        try {
-                            qb.pictureFrench(toBytes(fr));
-                        } catch (IOException e) {
-
-                            e.printStackTrace();
-                        }
+                        qb.pictureFrench(toBytes(fr));
                     if (nl != null && !nl.isEmpty())
-                        try {
-                            qb.pictureDutch(toBytes(nl));
-                        } catch (IOException e) {
-
-                            e.printStackTrace();
-                        }
+                        qb.pictureDutch(toBytes(nl));
                 }
 
                 Question question = qb.build();
@@ -166,7 +146,7 @@ public class ModuleService {
         return convertToDTO(saved);
     }
 
-    public ModuleDTO updateModule(ModuleDTO moduleDTO, Map<String, MultipartFile> questionImages) {
+    public ModuleDTO updateModule(ModuleDTO moduleDTO, Map<String, MultipartFile> questionImages) throws Exception {
         validateModuleDTO(moduleDTO);
 
         Module module = moduleRepository.findById(moduleDTO.getId())
@@ -208,39 +188,19 @@ public class ModuleService {
                     String baseKey = String.format("questionImages[%d][%d]", 0, qIndex);
                     MultipartFile en = questionImages.get(baseKey + "[en]");
                     if (en != null && !en.isEmpty()) {
-                        try {
-                            qb.pictureEnglish(toBytes(en));
-                        } catch (IOException e) {
-
-                            e.printStackTrace();
-                        }
+                        qb.pictureEnglish(toBytes(en));
                     }
                     MultipartFile de = questionImages.get(baseKey + "[de]");
                     if (de != null && !de.isEmpty()) {
-                        try {
-                            qb.pictureGerman(toBytes(de));
-                        } catch (IOException e) {
-
-                            e.printStackTrace();
-                        }
+                        qb.pictureGerman(toBytes(de));
                     }
                     MultipartFile fr = questionImages.get(baseKey + "[fr]");
                     if (fr != null && !fr.isEmpty()) {
-                        try {
-                            qb.pictureFrench(toBytes(fr));
-                        } catch (IOException e) {
-
-                            e.printStackTrace();
-                        }
+                        qb.pictureFrench(toBytes(fr));
                     }
                     MultipartFile nl = questionImages.get(baseKey + "[nl]");
                     if (nl != null && !nl.isEmpty()) {
-                        try {
-                            qb.pictureDutch(toBytes(nl));
-                        } catch (IOException e) {
-
-                            e.printStackTrace();
-                        }
+                        qb.pictureDutch(toBytes(nl));
                     }
                 }
 
