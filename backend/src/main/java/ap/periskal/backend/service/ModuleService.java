@@ -72,7 +72,6 @@ public class ModuleService {
                 .training(training)
                 .build();
 
-        // Components
         if (moduleDTO.getComponents() != null && !moduleDTO.getComponents().isEmpty()) {
             List<Component> components = moduleDTO.getComponents().stream()
                     .map(cDto -> Component.builder()
@@ -95,7 +94,6 @@ public class ModuleService {
             module.setComponents(components);
         }
 
-        // Questions + Options + Images
         if (moduleDTO.getQuestions() != null && !moduleDTO.getQuestions().isEmpty()) {
             List<Question> questions = new ArrayList<>();
             for (int qIndex = 0; qIndex < moduleDTO.getQuestions().size(); qIndex++) {
@@ -200,43 +198,50 @@ public class ModuleService {
                         .textGerman(qDto.getTextGerman())
                         .textFrench(qDto.getTextFrench())
                         .textDutch(qDto.getTextDutch())
+                        .pictureEnglish(qDto.getPictureEnglish())
+                        .pictureGerman(qDto.getPictureGerman())
+                        .pictureFrench(qDto.getPictureFrench())
+                        .pictureDutch(qDto.getPictureDutch())
                         .module(module);
 
-                // Image handling
                 if (questionImages != null) {
                     String baseKey = String.format("questionImages[%d][%d]", 0, qIndex);
                     MultipartFile en = questionImages.get(baseKey + "[en]");
-                    MultipartFile de = questionImages.get(baseKey + "[de]");
-                    MultipartFile fr = questionImages.get(baseKey + "[fr]");
-                    MultipartFile nl = questionImages.get(baseKey + "[nl]");
-                    if (en != null && !en.isEmpty())
+                    if (en != null && !en.isEmpty()) {
                         try {
                             qb.pictureEnglish(toBytes(en));
                         } catch (IOException e) {
 
                             e.printStackTrace();
                         }
-                    if (de != null && !de.isEmpty())
+                    }
+                    MultipartFile de = questionImages.get(baseKey + "[de]");
+                    if (de != null && !de.isEmpty()) {
                         try {
                             qb.pictureGerman(toBytes(de));
                         } catch (IOException e) {
 
                             e.printStackTrace();
                         }
-                    if (fr != null && !fr.isEmpty())
+                    }
+                    MultipartFile fr = questionImages.get(baseKey + "[fr]");
+                    if (fr != null && !fr.isEmpty()) {
                         try {
                             qb.pictureFrench(toBytes(fr));
                         } catch (IOException e) {
 
                             e.printStackTrace();
                         }
-                    if (nl != null && !nl.isEmpty())
+                    }
+                    MultipartFile nl = questionImages.get(baseKey + "[nl]");
+                    if (nl != null && !nl.isEmpty()) {
                         try {
                             qb.pictureDutch(toBytes(nl));
                         } catch (IOException e) {
 
                             e.printStackTrace();
                         }
+                    }
                 }
 
                 Question question = qb.build();

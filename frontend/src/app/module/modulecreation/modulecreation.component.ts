@@ -167,7 +167,7 @@ export class ModulecreationComponent implements OnInit {
     return `${fieldName}${key.charAt(0).toUpperCase() + key.slice(1)}`;
   }
 
-  // Question‐pool methods
+
   addQuestion(): void {
     this.module.questions!.push({
       textEnglish: '', textGerman: '', textFrench: '', textDutch: '',
