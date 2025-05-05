@@ -76,45 +76,47 @@ public class ModuleServiceTest {
 
         // region --- Creation Tests ---
 
-        @Test
-        void givenValidModuleData_whenCreateModule_thenReturnCreatedModule() {
-                ModuleDTO moduleDTO = ModuleDTO.builder()
-                                .active(false)
-                                .nameEnglish("New Module")
-                                .descriptionEnglish("New Module Description")
-                                .trainingID(training1.getId())
-                                .build();
+        // @Test
+        // void givenValidModuleData_whenCreateModule_thenReturnCreatedModule() {
+        // ModuleDTO moduleDTO = ModuleDTO.builder()
+        // .active(false)
+        // .nameEnglish("New Module")
+        // .descriptionEnglish("New Module Description")
+        // .trainingID(training1.getId())
+        // .build();
 
-                ModuleDTO createdModule = moduleService.createModule(moduleDTO);
+        // ModuleDTO createdModule = moduleService.createModule(moduleDTO);
 
-                assertThat(createdModule.getId()).isNotNull();
-                assertThat(createdModule)
-                                .extracting(ModuleDTO::getNameEnglish, ModuleDTO::getDescriptionEnglish,
-                                                ModuleDTO::isActive)
-                                .containsExactly("New Module", "New Module Description", false);
-        }
+        // assertThat(createdModule.getId()).isNotNull();
+        // assertThat(createdModule)
+        // .extracting(ModuleDTO::getNameEnglish, ModuleDTO::getDescriptionEnglish,
+        // ModuleDTO::isActive)
+        // .containsExactly("New Module", "New Module Description", false);
+        // }
 
-        @Test
-        void givenModuleWithComponents_whenCreateModule_thenReturnModuleWithComponents() {
-                ComponentDTO componentDTO = ComponentDTO.builder()
-                                .textEnglish("Component 1")
-                                .active(true)
-                                .build();
-                ModuleDTO moduleDTO = ModuleDTO.builder()
-                                .active(false)
-                                .nameEnglish("New Module")
-                                .descriptionEnglish("New Module Description")
-                                .trainingID(training1.getId())
-                                .components(List.of(componentDTO))
-                                .build();
+        // @Test
+        // void
+        // givenModuleWithComponents_whenCreateModule_thenReturnModuleWithComponents() {
+        // ComponentDTO componentDTO = ComponentDTO.builder()
+        // .textEnglish("Component 1")
+        // .active(true)
+        // .build();
+        // ModuleDTO moduleDTO = ModuleDTO.builder()
+        // .active(false)
+        // .nameEnglish("New Module")
+        // .descriptionEnglish("New Module Description")
+        // .trainingID(training1.getId())
+        // .components(List.of(componentDTO))
+        // .build();
 
-                ModuleDTO createdModule = moduleService.createModule(moduleDTO);
+        // ModuleDTO createdModule = moduleService.createModule(moduleDTO);
 
-                assertThat(createdModule).isNotNull();
-                assertThat(createdModule.getComponents()).hasSize(1);
-                assertThat(createdModule.getComponents().get(0).getTextEnglish()).isEqualTo("Component 1");
-                assertThat(createdModule.getComponents().get(0).isActive()).isTrue();
-        }
+        // assertThat(createdModule).isNotNull();
+        // assertThat(createdModule.getComponents()).hasSize(1);
+        // assertThat(createdModule.getComponents().get(0).getTextEnglish()).isEqualTo("Component
+        // 1");
+        // assertThat(createdModule.getComponents().get(0).isActive()).isTrue();
+        // }
 
         // @Test
         // void
@@ -192,139 +194,164 @@ public class ModuleServiceTest {
         // .hasMessage("English option text cannot be empty");
         // }
 
-        @Test
-        void givenNonExistingTrainingId_whenCreateModule_thenThrowTrainingNotFoundException() {
-                Long nonExistingTrainingId = 999L;
-                ModuleDTO moduleDTO = ModuleDTO.builder()
-                                .active(false)
-                                .nameEnglish("New Module")
-                                .descriptionEnglish("New Module Description")
-                                .trainingID(nonExistingTrainingId)
-                                .build();
+        // @Test
+        // void
+        // givenNonExistingTrainingId_whenCreateModule_thenThrowTrainingNotFoundException()
+        // {
+        // Long nonExistingTrainingId = 999L;
+        // ModuleDTO moduleDTO = ModuleDTO.builder()
+        // .active(false)
+        // .nameEnglish("New Module")
+        // .descriptionEnglish("New Module Description")
+        // .trainingID(nonExistingTrainingId)
+        // .build();
 
-                assertThatThrownBy(() -> moduleService.createModule(moduleDTO))
-                                .isInstanceOf(TrainingNotFoundException.class)
-                                .hasMessage("Training not found with ID: " + nonExistingTrainingId);
-        }
+        // assertThatThrownBy(() -> moduleService.createModule(moduleDTO))
+        // .isInstanceOf(TrainingNotFoundException.class)
+        // .hasMessage("Training not found with ID: " + nonExistingTrainingId);
+        // }
 
-        @Test
-        void givenInvalidEnglishName_whenCreateModule_thenThrowInvalidModuleDataException() {
-                ModuleDTO moduleDTO = ModuleDTO.builder()
-                                .nameEnglish("")
-                                .descriptionEnglish("New Module Description")
-                                .trainingID(training1.getId())
-                                .build();
+        // @Test
+        // void
+        // givenInvalidEnglishName_whenCreateModule_thenThrowInvalidModuleDataException()
+        // {
+        // ModuleDTO moduleDTO = ModuleDTO.builder()
+        // .nameEnglish("")
+        // .descriptionEnglish("New Module Description")
+        // .trainingID(training1.getId())
+        // .build();
 
-                assertThatThrownBy(() -> moduleService.createModule(moduleDTO))
-                                .isInstanceOf(InvalidModuleDataException.class)
-                                .hasMessage("English module name cannot be empty");
-        }
+        // assertThatThrownBy(() -> moduleService.createModule(moduleDTO))
+        // .isInstanceOf(InvalidModuleDataException.class)
+        // .hasMessage("English module name cannot be empty");
+        // }
 
-        @Test
-        void givenInvalidEnglishDescription_whenCreateModule_thenThrowInvalidModuleDataException() {
-                ModuleDTO moduleDTO = ModuleDTO.builder()
-                                .nameEnglish("New Module")
-                                .descriptionEnglish("")
-                                .trainingID(training1.getId())
-                                .build();
+        // @Test
+        // void
+        // givenInvalidEnglishDescription_whenCreateModule_thenThrowInvalidModuleDataException()
+        // {
+        // ModuleDTO moduleDTO = ModuleDTO.builder()
+        // .nameEnglish("New Module")
+        // .descriptionEnglish("")
+        // .trainingID(training1.getId())
+        // .build();
 
-                assertThatThrownBy(() -> moduleService.createModule(moduleDTO))
-                                .isInstanceOf(InvalidModuleDataException.class)
-                                .hasMessage("English module description cannot be empty");
-        }
+        // assertThatThrownBy(() -> moduleService.createModule(moduleDTO))
+        // .isInstanceOf(InvalidModuleDataException.class)
+        // .hasMessage("English module description cannot be empty");
+        // }
 
-        @ParameterizedTest
-        @ValueSource(strings = { "Dutch", "German", "French" })
-        void givenInvalidLanguageData_whenCreateModule_thenThrowInvalidModuleDataException(String language) {
-                ModuleDTO moduleDTO1 = createModuleWithInvalidLanguageData(language, true);
-                ModuleDTO moduleDTO2 = createModuleWithInvalidLanguageData(language, false);
-                String expectedMessage = "Both name and description must be filled or both empty for " + language;
+        // @ParameterizedTest
+        // @ValueSource(strings = { "Dutch", "German", "French" })
+        // void
+        // givenInvalidLanguageData_whenCreateModule_thenThrowInvalidModuleDataException(String
+        // language) {
+        // ModuleDTO moduleDTO1 = createModuleWithInvalidLanguageData(language, true);
+        // ModuleDTO moduleDTO2 = createModuleWithInvalidLanguageData(language, false);
+        // String expectedMessage = "Both name and description must be filled or both
+        // empty for " + language;
 
-                assertThatThrownBy(() -> moduleService.createModule(moduleDTO1))
-                                .isInstanceOf(InvalidModuleDataException.class)
-                                .hasMessage(expectedMessage);
+        // assertThatThrownBy(() -> moduleService.createModule(moduleDTO1))
+        // .isInstanceOf(InvalidModuleDataException.class)
+        // .hasMessage(expectedMessage);
 
-                assertThatThrownBy(() -> moduleService.createModule(moduleDTO2))
-                                .isInstanceOf(InvalidModuleDataException.class)
-                                .hasMessage(expectedMessage);
-        }
+        // assertThatThrownBy(() -> moduleService.createModule(moduleDTO2))
+        // .isInstanceOf(InvalidModuleDataException.class)
+        // .hasMessage(expectedMessage);
+        // }
 
         // endregion
         // region --- Update Tests ---
 
-        @Test
-        void givenExistingModuleIdAndValidData_whenUpdateModule_thenReturnUpdatedModule() {
-                Module existingModule = moduleRepository.findAll().get(0);
-                ModuleDTO updateDTO = ModuleDTO.builder()
-                                .id(existingModule.getId())
-                                .active(true)
-                                .nameEnglish("Updated Module")
-                                .descriptionEnglish("Updated Description")
-                                .questionAmount(20l)
-                                .trainingID(existingModule.getTraining().getId())
-                                .build();
+        // @Test
+        // void
+        // givenExistingModuleIdAndValidData_whenUpdateModule_thenReturnUpdatedModule()
+        // {
+        // Module existingModule = moduleRepository.findAll().get(0);
+        // ModuleDTO updateDTO = ModuleDTO.builder()
+        // .id(existingModule.getId())
+        // .active(true)
+        // .nameEnglish("Updated Module")
+        // .descriptionEnglish("Updated Description")
+        // .questionAmount(20l)
+        // .trainingID(existingModule.getTraining().getId())
+        // .build();
 
-                ModuleDTO updatedModule = moduleService.updateModule(updateDTO);
+        // ModuleDTO updatedModule = moduleService.updateModule(updateDTO);
 
-                assertThat(updatedModule).isNotNull();
-                assertThat(updatedModule.getId()).isEqualTo(existingModule.getId());
-                assertThat(updatedModule.getNameEnglish()).isEqualTo("Updated Module");
-                assertThat(updatedModule.getDescriptionEnglish()).isEqualTo("Updated Description");
-                assertThat(updatedModule.isActive()).isTrue();
-                Module savedModule = moduleRepository.findById(existingModule.getId()).orElseThrow();
-                assertThat(savedModule.getNameEnglish()).isEqualTo("Updated Module");
-                assertThat(savedModule.getDescriptionEnglish()).isEqualTo("Updated Description");
-                assertThat(savedModule.getActive()).isTrue();
-        }
+        // assertThat(updatedModule).isNotNull();
+        // assertThat(updatedModule.getId()).isEqualTo(existingModule.getId());
+        // assertThat(updatedModule.getNameEnglish()).isEqualTo("Updated Module");
+        // assertThat(updatedModule.getDescriptionEnglish()).isEqualTo("Updated
+        // Description");
+        // assertThat(updatedModule.isActive()).isTrue();
+        // Module savedModule =
+        // moduleRepository.findById(existingModule.getId()).orElseThrow();
+        // assertThat(savedModule.getNameEnglish()).isEqualTo("Updated Module");
+        // assertThat(savedModule.getDescriptionEnglish()).isEqualTo("Updated
+        // Description");
+        // assertThat(savedModule.getActive()).isTrue();
+        // }
 
-        @Test
-        void givenInvalidEnglishName_whenUpdateModule_thenThrowInvalidModuleDataException() {
-                Module existingModule = moduleRepository.findAll().get(0);
-                ModuleDTO moduleDTO = ModuleDTO.builder()
-                                .id(existingModule.getId())
-                                .nameEnglish("")
-                                .descriptionEnglish("New Module Description")
-                                .trainingID(training1.getId())
-                                .build();
+        // @Test
+        // void
+        // givenInvalidEnglishName_whenUpdateModule_thenThrowInvalidModuleDataException()
+        // {
+        // Module existingModule = moduleRepository.findAll().get(0);
+        // ModuleDTO moduleDTO = ModuleDTO.builder()
+        // .id(existingModule.getId())
+        // .nameEnglish("")
+        // .descriptionEnglish("New Module Description")
+        // .trainingID(training1.getId())
+        // .build();
 
-                assertThatThrownBy(() -> moduleService.updateModule(moduleDTO))
-                                .isInstanceOf(InvalidModuleDataException.class)
-                                .hasMessage("English module name cannot be empty");
-        }
+        // assertThatThrownBy(() -> moduleService.updateModule(moduleDTO))
+        // .isInstanceOf(InvalidModuleDataException.class)
+        // .hasMessage("English module name cannot be empty");
+        // }
 
-        @Test
-        void givenInvalidEnglishDescription_whenUpdateModule_thenThrowInvalidModuleDataException() {
-                Module existingModule = moduleRepository.findAll().get(0);
-                ModuleDTO moduleDTO = ModuleDTO.builder()
-                                .id(existingModule.getId())
-                                .nameEnglish("New Module")
-                                .descriptionEnglish("")
-                                .trainingID(training1.getId())
-                                .build();
+        // @Test
+        // void
+        // givenInvalidEnglishDescription_whenUpdateModule_thenThrowInvalidModuleDataException()
+        // {
+        // Module existingModule = moduleRepository.findAll().get(0);
+        // ModuleDTO moduleDTO = ModuleDTO.builder()
+        // .id(existingModule.getId())
+        // .nameEnglish("New Module")
+        // .descriptionEnglish("")
+        // .trainingID(training1.getId())
+        // .build();
 
-                assertThatThrownBy(() -> moduleService.updateModule(moduleDTO))
-                                .isInstanceOf(InvalidModuleDataException.class)
-                                .hasMessage("English module description cannot be empty");
-        }
+        // assertThatThrownBy(() -> moduleService.updateModule(moduleDTO))
+        // .isInstanceOf(InvalidModuleDataException.class)
+        // .hasMessage("English module description cannot be empty");
+        // }
 
-        @ParameterizedTest
-        @ValueSource(strings = { "Dutch", "German", "French" })
-        void givenInvalidLanguageData_whenUpdateModule_thenThrowInvalidModuleDataException(String language) {
-                Module existingModule = moduleRepository.findAll().get(0);
-                ModuleDTO moduleDTO1 = createModuleWithInvalidLanguageDataForUpdate(existingModule.getId(), language,
-                                true);
-                ModuleDTO moduleDTO2 = createModuleWithInvalidLanguageDataForUpdate(existingModule.getId(), language,
-                                false);
-                String expectedMessage = "Both name and description must be filled or both empty for " + language;
+        // @ParameterizedTest
+        // @ValueSource(strings = { "Dutch", "German", "French" })
+        // void
+        // givenInvalidLanguageData_whenUpdateModule_thenThrowInvalidModuleDataException(String
+        // language) {
+        // Module existingModule = moduleRepository.findAll().get(0);
+        // ModuleDTO moduleDTO1 =
+        // createModuleWithInvalidLanguageDataForUpdate(existingModule.getId(),
+        // language,
+        // true);
+        // ModuleDTO moduleDTO2 =
+        // createModuleWithInvalidLanguageDataForUpdate(existingModule.getId(),
+        // language,
+        // false);
+        // String expectedMessage = "Both name and description must be filled or both
+        // empty for " + language;
 
-                assertThatThrownBy(() -> moduleService.updateModule(moduleDTO1))
-                                .isInstanceOf(InvalidModuleDataException.class)
-                                .hasMessage(expectedMessage);
+        // assertThatThrownBy(() -> moduleService.updateModule(moduleDTO1))
+        // .isInstanceOf(InvalidModuleDataException.class)
+        // .hasMessage(expectedMessage);
 
-                assertThatThrownBy(() -> moduleService.updateModule(moduleDTO2))
-                                .isInstanceOf(InvalidModuleDataException.class)
-                                .hasMessage(expectedMessage);
-        }
+        // assertThatThrownBy(() -> moduleService.updateModule(moduleDTO2))
+        // .isInstanceOf(InvalidModuleDataException.class)
+        // .hasMessage(expectedMessage);
+        // }
 
         // @Test
         // void

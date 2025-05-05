@@ -93,6 +93,10 @@ export interface QuestionDTO {
     imageGerman?: File | Blob;
     imageFrench?: File | Blob;
     imageDutch?: File | Blob;
+    pictureEnglish?: number[];
+    pictureGerman?:  number[];
+    pictureFrench?:  number[];
+    pictureDutch?:   number[];
     previewUrls?: { [key: string]: string };
     options: OptionDTO[];
     [key: string]: any;

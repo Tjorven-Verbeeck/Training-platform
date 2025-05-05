@@ -99,8 +99,17 @@ export class ModulelistComponent implements OnChanges {
   }
   
   saveQuestionAmount(module: ModuleDTO) {
-    this.service.updateModule(module)
+    const formData = new FormData();
+    formData.append(
+      "module",
+      new Blob([JSON.stringify(module)], { type: "application/json" })
+    );
+    
+    this.service.updateModule(formData).catch(err => {
+      console.error("Failed to save question amount", err);
+    });
   }
+  
   getTimeAgo(dateString: string): string {
     if (!dateString) return "";
   

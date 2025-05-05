@@ -208,6 +208,30 @@
           &times;
         </button>
       </div>
+      <label class="block text-gray-700 font-semibold mb-4">
+        {{ "COMPONENT_IMAGE" | translate }} ({{ "OPTIONAL" | translate }})
+      </label>
+      <label
+        for="fileInput_{{ $index }}"
+        class="cursor-pointer border border-gray-300 p-2 w-full rounded"
+      >
+        Choose an image file...
+      </label>
+      <input
+        id="fileInput_{{ $index }}"
+        type="file"
+        (change)="onImageFileSelected($event, $index)"
+        accept="image/*"
+        class="hidden"
+      />
+
+      <!-- Show Image Preview -->
+      @if (q.previewUrls?.[currentLanguage]) {
+      <img
+        [src]="q.previewUrls![currentLanguage]"
+        class="w-20 h-20 mt-2 border rounded"
+        alt="Selected Image Preview"
+      />}
 
       <!-- Multilingual Question Text -->
       <label class="block font-medium mb-1">{{
