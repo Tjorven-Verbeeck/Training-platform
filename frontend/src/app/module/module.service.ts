@@ -77,7 +77,7 @@ export class ModuleService {
     }
   }
 
-  async updateModule(module: ModuleDTO): Promise<ModuleDTO> {
+  async updateModule(module: FormData): Promise<ModuleDTO> {
     try {
       const updated = await lastValueFrom(this.http.put<ModuleDTO>(this.apiUrl, module))
       this.resetModule()

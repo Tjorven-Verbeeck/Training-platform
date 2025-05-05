@@ -128,6 +128,34 @@ export class TrainingcreationComponent {
     if (this.selectedFile) {
       formData.append('imageFile', this.selectedFile);
     }
+    this.trainingModules.forEach((mod, moduleIndex) => {
+      mod.questions?.forEach((question, questionIndex) => {
+        if (question.imageEnglish) {
+          formData.append(
+            `questionImages[${moduleIndex}][${questionIndex}][en]`,
+            question.imageEnglish
+          );
+        }
+        if (question.imageGerman) {
+          formData.append(
+            `questionImages[${moduleIndex}][${questionIndex}][de]`,
+            question.imageGerman
+          );
+        }
+        if (question.imageFrench) {
+          formData.append(
+            `questionImages[${moduleIndex}][${questionIndex}][fr]`,
+            question.imageFrench
+          );
+        }
+        if (question.imageDutch) {
+          formData.append(
+            `questionImages[${moduleIndex}][${questionIndex}][nl]`,
+            question.imageDutch
+          );
+        }
+      });
+    })
     
     this.trainingService.saveTraining(formData)
       .then((createdTraining) => {

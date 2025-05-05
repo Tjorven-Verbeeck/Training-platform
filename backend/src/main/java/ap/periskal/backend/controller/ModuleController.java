@@ -8,9 +8,11 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.security.Principal;
 import java.util.List;
+import java.util.Map;
 
 @Slf4j
 @RestController
@@ -24,14 +26,16 @@ public class ModuleController {
     }
 
     @PostMapping()
-    public ResponseEntity<ModuleDTO> createModule(@RequestBody ModuleDTO moduleDTO) {
-        ModuleDTO createdModule = moduleService.createModule(moduleDTO);
+    public ResponseEntity<ModuleDTO> createModule(@RequestPart("module") ModuleDTO moduleDTO,
+            @RequestParam(required = false) Map<String, MultipartFile> questionImages) throws Exception {
+        ModuleDTO createdModule = moduleService.createModule(moduleDTO, questionImages);
         return ResponseEntity.status(HttpStatus.CREATED).body(createdModule);
     }
 
     @PutMapping()
-    public ResponseEntity<ModuleDTO> updateModule(@RequestBody ModuleDTO moduleDTO) {
-        ModuleDTO updatedModule = moduleService.updateModule(moduleDTO);
+    public ResponseEntity<ModuleDTO> updateModule(@RequestPart("module") ModuleDTO moduleDTO,
+            @RequestParam(required = false) Map<String, MultipartFile> questionImages) throws Exception {
+        ModuleDTO updatedModule = moduleService.updateModule(moduleDTO, questionImages);
         return ResponseEntity.ok(updatedModule);
     }
 

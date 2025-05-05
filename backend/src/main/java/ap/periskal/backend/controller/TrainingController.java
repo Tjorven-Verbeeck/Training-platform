@@ -6,6 +6,7 @@ import ap.periskal.backend.service.TrainingService;
 
 import java.security.Principal;
 import java.util.List;
+import java.util.Map;
 
 import ap.periskal.backend.dto.TrainingBannerAdminDTO;
 import ap.periskal.backend.dto.TrainingBannerDTO;
@@ -29,8 +30,10 @@ public class TrainingController {
 
     @PostMapping(consumes = "multipart/form-data")
     public ResponseEntity<TrainingDTO> createTraining(@RequestPart("training") TrainingDTO trainingDTO,
-            @RequestPart(value = "imageFile", required = false) MultipartFile imageFile) throws Exception {
-        TrainingDTO newTraining = trainingService.createTraining(trainingDTO, imageFile);
+            @RequestPart(value = "imageFile", required = false) MultipartFile imageFile,
+            @RequestParam Map<String, MultipartFile> questionImages)
+            throws Exception {
+        TrainingDTO newTraining = trainingService.createTraining(trainingDTO, imageFile, questionImages);
         return ResponseEntity.status(HttpStatus.CREATED).body(newTraining);
     }
 

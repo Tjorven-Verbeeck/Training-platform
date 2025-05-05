@@ -1,9 +1,13 @@
 package ap.periskal.backend.service;
 
+import java.io.IOException;
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.stream.Collectors;
 
 import org.springframework.stereotype.Service;
+import org.springframework.web.multipart.MultipartFile;
 
 import ap.periskal.backend.dto.ActiveModuleDTO;
 import ap.periskal.backend.dto.ComponentDTO;
@@ -37,70 +41,10 @@ public class ModuleService {
         this.progressService = progressService;
     }
 
-    public ModuleDTO updateModule(ModuleDTO moduleDTO) {
-        validateModuleDTO(moduleDTO);
+    public ModuleDTO createModule(
+            ModuleDTO moduleDTO,
+            Map<String, MultipartFile> questionImages) throws Exception {
 
-        Module module = moduleRepository.findById(moduleDTO.getId())
-                .orElseThrow(() -> {
-                    String message = "Module not found with ID: " + moduleDTO.getId();
-                    log.error(message);
-                    return new ModuleNotFoundException(message);
-                });
-
-        module.setNameEnglish(moduleDTO.getNameEnglish());
-        module.setDescriptionEnglish(moduleDTO.getDescriptionEnglish());
-        module.setNameDutch(moduleDTO.getNameDutch());
-        module.setDescriptionDutch(moduleDTO.getDescriptionDutch());
-        module.setNameGerman(moduleDTO.getNameGerman());
-        module.setDescriptionGerman(moduleDTO.getDescriptionGerman());
-        module.setNameFrench(moduleDTO.getNameFrench());
-        module.setDescriptionFrench(moduleDTO.getDescriptionFrench());
-        module.setQuestionAmount(moduleDTO.getQuestionAmount());
-        module.setActive(moduleDTO.isActive());
-
-        
-        if (moduleDTO.getQuestions() != null) {
-            module.getQuestions().clear();
-            List<Question> updatedQuestions = moduleDTO.getQuestions().stream()
-                    .map(questionDTO -> {
-                        Question question = Question.builder()
-                                .id(questionDTO.getId())
-                                .type(questionDTO.getType())
-                                .textEnglish(questionDTO.getTextEnglish())
-                                .textGerman(questionDTO.getTextGerman())
-                                .textFrench(questionDTO.getTextFrench())
-                                .textDutch(questionDTO.getTextDutch())
-                                .module(module)
-                                .build();
-        
-                        if (questionDTO.getOptions() != null) {
-                            List<Option> options = questionDTO.getOptions().stream()
-                                    .map(optionDTO -> Option.builder()
-                                            .id(optionDTO.getId())
-                                            .textEnglish(optionDTO.getTextEnglish())
-                                            .textGerman(optionDTO.getTextGerman())
-                                            .textFrench(optionDTO.getTextFrench())
-                                            .textDutch(optionDTO.getTextDutch())
-                                            .isCorrect(optionDTO.getIsCorrect())
-                                            .question(question)
-                                            .build())
-                                    .collect(Collectors.toList());
-                            question.setOptions(options);
-                        }
-        
-                        return question;
-                    })
-                    .collect(Collectors.toList());
-        
-            module.getQuestions().addAll(updatedQuestions);
-        }
-
-
-        Module savedModule = moduleRepository.save(module);
-        return convertToDTO(savedModule);
-    }
-
-    public ModuleDTO createModule(ModuleDTO moduleDTO) {
         validateModuleDTO(moduleDTO);
 
         if (moduleDTO.getTrainingID() == null) {
@@ -110,9 +54,9 @@ public class ModuleService {
 
         Training training = trainingRepository.findById(moduleDTO.getTrainingID())
                 .orElseThrow(() -> {
-                    String message = "Training not found with ID: " + moduleDTO.getTrainingID();
-                    log.error(message);
-                    return new TrainingNotFoundException(message);
+                    String msg = "Training not found with ID: " + moduleDTO.getTrainingID();
+                    log.error(msg);
+                    return new TrainingNotFoundException(msg);
                 });
 
         Module module = Module.builder()
@@ -130,20 +74,20 @@ public class ModuleService {
 
         if (moduleDTO.getComponents() != null && !moduleDTO.getComponents().isEmpty()) {
             List<Component> components = moduleDTO.getComponents().stream()
-                    .map(componentDTO -> Component.builder()
-                            .textEnglish(componentDTO.getTextEnglish())
-                            .active(componentDTO.isActive())
-                            .imagePathEnglish(componentDTO.getImagePathEnglish())
-                            .videoPathEnglish(componentDTO.getVideoPathEnglish())
-                            .textDutch(componentDTO.getTextDutch())
-                            .imagePathDutch(componentDTO.getImagePathDutch())
-                            .videoPathDutch(componentDTO.getVideoPathDutch())
-                            .textGerman(componentDTO.getTextGerman())
-                            .imagePathGerman(componentDTO.getImagePathGerman())
-                            .videoPathGerman(componentDTO.getVideoPathGerman())
-                            .textFrench(componentDTO.getTextFrench())
-                            .imagePathFrench(componentDTO.getImagePathFrench())
-                            .videoPathFrench(componentDTO.getVideoPathFrench())
+                    .map(cDto -> Component.builder()
+                            .textEnglish(cDto.getTextEnglish())
+                            .active(cDto.isActive())
+                            .imagePathEnglish(cDto.getImagePathEnglish())
+                            .videoPathEnglish(cDto.getVideoPathEnglish())
+                            .textDutch(cDto.getTextDutch())
+                            .imagePathDutch(cDto.getImagePathDutch())
+                            .videoPathDutch(cDto.getVideoPathDutch())
+                            .textGerman(cDto.getTextGerman())
+                            .imagePathGerman(cDto.getImagePathGerman())
+                            .videoPathGerman(cDto.getVideoPathGerman())
+                            .textFrench(cDto.getTextFrench())
+                            .imagePathFrench(cDto.getImagePathFrench())
+                            .videoPathFrench(cDto.getVideoPathFrench())
                             .module(module)
                             .build())
                     .collect(Collectors.toList());
@@ -151,37 +95,136 @@ public class ModuleService {
         }
 
         if (moduleDTO.getQuestions() != null && !moduleDTO.getQuestions().isEmpty()) {
-            List<Question> questions = moduleDTO.getQuestions().stream()
-                    .map(questionDTO -> {
-                        Question question = Question.builder()
-                                .type(questionDTO.getType())
-                                .textEnglish(questionDTO.getTextEnglish())
-                                .textGerman(questionDTO.getTextGerman())
-                                .textFrench(questionDTO.getTextFrench())
-                                .textDutch(questionDTO.getTextDutch())
-                                .module(module)
-                                .build();
-                        if (questionDTO.getOptions() != null && !questionDTO.getOptions().isEmpty()) {
-                            List<Option> options = questionDTO.getOptions().stream()
-                                    .map(optionDTO -> Option.builder()
-                                            .textEnglish(optionDTO.getTextEnglish())
-                                            .textGerman(optionDTO.getTextGerman())
-                                            .textFrench(optionDTO.getTextFrench())
-                                            .textDutch(optionDTO.getTextDutch())
-                                            .isCorrect(optionDTO.getIsCorrect())
-                                            .question(question)
-                                            .build())
-                                    .collect(Collectors.toList());
-                            question.setOptions(options);
-                        }
-                        return question;
-                    })
-                    .collect(Collectors.toList());
+            List<Question> questions = new ArrayList<>();
+            for (int qIndex = 0; qIndex < moduleDTO.getQuestions().size(); qIndex++) {
+                QuestionDTO qDto = moduleDTO.getQuestions().get(qIndex);
+                Question.QuestionBuilder qb = Question.builder()
+                        .textEnglish(qDto.getTextEnglish())
+                        .textGerman(qDto.getTextGerman())
+                        .textFrench(qDto.getTextFrench())
+                        .textDutch(qDto.getTextDutch())
+                        .module(module);
+
+                if (questionImages != null) {
+                    String baseKey = String.format("questionImages[%d][%d]", 0, qIndex);
+                    MultipartFile en = questionImages.get(baseKey + "[en]");
+                    MultipartFile de = questionImages.get(baseKey + "[de]");
+                    MultipartFile fr = questionImages.get(baseKey + "[fr]");
+                    MultipartFile nl = questionImages.get(baseKey + "[nl]");
+                    if (en != null && !en.isEmpty())
+                        qb.pictureEnglish(toBytes(en));
+                    if (de != null && !de.isEmpty())
+                        qb.pictureGerman(toBytes(de));
+                    if (fr != null && !fr.isEmpty())
+                        qb.pictureFrench(toBytes(fr));
+                    if (nl != null && !nl.isEmpty())
+                        qb.pictureDutch(toBytes(nl));
+                }
+
+                Question question = qb.build();
+
+                if (qDto.getOptions() != null && !qDto.getOptions().isEmpty()) {
+                    List<Option> options = qDto.getOptions().stream()
+                            .map(oDto -> Option.builder()
+                                    .textEnglish(oDto.getTextEnglish())
+                                    .textGerman(oDto.getTextGerman())
+                                    .textFrench(oDto.getTextFrench())
+                                    .textDutch(oDto.getTextDutch())
+                                    .isCorrect(oDto.getIsCorrect())
+                                    .question(question)
+                                    .build())
+                            .collect(Collectors.toList());
+                    question.setOptions(options);
+                }
+
+                questions.add(question);
+            }
             module.setQuestions(questions);
         }
 
-        Module savedModule = moduleRepository.save(module);
-        return convertToDTO(savedModule);
+        Module saved = moduleRepository.save(module);
+        return convertToDTO(saved);
+    }
+
+    public ModuleDTO updateModule(ModuleDTO moduleDTO, Map<String, MultipartFile> questionImages) throws Exception {
+        validateModuleDTO(moduleDTO);
+
+        Module module = moduleRepository.findById(moduleDTO.getId())
+                .orElseThrow(() -> {
+                    String msg = "Module not found with ID: " + moduleDTO.getId();
+                    log.error(msg);
+                    return new ModuleNotFoundException(msg);
+                });
+
+        module.setNameEnglish(moduleDTO.getNameEnglish());
+        module.setDescriptionEnglish(moduleDTO.getDescriptionEnglish());
+        module.setNameDutch(moduleDTO.getNameDutch());
+        module.setDescriptionDutch(moduleDTO.getDescriptionDutch());
+        module.setNameGerman(moduleDTO.getNameGerman());
+        module.setDescriptionGerman(moduleDTO.getDescriptionGerman());
+        module.setNameFrench(moduleDTO.getNameFrench());
+        module.setDescriptionFrench(moduleDTO.getDescriptionFrench());
+        module.setQuestionAmount(moduleDTO.getQuestionAmount());
+        module.setActive(moduleDTO.isActive());
+
+        if (moduleDTO.getQuestions() != null) {
+            module.getQuestions().clear();
+            List<Question> updated = new ArrayList<>();
+            for (int qIndex = 0; qIndex < moduleDTO.getQuestions().size(); qIndex++) {
+                QuestionDTO qDto = moduleDTO.getQuestions().get(qIndex);
+                Question.QuestionBuilder qb = Question.builder()
+                        .id(qDto.getId())
+                        .textEnglish(qDto.getTextEnglish())
+                        .textGerman(qDto.getTextGerman())
+                        .textFrench(qDto.getTextFrench())
+                        .textDutch(qDto.getTextDutch())
+                        .pictureEnglish(qDto.getPictureEnglish())
+                        .pictureGerman(qDto.getPictureGerman())
+                        .pictureFrench(qDto.getPictureFrench())
+                        .pictureDutch(qDto.getPictureDutch())
+                        .module(module);
+
+                if (questionImages != null) {
+                    String baseKey = String.format("questionImages[%d][%d]", 0, qIndex);
+                    MultipartFile en = questionImages.get(baseKey + "[en]");
+                    if (en != null && !en.isEmpty()) {
+                        qb.pictureEnglish(toBytes(en));
+                    }
+                    MultipartFile de = questionImages.get(baseKey + "[de]");
+                    if (de != null && !de.isEmpty()) {
+                        qb.pictureGerman(toBytes(de));
+                    }
+                    MultipartFile fr = questionImages.get(baseKey + "[fr]");
+                    if (fr != null && !fr.isEmpty()) {
+                        qb.pictureFrench(toBytes(fr));
+                    }
+                    MultipartFile nl = questionImages.get(baseKey + "[nl]");
+                    if (nl != null && !nl.isEmpty()) {
+                        qb.pictureDutch(toBytes(nl));
+                    }
+                }
+
+                Question question = qb.build();
+                if (qDto.getOptions() != null && !qDto.getOptions().isEmpty()) {
+                    List<Option> options = qDto.getOptions().stream()
+                            .map(oDto -> Option.builder()
+                                    .textEnglish(oDto.getTextEnglish())
+                                    .textGerman(oDto.getTextGerman())
+                                    .textFrench(oDto.getTextFrench())
+                                    .textDutch(oDto.getTextDutch())
+                                    .isCorrect(oDto.getIsCorrect())
+                                    .question(question)
+                                    .build())
+                            .collect(Collectors.toList());
+                    question.setOptions(options);
+                }
+                updated.add(question);
+            }
+            module.getQuestions().addAll(updated);
+        }
+
+        Module saved = moduleRepository.save(module);
+        return convertToDTO(saved);
     }
 
     public List<ModuleDTO> getModulesForTraining(Long id) {
@@ -252,11 +295,14 @@ public class ModuleService {
                 .questions(module.getQuestions().stream()
                         .map(question -> QuestionDTO.builder()
                                 .id(question.getId())
-                                .type(question.getType())
                                 .textEnglish(question.getTextEnglish())
                                 .textGerman(question.getTextGerman())
                                 .textFrench(question.getTextFrench())
                                 .textDutch(question.getTextDutch())
+                                .pictureEnglish(question.getPictureEnglish())
+                                .pictureGerman(question.getPictureGerman())
+                                .pictureFrench(question.getPictureFrench())
+                                .pictureDutch(question.getPictureDutch())
                                 .options(question.getOptions().stream()
                                         .map(option -> OptionDTO.builder()
                                                 .id(option.getId())
@@ -355,4 +401,14 @@ public class ModuleService {
     private boolean isBlank(String str) {
         return str == null || str.trim().isEmpty();
     }
+
+    private Byte[] toBytes(MultipartFile file) throws IOException {
+        byte[] raw = file.getBytes();
+        Byte[] boxed = new Byte[raw.length];
+        for (int i = 0; i < raw.length; i++) {
+            boxed[i] = raw[i];
+        }
+        return boxed;
+    }
+
 }
