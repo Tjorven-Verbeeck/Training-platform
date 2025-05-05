@@ -27,12 +27,45 @@
     />
   </div>
 
-<!-- No trainings message and button -->
-@if (showTraining === undefined || showTraining.length === 0) {
-  <div class="text-center py-5 mt-5">
-    <p class="text-gray-500 text-2xl">{{ 'NO_TRAININGS_YET' | translate }}</p>
+  @if (userData.role == "Skipper") {
+  <h2 class="text-lg font-semibold text-gray-800 ml-10 mt-4 mb-4">
+    {{ "ASSIGNED_BY_FLEET_MANAGER" | translate }}
+  </h2>
+  <div class="bg-white rounded shadow p-4 ml-10 mr-10 mb-6 mt-6">
+    @for (item of assignedTrainings; track $index) {
+    <div
+      class="flex items-center justify-between border border-gray-200 rounded p-4 mb-3"
+    >
+      <div>
+        <div class="text-md font-medium text-gray-800">{{ item.name }}</div>
+        <div class="text-sm text-gray-500">
+          {{ "ASSIGNED_ON" | translate }}
+          {{ item.description || "Invalid Date" }}
+        </div>
+      </div>
+
+      <button
+        class="bg-yellow-400 text-white px-4 py-2 rounded hover:bg-yellow-500 transition"
+        routerLink="/{{ userData.role?.toLowerCase() }}/training-detail/{{
+          item.id
+        }}"
+      >
+        {{ "START_NOW" | translate }}
+      </button>
+    </div>
+    }
   </div>
-}
+  }
+
+  <h2 class="text-lg font-semibold text-gray-800 mb-4 ml-10">
+    {{ "ALL_AVAILABLE_TRAININGS" | translate }}
+  </h2>
+  <!-- No trainings message and button -->
+  @if (showTraining === undefined || showTraining.length === 0) {
+  <div class="text-center py-5 mt-5">
+    <p class="text-gray-500 text-2xl">{{ "NO_TRAININGS_YET" | translate }}</p>
+  </div>
+  }
 
   <div class="grid grid-cols-3 gap-5 p-10 pt-5">
     @for (item of showTraining; track $index) {
