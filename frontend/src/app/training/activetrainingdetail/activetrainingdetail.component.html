@@ -63,6 +63,8 @@
             training?.id
           }}/modules"
           routerLinkActive="is-active"
+          [disabled]="!assigned"
+          [ngClass]="{ 'opacity-50 cursor-not-allowed': !assigned }"
         >
           {{ "GO_FOR_CERTIFICATE" | translate }}
         </button>
