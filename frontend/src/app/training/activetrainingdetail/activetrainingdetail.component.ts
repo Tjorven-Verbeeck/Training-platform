@@ -36,7 +36,6 @@ export class ActivetrainingdetailComponent implements OnInit{
               this.assignments.forEach(p=>{
               if(p.trainingId == this.training?.id){
                 this.assigned = true;
-                console.log("twerkt")
               }
               })   
             } 
