@@ -177,8 +177,8 @@ class SkipperServiceTest {
     void getAllAssignmentsForUser_returnsAssignmentsFromRepo() {
         String userId = "123";
         List<TrainingAssignment> mockAssignments = List.of(
-                new TrainingAssignment(1L, 10L, userId),
-                new TrainingAssignment(2L, 20L, userId));
+                new TrainingAssignment(1L, 10L, userId, null),
+                new TrainingAssignment(2L, 20L, userId, null));
 
         when(trainingAssignmentRepository.findBySkipperId(userId)).thenReturn(mockAssignments);
 

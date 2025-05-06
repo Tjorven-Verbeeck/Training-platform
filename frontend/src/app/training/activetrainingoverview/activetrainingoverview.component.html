@@ -40,7 +40,7 @@
         <div class="text-md font-medium text-gray-800">{{ item.name }}</div>
         <div class="text-sm text-gray-500">
           {{ "ASSIGNED_ON" | translate }}
-          {{ item.description || "Invalid Date" }}
+          {{ item.assignmentDate | date : "mediumDate" }}
         </div>
       </div>
 

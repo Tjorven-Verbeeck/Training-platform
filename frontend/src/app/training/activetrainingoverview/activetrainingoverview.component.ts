@@ -1,7 +1,7 @@
 
 import { Component, OnInit } from '@angular/core';
 import { TrainingService } from '../training.service';
-import {  Assignment, Training } from '../../types';
+import {  AssignedTraining, Assignment, Training } from '../../types';
 import { SharedModule } from '../../../shared/shared.module';
 import { Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { CommonModule } from '@angular/common';
@@ -29,7 +29,7 @@ import { SkipperService } from '../../skipper/skipper.service';
     selectedProduct: string = "All";
     searchText: string = '';
     assigned?: Assignment[];
-    assignedTrainings?: Training[];
+    assignedTrainings?: AssignedTraining[];
       
     constructor(
       private service: TrainingService, 
@@ -69,7 +69,14 @@ import { SkipperService } from '../../skipper/skipper.service';
             this.assigned?.some(assigned => {
               return training.id === assigned.trainingId;
             })
-          );
+          ).map(training => {
+            const matchingAssignment = this.assigned?.find(a => a.trainingId === training.id);
+            return {
+              ...training,
+              assignmentDate: matchingAssignment?.date 
+            };
+          });
+          
           this.applyFilter(this.selectedProduct);
         }            
       )  
