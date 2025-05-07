@@ -23,11 +23,9 @@ export class AuthService {
   }
 
   authenticateWithToken(token: string): Observable<string> {
-    const tokenWithPlus = token.replace(/ /g, '+');//
-    const encodedToken = encodeURIComponent(tokenWithPlus);//
-    console.log('OORSPRONKELIJK:', token);//
-    console.log('CORRECTIE+:', tokenWithPlus);//
-    console.log('ENCODED: ', encodedToken);//
+    const tokenWithPlus = token.replace(/ /g, '+');
+    const encodedToken = encodeURIComponent(tokenWithPlus);
+    console.log('Encoded token: ', encodedToken);
     return this.http.post<string>(
       `${this.apiUrl}/dongle-login`,
       encodedToken,

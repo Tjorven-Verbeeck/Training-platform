@@ -38,10 +38,8 @@ public class AuthController {
     @PostMapping("/dongle-login")
     public ResponseEntity<String> dongleLogin(@RequestBody String token, HttpServletResponse response) {
         String decodedToken = URLDecoder.decode(token, StandardCharsets.UTF_8);
-        System.out.println("\n\n\n\n\n"+token+"\n"+decodedToken+"\n\n\n\n\n\n");
         authService.authenticateWithDongleAndSetCookie(decodedToken, response);
-        //authService.authenticateWithDongleAndSetCookie(token, response);
-        log.info("Dongle login successful with token '{}'", token);
+        log.info("Dongle login successful with token '{}'", decodedToken);
         return ResponseEntity.ok("Login successful");
     }
 
