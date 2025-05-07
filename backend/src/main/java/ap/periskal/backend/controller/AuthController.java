@@ -1,14 +1,21 @@
 package ap.periskal.backend.controller;
 
+import java.net.URLDecoder;
+import java.nio.charset.StandardCharsets;
+
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
 import ap.periskal.backend.dto.UserDTO;
 import ap.periskal.backend.model.Credential;
 import ap.periskal.backend.service.AuthService;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.extern.slf4j.Slf4j;
-
-import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.*;
 
 @Slf4j
 @RestController
@@ -30,7 +37,10 @@ public class AuthController {
     
     @PostMapping("/dongle-login")
     public ResponseEntity<String> dongleLogin(@RequestBody String token, HttpServletResponse response) {
-        authService.authenticateWithDongleAndSetCookie(token, response);
+        String decodedToken = URLDecoder.decode(token, StandardCharsets.UTF_8);
+        System.out.println("\n\n\n\n\n"+token+"\n"+decodedToken+"\n\n\n\n\n\n");
+        authService.authenticateWithDongleAndSetCookie(decodedToken, response);
+        //authService.authenticateWithDongleAndSetCookie(token, response);
         log.info("Dongle login successful with token '{}'", token);
         return ResponseEntity.ok("Login successful");
     }
