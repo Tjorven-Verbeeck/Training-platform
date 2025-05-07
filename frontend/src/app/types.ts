@@ -134,5 +134,9 @@ export interface SkipperDTO {
 export interface Assignment{
     trainingId: number;
     skipperId: string;
+    date: string;
 
 }
+export interface AssignedTraining extends Training {
+    assignmentDate?: string;
+  }

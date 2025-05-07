@@ -1,7 +1,7 @@
 
 import { Component, OnInit } from '@angular/core';
 import { TrainingService } from '../training.service';
-import {  Training } from '../../types';
+import {  AssignedTraining, Assignment, Training } from '../../types';
 import { SharedModule } from '../../../shared/shared.module';
 import { Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { CommonModule } from '@angular/common';
@@ -28,6 +28,8 @@ import { SkipperService } from '../../skipper/skipper.service';
     showTraining: Training[]| undefined;
     selectedProduct: string = "All";
     searchText: string = '';
+    assigned?: Assignment[];
+    assignedTrainings?: AssignedTraining[];
       
     constructor(
       private service: TrainingService, 
@@ -48,6 +50,13 @@ import { SkipperService } from '../../skipper/skipper.service';
               console.error('Failed to fetch fleet products:', error);
             });
           }
+          this.skipperService.getAllAssignmentForUser(this.userData.userId).subscribe(
+            p =>{
+              this.assigned = p
+            }
+          )
+          
+          
         } catch (error) {
           console.error('Error fetching user data:', error);
           this.userData = null;
@@ -55,6 +64,19 @@ import { SkipperService } from '../../skipper/skipper.service';
       this.service.getActiveTrainingForUser().subscribe(
         p=>{
           this.training = p
+          this.assignedTrainings = this.training;
+          this.assignedTrainings = this.training?.filter(training =>
+            this.assigned?.some(assigned => {
+              return training.id === assigned.trainingId;
+            })
+          ).map(training => {
+            const matchingAssignment = this.assigned?.find(a => a.trainingId === training.id);
+            return {
+              ...training,
+              assignmentDate: matchingAssignment?.date 
+            };
+          });
+          
           this.applyFilter(this.selectedProduct);
         }            
       )  
@@ -116,4 +138,4 @@ import { SkipperService } from '../../skipper/skipper.service';
       const lastAccessed = this.translate.instant('LAST_ACCESSED'); 
       return `${lastAccessed} ${timeAgoText}`;
     }
-  }
+}

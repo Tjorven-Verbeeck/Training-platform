@@ -1,5 +1,7 @@
 package ap.periskal.backend.model;
 
+import java.time.LocalDateTime;
+
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
@@ -28,5 +30,8 @@ public class TrainingAssignment {
 
     @Column
     private String skipperId;
+
+    @Column
+    private LocalDateTime date;
 
 }

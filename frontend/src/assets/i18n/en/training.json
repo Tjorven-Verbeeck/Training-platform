@@ -53,5 +53,9 @@
         "DAYS": "{{count}} days ago"
       },
       "LAST_ACCESSED": "Last accessed: ",
-      "NO_PROGRESS": "You have not started a training yet."
+      "NO_PROGRESS": "You have not started a training yet.",
+      "ASSIGNED_BY_FLEET_MANAGER":"Assigned by Fleet Manager",
+      "ASSIGNED_ON":"Assigned on ",
+      "START_NOW":"Start Now",
+      "ALL_AVAILABLE_TRAININGS":"All available trainings"
 }

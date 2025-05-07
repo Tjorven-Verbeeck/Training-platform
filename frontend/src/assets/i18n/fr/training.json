@@ -53,7 +53,11 @@
           "DAYS": "Il y a {{count}} jours"
         },
       "LAST_ACCESSED": "Dernier accès: ",
-      "NO_PROGRESS": "Vous n'avez pas encore commencé une formation."
+      "NO_PROGRESS": "Vous n'avez pas encore commencé une formation.",
+      "ASSIGNED_BY_FLEET_MANAGER":"Toutes les formations disponibles",
+      "ASSIGNED_ON":"Attribué le ",
+      "START_NOW":"Commencez maintenant",
+      "ALL_AVAILABLE_TRAININGS":"Toutes les formations disponibles"
       
 }
 

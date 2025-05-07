@@ -2,6 +2,7 @@ package ap.periskal.backend.model;
 
 import java.time.LocalDateTime;
 
+import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
@@ -31,7 +32,9 @@ public class Progress {
     @ManyToOne(optional = false)
     private Component component;
 
+    @Column
     private boolean completed = false;
 
+    @Column
     private LocalDateTime completedAt;
 }

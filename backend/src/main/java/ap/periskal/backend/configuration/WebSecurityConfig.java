@@ -51,7 +51,8 @@ public class WebSecurityConfig {
                                                 .requestMatchers("/component/edit-component")
                                                 .hasAnyRole("Administrator", "Support")
                                                 .requestMatchers("/user/**").hasRole("USER")
-                                                .requestMatchers("/fleet/**").hasAnyRole("Fleetmanager", "Administrator", "Support")
+                                                .requestMatchers("/fleet/**")
+                                                .hasAnyRole("Fleetmanager", "Administrator", "Support", "Skipper")
                                                 .anyRequest().authenticated())
                                 .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class)
                                 .sessionManagement(session -> session
