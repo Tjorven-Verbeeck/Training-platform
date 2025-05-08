@@ -53,6 +53,9 @@ export class SharedDashboardComponent implements OnInit {
     this.trainingService.languageChanged.subscribe(lang => {
       this.translate.use(lang);  
       this.selectedLang = this.getLanguageName(lang);  
+
+      console.log("ngOnInit" + lang);
+
       localStorage.setItem('selectedLang', lang);  
     });
   }

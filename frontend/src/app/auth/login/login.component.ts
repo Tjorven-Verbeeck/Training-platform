@@ -79,17 +79,36 @@ export class LoginComponent {
   onLogin() {
     if (!this.username || !this.password) {
       this.errorMessage = true;
+
+      console.log(this.selectedLang);
+      const storedLang = localStorage.getItem('selectedLang') || 'en';
+      console.log(storedLang);
+      this.translateService.use(storedLang);
+
       return;
     }
 
     this.authService.authenticate(this.username.trim(), this.password).subscribe(
       (response) => {
         console.log('User authenticated', response); 
+        console.log(this.selectedLang);
+        const storedLang = localStorage.getItem('selectedLang') || 'en';
+        console.log(storedLang);
         
+        this.translateService.use(storedLang);
+
         if (response === 'Login successful') {
           this.authService.getUserData().then((data) => {
+
+            const storedLang = localStorage.getItem('selectedLang') || 'en';
+            this.translateService.use(storedLang);
+
             this.userData = data;    
             if (this.userData.role) {
+
+              const storedLang = localStorage.getItem('selectedLang') || 'en';
+              this.translateService.use(storedLang);
+
               this.router.navigate(['/' + this.userData.role.toLowerCase() + '/training-overview']);
             }
           });
@@ -108,6 +127,19 @@ export class LoginComponent {
     const languageCode = this.langsDict.get(lang) || 'en';
     this.translateService.use(languageCode); 
     this.selectedLang = lang; 
-    localStorage.setItem('selectedLang', languageCode); 
+
+    console.log("this.selectedLang: " + this.selectedLang);
+    console.log("LanguageCode: " + languageCode);
+    const storedLang = localStorage.getItem('selectedLang') || 'en';
+
+    setTimeout(() => {
+      const languageCode = this.langsDict.get(lang) || 'en';
+
+      console.log("languageCode in timeout" + languageCode)
+      localStorage.setItem('selectedLang', languageCode); 
+    }, 10);
+
+
+    //localStorage.setItem('selectedLang', languageCode); 
   }
 }
