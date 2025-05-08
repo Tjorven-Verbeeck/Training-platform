@@ -35,9 +35,10 @@ public class Component {
     @Builder.Default
     private String videoPathEnglish = null;
 
-    @Column
+    @Lob
+    @Column(name = "image_english", columnDefinition = "MEDIUMBLOB")
     @Builder.Default
-    private String imagePathEnglish = null;
+    private byte[] imageEnglish = null;
 
     @Lob
     @Column(columnDefinition = "text")
@@ -48,9 +49,10 @@ public class Component {
     @Builder.Default
     private String videoPathDutch = null;
 
-    @Column
+    @Lob
+    @Column(name = "image_dutch", columnDefinition = "MEDIUMBLOB")
     @Builder.Default
-    private String imagePathDutch = null;
+    private byte[] imageDutch = null;
 
     @Lob
     @Column
@@ -61,9 +63,10 @@ public class Component {
     @Builder.Default
     private String videoPathGerman = null;
 
-    @Column
+    @Lob
+    @Column(name = "image_german", columnDefinition = "MEDIUMBLOB")
     @Builder.Default
-    private String imagePathGerman = null;
+    private byte[] imageGerman = null;
 
     @Lob
     @Column
@@ -73,9 +76,10 @@ public class Component {
     @Builder.Default
     private String videoPathFrench = null;
 
-    @Column
+    @Lob
+    @Column(name = "image_french", columnDefinition = "MEDIUMBLOB")
     @Builder.Default
-    private String imagePathFrench = null;
+    private byte[] imageFrench = null;
 
     @Lob
     @Column

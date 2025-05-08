@@ -98,16 +98,16 @@ public class ComponentService {
 
         component.setTextEnglish(componentDTO.getTextEnglish());
         component.setActive(componentDTO.isActive());
-        component.setImagePathEnglish(componentDTO.getImagePathEnglish());
+        component.setImageEnglish(componentDTO.getImagePathEnglish());
         component.setVideoPathEnglish(componentDTO.getVideoPathEnglish());
         component.setTextDutch(componentDTO.getTextDutch());
-        component.setImagePathDutch(componentDTO.getImagePathDutch());
+        component.setImageDutch(componentDTO.getImagePathDutch());
         component.setVideoPathDutch(componentDTO.getVideoPathDutch());
         component.setTextGerman(componentDTO.getTextGerman());
-        component.setImagePathGerman(componentDTO.getImagePathGerman());
+        component.setImageGerman(componentDTO.getImagePathGerman());
         component.setVideoPathGerman(componentDTO.getVideoPathGerman());
         component.setTextFrench(componentDTO.getTextFrench());
-        component.setImagePathFrench(componentDTO.getImagePathFrench());
+        component.setImageFrench(componentDTO.getImagePathFrench());
         component.setVideoPathFrench(componentDTO.getVideoPathFrench());
 
         Component updatedComponent = componentRepository.save(component);

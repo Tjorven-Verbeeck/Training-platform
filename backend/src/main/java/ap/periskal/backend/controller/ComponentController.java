@@ -27,9 +27,6 @@ public class ComponentController {
     @Value("${upload.dir}/component/video")
     String uploadDirVideo;
 
-    @Value("${upload.dir}/component/image")
-    String uploadDirImage;
-
     public ComponentController(ComponentService componentService) {
         this.componentService = componentService;
     }

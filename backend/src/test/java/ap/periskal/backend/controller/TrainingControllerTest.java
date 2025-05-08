@@ -350,7 +350,6 @@ public class TrainingControllerTest {
                                 .active(active)
                                 .nameEnglish(nameEnglish)
                                 .descriptionEnglish(descriptionEnglish)
-                                .bannerPath(bannerPath)
                                 .nameDutch(nameDutch)
                                 .descriptionDutch(descriptionDutch)
                                 .nameGerman(nameGerman)
