@@ -53,5 +53,9 @@
         "DAYS": "Vor {{count}} Tagen"
       },
       "LAST_ACCESSED": "Zuletzt aufgerufen: ",
-      "NO_PROGRESS": "Sie haben noch kein Training begonnen."
+      "NO_PROGRESS": "Sie haben noch kein Training begonnen.",
+      "ASSIGNED_BY_FLEET_MANAGER":"Zugewiesen vom Flottenmanager",
+      "ASSIGNED_ON":"Zugewiesen am ",
+      "START_NOW":"Beginnen Sie jetzt",
+      "ALL_AVAILABLE_TRAININGS":"Alle verfügbaren Schulungen"
 }

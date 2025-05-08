@@ -1,6 +1,7 @@
 package ap.periskal.backend.controller;
 
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyMap;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.ArgumentMatchers.isNull;
 import static org.mockito.Mockito.*;
@@ -200,16 +201,20 @@ public class TrainingControllerTest {
         // region POST Tests
 
         @Test
-        void givenValidTrainingWithoutFile_whenCreateTraining_thenReturnsCreated() throws Exception {
+        void givenValidTrainingWithoutFile_whenCreateTraining_thenReturnsCreated()
+                        throws Exception {
                 TrainingDTO inputTraining = createTrainingDTO(null, false, "New Training",
                                 "Description of new training", "",
                                 null, null, null, null, null, null, null);
-                TrainingDTO savedTraining = createTrainingDTO(1L, false, "New Training", "Description of new training",
+                TrainingDTO savedTraining = createTrainingDTO(1L, false, "New Training",
+                                "Description of new training",
                                 "",
                                 null, null, null, null, null, null, null);
-                when(trainingService.createTraining(any(TrainingDTO.class), isNull())).thenReturn(savedTraining);
+                when(trainingService.createTraining(any(TrainingDTO.class),
+                                isNull(), anyMap())).thenReturn(savedTraining);
 
-                MockMultipartFile trainingPart = new MockMultipartFile("training", "", "application/json",
+                MockMultipartFile trainingPart = new MockMultipartFile("training", "",
+                                "application/json",
                                 objectMapper.writeValueAsString(inputTraining).getBytes());
 
                 ResultActions result = mockMvc.perform(multipart("/training")
@@ -222,23 +227,28 @@ public class TrainingControllerTest {
                                 .andExpect(jsonPath("$.nameEnglish").value("New Training"))
                                 .andExpect(jsonPath("$.descriptionEnglish").value("Description of new training"))
                                 .andExpect(jsonPath("$.active").value(false));
-                verify(trainingService).createTraining(any(TrainingDTO.class), isNull());
+                verify(trainingService).createTraining(any(TrainingDTO.class), isNull(), anyMap());
         }
 
         @Test
-        void givenValidTrainingWithFile_whenCreateTraining_thenReturnsCreated() throws Exception {
+        void givenValidTrainingWithFile_whenCreateTraining_thenReturnsCreated()
+                        throws Exception {
                 TrainingDTO inputTraining = createTrainingDTO(null, false, "New Training",
                                 "Description of new training", "",
                                 null, null, null, null, null, null, null);
-                TrainingDTO savedTraining = createTrainingDTO(1L, false, "New Training", "Description of new training",
+                TrainingDTO savedTraining = createTrainingDTO(1L, false, "New Training",
+                                "Description of new training",
                                 "",
                                 null, null, null, null, null, null, null);
-                MockMultipartFile imageFile = new MockMultipartFile("imageFile", "image.jpg", "image/jpeg",
+                MockMultipartFile imageFile = new MockMultipartFile("imageFile", "image.jpg",
+                                "image/jpeg",
                                 "fake image content".getBytes());
-                when(trainingService.createTraining(any(TrainingDTO.class), any(MultipartFile.class)))
+                when(trainingService.createTraining(any(TrainingDTO.class),
+                                any(MultipartFile.class), anyMap()))
                                 .thenReturn(savedTraining);
 
-                MockMultipartFile trainingPart = new MockMultipartFile("training", "", "application/json",
+                MockMultipartFile trainingPart = new MockMultipartFile("training", "",
+                                "application/json",
                                 objectMapper.writeValueAsString(inputTraining).getBytes());
 
                 ResultActions result = mockMvc.perform(multipart("/training")
@@ -252,7 +262,8 @@ public class TrainingControllerTest {
                                 .andExpect(jsonPath("$.nameEnglish").value("New Training"))
                                 .andExpect(jsonPath("$.descriptionEnglish").value("Description of new training"))
                                 .andExpect(jsonPath("$.active").value(false));
-                verify(trainingService).createTraining(any(TrainingDTO.class), any(MultipartFile.class));
+                verify(trainingService).createTraining(any(TrainingDTO.class),
+                                any(MultipartFile.class), anyMap());
         }
 
         // endregion

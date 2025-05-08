@@ -53,6 +53,10 @@
         "DAYS": "{{count}} dagen geleden"
     },
     "LAST_ACCESSED": "laatst geopend: ",
-      "NO_PROGRESS": "Je bent nog niet met een training begonnen."
+      "NO_PROGRESS": "Je bent nog niet met een training begonnen.",
+      "ASSIGNED_BY_FLEET_MANAGER":"Toegewezen door Fleet Manager",
+      "ASSIGNED_ON":"Toegewezen op ",
+      "START_NOW":"Begin nu",
+      "ALL_AVAILABLE_TRAININGS":"Alle beschikbare trainingen"
           
 }

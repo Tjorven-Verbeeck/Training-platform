@@ -84,11 +84,19 @@ export interface ComponentDTO {
 }
 
 export interface QuestionDTO {
-    type: 'Multiple Choice' | 'True/False';
     textEnglish: string;
     textGerman: string;
     textFrench: string;
     textDutch: string;
+    imageEnglish?: File | Blob;
+    imageGerman?: File | Blob;
+    imageFrench?: File | Blob;
+    imageDutch?: File | Blob;
+    pictureEnglish?: number[];
+    pictureGerman?:  number[];
+    pictureFrench?:  number[];
+    pictureDutch?:   number[];
+    previewUrls?: { [key: string]: string };
     options: OptionDTO[];
     [key: string]: any;
 }
@@ -125,5 +133,9 @@ export interface SkipperDTO {
 export interface Assignment{
     trainingId: number;
     skipperId: string;
+    date: string;
 
 }
+export interface AssignedTraining extends Training {
+    assignmentDate?: string;
+  }

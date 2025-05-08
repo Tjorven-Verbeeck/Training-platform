@@ -1,6 +1,7 @@
 package ap.periskal.backend.service;
 
 import java.util.Base64;
+import java.time.LocalDateTime;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
@@ -103,6 +104,7 @@ public class SkipperService {
                     TrainingAssignment trainingAssignment = new TrainingAssignment();
                     trainingAssignment.setSkipperId(request.getUserId());
                     trainingAssignment.setTrainingId(p);
+                    trainingAssignment.setDate(LocalDateTime.now());
                     trainingAssignmentRepository.save(trainingAssignment);
                 });
 
