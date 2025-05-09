@@ -14,6 +14,7 @@ export class UploadComponent implements OnInit {
   certificate: certificateTemplate = { pdfFile: null };
   showCertificate: certificateTemplate = { pdfFile: null };
   safePdfUrl: SafeResourceUrl | null = null;
+  selectedPdfUrl: SafeResourceUrl | null = null;
 
   constructor(
     private certificateService: CertificateService,
@@ -56,12 +57,14 @@ export class UploadComponent implements OnInit {
   }
   
   
-  uploadCertificate(event: any): void {
-    const file = event.target.files[0];
-    if (!file) return;
 
-    this.certificate.pdfFile = file;
-    
+uploadCertificate(event: any): void {
+  const file = event.target.files[0];
+  if (!file) return;
 
-  }
+  this.certificate.pdfFile = file;
+  const objectUrl = URL.createObjectURL(file);
+  this.selectedPdfUrl = this.sanitizer.bypassSecurityTrustResourceUrl(objectUrl);
+}
+
 }
