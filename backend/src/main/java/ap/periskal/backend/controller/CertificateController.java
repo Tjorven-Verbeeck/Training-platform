@@ -30,8 +30,11 @@ public class CertificateController {
     }
 
     @GetMapping("/template")
-    public ResponseEntity<CertificateTemplate> getTemplate() {
-        return ResponseEntity.ok(certificateService.getTemplate());
+    public ResponseEntity<byte[]> getTemplate() {
+        return ResponseEntity.ok()
+                .header("Content-Type", "application/pdf")
+                .header("Content-Disposition", "inline; filename=certificate.pdf")
+                .body(certificateService.getTemplate());
     }
 
 }

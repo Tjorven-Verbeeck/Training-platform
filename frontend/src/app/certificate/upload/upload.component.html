@@ -1,1 +1,18 @@
 <p>upload works!</p>
+
+<input
+  id="pdfInput"
+  type="file"
+  accept="application/pdf"
+  class="cursor-pointer border border-gray-300 p-2 w-full rounded"
+  (change)="uploadCertificate($event)"
+/>
+
+<button
+  class="px-4 py-2 rounded cursor-pointer bg-periskal-primary text-white hover:bg-periskal-hover"
+  (click)="updateCertificate()"
+>
+  upload
+</button>
+<h1>current template</h1>
+<iframe [src]="safePdfUrl" width="100%" height="600px"></iframe>

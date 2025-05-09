@@ -141,5 +141,5 @@ export interface AssignedTraining extends Training {
     assignmentDate?: string;
   }
 export interface certificateTemplate{
-    pdfFile: File | Blob;
+    pdfFile:  Blob  | null;
 }

@@ -21,6 +21,6 @@ public class CertificateTemplate {
     private Long id;
 
     @Lob
-    @Column(name = "pdf_file", columnDefinition = "BLOB")
+    @Column(name = "pdf_file", columnDefinition = "LONGBLOB")
     private byte[] pdfFile;
 }
