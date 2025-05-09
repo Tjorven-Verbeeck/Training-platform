@@ -21,9 +21,7 @@ export class ComponentcreationComponent {
   saveMessage?: string;
   isSuccess?: boolean;
   loading: boolean = false;
-  selectedFile: File | null = null;
-  selectedImage: File | null = null;
-  selectedVideo: File | null = null;
+
   imagePreviewUrls: { [key: string]: string } = {};
   videoPreviewUrls: { [key: string]: string } = {};
   moduleId?: number | null;
@@ -114,14 +112,10 @@ export class ComponentcreationComponent {
 
     savePromise
       .then((response) => {
-        if (response.imageEnglish || response.videoPathEnglish || response.videoPathDutch || response.imageDutch || response.videoPathGerman || response.imageGerman || response.videoPathFrench || response.imageFrench || (!this.selectedImage && !this.selectedVideo)) {
-          this.component.imageEnglish = response.imageEnglish;
+        if (response.videoPathEnglish || response.videoPathDutch || response.videoPathGerman || response.videoPathFrench) {
           this.component.videoPathEnglish = response.videoPathEnglish;
-          this.component.imageDutch = response.imageDutch;
           this.component.videoPathDutch = response.videoPathDutch;
-          this.component.imageGerman = response.imageGerman;
           this.component.videoPathGerman = response.videoPathGerman;
-          this.component.imageFrench = response.imageFrench;
           this.component.videoPathFrench = response.videoPathFrench;
           this.isSuccess = true;
           this.saveMessage = "MEDIA_UPLOAD_SUCCESS";
@@ -148,7 +142,6 @@ export class ComponentcreationComponent {
         setTimeout(() => (this.saveMessage = undefined), 3000);
       });
   }
-
 
   generatePreview(file: File | null, language: string, type: 'image' | 'video'): void {
     if (file) {

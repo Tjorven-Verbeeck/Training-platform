@@ -33,7 +33,6 @@ export class ModulecreationComponent implements OnInit {
       private moduleService: ModuleService,
       private componentService: ComponentService,
       private router: Router,
-      // private saveService: SaveServiceService,
       private route: ActivatedRoute,
       private authService: AuthService
   ) {

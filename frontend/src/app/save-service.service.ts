@@ -19,17 +19,6 @@ export class SaveServiceService {
   private trainingImage?: File;
   private product: string= "";
 
-  private moduleNameEnglish: string = "";
-  private moduleDescriptionEnglish: string = "";
-  private moduleNameGerman: string = "";
-  private moduleDescriptionGerman: string = "";
-  private moduleNameFrench: string = "";
-  private moduleDescriptionFrench: string = "";
-  private moduleNameDutch: string = "";
-  private moduleDescriptionDutch: string = "";
-  private moduleActive: boolean = false ;
-  
-  
   setTrainingDetails(
     nameEnglish: string, descriptionEnglish: string,
     nameGerman: string, descriptionGerman: string,
@@ -102,17 +91,7 @@ export class SaveServiceService {
     this.trainingDescriptionDutch = '';
     this.trainingActive = false
     this.product = ""
-    
 
-    this.moduleNameEnglish = '';
-    this.moduleDescriptionEnglish = '';
-    this.moduleNameGerman = '';
-    this.moduleDescriptionGerman = '';
-    this.moduleNameFrench = '';
-    this.moduleDescriptionFrench = '';
-    this.moduleNameDutch = '';
-    this.moduleDescriptionDutch = '';
-    this.moduleActive = false;
     this.trainingImage = undefined;
   }
 

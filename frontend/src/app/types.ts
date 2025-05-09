@@ -56,17 +56,18 @@ export interface ComponentDTO {
     imagePath?: string;
     videoPath?: string
     textEnglish?: string;
-    imageEnglish?: string;
     videoPathEnglish?: string
     textDutch?: string;
-    imageDutch?: string;
     videoPathDutch?: string;
     textGerman?: string;
-    imageGerman?: string;
     videoPathGerman?: string;
     textFrench?: string;
-    imageFrench?: string;
     videoPathFrench?: string
+
+    imageEnglish?: File | Blob;
+    imageDutch?: File | Blob;
+    imageGerman?: File | Blob;
+    imageFrench?: File | Blob;
 
     moduleId: number;
     
