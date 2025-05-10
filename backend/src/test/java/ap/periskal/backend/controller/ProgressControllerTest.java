@@ -39,7 +39,7 @@ public class ProgressControllerTest {
     // region PUT tests
 
     @Test
-    void testUpdateProgress_successful() throws Exception {
+    void givenValidInputAndPrincipal_whenUpdateProgress_thenReturnsOk() throws Exception {
         ProgressDTO dto = new ProgressDTO(1L, true);
 
         Principal mockPrincipal = () -> "test-user";
@@ -54,7 +54,7 @@ public class ProgressControllerTest {
     }
 
     @Test
-    void testUpdateProgress_componentNotFound() throws Exception {
+    void givenComponentNotFound_whenUpdateProgress_thenReturnsNotFound() throws Exception {
         ProgressDTO dto = new ProgressDTO(999L, true);
         Principal mockPrincipal = () -> "test-user";
 
@@ -71,13 +71,13 @@ public class ProgressControllerTest {
     }
 
     @Test
-    void testUpdateProgress_missingPrincipal_returnsUnauthorized() throws Exception {
+    void givenNoPrincipal_whenUpdateProgress_thenReturnsUnauthorized() throws Exception {
         ProgressDTO dto = new ProgressDTO(1L, true);
 
         mockMvc.perform(post("/progress/update")
-            .contentType(MediaType.APPLICATION_JSON)
-            .content(objectMapper.writeValueAsString(dto)))
-            .andExpect(status().isUnauthorized());
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(dto)))
+                .andExpect(status().isUnauthorized());
     }
 
     // endregion
