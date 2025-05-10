@@ -1,6 +1,6 @@
 package ap.periskal.backend.service;
 
-import java.io.IOException;
+import ap.periskal.backend.exception.io.IOException;
 import java.util.Optional;
 
 import org.springframework.stereotype.Service;
@@ -20,11 +20,16 @@ public class CertificateService {
         this.certificateTemplateRepository = certificateTemplateRepository;
     }
 
-    public CertificateTemplate updateTemplate(MultipartFile file) throws IOException {
-        CertificateTemplate template = new CertificateTemplate();
-        template.setId(1L);
-        template.setPdfFile(file.getBytes());
-        return certificateTemplateRepository.save(template);
+    public CertificateTemplate updateTemplate(MultipartFile file) {
+        try {
+
+            CertificateTemplate template = new CertificateTemplate();
+            template.setId(1L);
+            template.setPdfFile(file.getBytes());
+            return certificateTemplateRepository.save(template);
+        } catch (java.io.IOException e) {
+            throw new IOException("Failed to process the uploaded certificate template.");
+        }
 
     }
 

@@ -69,7 +69,7 @@ public class CertificateControllerTest {
         CertificateTemplate fakeTemplate = new CertificateTemplate();
         when(certificateService.updateTemplate(any())).thenReturn(fakeTemplate);
 
-        mockMvc.perform(multipart("/certificate/upload")
+        mockMvc.perform(multipart("/certificate")
                 .file(mockFile)
                 .contentType(MediaType.MULTIPART_FORM_DATA))
                 .andExpect(status().isOk());

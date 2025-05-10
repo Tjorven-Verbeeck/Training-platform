@@ -2,6 +2,8 @@ package ap.periskal.backend.service;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
 
 import java.io.IOException;
 import java.util.Optional;
@@ -71,5 +73,15 @@ public class CertificateServiceTest {
         assertThatThrownBy(() -> certificateService.getTemplate())
                 .isInstanceOf(NotFoundException.class)
                 .hasMessage("There is no template yet in the database.");
+    }
+
+    @Test
+    void givenInvalidPdf_whenUpdateTemplateFails_thenThrowTemplateUploadException() throws IOException {
+        MultipartFile faultyFile = mock(MultipartFile.class);
+        when(faultyFile.getBytes()).thenThrow(new IOException("Simulated I/O failure"));
+
+        assertThatThrownBy(() -> certificateService.updateTemplate(faultyFile))
+                .isInstanceOf(ap.periskal.backend.exception.io.IOException.class)
+                .hasMessageContaining("Failed to process the uploaded certificate template.");
     }
 }
