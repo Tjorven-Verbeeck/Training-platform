@@ -48,11 +48,16 @@ export class UploadComponent implements OnInit {
       const formData = new FormData();
       formData.append('pdf', file, 'certificate.pdf');
   
-      this.certificateService.UploadCertificateTemplate(formData).subscribe();
-      this.certificateService.getCertificateTemplate().subscribe((pdfBlob) => {
-        this.showCertificate.pdfFile = pdfBlob;
-        this.createSafeUrl(pdfBlob);
-      });
+      this.certificateService.UploadCertificateTemplate(formData).subscribe(p=>{
+        this.certificateService.getCertificateTemplate().subscribe((pdfBlob) => {
+          this.showCertificate.pdfFile = pdfBlob;
+          this.createSafeUrl(pdfBlob);
+        });
+      }
+
+        
+      );
+      
     }
   }
   

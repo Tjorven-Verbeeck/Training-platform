@@ -23,13 +23,13 @@ public class CertificateController {
         this.certificateService = certificateService;
     }
 
-    @PostMapping("/upload")
+    @PostMapping()
     public ResponseEntity<CertificateTemplate> updateTemplate(@RequestPart("pdf") MultipartFile file)
             throws IOException {
         return ResponseEntity.ok(certificateService.updateTemplate(file));
     }
 
-    @GetMapping("/template")
+    @GetMapping()
     public ResponseEntity<byte[]> getTemplate() {
         return ResponseEntity.ok()
                 .header("Content-Type", "application/pdf")

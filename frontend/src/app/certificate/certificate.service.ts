@@ -13,10 +13,10 @@ export class CertificateService {
   constructor(private http: HttpClient) { }
 
   getCertificateTemplate(): Observable<Blob>{
-    return this.http.get(this.apiUrl + "/template", { responseType: 'blob' })
+    return this.http.get(this.apiUrl  , { responseType: 'blob' })
   }
   UploadCertificateTemplate(certificate: FormData): Observable<Blob>{
-    return this.http.post(this.apiUrl + "/upload", certificate, {
+    return this.http.post(this.apiUrl , certificate, {
       responseType: 'blob'
     })
   }

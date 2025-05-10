@@ -28,7 +28,7 @@ public class CertificateControllerTest {
         CertificateController controller = new CertificateController(certificateService);
         mockMvc = MockMvcBuilders
                 .standaloneSetup(controller)
-                .setControllerAdvice(new GlobalExceptionHandler()) // Needed for exception mapping
+                .setControllerAdvice(new GlobalExceptionHandler())
                 .build();
     }
 
@@ -38,7 +38,7 @@ public class CertificateControllerTest {
 
         when(certificateService.getTemplate()).thenReturn(fakePdf);
 
-        mockMvc.perform(get("/certificate/template"))
+        mockMvc.perform(get("/certificate"))
                 .andExpect(status().isOk())
                 .andExpect(header().string("Content-Type", "application/pdf"))
                 .andExpect(header().string("Content-Disposition", "inline; filename=certificate.pdf"))
@@ -52,7 +52,7 @@ public class CertificateControllerTest {
         when(certificateService.getTemplate())
                 .thenThrow(new NotFoundException("There is no template yet in the database."));
 
-        mockMvc.perform(get("/certificate/template"))
+        mockMvc.perform(get("/certificate"))
                 .andExpect(status().isNotFound())
                 .andExpect(jsonPath("$.message").value("There is no template yet in the database."))
                 .andExpect(jsonPath("$.statusCode").value(404));
