@@ -1,0 +1,16 @@
+<p>exampreview works!</p>
+
+<div class="p-6 bg-white shadow-lg rounded-lg">
+    <h2 class="text-2xl font-bold mb-4"> exampreview </h2>
+    @if (loading) {
+    <div class="text-gray-600">Loading...</div>
+    }
+    @else if (error) {
+    <div class="text-red-600">{{ error }}</div>
+    }
+    @else {
+    <pre> {{ exam | json }} </pre>
+    <div> {{ exam?.id }} </div>
+    }
+
+</div>

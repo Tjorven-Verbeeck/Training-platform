@@ -140,3 +140,12 @@ export interface Assignment{
 export interface AssignedTraining extends Training {
     assignmentDate?: string;
   }
+
+export interface ExamDTO {
+    id: number;
+    trainingId: number;
+    examDuration: number;
+    minimumcore: number;
+    userId: number;
+    questions: QuestionDTO[];
+}
