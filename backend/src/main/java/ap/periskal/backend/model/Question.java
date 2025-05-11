@@ -11,6 +11,7 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.Lob;
+import jakarta.persistence.ManyToMany;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.OneToMany;
 import lombok.AllArgsConstructor;
@@ -65,4 +66,7 @@ public class Question {
     @ManyToOne
     @JoinColumn(name = "module_id")
     private Module module;
+
+    @ManyToMany(mappedBy = "questions")
+    private List<Exam> exams;
 }
