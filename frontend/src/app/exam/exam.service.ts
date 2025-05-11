@@ -23,7 +23,7 @@ export class ExamService {
 
   generateExam(trainingId: number, userId: number): Observable<ExamDTO> {
 
-    return this.http.post<any>(`${this.apiUrl}/generate`, {trainingId, userId});
+    return this.http.post<any>(`${this.apiUrl}`, {trainingId, userId});
   }
 
 }

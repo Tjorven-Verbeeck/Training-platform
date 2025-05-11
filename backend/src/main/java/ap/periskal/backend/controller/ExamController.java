@@ -18,7 +18,7 @@ public class ExamController {
 
     private final ExamService examService;
 
-    @PostMapping("/generate")
+    @PostMapping()
     public ResponseEntity<ExamDTO> generateExam(@RequestBody ExamGenerationRequestDTO request) {
         ExamDTO exam = examService.generateExam(request.getTrainingId(), request.getUserId());
         return ResponseEntity.ok(exam);
