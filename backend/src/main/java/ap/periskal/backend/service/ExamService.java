@@ -4,10 +4,13 @@ import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.stream.Collectors;
 
 import org.springframework.stereotype.Service;
 
 import ap.periskal.backend.dto.ExamDTO;
+import ap.periskal.backend.dto.OptionDTO;
+import ap.periskal.backend.dto.QuestionDTO;
 import ap.periskal.backend.model.Exam;
 import ap.periskal.backend.model.Module;
 import ap.periskal.backend.model.Question;
@@ -38,19 +41,18 @@ public class ExamService {
         for (Module module : training.getModules()) {
             List<Question> moduleQuestions = new ArrayList<>(module.getQuestions());
 
-            // Shuffle for randomness
+
             Collections.shuffle(moduleQuestions);
 
             long requestedAmount = module.getQuestionAmount() == null ? 0 : module.getQuestionAmount();
             if (requestedAmount >= moduleQuestions.size()) {
-                selectedQuestions.addAll(moduleQuestions); // Use all
+                selectedQuestions.addAll(moduleQuestions);
             } else {
-                // Pick unique questions
+
                 selectedQuestions.addAll(moduleQuestions.subList(0, (int) requestedAmount));
             }
         }
 
-        // Create and save the exam
         Exam exam = Exam.builder()
                 .training(training)
                 .user(user)
@@ -62,14 +64,53 @@ public class ExamService {
 
         Exam savedExam = examRepository.save(exam);
 
-        // Map to ExamDTO before returning
-        return ExamDTO.builder()
+        System.out.println( "\n\n\n\n\n\n\n" + exam.getQuestions() + "\n\n\n\n\n\n" );
+
+        List<QuestionDTO> questions = selectedQuestions.stream().map(question -> {
+
+        QuestionDTO questionDTO = new QuestionDTO();
+        
+        questionDTO.setId(question.getId());
+        questionDTO.setTextEnglish(question.getTextEnglish());
+        questionDTO.setTextGerman(question.getTextGerman());
+        questionDTO.setTextFrench(question.getTextFrench());
+        questionDTO.setTextDutch(question.getTextDutch());
+        
+        // Map Byte arrays (pictures) if they exist
+        questionDTO.setPictureEnglish(question.getPictureEnglish());
+        questionDTO.setPictureGerman(question.getPictureGerman());
+        questionDTO.setPictureFrench(question.getPictureFrench());
+        questionDTO.setPictureDutch(question.getPictureDutch());
+        
+        List<OptionDTO> options = question.getOptions().stream()
+                .map(option -> OptionDTO.builder()
+                        .id(option.getId())
+                        .textEnglish(option.getTextEnglish())
+                        .textGerman(option.getTextGerman())
+                        .textFrench(option.getTextFrench())
+                        .textDutch(option.getTextDutch())
+                        .isCorrect(option.getIsCorrect())
+                        .build())
+                .collect(Collectors.toList());
+        
+        questionDTO.setOptions(options);
+        
+        return questionDTO;
+    })
+    .collect(Collectors.toList());
+        
+        ExamDTO examDTO = ExamDTO.builder()
                 .id(savedExam.getId())
                 .trainingId(savedExam.getTraining().getId())
+                .questions(questions)
                 .userId(savedExam.getUser().getId())
                 .examDuration(savedExam.getExamDuration())
                 .minimumScore(savedExam.getMinimumScore())
                 .generatedAt(savedExam.getGeneratedAt())
                 .build();
+
+        System.out.println( "\n\n\n\n\n\n\n" + examDTO.getQuestions() + "\n\n\n\n\n\n" );
+    
+        return examDTO;
     }
 }
