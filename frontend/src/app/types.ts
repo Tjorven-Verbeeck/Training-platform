@@ -115,6 +115,7 @@ export interface ConfirmResult {
     confirmed: boolean;
     id?: number;
 }
+
 export interface Progress{
     userId: number;
     componentId: number;
@@ -131,15 +132,17 @@ export interface SkipperDTO {
     lastname: string;
     trainings: Training[];
 }
+
 export interface Assignment{
     trainingId: number;
     skipperId: string;
     date: string;
 
 }
+
 export interface AssignedTraining extends Training {
     assignmentDate?: string;
-  }
+}
 
 export interface ExamDTO {
     id: number;

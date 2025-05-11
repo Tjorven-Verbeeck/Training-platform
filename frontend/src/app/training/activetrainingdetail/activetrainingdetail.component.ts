@@ -50,16 +50,5 @@ export class ActivetrainingdetailComponent implements OnInit{
         this.userData = null;
       }
       }
-    
-      onStartExam() {
-        if (!this.training || !this.userData?.id) return;
-        console.log("EXAM GEN CALLED")
-        this.router.navigate([`/${this.userData.role?.toLowerCase()}/exampreview`], {
-          queryParams: {
-            trainingId: this.training.id,
-            userId: this.userData.id
-          }
-        });
-      }
 
 }

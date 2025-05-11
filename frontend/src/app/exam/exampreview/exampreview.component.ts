@@ -25,7 +25,6 @@ export class ExampreviewComponent implements OnInit {
   ) {}
 
   async ngOnInit(): Promise<void> {
-    // Get query parameters
     const trainingId = this.route.snapshot.queryParamMap.get('trainingId');
 
     if (!trainingId) {
@@ -35,15 +34,13 @@ export class ExampreviewComponent implements OnInit {
 
     const userData = await this.authService.getUserData();
     const userId = userData?.userId;
-
     if (!userId) {
-      this.error = 'User ID not available';
+      this.error = 'Missing user id';
       return;
     }
 
-    this.loading = true; console.log("TESTETTESTETS: ", Number(userId));
+    this.loading = true;
 
-    // Fetch the exam based on trainingId and userId
     this.examService.generateExam(Number(trainingId), userId).subscribe({
       next: (exam) => {
         this.exam = exam;
@@ -51,7 +48,7 @@ export class ExampreviewComponent implements OnInit {
         console.log(this.exam);
       },
       error: (err) => {
-        this.error = 'Failed to load exam data';
+        this.error = 'Failed to load exam data: ' + err;
         this.loading = false;
       }
     });
