@@ -1,6 +1,5 @@
 package ap.periskal.backend.service;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -10,7 +9,6 @@ import static org.mockito.Mockito.when;
 
 import java.time.LocalDateTime;
 import java.util.ArrayList;
-import java.util.List;
 import java.util.Optional;
 
 import org.junit.jupiter.api.BeforeEach;
@@ -18,7 +16,6 @@ import org.junit.jupiter.api.Test;
 
 import ap.periskal.backend.dto.ExamDTO;
 import ap.periskal.backend.model.Exam;
-import ap.periskal.backend.model.Question;
 import ap.periskal.backend.model.Training;
 import ap.periskal.backend.model.User;
 import ap.periskal.backend.repository.ExamRepository;

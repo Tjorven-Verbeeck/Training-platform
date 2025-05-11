@@ -64,25 +64,22 @@ public class ExamService {
 
         Exam savedExam = examRepository.save(exam);
 
-        System.out.println( "\n\n\n\n\n\n\n" + exam.getQuestions() + "\n\n\n\n\n\n" );
-
         List<QuestionDTO> questions = selectedQuestions.stream().map(question -> {
 
-        QuestionDTO questionDTO = new QuestionDTO();
+            QuestionDTO questionDTO = new QuestionDTO();
         
-        questionDTO.setId(question.getId());
-        questionDTO.setTextEnglish(question.getTextEnglish());
-        questionDTO.setTextGerman(question.getTextGerman());
-        questionDTO.setTextFrench(question.getTextFrench());
-        questionDTO.setTextDutch(question.getTextDutch());
+            questionDTO.setId(question.getId());
+            questionDTO.setTextEnglish(question.getTextEnglish());
+            questionDTO.setTextGerman(question.getTextGerman());
+            questionDTO.setTextFrench(question.getTextFrench());
+            questionDTO.setTextDutch(question.getTextDutch());
         
-        // Map Byte arrays (pictures) if they exist
-        questionDTO.setPictureEnglish(question.getPictureEnglish());
-        questionDTO.setPictureGerman(question.getPictureGerman());
-        questionDTO.setPictureFrench(question.getPictureFrench());
-        questionDTO.setPictureDutch(question.getPictureDutch());
+            questionDTO.setPictureEnglish(question.getPictureEnglish());
+            questionDTO.setPictureGerman(question.getPictureGerman());
+            questionDTO.setPictureFrench(question.getPictureFrench());
+            questionDTO.setPictureDutch(question.getPictureDutch());
         
-        List<OptionDTO> options = question.getOptions().stream()
+            List<OptionDTO> options = question.getOptions().stream()
                 .map(option -> OptionDTO.builder()
                         .id(option.getId())
                         .textEnglish(option.getTextEnglish())
@@ -93,11 +90,10 @@ public class ExamService {
                         .build())
                 .collect(Collectors.toList());
         
-        questionDTO.setOptions(options);
+            questionDTO.setOptions(options);
         
-        return questionDTO;
-    })
-    .collect(Collectors.toList());
+            return questionDTO;
+        }).collect(Collectors.toList());
         
         ExamDTO examDTO = ExamDTO.builder()
                 .id(savedExam.getId())
@@ -108,8 +104,6 @@ public class ExamService {
                 .minimumScore(savedExam.getMinimumScore())
                 .generatedAt(savedExam.getGeneratedAt())
                 .build();
-
-        System.out.println( "\n\n\n\n\n\n\n" + examDTO.getQuestions() + "\n\n\n\n\n\n" );
     
         return examDTO;
     }
