@@ -11,6 +11,8 @@ import org.springframework.stereotype.Service;
 import ap.periskal.backend.dto.ExamDTO;
 import ap.periskal.backend.dto.OptionDTO;
 import ap.periskal.backend.dto.QuestionDTO;
+import ap.periskal.backend.exception.notfound.TrainingNotFoundException;
+import ap.periskal.backend.exception.notfound.UserNotFoundException;
 import ap.periskal.backend.model.Exam;
 import ap.periskal.backend.model.Module;
 import ap.periskal.backend.model.Question;
@@ -31,10 +33,10 @@ public class ExamService {
 
     public ExamDTO generateExam(Long trainingId, String userId) {
         Training training = trainingRepository.findById(trainingId)
-                .orElseThrow(() -> new RuntimeException("Training not found"));
+                .orElseThrow(() -> new TrainingNotFoundException("Training not found with ID: " + trainingId));
 
         User user = userRepository.findByUserId(userId)
-                .orElseThrow(() -> new RuntimeException("User not found"));
+                .orElseThrow(() -> new UserNotFoundException("User not found with ID: " + userId));
 
         List<Question> selectedQuestions = new ArrayList<>();
 
