@@ -13,15 +13,14 @@ import { AuthService } from '../../auth/auth.service';
   templateUrl: './componentcreation.component.html',
   styleUrls: ['./componentcreation.component.css'],
 })
-
 export class ComponentcreationComponent {
   steps: string[] = ['BASIC_SETUP', 'PREVIEW'];
   currentStep: number = 1;
-  component: ComponentDTO = {} as ComponentDTO;
   saveMessage?: string;
   isSuccess?: boolean;
   loading: boolean = false;
 
+  component: ComponentDTO = {} as ComponentDTO;
   imagePreviewUrls: { [key: string]: string } = {};
   videoPreviewUrls: { [key: string]: string } = {};
   moduleId?: number | null;
@@ -29,8 +28,6 @@ export class ComponentcreationComponent {
   userData: any = [];
   languages = ['English', 'Dutch', 'French', 'German'];
   currentLanguage: string = 'English';
-  componentImages: { [key: string]: File | null } = {};
-  componentVideos: { [key: string]: File | null } = {};
 
   constructor(
     private service: ComponentService,
@@ -67,8 +64,24 @@ export class ComponentcreationComponent {
   onImageFileSelected(event: any): void {
     const file = event.target.files[0];
     if (file) {
-      this.componentImages[this.currentLanguage] = file;
-      this.componentVideos[this.currentLanguage] = null;
+      switch (this.currentLanguage) {
+        case 'English':
+          this.component.imageEnglish = file;
+          this.component.videoEnglish = undefined;
+          break;
+        case 'Dutch':
+          this.component.imageDutch = file;
+          this.component.videoDutch = undefined;
+          break;
+        case 'German':
+          this.component.imageGerman = file;
+          this.component.videoGerman = undefined;
+          break;
+        case 'French':
+          this.component.imageFrench = file;
+          this.component.videoFrench = undefined;
+          break;
+      }
       this.generatePreview(file, this.currentLanguage, 'image');
       event.target.value = '';
     }
@@ -77,70 +90,80 @@ export class ComponentcreationComponent {
   onVideoFileSelected(event: any): void {
     const file = event.target.files[0];
     if (file) {
-      this.componentVideos[this.currentLanguage] = file;
-      this.componentImages[this.currentLanguage] = null;
+      switch (this.currentLanguage) {
+        case 'English':
+          this.component.videoEnglish = file;
+          this.component.imageEnglish = undefined;
+          break;
+        case 'Dutch':
+          this.component.videoDutch = file;
+          this.component.imageDutch = undefined;
+          break;
+        case 'German':
+          this.component.videoGerman = file;
+          this.component.imageGerman = undefined;
+          break;
+        case 'French':
+          this.component.videoFrench = file;
+          this.component.imageFrench = undefined;
+          break;
+      }
       this.generatePreview(file, this.currentLanguage, 'video');
-
       event.target.value = '';
     }
   }
 
   saveComponentData(): void {
-    const moduleExists = !!this.moduleId && this.moduleId != -1;
+    const moduleExists = !!this.moduleId && this.moduleId !== -1;
     this.loading = true;
     this.saveMessage = undefined;
 
-    const formData = new FormData();
+    if (moduleExists) {
+      const formData = new FormData();
+      this.component.moduleId = this.moduleId!;
+      formData.append('component', new Blob([JSON.stringify(this.component)], { type: 'application/json' }));
 
-    this.component.moduleId = this.moduleId!;
-    formData.append('component', new Blob([JSON.stringify(this.component)], { type: 'application/json' }));
-
-    Object.keys(this.componentImages).forEach((lang) => {
-      if (this.componentImages[lang]) {
-        formData.append(`imageFile${lang}`, this.componentImages[lang]!);
-      }
-    });
-    Object.keys(this.componentVideos).forEach((lang) => {
-      if (this.componentVideos[lang]) {
-        formData.append(`videoFile${lang}`, this.componentVideos[lang]!);
-      }
-    });
-
-    const savePromise = !moduleExists
-      ? this.service.saveComponentMedia(formData)
-      : this.service.createComponent(formData)
-
-    savePromise
-      .then((response) => {
-        if (response.videoPathEnglish || response.videoPathDutch || response.videoPathGerman || response.videoPathFrench) {
-          this.component.videoPathEnglish = response.videoPathEnglish;
-          this.component.videoPathDutch = response.videoPathDutch;
-          this.component.videoPathGerman = response.videoPathGerman;
-          this.component.videoPathFrench = response.videoPathFrench;
-          this.isSuccess = true;
-          this.saveMessage = "MEDIA_UPLOAD_SUCCESS";
+      this.languages.forEach((lang) => {
+        const imageField = `image${lang}` as keyof ComponentDTO;
+        const videoField = `video${lang}` as keyof ComponentDTO;
+        if (this.component[imageField]) {
+          formData.append(`imageFile${lang}`, this.component[imageField] as File);
         }
-        setTimeout(() => {
-          if (this.trainingId && moduleExists) {
-            this.router.navigate(['/' + this.userData.role?.toLowerCase() + '/edit-module/' + this.trainingId]);
-          } else if (this.trainingId && !moduleExists) {
-            this.service.addComponent(this.component);
-            this.router.navigate(['/' + this.userData.role?.toLowerCase() + '/module-creation/' + this.trainingId]);
-          } else {
-            this.service.addComponent(this.component);
-            this.router.navigate(['/' + this.userData.role?.toLowerCase() + '/module-creation']);
-          }
-        }, 1000);
-      })
-
-      .catch(() => {
-        this.isSuccess = false;
-        this.saveMessage = 'COMPONENT_CREATE_FAILURE';
-      })
-      .finally(() => {
-        this.loading = false;
-        setTimeout(() => (this.saveMessage = undefined), 3000);
+        if (this.component[videoField]) {
+          formData.append(`videoFile${lang}`, this.component[videoField] as File);
+        }
       });
+
+      this.service.createComponent(formData)
+        .then(() => {
+          this.isSuccess = true;
+          this.saveMessage = 'COMPONENT_CREATE_SUCCESS';
+          setTimeout(() => {
+            this.router.navigate([`/${this.userData.role?.toLowerCase()}/edit-module/${this.trainingId}`]);
+          }, 1000);
+        })
+        .catch(() => {
+          this.isSuccess = false;
+          this.saveMessage = 'COMPONENT_CREATE_FAILURE';
+        })
+        .finally(() => {
+          this.loading = false;
+          setTimeout(() => (this.saveMessage = undefined), 3000);
+        });
+    } else {
+      this.service.addComponent(this.component);
+      this.isSuccess = true;
+      this.saveMessage = 'COMPONENT_STORED_SUCCESS';
+      setTimeout(() => {
+        if (this.trainingId) {
+          this.router.navigate([`/${this.userData.role?.toLowerCase()}/module-creation/${this.trainingId}`]);
+        } else {
+          this.router.navigate([`/${this.userData.role?.toLowerCase()}/module-creation`]);
+        }
+      }, 1000);
+      this.loading = false;
+      setTimeout(() => (this.saveMessage = undefined), 3000);
+    }
   }
 
   generatePreview(file: File | null, language: string, type: 'image' | 'video'): void {
@@ -165,10 +188,9 @@ export class ComponentcreationComponent {
 
   setLanguage(language: string): void {
     this.currentLanguage = language;
-
     setTimeout(() => {
       const fileInputs = document.querySelectorAll('input[type="file"]') as NodeListOf<HTMLInputElement>;
-      fileInputs.forEach(input => input.value = '');
+      fileInputs.forEach((input) => (input.value = ''));
     }, 0);
   }
 

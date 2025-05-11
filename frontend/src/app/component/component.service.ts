@@ -14,41 +14,13 @@ export class ComponentService {
   public moduleCounter: number = -1;
 
   constructor(private http: HttpClient) { }
-  languageChanged = new BehaviorSubject<string>(localStorage.getItem('selectedLang') || 'en');
-  private getHeaders(): HttpHeaders {
-    const lang = localStorage.getItem('selectedLang') || 'en';
-    return new HttpHeaders({ 'Accept-Language': lang });
-  }
 
-  async saveComponentMedia(formData: FormData): Promise<{
-    imageEnglish?: string, videoPathEnglish?: string,
-    imageDutch?: string, videoPathDutch?: string,
-    imageGerman?: string, videoPathGerman?: string,
-    imageFrench?: string, videoPathFrench?: string
-  }> {
-    try {
-      const response = await lastValueFrom(this.http.post<{
-        imageEnglish?: string, videoPathEnglish?: string,
-        imageDutch?: string, videoPathDutch?: string,
-        imageGerman?: string, videoPathGerman?: string,
-        imageFrench?: string, videoPathFrench?: string
-      }>(this.apiUrl, formData));
-      if (response) {
-        console.log(response);
-        return response;
-      } else {
-        throw new Error("No media paths returned from backend");
-      }
-    } catch (error) {
-      console.error("Error saving media:", error);
-      throw new Error("Failed to save media");
-    }
-  }
+  languageChanged = new BehaviorSubject<string>(localStorage.getItem('selectedLang') || 'en');
 
   async createComponent(formData: FormData): Promise<ComponentDTO> {
     try {
       console.log("Creating component with form data for module");
-      return await lastValueFrom(this.http.post<ComponentDTO>(`${this.apiUrl}/create`, formData));
+      return await lastValueFrom(this.http.post<ComponentDTO>(`${this.apiUrl}`, formData));
     } catch (error) {
       console.error("Error creating component:", error);
       throw new Error("Failed to create component");
@@ -107,5 +79,10 @@ export class ComponentService {
 
   getMediaType(component: ComponentDTO): string | null | undefined {
     return component.mediaType;
+  }
+
+  private getHeaders(): HttpHeaders {
+    const lang = localStorage.getItem('selectedLang') || 'en';
+    return new HttpHeaders({ 'Accept-Language': lang });
   }
 }
