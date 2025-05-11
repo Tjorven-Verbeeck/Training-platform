@@ -2,11 +2,12 @@ import { Component, OnInit } from '@angular/core';
 import { CertificateService } from '../certificate.service';
 import { certificateTemplate } from '../../types';
 import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
+import { SharedModule } from '../../../shared/shared.module';
 
 @Component({
   selector: 'app-upload',
   standalone: true,
-  imports: [],
+  imports: [SharedModule],
   templateUrl: './upload.component.html',
   styleUrls: ['./upload.component.css']
 })
