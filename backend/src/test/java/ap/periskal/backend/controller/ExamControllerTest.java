@@ -54,7 +54,7 @@ public class ExamControllerTest {
 
         Principal mockPrincipal = () -> "test-user";
 
-        ResultActions result = mockMvc.perform(post("/exam/generate")
+        ResultActions result = mockMvc.perform(post("/exam")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"trainingId\":1,\"userId\":\"user1\"}")
                         .principal(mockPrincipal));
