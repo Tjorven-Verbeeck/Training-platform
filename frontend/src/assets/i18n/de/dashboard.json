@@ -3,5 +3,6 @@
     "TRAINING_OVERVIEW": "Training Überblick",
     "CREATE_TRAINING": "Training Erstellen",
     "SHOW_SKIPPER": "Skipper zeigen",
-    "LOGOUT": "Abmelden"
+    "LOGOUT": "Abmelden",
+    "TEMPLATE": "Zertifikatsvorlage"
 }

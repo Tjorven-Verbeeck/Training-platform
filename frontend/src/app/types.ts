@@ -151,4 +151,8 @@ export interface ExamDTO {
     minimumcore: number;
     userId: number;
     questions: QuestionDTO[];
+  }
+  
+export interface certificateTemplate{
+    pdfFile:  Blob  | null;
 }

@@ -19,6 +19,7 @@ import { ProgresstrainingComponent } from './training/progresstraining/progresst
 import { SkipperassignmentComponent } from './skipper/skipperassignment/skipperassignment.component';
 import { SkipperComponent } from './skipper/skipper-overview.component';
 import { ExampreviewComponent } from './exam/exampreview/exampreview.component';
+import { UploadComponent } from './certificate/upload/upload.component';
 
 export const routes: Routes = [
     {path: 'administrator', component: SharedDashboardComponent, canActivate:[AuthGuard], data: { expectedRoles: ["Administrator"] }, children: [
@@ -35,6 +36,7 @@ export const routes: Routes = [
         {path:"module-detail/:id", component: ModuledetailComponent},
         {path:"skipper-overview", component: SkipperComponent},
         {path: "assign/:userId", component: SkipperassignmentComponent},
+        {path:"template", component: UploadComponent},
         {path:"", redirectTo: 'training-overview', pathMatch: "full"}
     ]},
     {path: 'support', component: SharedDashboardComponent, canActivate:[AuthGuard], data: { expectedRoles: ["Administrator", "Support"] }, children: [
