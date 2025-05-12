@@ -19,20 +19,15 @@
 
 </div> -->
 
-
-
-<!-- <br><br><br><br> -->
-
-
 <div class="space-y-6">
 
 <div class="p-6 bg-white shadow-lg rounded-lg">
   <!-- Title and timer -->
   <div class="flex justify-between items-start mb-2">
     <div>
-      <p class="text-2xl font-semibold">Exam [{{ exam?.trainingId }}]</p>
+      <p class="text-2xl font-semibold"> Exam for Training with ID: {{ exam?.trainingId }} </p>
       <p class="text-gray-500">Answer the questions and submit before exiting exam. 
-        Once asnwered the answer is fixed.</p>
+        You cannot go to previous questions!</p>
     </div>
     
     <!-- Time remaining  -->
@@ -59,7 +54,7 @@
 </div>
 
 
-@if (!error && !loading && exam) {
+@if (!error && !loading && exam && submission == undefined) {
    <!-- Question & Options -->
   <div class="p-6 bg-white shadow-lg rounded-lg border border-gray-200">
     <div class="mb-6">
@@ -87,7 +82,7 @@
 <div class="flex justify-end mt-6">
   <button
     (click)="saveAndGoNext()"
-    class="bg-blue-500 text-white px-4 py-2 rounded-lg hover:bg-blue-600"
+    class="bg-blue-500 text-white px-4 py-2 rounded-lg hover:bg-yellow-600"
   >
     @if (exam && currentQuestionIndex < exam.questions.length - 1) {
       Next
@@ -96,27 +91,70 @@
     }
   </button>
 </div>
-
 </div>
 }
+
 @if (loading) {
-  <p>Loading exam...</p>
+  <p> Loading exam... </p>
 }
 
 @if (error) {
   <p class="error">{{ error }}</p>
 }
 
-@if (submission != undefined) {
+@if (submission != undefined && examresult == undefined) {
   <p> Grading and scoring exam... </p>
 }
+
 @if (examresult != undefined) {
-<div>
+<!-- <div>
   <p class="text-xl font-semibold">Exam Completed</p>
   <p>Your Score: {{ examresult.score }} / {{ examresult.maxScore }}</p>
   <p>Status: <span [ngClass]="{ 'text-green-600': examresult.passed, 'text-red-600': !examresult.passed }">
     {{ examresult.passed ? 'Passed' : 'Failed' }}
   </span></p>
-  <!-- <p>Time Taken: {{ examresult.submittedAt }} seconds</p> -->
+</div> -->
+<div class="bg-white rounded-lg shadow-lg p-6 w-full max-w-lg mx-auto mt-12">
+  <div class="flex items-center justify-center mb-6">
+    @if (examresult.passed) {
+    <div class="bg-green-500 text-white rounded-full p-3">
+      <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+      </svg>
+    </div>
+    }
+    @else {
+      <div class="bg-red-200 text-white rounded-full p-3">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="#e53e3e" stroke-width="3">
+  <path stroke-linecap="round" d="M18 6L6 18M6 6l12 12" />
+</svg>
+      </div>
+    }
+  </div>
+  @if (examresult.passed) {
+  <h2 class="text-2xl font-semibold text-center text-gray-800">Congratulations!</h2>
+  <p class="text-lg font-semibold text-gray-800 text-center">Score: {{examresult.score}} / {{examresult.maxScore}} </p>
+  <p class="text-center text-lg text-gray-600 mt-2">You have successfully passed the exam.</p>
+  <div class="bg-gray-100 p-4 rounded-lg mt-4">
+    <p class="text-sm text-gray-600">Certificate Details</p>
+    <p class="text-lg font-semibold text-gray-800">Issue Date: {{ submission?.submittedAt?.substring(0,11) }}</p>
+    <p class="text-lg font-semibold text-gray-800">Valid for: 1 year</p>
+  </div>
+  <div class="flex justify-center mt-6 space-x-4">
+    <a class="bg-yellow-500 text-white px-6 py-2 rounded-full shadow-md hover:bg-yellow-400 transition duration-300">Download Certificate</a>
+  </div>
+  }
+  @else {
+    <h2 class="text-2xl font-semibold text-center text-gray-800">Exam Failed!</h2>
+    <p class="text-lg font-semibold text-gray-800 text-center">Score: {{examresult.score}} / {{examresult.maxScore}} </p>
+    <p class="text-center text-lg text-gray-600 mt-2">You did not receive the required minimum score to pass the exam.</p>
+    <div class="flex justify-center mt-6 space-x-4">
+      <a class="bg-yellow-500 text-white px-6 py-2 rounded-full shadow-md hover:bg-yellow-400 transition duration-300">Back to Training</a>
+    </div>
+  }
+  <div class="flex justify-center mt-6 space-x-4">
+      <a class="text-gray-600 text-sm hover:underline">See Feedback</a>
+  </div>
+
 </div>
 }

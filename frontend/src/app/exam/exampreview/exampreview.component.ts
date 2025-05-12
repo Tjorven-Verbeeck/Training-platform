@@ -180,15 +180,17 @@ ngOnDestroy(): void {
       submittedAt: new Date().toISOString()
     };
 
-  this.examService.submitExam(this.submission).subscribe({
-    next: (result) => {
-      this.examresult = result;
-      console.log('Exam result:', result);
-    },
-    error: (err) => {
-      console.error('Failed to submit exam:', err);
-    }
-  });
+    clearInterval(this.timerInterval);
+
+    this.examService.submitExam(this.submission).subscribe({
+      next: (result) => {
+        this.examresult = result;
+        console.log('Exam result:', result);
+      },
+      error: (err) => {
+        console.error('Failed to submit exam:', err);
+      }
+    });
   }
 
 }
