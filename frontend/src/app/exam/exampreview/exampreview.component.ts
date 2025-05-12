@@ -1,7 +1,7 @@
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
-import { ExamDTO } from '../../types';
+import { ExamDTO, ExamResultDTO, SubmittedExamDTO } from '../../types';
 import { ExamService } from '../exam.service';
 import { ActivatedRoute } from '@angular/router';
 import { AuthService } from '../../auth/auth.service';
@@ -23,6 +23,9 @@ export class ExampreviewComponent implements OnInit {
 
   timeRemaining: string = '';
   private timerInterval: any;
+
+  submission: SubmittedExamDTO | undefined;
+  examresult: ExamResultDTO | undefined;
 
   constructor(
     private route: ActivatedRoute,
@@ -170,6 +173,22 @@ ngOnDestroy(): void {
   submitExam(): void {
     console.log('User submitted answers:', this.userAnswers);
     //ISSUE EXAMENRESULTATEN/FEEDBACK
+    this.submission = {
+      examId: this.exam!.id,
+      userId: this.exam!.userId,
+      answers: this.userAnswers,
+      submittedAt: new Date().toISOString()
+    };
+
+  this.examService.submitExam(this.submission).subscribe({
+    next: (result) => {
+      this.examresult = result;
+      console.log('Exam result:', result);
+    },
+    error: (err) => {
+      console.error('Failed to submit exam:', err);
+    }
+  });
   }
 
 }

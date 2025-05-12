@@ -97,7 +97,6 @@
   </button>
 </div>
 
-
 </div>
 }
 @if (loading) {
@@ -106,4 +105,18 @@
 
 @if (error) {
   <p class="error">{{ error }}</p>
+}
+
+@if (submission != undefined) {
+  <p> Grading and scoring exam... </p>
+}
+@if (examresult != undefined) {
+<div>
+  <p class="text-xl font-semibold">Exam Completed</p>
+  <p>Your Score: {{ examresult.score }} / {{ examresult.maxScore }}</p>
+  <p>Status: <span [ngClass]="{ 'text-green-600': examresult.passed, 'text-red-600': !examresult.passed }">
+    {{ examresult.passed ? 'Passed' : 'Failed' }}
+  </span></p>
+  <!-- <p>Time Taken: {{ examresult.submittedAt }} seconds</p> -->
+</div>
 }
