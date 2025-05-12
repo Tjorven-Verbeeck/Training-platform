@@ -18,6 +18,7 @@ import { ActivetrainingdetailComponent } from './training/activetrainingdetail/a
 import { ProgresstrainingComponent } from './training/progresstraining/progresstraining.component';
 import { SkipperassignmentComponent } from './skipper/skipperassignment/skipperassignment.component';
 import { SkipperComponent } from './skipper/skipper-overview.component';
+import { ExampreviewComponent } from './exam/exampreview/exampreview.component';
 import { UploadComponent } from './certificate/upload/upload.component';
 
 export const routes: Routes = [
@@ -67,6 +68,7 @@ export const routes: Routes = [
         {path:"training-detail/:id", component: ActivetrainingdetailComponent},
         {path:"training/:id/modules/:moduleId", component: ModuleContentComponent },
         {path:"progress", component: ProgresstrainingComponent },
+        {path:"exampreview", component: ExampreviewComponent },
         {path:"", redirectTo: 'training-overview', pathMatch: "full"}
     ]},
     {path:"not-found", component: NotfoundComponent},

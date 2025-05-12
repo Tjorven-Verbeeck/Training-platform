@@ -38,6 +38,7 @@ public class WebSecurityConfig {
                                 .cors(cors -> cors.configurationSource(corsConfigurationSource()))
                                 .authorizeHttpRequests(auth -> auth
                                                 .requestMatchers("/auth/**").permitAll()
+                                                .requestMatchers("/exam/generate").permitAll()
                                                 .requestMatchers("/training/create-training")
                                                 .hasAnyRole("Administrator", "Support")
                                                 .requestMatchers("/training/edit-training")

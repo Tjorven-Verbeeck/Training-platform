@@ -1,5 +1,5 @@
 import { Component, Input, OnInit } from '@angular/core';
-import { RouterLink, RouterLinkActive } from '@angular/router';
+import { Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { ModulelistComponent } from '../../sharedui/modulelist/modulelist.component';
 import { SharedModule } from '../../../shared/shared.module';
 import { CommonModule } from '@angular/common';
@@ -23,7 +23,7 @@ export class ActivetrainingdetailComponent implements OnInit{
     assigned: boolean = false;
     assignments?: Assignment[];
 
-    constructor(private service: TrainingService, private authService: AuthService, private skipperService: SkipperService){}
+    constructor(private service: TrainingService, private authService: AuthService, private router: Router, private skipperService: SkipperService){}
       async ngOnInit(): Promise<void> {
         try{
         this.userData = await this.authService.getUserData();
