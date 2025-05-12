@@ -1,4 +1,4 @@
-<p>exampreview works!</p>
+<!-- <p>exampreview works!</p>
 
 <div class="p-6 bg-white shadow-lg rounded-lg">
     
@@ -17,4 +17,93 @@
     <div> ID van gegenereerde examen: {{ exam?.id }} </div>
     }
 
+</div> -->
+
+
+
+<!-- <br><br><br><br> -->
+
+
+<div class="space-y-6">
+
+<div class="p-6 bg-white shadow-lg rounded-lg">
+  <!-- Title and timer -->
+  <div class="flex justify-between items-start mb-2">
+    <div>
+      <p class="text-2xl font-semibold">Exam [{{ exam?.trainingId }}]</p>
+      <p class="text-gray-500">Answer the questions and submit before exiting exam. 
+        Once asnwered the answer is fixed.</p>
+    </div>
+    
+    <!-- Time remaining  -->
+    <div class="text-right">
+      <p class="text-2xl font-semibold">{{ timeRemaining }}</p>
+      <p class="text-lg text-gray-500">Time remaining</p>
+    </div>
+  </div>
+
+  <!-- Progress bar -->
+<div class="flex justify-between items-center mb-1">
+  <div class="text-sm text-gray-600">Exam Progress</div>
+  <div class="text-sm text-gray-600">
+    @if (exam) {
+    Question {{ currentQuestionIndex + 1 }} of {{ exam.questions.length }}
+    }
+  </div>
 </div>
+<div class="w-full h-2 bg-gray-300 rounded-lg mb-6">
+  @if (exam) {
+  <div class="h-full bg-yellow-400 rounded-lg" [style.width.%]="(currentQuestionIndex + 1) / exam.questions.length * 100"></div>
+  }
+</div>
+</div>
+
+
+@if (!error && !loading && exam) {
+   <!-- Question & Options -->
+  <div class="p-6 bg-white shadow-lg rounded-lg border border-gray-200">
+    <div class="mb-6">
+      <p class="text-lg font-semibold mb-2">
+        Question {{ currentQuestionIndex + 1 }} of {{ exam.questions.length }}
+      </p>
+      <p class="text-xl">{{ exam.questions[currentQuestionIndex].textEnglish }}</p>
+    </div>
+
+    <div class="space-y-4">
+  @for (option of exam.questions[currentQuestionIndex].options; track option['id']) {
+    <label class="flex items-center cursor-pointer text-lg p-3 hover:bg-gray-50 rounded-lg transition">
+      <input
+        type="checkbox"
+        [checked]="currentSelections.includes(option['id'])"
+        (change)="toggleCurrentSelection(option['id'])"
+        class="mr-2 h-5 w-5 rounded border-gray-300 text-blue-600 focus:ring-blue-500"
+      />
+      {{ option.textEnglish }}
+    </label>
+  }
+</div>
+
+
+<div class="flex justify-end mt-6">
+  <button
+    (click)="saveAndGoNext()"
+    class="bg-blue-500 text-white px-4 py-2 rounded-lg hover:bg-blue-600"
+  >
+    @if (exam && currentQuestionIndex < exam.questions.length - 1) {
+      Next
+    } @else {
+      Submit
+    }
+  </button>
+</div>
+
+
+</div>
+}
+@if (loading) {
+  <p>Loading exam...</p>
+}
+
+@if (error) {
+  <p class="error">{{ error }}</p>
+}
