@@ -8,6 +8,8 @@ import org.springframework.web.bind.annotation.RestController;
 
 import ap.periskal.backend.dto.ExamDTO;
 import ap.periskal.backend.dto.ExamGenerationRequestDTO;
+import ap.periskal.backend.dto.ExamResultDTO;
+import ap.periskal.backend.dto.SubmittedExamDTO;
 import ap.periskal.backend.service.ExamService;
 import lombok.RequiredArgsConstructor;
 
@@ -22,5 +24,10 @@ public class ExamController {
     public ResponseEntity<ExamDTO> generateExam(@RequestBody ExamGenerationRequestDTO request) {
         ExamDTO exam = examService.generateExam(request.getTrainingId(), request.getUserId());
         return ResponseEntity.ok(exam);
+    }
+
+    @PostMapping("/grade")
+    public ResponseEntity<ExamResultDTO> submitExam(@RequestBody SubmittedExamDTO dto) {
+        return ResponseEntity.ok(examService.evaluateAndSaveResult(dto));
     }
 }

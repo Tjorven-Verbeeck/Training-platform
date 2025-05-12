@@ -9,16 +9,20 @@ import java.util.stream.Collectors;
 import org.springframework.stereotype.Service;
 
 import ap.periskal.backend.dto.ExamDTO;
+import ap.periskal.backend.dto.ExamResultDTO;
 import ap.periskal.backend.dto.OptionDTO;
 import ap.periskal.backend.dto.QuestionDTO;
+import ap.periskal.backend.dto.SubmittedExamDTO;
 import ap.periskal.backend.exception.notfound.TrainingNotFoundException;
 import ap.periskal.backend.exception.notfound.UserNotFoundException;
 import ap.periskal.backend.model.Exam;
+import ap.periskal.backend.model.ExamResult;
 import ap.periskal.backend.model.Module;
 import ap.periskal.backend.model.Question;
 import ap.periskal.backend.model.Training;
 import ap.periskal.backend.model.User;
 import ap.periskal.backend.repository.ExamRepository;
+import ap.periskal.backend.repository.ExamResultRepository;
 import ap.periskal.backend.repository.TrainingRepository;
 import ap.periskal.backend.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
@@ -30,6 +34,8 @@ public class ExamService {
     private final ExamRepository examRepository;
     private final TrainingRepository trainingRepository;
     private final UserRepository userRepository;
+
+    private final ExamResultRepository examResultRepository;
 
     public ExamDTO generateExam(Long trainingId, String userId) {
         Training training = trainingRepository.findById(trainingId)
@@ -108,5 +114,42 @@ public class ExamService {
                 .build();
     
         return examDTO;
+    }
+
+    public ExamResultDTO evaluateAndSaveResult(SubmittedExamDTO submitted) {
+        Exam exam = examRepository.findById(submitted.getExamId())
+                .orElseThrow(() -> new RuntimeException("Exam not found"));
+
+        int score = 0;
+        int maxScore = exam.getQuestions().size();
+
+        for (Question question : exam.getQuestions()) {
+            List<Long> selectedOptionIds = submitted.getAnswers().getOrDefault(question.getId(), List.of());
+
+            boolean allCorrect = question.getOptions().stream()
+                    .allMatch(opt -> opt.getIsCorrect().equals(selectedOptionIds.contains(opt.getId())));
+
+            if (allCorrect) score++;
+        }
+
+        double percentage = (double)score/maxScore*100;
+        
+        ExamResult result = ExamResult.builder()
+                .exam(exam)
+                .user(exam.getUser())
+                .score(score)
+                .maxScore(maxScore)
+                .passed(percentage >= exam.getMinimumScore())
+                .submittedAt(LocalDateTime.now())
+                .build();
+
+        examResultRepository.save(result);
+
+        return ExamResultDTO.builder()
+                .score(score)
+                .maxScore(maxScore)
+                .passed(result.isPassed())
+                .submittedAt(result.getSubmittedAt())
+                .build();
     }
 }
