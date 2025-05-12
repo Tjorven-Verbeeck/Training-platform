@@ -9,14 +9,30 @@ import { certificateTemplate } from '../types';
 })
 export class CertificateService {
 
+  languageChanged = new BehaviorSubject<string>(localStorage.getItem('selectedLang') || 'en');
   private apiUrl = `${environment.apiUrl}/certificate`;
   constructor(private http: HttpClient) { }
+  private getHeaders(): HttpHeaders {
+    const lang = localStorage.getItem('selectedLang') || 'en';
+    return new HttpHeaders({ 'Accept-Language': lang });
+  }
 
   getCertificateTemplate(): Observable<Blob>{
     return this.http.get(this.apiUrl  , { responseType: 'blob' })
   }
   UploadCertificateTemplate(certificate: FormData): Observable<Blob>{
     return this.http.post(this.apiUrl , certificate, {
+      responseType: 'blob'
+    })
+  }
+
+  
+  createCertificate(): Observable<Blob>{
+    const certificateData = {
+    name: "John Doe",
+    product: "Product A"
+};
+    return this.http.post(this.apiUrl + "/generate", certificateData, {
       responseType: 'blob'
     })
   }
