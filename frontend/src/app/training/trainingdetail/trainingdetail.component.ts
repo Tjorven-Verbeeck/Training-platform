@@ -6,11 +6,12 @@ import { ModulelistComponent } from "../../sharedui/modulelist/modulelist.compon
 import { CommonModule } from '@angular/common';
 import { SharedModule } from '../../../shared/shared.module';
 import { AuthService } from '../../auth/auth.service';
+import { LanguageselectbuttonsComponent } from "../../sharedui/languageselectbuttons/languageselectbuttons.component";
 
 @Component({
   selector: 'app-trainingdetail',
   standalone: true,
-  imports: [RouterLink, RouterLinkActive, ModulelistComponent, SharedModule, CommonModule],
+  imports: [RouterLink, RouterLinkActive, ModulelistComponent, SharedModule, CommonModule, LanguageselectbuttonsComponent],
   templateUrl: './trainingdetail.component.html',
   styleUrl: './trainingdetail.component.css'
 })

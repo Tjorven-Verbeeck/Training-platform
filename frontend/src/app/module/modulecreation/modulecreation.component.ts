@@ -6,11 +6,14 @@ import { ActivatedRoute, RouterModule, Router } from '@angular/router';
 import { ComponentService } from '../../component/component.service';
 import { SharedModule } from '../../../shared/shared.module';
 import { AuthService } from '../../auth/auth.service';
+import { LanguageService } from '../../language.service';
+import { LanguageselectbuttonsComponent } from "../../sharedui/languageselectbuttons/languageselectbuttons.component";
+import { ComponentlistComponent } from "../../sharedui/componentlist/componentlist.component";
 
 @Component({
   selector: 'app-modulecreation',
   standalone: true,
-  imports: [NgClass, SharedModule, RouterModule],
+  imports: [NgClass, SharedModule, RouterModule, LanguageselectbuttonsComponent, ComponentlistComponent],
   templateUrl: './modulecreation.component.html',
   styleUrl: './modulecreation.component.css'
 })
@@ -26,16 +29,16 @@ export class ModulecreationComponent implements OnInit {
   trainingId?: number | null;
   userData: any = null;
   questionImages: { [key: string]: File | null } = {};
-
+  showComponents?: ComponentDTO[] = [];
   moduleComponents: ComponentDTO[] = [];
 
   constructor(
       private moduleService: ModuleService,
       private componentService: ComponentService,
       private router: Router,
-      // private saveService: SaveServiceService,
       private route: ActivatedRoute,
-      private authService: AuthService
+      private authService: AuthService,
+      private languageService: LanguageService
   ) {
       this.route.paramMap.subscribe(params => {
           const id = params.get('id');
@@ -49,10 +52,6 @@ export class ModulecreationComponent implements OnInit {
       });
   }
 
-  setLanguage(language: string): void {
-    this.currentLanguage = language;
-  }
-
   async ngOnInit(): Promise<void> {
       if (!this.moduleService.getCurrentModule()) {
           this.moduleService.setCurrentModule({} as ModuleDTO);
@@ -63,8 +62,17 @@ export class ModulecreationComponent implements OnInit {
         mod.questions = [];
       }
 
+      this.loading = true
       this.moduleComponents = this.componentService.getComponents();
+      this.languageService.updateShowComponents(this.moduleComponents);
+      this.loading = false
       console.log('Components to attach:', this.moduleComponents);
+
+      this.languageService.setLanguage(this.languageService.currentLanguage);
+      this.languageService.showComponents$.subscribe(components => {
+        this.showComponents = components;
+        console.log("Received updated components:", components);
+      });
 
       mod.nameEnglish = this.moduleService.getModuleName('English');
       mod.descriptionEnglish = this.moduleService.getModuleDescription('English');
@@ -167,7 +175,6 @@ export class ModulecreationComponent implements OnInit {
     return `${fieldName}${key.charAt(0).toUpperCase() + key.slice(1)}`;
   }
 
-
   addQuestion(): void {
     this.module.questions!.push({
       textEnglish: '', textGerman: '', textFrench: '', textDutch: '',
@@ -192,7 +199,6 @@ export class ModulecreationComponent implements OnInit {
   
     const question = this.module.questions![questionIndex];
   
-    
     switch (this.currentLanguage) {
       case 'English':
         question.imageEnglish = file;
@@ -208,7 +214,6 @@ export class ModulecreationComponent implements OnInit {
         break;
     }
   
-    
     const reader = new FileReader();
     reader.onload = () => {
       if (!question.previewUrls) question.previewUrls = {};
@@ -218,7 +223,4 @@ export class ModulecreationComponent implements OnInit {
   
     event.target.value = '';
   }
-  
-  
-  
 }

@@ -9,11 +9,12 @@ import { SharedModule } from '../../../shared/shared.module';
 import { SaveServiceService } from '../../save-service.service';
 import { AuthService } from '../../auth/auth.service';
 import { ExamPopupService } from '../exampopup/exampopup.service';
+import { LanguageselectbuttonsComponent } from "../../sharedui/languageselectbuttons/languageselectbuttons.component";
 
 @Component({
   selector: 'app-trainingcreation',
   standalone: true,
-  imports: [NgClass, SharedModule, RouterModule],
+  imports: [NgClass, SharedModule, RouterModule, LanguageselectbuttonsComponent],
   templateUrl: './trainingcreation.component.html',
   styleUrls: ['./trainingcreation.component.css']
 })

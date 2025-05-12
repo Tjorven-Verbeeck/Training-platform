@@ -1,4 +1,4 @@
-import { Component, Input, OnChanges, OnInit, SimpleChange, SimpleChanges } from '@angular/core';
+import { Component, Input, OnChanges, SimpleChanges } from '@angular/core';
 import { ModuleDTO, Training } from '../../types';
 import { ModuleService } from '../../module/module.service';
 import { RouterLink } from '@angular/router';
@@ -23,9 +23,8 @@ export class ModulelistComponent implements OnChanges {
   modules: ModuleDTO[] = [];
   userData: any = [];
 
-  constructor(private service: ModuleService, private authService: AuthService,private translate: TranslateService) {
+  constructor(private service: ModuleService, private authService: AuthService, private translate: TranslateService) {  }
 
-  }
   async ngOnChanges(changes: SimpleChanges): Promise<void> {
     try {
       this.userData = await this.authService.getUserData();

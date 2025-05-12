@@ -1,21 +1,10 @@
 <!-- change -->
 <div class="bg-gray-100 p-6">
   <div class="max-w-5xl mx-auto bg-white shadow-lg rounded-lg p-10">
-    <!-- Language Selection Buttons -->
-    <div class="flex justify-center space-x-4 mb-8">
-      @for (lang of languages; track $index) {
-      <button
-        (click)="setLanguage(lang)"
-        [ngClass]="{
-          'bg-periskal-primary text-white': currentLanguage === lang,
-          'bg-gray-300 text-gray-700': currentLanguage !== lang
-        }"
-        class="px-4 py-2 rounded"
-      >
-        {{ lang | translate }}
-      </button>
-      }
-    </div>
+    <app-languageselectbuttons
+      [training]="training"
+    ></app-languageselectbuttons>
+
     <div class="flex justify-between items-center">
       <!-- Name and Banner -->
       <div class="flex items-center gap-4">

@@ -11,11 +11,12 @@ import { TrainingcreationComponent } from '../trainingcreation/trainingcreation.
 import { ModuleService } from '../../module/module.service';
 import { ComponentService } from '../../component/component.service';
 import { SaveServiceService } from '../../save-service.service';
+import { LanguageselectbuttonsComponent } from "../../sharedui/languageselectbuttons/languageselectbuttons.component";
 
 @Component({
   selector: 'app-trainingedit',
   standalone: true,
-  imports: [NgClass, SharedModule, RouterLink, ModulelistComponent],
+  imports: [NgClass, SharedModule, RouterLink, ModulelistComponent, LanguageselectbuttonsComponent],
   templateUrl: './training-edit.component.html',
   styleUrls: ['./training-edit.component.css']
 })

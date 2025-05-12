@@ -4,19 +4,20 @@ import { SharedModule } from '../../../shared/shared.module';
 import { ComponentService } from '../component.service';
 import { Router } from '@angular/router';
 import { AuthService } from '../../auth/auth.service';
+import { MediaviewComponent } from "../../sharedui/mediaview/mediaview.component";
+import { LanguageselectbuttonsComponent } from "../../sharedui/languageselectbuttons/languageselectbuttons.component";
+import { LanguageService } from '../../language.service';
 
 @Component({
   selector: 'app-component-edit',
   standalone: true,
-  imports: [SharedModule],
+  imports: [SharedModule, MediaviewComponent, LanguageselectbuttonsComponent],
   templateUrl: './component-edit.component.html',
   styleUrl: './component-edit.component.css'
 })
 
 export class ComponentEditComponent {
   @Input("id") id: string = "";
-  languages = ['English', 'Dutch', 'French', 'German'];
-  currentLanguage = 'English'; 
   steps: string[] = ["BASIC_SETUP", "PREVIEW"];
   currentStep: number = 1;
   component: ComponentDTO = {} as ComponentDTO;
@@ -33,13 +34,8 @@ export class ComponentEditComponent {
 
   componentImages: { [key: string]: File | null } = {}; 
   componentVideos: { [key: string]: File | null } = {}; 
-  componentTexts: { [key: string]: string } = {}; 
 
-  constructor(private service: ComponentService, private router: Router, private authService: AuthService) { }
-
-  setLanguage(language: string) {
-    this.currentLanguage = language;
-  }
+  constructor(private service: ComponentService, private router: Router, private authService: AuthService, private languageService: LanguageService) { }
 
   async ngOnInit(): Promise<void> {
     this.service.getSpecificComponent(Number(this.id))
@@ -47,7 +43,7 @@ export class ComponentEditComponent {
         console.log("Fetched component:", c);
         if (c) {
           this.component = c
-          this.languages.forEach(lang => {
+          this.languageService.languages.forEach(lang => {
             this.loadBaseFile(this.component, lang)
           });
         } else {
@@ -89,9 +85,9 @@ export class ComponentEditComponent {
   onImageFileSelected(event: any): void {
     const file = event.target.files[0];
     if (file) {
-      this.componentImages[this.currentLanguage] = file; 
-      this.componentVideos[this.currentLanguage] = null; 
-      this.generatePreviewFromFile(file, this.currentLanguage, 'image');
+      this.componentImages[this.getCurrentLanguage()] = file; 
+      this.componentVideos[this.getCurrentLanguage()] = null; 
+      this.generatePreviewFromFile(file, this.getCurrentLanguage(), 'image');
   
       event.target.value = '';
     }
@@ -100,22 +96,21 @@ export class ComponentEditComponent {
   onVideoFileSelected(event: any): void {
     const file = event.target.files[0];
     if (file) {
-      this.componentVideos[this.currentLanguage] = file; 
-      this.componentImages[this.currentLanguage] = null; 
-      this.generatePreviewFromFile(file, this.currentLanguage, 'video');
-  
+      this.componentVideos[this.getCurrentLanguage()] = file; 
+      this.componentImages[this.getCurrentLanguage()] = null; 
+      this.generatePreviewFromFile(file, this.getCurrentLanguage(), 'video');
       event.target.value = '';
     }
-  }
-
-  onTextChange(event: any): void {
-    const text = event.target.value;
-    this.componentTexts[this.currentLanguage] = text;
   }
 
   updateComponentData(): void {
     this.loading = true;
     this.saveMessage = undefined;
+    if ((this.component.textEnglish?.trim() == '' || this.component.textEnglish == undefined) && !this.component.imagePathEnglish && !this.component.videoPathEnglish){
+      this.saveMessage = "ENGLISH_COMPONENT_CANNOT_BE_EMPTY"
+      this.loading = false
+      return
+    }
 
     const formData = new FormData();
     formData.append("component", new Blob([JSON.stringify(this.component)], { type: 'application/json' }));
@@ -129,9 +124,6 @@ export class ComponentEditComponent {
       if (this.componentVideos[lang]) {
         formData.append(`videoFile${lang}`, this.componentVideos[lang] );
       }
-    });
-    Object.keys(this.componentTexts).forEach((lang) => {
-      formData.append(`text_${lang}`, this.componentTexts[lang]);
     });
 
     const savePromise = this.service.updateComponent(formData);
@@ -169,7 +161,7 @@ export class ComponentEditComponent {
         setTimeout(() => (this.saveMessage = undefined), 3000);
         this.router.navigate([`/${this.userData.role?.toLowerCase()}/edit-module/${this.component.moduleId}`]);
       });
-    }      
+    }
 
     generatePreviewFromBase64(file: string | null, language: string, type: 'image' | 'video'): void {
       if (file) {
@@ -219,7 +211,11 @@ export class ComponentEditComponent {
   }
   
   getLanguageField(fieldName: string, language?: string): string {
-    const langKey = (language || this.currentLanguage).toLowerCase();
+    const langKey = (language || this.getCurrentLanguage()).toLowerCase();
     return `${fieldName}${langKey.charAt(0).toUpperCase() + langKey.slice(1)}`;
+  }
+
+  getCurrentLanguage(){
+    return this.languageService.currentLanguage
   }
 }

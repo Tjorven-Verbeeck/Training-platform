@@ -3,12 +3,15 @@ import { ModuleService } from '../module.service';
 import { ComponentDTO, ModuleDTO } from '../../types';
 import { ComponentService } from '../../component/component.service';
 import { SharedModule } from '../../../shared/shared.module';
-import { ImagewithpopupComponent } from "../../sharedui/imagewithpopup/imagewithpopup.component";
+import { MediaviewComponent } from "../../sharedui/mediaview/mediaview.component";
+import { LanguageService } from '../../language.service';
+import { LanguageselectbuttonsComponent } from "../../sharedui/languageselectbuttons/languageselectbuttons.component";
+import { ComponentlistComponent } from "../../sharedui/componentlist/componentlist.component";
 
 @Component({
   selector: 'app-moduledetail',
   standalone: true,
-  imports: [SharedModule, ImagewithpopupComponent],
+  imports: [SharedModule, LanguageselectbuttonsComponent, ComponentlistComponent],
   templateUrl: './moduledetail.component.html',
   styleUrl: './moduledetail.component.css'
 })
@@ -16,17 +19,20 @@ export class ModuledetailComponent implements OnInit {
   @Input("id") id: string = ""; 
   module?: ModuleDTO;
   components: ComponentDTO[] = []; 
-  showComponent: ComponentDTO[] = [];
-  languages = ['English', 'Dutch', 'French', 'German'];
-  currentLanguage = 'English';
+  showComponents?: ComponentDTO[] = [];
 
-  constructor(private moduleService: ModuleService, private componentService: ComponentService) {}
+  constructor(private moduleService: ModuleService, private componentService: ComponentService, private languageService: LanguageService) {}
 
   ngOnInit(): void {
     this.moduleService.getSpecificModule(Number(this.id)).subscribe(p => {
       this.module = p;
       console.log("Module:", this.module);
+      this.languageService.setLanguage(this.languageService.currentLanguage);
       this.getComponentsForModule();
+      this.languageService.showComponents$.subscribe(components => {
+        this.showComponents = components;
+        console.log("Received updated components:", components);
+      });
     });
   }
 
@@ -38,9 +44,8 @@ export class ModuledetailComponent implements OnInit {
       this.componentService.getComponentsForSpecificModule(this.module.id).subscribe(
         p => {
           this.components = p;
-          this.setLanguage(this.currentLanguage); 
+          this.languageService.updateShowComponents(this.components);
           this.loading = false; 
-          console.log("Components Loaded:", this.showComponent);
         },
         error => {
           console.error("Error loading components", error);
@@ -50,38 +55,26 @@ export class ModuledetailComponent implements OnInit {
     }
   }
 
-  setLanguage(language: string) {
-    this.currentLanguage = language;
-    if (!this.components) return;
-
-    this.showComponent = this.components.map(component => ({
-      ...component,
-      text: this.getTextByLanguage(component),
-      base64Media: this.getMediaByLanguage(component),
-      mediaType: component.mediaType  
-    }));
-    console.log("Updated showComponent:", this.showComponent);
-  }
-
-  getTextByLanguage(component: ComponentDTO): string {
-    return component[`text${this.currentLanguage}`] ?? `No ${this.currentLanguage} text available`;
-  }
-
-  getMediaByLanguage(component: ComponentDTO): string | null {
-    switch (this.currentLanguage) {
-      case 'English': return component.base64MediaEnglish ?? null;
-      case 'Dutch': return component.base64MediaDutch ?? null;  
-      case 'German': return component.base64MediaGerman ?? null;
-      case 'French': return component.base64MediaFrench ?? null;
-      default: return null;
-    }
-  }
-
   getModuleName(): string {
-    return this.module ? this.module[`name${this.currentLanguage}`] ?? "No name available" : "";
+    const nameKey = `name${this.languageService.currentLanguage}`;
+    const nameValue = this.module?.[nameKey];
+  
+    if (nameValue === undefined || nameValue.trim() === '') {
+      return "No name available";
+    }
+  
+    return nameValue;
   }
-
+  
   getModuleDescription(): string {
-    return this.module ? this.module[`description${this.currentLanguage}`] ?? "No description available" : "";
+    const descKey = `description${this.languageService.currentLanguage}`;
+    const descValue = this.module?.[descKey];
+  
+    if (descValue === undefined || descValue.trim() === '') {
+      return "No description available";
+    }
+  
+    return descValue;
   }
+  
 }

@@ -1,22 +1,25 @@
 import { Component, Input } from '@angular/core';
-import { ModuleDTO, QuestionDTO } from '../../types';
+import { ComponentDTO, ModuleDTO, QuestionDTO } from '../../types';
 import { SharedModule } from '../../../shared/shared.module';
 import { ModuleService } from '../module.service';
 import { Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../auth/auth.service';
+import { MediaviewComponent } from "../../sharedui/mediaview/mediaview.component";
+import { LanguageselectbuttonsComponent } from "../../sharedui/languageselectbuttons/languageselectbuttons.component";
+import { LanguageService } from '../../language.service';
+import { ComponentlistComponent } from "../../sharedui/componentlist/componentlist.component";
+import { ComponentService } from '../../component/component.service';
 
 @Component({
   selector: 'app-module-edit',
   standalone: true,
-  imports: [SharedModule, RouterLink],
+  imports: [SharedModule, RouterLink, LanguageselectbuttonsComponent, ComponentlistComponent],
   templateUrl: './module-edit.component.html',
   styleUrl: './module-edit.component.css'
 })
 
 export class ModuleEditComponent {
-  @Input("id") id: string =""; 
-  languages = ['English', 'Dutch', 'French', 'German'];
-  currentLanguage = 'English';  
+  @Input("id") id: string ="";  
   steps: string[] = ["BASIC_SETUP", "COMPONENTS", "QUESTIONPOOL", "PREVIEW"]
   currentStep: number = 1
   module : ModuleDTO = {} as ModuleDTO
@@ -24,12 +27,9 @@ export class ModuleEditComponent {
   isSuccess?: boolean
   loading: boolean = false;
   userData: any = [];
+  showComponents?: ComponentDTO[] = [];
 
-  constructor(private moduleService: ModuleService, private router: Router, private authService: AuthService){}
-
-  setLanguage(language: string) {
-    this.currentLanguage = language;
-  }
+  constructor(private moduleService: ModuleService, private router: Router, private authService: AuthService, private languageService: LanguageService, private componentService: ComponentService){}
 
   async ngOnInit(): Promise<void> {
     try {
@@ -38,12 +38,12 @@ export class ModuleEditComponent {
       this.userData = null;
     }
 
+    this.loading = true
     this.moduleService.getSpecificModule(+this.id).subscribe(m => {
       this.module = m;
       this.module.questions?.forEach(q => {
         q.previewUrls = {};
 
-        
         if (q.pictureEnglish?.length) {
           q.previewUrls['English'] = this.byteArrayToDataUrl(q.pictureEnglish);
         }
@@ -57,7 +57,21 @@ export class ModuleEditComponent {
           q.previewUrls['Dutch']   = this.byteArrayToDataUrl(q.pictureDutch);
         }
       });
+
+      if (this.module?.id) {
+        this.componentService.getComponentsForSpecificModule(this.module.id).subscribe(components => {
+          this.languageService.setLanguage(this.getCurrentLanguage());
+          this.languageService.updateShowComponents(components);
+        });
+      }
+
+      this.loading = false
     });
+
+      this.languageService.showComponents$.subscribe(components => {
+        this.showComponents = components;
+        console.log("Received updated components:", components);
+      });
   }
   setStep(step: number){
     this.currentStep = step
@@ -94,7 +108,6 @@ this.module.questions?.forEach(q => {
   }
 });
 
-  
     const formData = new FormData();
     
     formData.append(
@@ -128,7 +141,6 @@ this.module.questions?.forEach(q => {
         );
       }
     });
-  
     
     this.moduleService
       .updateModule(formData)        
@@ -150,18 +162,8 @@ this.module.questions?.forEach(q => {
       });
   }
   
-
-  isLanguageFilled(lang: string): boolean {
-    if (!this.module) {
-      return false;
-    }
-    const nameField = this.module[this.getLanguageField('name', lang)];
-    const descriptionField = this.module[this.getLanguageField('description', lang)];
-    return !!(nameField && descriptionField);
-  }
-  
   getLanguageField(fieldName: string, language?: string): string {
-    const langKey = (language || this.currentLanguage).toLowerCase();
+    const langKey = (language || this.getCurrentLanguage()).toLowerCase();
     return `${fieldName}${langKey.charAt(0).toUpperCase() + langKey.slice(1)}`;
   }
 
@@ -192,7 +194,7 @@ this.module.questions?.forEach(q => {
     const question = this.module.questions![questionIndex];
   
     
-    switch (this.currentLanguage) {
+    switch (this.getCurrentLanguage()) {
       case 'English':
         question.imageEnglish = file;
         break;
@@ -211,7 +213,7 @@ this.module.questions?.forEach(q => {
     const reader = new FileReader();
     reader.onload = () => {
       if (!question.previewUrls) question.previewUrls = {};
-      question.previewUrls[this.currentLanguage] = reader.result as string;
+      question.previewUrls[this.getCurrentLanguage()] = reader.result as string;
     };
     reader.readAsDataURL(file);
   
@@ -238,7 +240,9 @@ this.module.questions?.forEach(q => {
     return bytes;
   }
   
-  
+  getCurrentLanguage(){
+    return this.languageService.currentLanguage
+  }
 
   
 }
