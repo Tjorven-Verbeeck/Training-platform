@@ -1,28 +1,9 @@
-<!-- <p>exampreview works!</p>
-
-<div class="p-6 bg-white shadow-lg rounded-lg">
-    
-    <h2 class="text-2xl font-bold mb-4"> exam data </h2>
-    <div> JSON: </div>
-    <br>
-    @if (loading) {
-    <div class="text-gray-600">Loading...</div>
-    }
-    @else if (error) {
-    <div class="text-red-600">{{ error }}</div>
-    }
-    @else {
-    <pre> {{ exam | json }} </pre>
-    <br>
-    <div> ID van gegenereerde examen: {{ exam?.id }} </div>
-    }
-
-</div> -->
 
 <div class="space-y-6">
 
 <div class="p-6 bg-white shadow-lg rounded-lg">
-  <!-- Title and timer -->
+
+  <!-- Title -->
   <div class="flex justify-between items-start mb-2">
     <div>
       <p class="text-2xl font-semibold"> Exam for Training with ID: {{ exam?.trainingId }} </p>
@@ -30,7 +11,7 @@
         You cannot go to previous questions!</p>
     </div>
     
-    <!-- Time remaining  -->
+    <!-- Timer  -->
     <div class="text-right">
       <p class="text-2xl font-semibold">{{ timeRemaining }}</p>
       <p class="text-lg text-gray-500">Time remaining</p>
@@ -55,7 +36,8 @@
 
 
 @if (!error && !loading && exam && submission == undefined) {
-   <!-- Question & Options -->
+
+   <!-- Question -->
   <div class="p-6 bg-white shadow-lg rounded-lg border border-gray-200">
     <div class="mb-6">
       <p class="text-lg font-semibold mb-2">
@@ -78,7 +60,7 @@
   }
 </div>
 
-
+<!-- Buttons -->
 <div class="flex justify-end mt-6">
   <button
     (click)="saveAndGoNext()"
@@ -106,14 +88,8 @@
   <p> Grading and scoring exam... </p>
 }
 
+<!-- Examresult -->
 @if (examresult != undefined) {
-<!-- <div>
-  <p class="text-xl font-semibold">Exam Completed</p>
-  <p>Your Score: {{ examresult.score }} / {{ examresult.maxScore }}</p>
-  <p>Status: <span [ngClass]="{ 'text-green-600': examresult.passed, 'text-red-600': !examresult.passed }">
-    {{ examresult.passed ? 'Passed' : 'Failed' }}
-  </span></p>
-</div> -->
 <div class="bg-white rounded-lg shadow-lg p-6 w-full max-w-lg mx-auto mt-12">
   <div class="flex items-center justify-center mb-6">
     @if (examresult.passed) {
@@ -131,6 +107,7 @@
       </div>
     }
   </div>
+
   @if (examresult.passed) {
   <h2 class="text-2xl font-semibold text-center text-gray-800">Congratulations!</h2>
   <p class="text-lg font-semibold text-gray-800 text-center">Score: {{examresult.score}} / {{examresult.maxScore}} </p>
@@ -157,4 +134,5 @@
   </div>
 
 </div>
+
 }

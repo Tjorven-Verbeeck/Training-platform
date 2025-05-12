@@ -66,9 +66,6 @@ export class ExampreviewComponent implements OnInit {
     
   }
 
-
-
-  //initialize current selections for the first question
   private initializeCurrentSelections(): void {
     if (this.exam && this.exam.questions.length > 0) {
       const currentQuestionId = this.exam.questions[0]['id'];
@@ -76,14 +73,12 @@ export class ExampreviewComponent implements OnInit {
     }
   }
 
-  //load selections when changing questions
   private loadQuestionSelections(): void {
     if (!this.exam) return;
     const currentQuestionId = this.exam.questions[this.currentQuestionIndex]['id'];
     this.currentSelections = this.userAnswers[currentQuestionId] || [];
   }
 
-  //toggle checkbox selections
   toggleCurrentSelection(optionId: number): void {
     const index = this.currentSelections.indexOf(optionId);
     if (index === -1) {
@@ -93,7 +88,6 @@ export class ExampreviewComponent implements OnInit {
     }
   }
 
-  //save current selections and move to next question or submit
   saveAndGoNext(): void {
     if (!this.exam) return;
 
@@ -118,7 +112,7 @@ startCountdownTimer(durationMinutes: number): void {
     if (distance <= 0) {
       this.timeRemaining = '00:00';
       clearInterval(this.timerInterval);
-      //NEXT ISSUE/TIJDELIJK
+
       this.submitExam(); 
       return;
     }
@@ -138,41 +132,8 @@ ngOnDestroy(): void {
   clearInterval(this.timerInterval);
 }
 
-
-
-// // selecties aan uit
-// toggleCurrentSelection(optionId: number) {
-//   const index = this.currentSelections.indexOf(optionId);
-//   if (index === -1) {
-//     this.currentSelections.push(optionId);
-//   } else {
-//     this.currentSelections.splice(index, 1);
-//   }
-// }
-//   // selectOption(questionId: number, optionId: number): void {
-//   //   this.userAnswers[questionId] = optionId;
-//   // }
-
-// // naar voglende vraag
-// saveAndGoNext() {
-//   const currentQuestionId = this.exam.questions[this.currentQuestionIndex].id;
-//   this.userAnswers[currentQuestionId] = [...this.currentSelections];
-  
-//   if (this.currentQuestionIndex < this.exam.questions.length - 1) {
-//     this.currentQuestionIndex++;
-//     this.loadQuestion();
-//   } else {
-//     this.submitExam();
-//   }
-//   // nextQuestion(): void {
-//   //   if (this.currentQuestionIndex < (this.exam?.questions.length ?? 0) - 1) {
-//   //     this.currentQuestionIndex++;
-//   //   }
-//   // }
-
   submitExam(): void {
     console.log('User submitted answers:', this.userAnswers);
-    //ISSUE EXAMENRESULTATEN/FEEDBACK
     this.submission = {
       examId: this.exam!.id,
       userId: this.exam!.userId,
