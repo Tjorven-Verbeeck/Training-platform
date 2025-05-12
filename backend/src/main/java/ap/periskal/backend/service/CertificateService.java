@@ -85,6 +85,8 @@ public class CertificateService {
 
             try (PDPageContentStream stream = new PDPageContentStream(doc, page, PDPageContentStream.AppendMode.APPEND,
                     true)) {
+                int wrapMaxWidth = 400;
+                int wrapLineHeight = 14;
 
                 for (Map.Entry<String, String> entry : placeholders.entrySet()) {
                     String placeholder = entry.getKey();
@@ -99,7 +101,7 @@ public class CertificateService {
                         float fontSize = pos.getFontSize();
 
                         stream.beginText();
-                        stream.setFont(PDType1Font.HELVETICA_BOLD, pos.getFontSize());
+                        stream.setFont(PDType1Font.HELVETICA_BOLD, fontSize);
                         stream.setNonStrokingColor(Color.WHITE);
                         stream.newLineAtOffset(x, y);
                         stream.showText(placeholder);
@@ -107,21 +109,40 @@ public class CertificateService {
 
                         stream.beginText();
                         stream.setNonStrokingColor(Color.BLACK);
-                        stream.setFont(PDType1Font.HELVETICA_BOLD, fontSize);
-                        stream.newLineAtOffset(x, y);
 
-                        int wrapMaxWidth = 400;
-                        int wrapLineHeight = 14;
+                        if (placeholder.equals("{{name}}")) {
+                            float pageWidth = page.getMediaBox().getWidth();
+                            float maxAllowedWidth = pageWidth - 100;
+                            float textWidth = PDType1Font.HELVETICA_BOLD.getStringWidth(replacement) / 1000 * fontSize;
 
-                        if (placeholder.equals("{{body_text}}") || placeholder.equals("{{name}}")
-                                || placeholder.equals("{{product}}")) {
+                            float scaleFactor = maxAllowedWidth / textWidth;
+                            float adjustedFontSize = textWidth > maxAllowedWidth
+                                    ? fontSize * scaleFactor
+                                    : fontSize;
+
+                            adjustedFontSize = Math.max(adjustedFontSize, 12f);
+
+                            textWidth = PDType1Font.HELVETICA_BOLD.getStringWidth(replacement) / 1000
+                                    * adjustedFontSize;
+                            float centeredX = (pageWidth - textWidth) / 2;
+
+                            stream.setFont(PDType1Font.HELVETICA_BOLD, adjustedFontSize);
+                            stream.newLineAtOffset(centeredX, y);
+                            stream.showText(replacement);
+                        } else if (placeholder.equals("{{body_text}}") || placeholder.equals("{{product}}")) {
+                            stream.setFont(PDType1Font.HELVETICA_BOLD, fontSize);
+                            stream.newLineAtOffset(x, y);
                             drawWrappedText(stream, replacement, wrapLineHeight, wrapMaxWidth,
                                     PDType1Font.HELVETICA_BOLD, fontSize);
+
                         } else {
+                            stream.setFont(PDType1Font.HELVETICA_BOLD, fontSize);
+                            stream.newLineAtOffset(x, y);
                             stream.showText(replacement);
                         }
 
                         stream.endText();
+
                     } else {
                         log.warn("Placeholder not found in PDF: {}", placeholder);
                     }
