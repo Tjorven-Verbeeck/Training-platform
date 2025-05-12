@@ -12,6 +12,7 @@ import java.util.Optional;
 import org.apache.pdfbox.pdmodel.PDDocument;
 import org.apache.pdfbox.pdmodel.PDPage;
 import org.apache.pdfbox.pdmodel.PDPageContentStream;
+import org.apache.pdfbox.pdmodel.font.PDFont;
 import org.apache.pdfbox.pdmodel.font.PDType1Font;
 import org.apache.pdfbox.text.TextPosition;
 import org.springframework.stereotype.Service;
@@ -65,9 +66,9 @@ public class CertificateService {
             throws java.io.IOException {
 
         Map<String, String> placeholders = Map.of(
-                "{{name}}", certificateRequestDTO.getName(),
                 "{{product}}", certificateRequestDTO.getProduct(),
-                "{{body_text}}", textProvider.getBodyText(lang));
+                "{{body_text}}", textProvider.getBodyText(lang),
+                "{{name}}", certificateRequestDTO.getName());
 
         Optional<CertificateTemplate> certificateTemplateDb = certificateTemplateRepository.findById(1L);
         if (!certificateTemplateDb.isPresent()) {
@@ -93,22 +94,30 @@ public class CertificateService {
 
                     if (pos != null) {
                         float x = pos.getXDirAdj();
-                        float y = pos.getYDirAdj();
+                        float y = pos.getPageHeight() - pos.getYDirAdj();
+                        y += pos.getFontSize() * 0.25f;
+                        float fontSize = pos.getFontSize();
 
+                        stream.beginText();
+                        stream.setFont(PDType1Font.HELVETICA_BOLD, pos.getFontSize());
                         stream.setNonStrokingColor(Color.WHITE);
-                        stream.addRect(x, y - 2, 400, 15);
-                        stream.fill();
+                        stream.newLineAtOffset(x, y);
+                        stream.showText(placeholder);
+                        stream.endText();
 
                         stream.beginText();
                         stream.setNonStrokingColor(Color.BLACK);
-                        stream.setFont(PDType1Font.HELVETICA_BOLD, 12);
+                        stream.setFont(PDType1Font.HELVETICA_BOLD, fontSize);
                         stream.newLineAtOffset(x, y);
 
-                        if (placeholder.equals("{{body_text}}")) {
+                        int wrapMaxWidth = 400;
+                        int wrapLineHeight = 14;
 
-                            drawWrappedText(stream, replacement, 14, 400);
+                        if (placeholder.equals("{{body_text}}") || placeholder.equals("{{name}}")
+                                || placeholder.equals("{{product}}")) {
+                            drawWrappedText(stream, replacement, wrapLineHeight, wrapMaxWidth,
+                                    PDType1Font.HELVETICA_BOLD, fontSize);
                         } else {
-
                             stream.showText(replacement);
                         }
 
@@ -125,18 +134,19 @@ public class CertificateService {
         }
     }
 
-    private void drawWrappedText(PDPageContentStream stream, String text, int lineHeight, int maxWidth)
-            throws java.io.IOException {
+    private void drawWrappedText(PDPageContentStream stream, String text, int lineHeight, int maxWidth,
+            PDFont font, float fontSize) throws java.io.IOException {
         String[] words = text.split(" ");
         StringBuilder line = new StringBuilder();
+        float leading = lineHeight;
 
         for (String word : words) {
             String testLine = line + word + " ";
-            float width = PDType1Font.HELVETICA_BOLD.getStringWidth(testLine) / 1000 * 12;
+            float testLineWidth = font.getStringWidth(testLine) / 1000 * fontSize;
 
-            if (width > maxWidth) {
-                stream.showText(line.toString());
-                stream.newLineAtOffset(0, -lineHeight);
+            if (testLineWidth > maxWidth) {
+                stream.showText(line.toString().trim());
+                stream.newLineAtOffset(0, -leading);
                 line = new StringBuilder(word + " ");
             } else {
                 line.append(word).append(" ");
@@ -144,7 +154,8 @@ public class CertificateService {
         }
 
         if (!line.toString().isEmpty()) {
-            stream.showText(line.toString());
+            stream.showText(line.toString().trim());
         }
     }
+
 }
