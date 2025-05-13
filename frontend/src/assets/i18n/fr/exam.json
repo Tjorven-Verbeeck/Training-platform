@@ -1,0 +1,20 @@
+{
+    "FAILED": "Échoué",
+    "PASSED": "Réussi",
+    "SUBMITTED_AT": "Complété le",
+    "EXAM_SUMMARY": "Résumé de l'examen",
+    "SCORE": "Score",
+    "CERTIFICATE_ISSUED": "Certificat délivré",
+    "EXAM_FEEDBACK": "Retour d'examen",
+    "SEE_FEEDBACK": "Voir les commentaires",
+    "SUBMIT": "Soumettre",
+    "EXAM_PROGRESS": "Progrès de l'examen",
+    "TIME_REMAINING": "Temps restant",
+    "EXAM": "Examen",
+    "VALID_FOR": "Valable pour",
+    "ISSUE_DATE": "Date d'émission",
+    "CERTIFICATE_DETAILS": "Détails du certificat",
+    "CONGRATULATIONS": "Félicitations",
+    "QUESTION": "Question",
+    "OF": "de"
+}

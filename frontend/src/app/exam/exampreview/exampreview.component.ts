@@ -1,16 +1,17 @@
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
-import { ExamDTO, ExamResultDTO, SubmittedExamDTO, Training } from '../../types';
+import { ExamDTO, ExamResultDTO, QuestionDTO, SubmittedExamDTO, Training } from '../../types';
 import { ExamService } from '../exam.service';
 import { ActivatedRoute, Router } from '@angular/router';
 import { AuthService } from '../../auth/auth.service';
 import { TrainingService } from '../../training/training.service';
+import { SharedModule } from '../../../shared/shared.module';
 
 @Component({
   standalone: true,
   selector: 'app-exampreview',
-  imports: [CommonModule],
+  imports: [CommonModule, SharedModule],
   templateUrl: './exampreview.component.html',
 })
 
@@ -200,5 +201,7 @@ ngOnDestroy(): void {
     //console.log("TRANSLATED: ", textObj[key]);
     return textObj[key] || textObj.textEnglish;
   }
+
+  
 
 }

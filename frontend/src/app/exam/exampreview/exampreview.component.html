@@ -6,7 +6,7 @@
   <!-- Title -->
   <div class="flex justify-between items-start mb-2">
     <div>
-      <p class="text-2xl font-semibold"> @if (training) { {{ training.name }} } Exam </p>
+      <p class="text-2xl font-semibold"> @if (training) { {{ training.name }} } {{ 'EXAM' | translate }} </p>
       <p class="text-gray-500">
         Answer the questions and submit before exiting exam. 
         You cannot go to previous questions!
@@ -16,16 +16,16 @@
     <!-- Timer  -->
     <div class="text-right">
       <p class="text-2xl font-semibold">{{ timeRemaining }}</p>
-      <p class="text-lg text-gray-500">Time remaining</p>
+      <p class="text-lg text-gray-500">{{ 'TIME_REMAINING' | translate }}</p>
     </div>
   </div>
 
   <!-- Progress bar -->
 <div class="flex justify-between items-center mb-1">
-  <div class="text-sm text-gray-600">Exam Progress</div>
+  <div class="text-sm text-gray-600">{{ 'EXAM_PROGRESS' | translate }}</div>
   <div class="text-sm text-gray-600">
     @if (exam) {
-    Question {{ currentQuestionIndex + 1 }} of {{ exam.questions.length }}
+    {{ 'QUESTION' | translate }} {{ currentQuestionIndex + 1 }} {{ 'OF' | translate }} {{ exam.questions.length }}
     }
   </div>
 </div>
@@ -36,6 +36,7 @@
 </div>
 </div>
 
+<br>
 
 @if (!error && !loading && exam && submission == undefined) {
 
@@ -43,8 +44,9 @@
   <div class="p-6 bg-white shadow-lg rounded-lg border border-gray-200">
     <div class="mb-6">
       <p class="text-lg font-semibold mb-2">
-        Question {{ currentQuestionIndex + 1 }} of {{ exam.questions.length }}
+        {{ 'QUESTION' | translate }} {{ currentQuestionIndex + 1 }} {{ 'OF' | translate }} {{ exam.questions.length }}
       </p>
+
       <p class="text-xl"> {{ getTranslation(exam.questions[currentQuestionIndex]) }} </p>
     </div>
 
@@ -69,9 +71,9 @@
     class="bg-yellow-500 text-white px-4 py-2 rounded-lg hover:bg-yellow-600"
   >
     @if (exam && currentQuestionIndex < exam.questions.length - 1) {
-      Next
+      {{ 'NEXT' | translate }} {{ 'QUESTION' | translate }}
     } @else {
-      Submit
+      {{ 'SUBMIT' | translate }}
     }
   </button>
 </div>
@@ -110,21 +112,21 @@
   </div>
 
   @if (examresult.passed) {
-  <h2 class="text-2xl font-semibold text-center text-gray-800">Congratulations!</h2>
-  <p class="text-lg font-semibold text-gray-800 text-center">Score: {{examresult.score}} / {{examresult.maxScore}} </p>
+  <h2 class="text-2xl font-semibold text-center text-gray-800">{{ 'CONGRATULATIONS' | translate }}!</h2>
+  <p class="text-lg font-semibold text-gray-800 text-center">{{ 'SCORE' | translate }}: {{examresult.score}} / {{examresult.maxScore}} </p>
   <p class="text-center text-lg text-gray-600 mt-2">You have successfully passed the exam.</p>
   <div class="bg-gray-100 p-4 rounded-lg mt-4">
-    <p class="text-sm text-gray-600">Certificate Details</p>
-    <p class="text-lg font-semibold text-gray-800">Issue Date: {{ submission?.submittedAt?.substring(0,10) }}</p>
-    <p class="text-lg font-semibold text-gray-800">Valid for: 1 year</p>
+    <p class="text-sm text-gray-600">{{ 'CERTIFICATE_DETAILS' | translate }}</p>
+    <p class="text-lg font-semibold text-gray-800">{{ 'ISSUE_DATE' | translate }}: {{ submission?.submittedAt?.substring(0,10) }}</p>
+    <p class="text-lg font-semibold text-gray-800">{{ 'VALID_FOR' | translate }}: 1 year</p>
   </div>
   <div class="flex justify-center mt-6 space-x-4">
     <a class="bg-yellow-500 text-white px-6 py-2 rounded-full shadow-md hover:bg-yellow-400 transition duration-300">Download Certificate</a>
   </div>
   }
   @else {
-    <h2 class="text-2xl font-semibold text-center text-gray-800">Exam Failed!</h2>
-    <p class="text-lg font-semibold text-gray-800 text-center">Score: {{examresult.score}} / {{examresult.maxScore}} </p>
+    <h2 class="text-2xl font-semibold text-center text-gray-800">{{ 'EXAM' | translate }} {{ 'FAILED' | translate }}</h2>
+    <p class="text-lg font-semibold text-gray-800 text-center">{{ 'SCORE' | translate }}: {{examresult.score}} / {{examresult.maxScore}} </p>
     <p class="text-center text-lg text-gray-600 mt-2">You did not receive the required minimum score to pass the exam.</p>
     <div class="flex justify-center mt-6 space-x-4">
       <a class="bg-yellow-500 text-white px-6 py-2 rounded-full shadow-md hover:bg-yellow-400 transition duration-300">Back to Training</a>
@@ -134,7 +136,7 @@
     <button 
       class="text-gray-600 text-sm hover:underline" 
       (click)="goToFeedback()"> 
-      See Feedback
+      {{ 'SEE_FEEDBACK' | translate }}
     </button>
   </div>
 </div>

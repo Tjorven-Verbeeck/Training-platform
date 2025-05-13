@@ -1,10 +1,14 @@
 import { Component } from '@angular/core';
 import { Router } from '@angular/router';
 import { TrainingService } from '../../training/training.service';
+import { SharedModule } from '../../../shared/shared.module';
+import { CommonModule } from '@angular/common';
 
 @Component({
   selector: 'app-examfeedback',
   templateUrl: './examfeedback.component.html',
+  imports: [SharedModule, CommonModule],
+  standalone: true
 })
 
 export class ExamFeedbackComponent {
