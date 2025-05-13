@@ -58,15 +58,14 @@
           {{ "BACK" | translate }}
         </button>
         <button
-          class="px-4 py-2 bg-yellow-500 text-white rounded w-screen hover:bg-blue-600"
-          [routerLink]="[
-          '/' + userData.role?.toLowerCase(),
-          'exampreview'
-          ]"
+          class="px-4 py-2 bg-gray-300 text-gray-700 rounded w-screen hover:bg-gray-200"
+          [routerLink]="['/' + userData.role?.toLowerCase(), 'exampreview']"
           [queryParams]="{
             trainingId: training?.id
           }"
           routerLinkActive="is-active"
+          [disabled]="!assigned"
+          [ngClass]="{ 'opacity-50 cursor-not-allowed': !assigned }"
         >
           {{ "GO_FOR_CERTIFICATE" | translate }}
         </button>

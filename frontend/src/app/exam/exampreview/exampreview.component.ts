@@ -1,10 +1,12 @@
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
-import { ExamDTO, ExamResultDTO, SubmittedExamDTO } from '../../types';
+import { certificateTemplate, ExamDTO, ExamResultDTO, SubmittedExamDTO } from '../../types';
 import { ExamService } from '../exam.service';
 import { ActivatedRoute } from '@angular/router';
 import { AuthService } from '../../auth/auth.service';
+import { CertificateService } from '../../certificate/certificate.service';
+import { SafeResourceUrl } from '@angular/platform-browser';
 
 @Component({
   standalone: true,
@@ -27,10 +29,15 @@ export class ExampreviewComponent implements OnInit {
   submission: SubmittedExamDTO | undefined;
   examresult: ExamResultDTO | undefined;
 
+  
+  //test needs to put somewhere else
+  createCertificate:  certificateTemplate = { pdfFile: null };
+  createdPdfUrl: SafeResourceUrl | null = null;
+
   constructor(
     private route: ActivatedRoute,
     private examService: ExamService,
-    private authService: AuthService
+    private authService: AuthService, private certificateService: CertificateService
   ) {}
 
   async ngOnInit(): Promise<void> {
@@ -153,5 +160,24 @@ ngOnDestroy(): void {
       }
     });
   }
+
+
+create() {
+  this.certificateService.createCertificate().subscribe((pdfBlob) => {
+    this.createCertificate.pdfFile = pdfBlob;
+
+    const blobUrl = URL.createObjectURL(pdfBlob);
+
+    const a = document.createElement('a');
+    a.href = blobUrl;
+    a.download = 'certificate.pdf';  
+    document.body.appendChild(a);    
+    a.click();
+
+    document.body.removeChild(a);
+    URL.revokeObjectURL(blobUrl);
+  });
+}
+
 
 }

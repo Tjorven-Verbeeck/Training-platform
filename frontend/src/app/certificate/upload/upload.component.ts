@@ -17,9 +17,6 @@ export class UploadComponent implements OnInit {
   safePdfUrl: SafeResourceUrl | null = null;
   selectedPdfUrl: SafeResourceUrl | null = null;
 
-  //test needs to put somewhere else
-  createCertificate:  certificateTemplate = { pdfFile: null };
-  createdPdfUrl: SafeResourceUrl | null = null;
 
 
   constructor(
@@ -34,39 +31,20 @@ export class UploadComponent implements OnInit {
   }
   
 
-  private createSafeUrl(pdfFile: number[] | Blob, target: 'show' | 'create' = 'show'): void {
-  let blob: Blob;
+ 
+private createSafeUrl(pdfFile: number[] | Blob): void {
+    let blob: Blob;
 
-  if (Array.isArray(pdfFile)) {
-    const uint8Array = new Uint8Array(pdfFile);
-    blob = new Blob([uint8Array], { type: 'application/pdf' });
-  } else {
-    blob = pdfFile;
+    if (Array.isArray(pdfFile)) {
+      const uint8Array = new Uint8Array(pdfFile);
+      blob = new Blob([uint8Array], { type: 'application/pdf' });
+    } else {
+      blob = pdfFile;
+    }
+
+    const objectUrl = URL.createObjectURL(blob);
+    this.safePdfUrl = this.sanitizer.bypassSecurityTrustResourceUrl(objectUrl);
   }
-
-  const objectUrl = URL.createObjectURL(blob);
-  const safeUrl = this.sanitizer.bypassSecurityTrustResourceUrl(objectUrl);
-
-  if (target === 'show') {
-    this.safePdfUrl = safeUrl;
-  } else {
-    this.createdPdfUrl = safeUrl;
-  }
-}
-//original
-// private createSafeUrl(pdfFile: number[] | Blob): void {
-//     let blob: Blob;
-
-//     if (Array.isArray(pdfFile)) {
-//       const uint8Array = new Uint8Array(pdfFile);
-//       blob = new Blob([uint8Array], { type: 'application/pdf' });
-//     } else {
-//       blob = pdfFile;
-//     }
-
-//     const objectUrl = URL.createObjectURL(blob);
-//     this.safePdfUrl = this.sanitizer.bypassSecurityTrustResourceUrl(objectUrl);
-//   }
 
 
   updateCertificate(): void {
@@ -99,13 +77,7 @@ uploadCertificate(event: any): void {
   this.selectedPdfUrl = this.sanitizer.bypassSecurityTrustResourceUrl(objectUrl);
 }
 
-//test needs to put somewhere else
-create() {
-  this.certificateService.createCertificate().subscribe((pdfBlob) => {
-    this.createCertificate.pdfFile = pdfBlob;
-    this.createSafeUrl(pdfBlob, 'create');
-  });
-}
+
 
 
 }
