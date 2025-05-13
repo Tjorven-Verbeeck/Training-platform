@@ -76,8 +76,7 @@ public class CertificateService {
 
         DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd/MM/yyyy");
         AuthenticateResult result = userSessionStore.get(id);
-        Optional<ExamResult> examResult = examResultRepository.findByUser_UserIdAndExam_IdAndPassedTrue(id,
-                examId);
+        Optional<ExamResult> examResult = examResultRepository.findByUser_UserIdAndExam_IdAndPassedTrue(id, examId);
 
         String trainingName = "";
         if (lang == "en") {
