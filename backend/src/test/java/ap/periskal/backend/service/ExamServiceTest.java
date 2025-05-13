@@ -1,18 +1,17 @@
 package ap.periskal.backend.service;
 
-import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.when;
-
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Optional;
 
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
 
 import ap.periskal.backend.dto.ExamDTO;
 import ap.periskal.backend.model.Exam;
@@ -34,7 +33,7 @@ class ExamServiceTest {
         examRepository = mock(ExamRepository.class);
         trainingRepository = mock(TrainingRepository.class);
         userRepository = mock(UserRepository.class);
-        examService = new ExamService(examRepository, trainingRepository, userRepository);
+        examService = new ExamService(examRepository, trainingRepository, userRepository, null);
     }
 
     @Test

@@ -2,6 +2,8 @@ package ap.periskal.backend.controller;
 
 import ap.periskal.backend.dto.ExamDTO;
 import ap.periskal.backend.dto.ExamGenerationRequestDTO;
+import ap.periskal.backend.dto.ExamResultDTO;
+import ap.periskal.backend.dto.SubmittedExamDTO;
 import ap.periskal.backend.exception.GlobalExceptionHandler;
 import ap.periskal.backend.service.ExamService;
 import org.junit.jupiter.api.BeforeEach;
@@ -13,6 +15,10 @@ import org.springframework.test.web.servlet.ResultActions;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
 import java.security.Principal;
+import java.time.LocalDateTime;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
@@ -68,6 +74,49 @@ public class ExamControllerTest {
                 .andExpect(jsonPath("$.examActive").value(true));
 
         verify(examService).generateExam(1L, "user1");
+    }
+
+    @Test
+    void givenValidSubmittedExam_whenSubmitExam_thenReturnsExamResult() throws Exception {
+        Map<Long, List<Long>> mockAnswers = new HashMap<>();
+        mockAnswers.put(1L, List.of(1L, 2L));
+        mockAnswers.put(2L, List.of(3L, 4L));
+
+        SubmittedExamDTO submittedExam = SubmittedExamDTO.builder()
+                .examId(1L)
+                .userId(1L)
+                .submittedAt(LocalDateTime.now())
+                .answers(mockAnswers)
+                .build();
+
+        ExamResultDTO mockExamResultDTO = new ExamResultDTO();
+        mockExamResultDTO.setScore(85);
+        mockExamResultDTO.setPassed(true);
+
+        when(examService.evaluateAndSaveResult(any(SubmittedExamDTO.class))).thenReturn(mockExamResultDTO);
+
+        Principal mockPrincipal = () -> "test-user";
+
+        String submittedExamJson = "{"
+                + "\"examId\": 1,"
+                + "\"userId\": 1,"
+                + "\"submittedAt\": \"2025-05-12T15:30:00\","
+                + "\"answers\": {"
+                + "\"1\": [1, 2],"
+                + "\"2\": [3, 4]"
+                + "}"
+                + "}";
+
+        ResultActions result = mockMvc.perform(post("/exam/grade")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(submittedExamJson)
+                        .principal(mockPrincipal));
+
+        result.andExpect(status().isOk())
+                .andExpect(jsonPath("$.score").value(85))
+                .andExpect(jsonPath("$.passed").value(true));
+
+        verify(examService).evaluateAndSaveResult(any(SubmittedExamDTO.class));
     }
 
     // endregion

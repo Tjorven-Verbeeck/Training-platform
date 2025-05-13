@@ -151,8 +151,24 @@ export interface ExamDTO {
     minimumcore: number;
     userId: number;
     questions: QuestionDTO[];
-  }
+}
   
 export interface certificateTemplate{
     pdfFile:  Blob  | null;
+}
+
+export interface SubmittedExamDTO {
+    examId: number;
+    userId: number;
+    submittedAt?: string;
+    answers: {[questionId: number]: number[];};
+}
+
+export interface ExamResultDTO {
+    id: number;
+    score: number;
+    maxScore: number;
+    passed: boolean;
+    //totalQuestions: number;
+    //correctAnswers: number;
 }
