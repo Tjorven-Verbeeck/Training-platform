@@ -6,6 +6,8 @@ import ap.periskal.backend.exception.io.IOException;
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Map;
 import java.awt.Color;
 import java.util.Optional;
@@ -243,14 +245,30 @@ public class CertificateService {
         }
     }
 
-    // public List<byte[]> getAllCertificatesForUser(String userId) {
+    public List<Map<String, Object>> getAllCertificatesWithMetadataForUser(String userId) {
+        List<Certificate> certificates = certificateRepository.findByUserId(userId);
+        List<Map<String, Object>> result = new ArrayList<>();
 
-    // List<Certificate> certificates = certificateRepository.findByUserId(userId);
-    // List<byte[]> pdfList = new ArrayList<>();
-    // certificates.forEach(p -> {
-    // pdfList.add(p.getPdfFile());
-    // });
+        for (Certificate cert : certificates) {
+            if (cert != null) {
+                Long trainingId = cert.getTrainingId();
 
-    // return pdfList;
-    // }
+                if (cert.getPdfFileEnglish() != null) {
+                    result.add(Map.of("trainingId", trainingId, "lang", "en", "pdf", cert.getPdfFileEnglish()));
+                }
+                if (cert.getPdfFileFrench() != null) {
+                    result.add(Map.of("trainingId", trainingId, "lang", "fr", "pdf", cert.getPdfFileFrench()));
+                }
+                if (cert.getPdfFileGerman() != null) {
+                    result.add(Map.of("trainingId", trainingId, "lang", "de", "pdf", cert.getPdfFileGerman()));
+                }
+                if (cert.getPdfFileDutch() != null) {
+                    result.add(Map.of("trainingId", trainingId, "lang", "nl", "pdf", cert.getPdfFileDutch()));
+                }
+            }
+        }
+
+        return result;
+    }
+
 }

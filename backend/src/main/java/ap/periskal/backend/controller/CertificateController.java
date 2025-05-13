@@ -2,6 +2,10 @@ package ap.periskal.backend.controller;
 
 import java.io.IOException;
 import java.security.Principal;
+import java.util.Base64;
+import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
 
 import org.springframework.http.ContentDisposition;
 import org.springframework.http.HttpHeaders;
@@ -59,5 +63,20 @@ public class CertificateController {
         headers.setContentDisposition(ContentDisposition.inline().filename("certificate.pdf").build());
         return new ResponseEntity<>(generatedCertificate, headers, HttpStatus.OK);
 
+    }
+
+    @GetMapping("/all")
+    public ResponseEntity<List<Map<String, Object>>> getAllCertificates(Principal principal) {
+        String userId = principal.getName();
+
+        List<Map<String, Object>> certificates = certificateService.getAllCertificatesWithMetadataForUser(userId)
+                .stream()
+                .map(cert -> Map.of(
+                        "trainingId", cert.get("trainingId"),
+                        "lang", cert.get("lang"),
+                        "pdf", Base64.getEncoder().encodeToString((byte[]) cert.get("pdf"))))
+                .collect(Collectors.toList());
+
+        return ResponseEntity.ok(certificates);
     }
 }

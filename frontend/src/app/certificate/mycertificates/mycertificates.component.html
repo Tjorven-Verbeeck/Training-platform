@@ -1,0 +1,25 @@
+<div class="p-4">
+  <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+    @for (cert of certificates; track $index) {
+    <div
+      class="bg-white shadow-md rounded-xl overflow-hidden border border-gray-200 p-4"
+    >
+      <h2 class="text-lg font-semibold mb-2">
+        Exam {{ cert.trainingId }} - {{ cert.lang.toUpperCase() }}
+      </h2>
+      <iframe [src]="cert.url" class="w-full h-64 border rounded"></iframe>
+      <div class="mt-4 text-right">
+        <a
+          [href]="cert.url"
+          [download]="
+            'certificate-' + cert.trainingId + '-' + cert.lang + '.pdf'
+          "
+          class="text-yellow-600 hover:underline text-sm"
+        >
+          Download PDF
+        </a>
+      </div>
+    </div>
+    }
+  </div>
+</div>

@@ -34,4 +34,8 @@ export class CertificateService {
       headers: this.getHeaders()
     })
   }
+  getAllCertificates(): Observable<{ trainingId: number, lang: string, pdf: string }[]> {
+  return this.http.get<{ trainingId: number, lang: string, pdf: string }[]>(this.apiUrl + "/all");
+}
+
 }
