@@ -9,6 +9,7 @@ import { LanguageselectbuttonsComponent } from "../../sharedui/languageselectbut
 import { LanguageService } from '../../language.service';
 import { ComponentlistComponent } from "../../sharedui/componentlist/componentlist.component";
 import { ComponentService } from '../../component/component.service';
+import { Subscription } from 'rxjs';
 
 @Component({
   selector: 'app-module-edit',
@@ -28,51 +29,47 @@ export class ModuleEditComponent {
   loading: boolean = false;
   userData: any = [];
   showComponents?: ComponentDTO[] = [];
+  private componentsSub?: Subscription;
 
   constructor(private moduleService: ModuleService, private router: Router, private authService: AuthService, private languageService: LanguageService, private componentService: ComponentService){}
 
-  async ngOnInit(): Promise<void> {
-    try {
-      this.userData = await this.authService.getUserData();
-    } catch {
-      this.userData = null;
-    }
-
-    this.loading = true
+  ngOnInit(): void {
+    this.authService.getUserData().then(data => this.userData = data).catch(() => this.userData = null);
+    this.loading = true;
     this.moduleService.getSpecificModule(+this.id).subscribe(m => {
       this.module = m;
-      this.module.questions?.forEach(q => {
-        q.previewUrls = {};
-
-        if (q.pictureEnglish?.length) {
-          q.previewUrls['English'] = this.byteArrayToDataUrl(q.pictureEnglish);
-        }
-        if (q.pictureGerman?.length) {
-          q.previewUrls['German']  = this.byteArrayToDataUrl(q.pictureGerman);
-        }
-        if (q.pictureFrench?.length) {
-          q.previewUrls['French']  = this.byteArrayToDataUrl(q.pictureFrench);
-        }
-        if (q.pictureDutch?.length) {
-          q.previewUrls['Dutch']   = this.byteArrayToDataUrl(q.pictureDutch);
-        }
-      });
-
-      if (this.module?.id) {
-        this.componentService.getComponentsForSpecificModule(this.module.id).subscribe(components => {
-          this.languageService.setLanguage(this.getCurrentLanguage());
-          this.languageService.updateShowComponents(components);
+      this.processPreviewUrls(m.questions);
+      if (m?.id) {
+        this.componentService.getComponentsForSpecificModule(m.id).subscribe(components => {
+          this.languageService.setFullComponentList(components);
         });
       }
-
-      this.loading = false
     });
-
-      this.languageService.showComponents$.subscribe(components => {
-        this.showComponents = components;
-        console.log("Received updated components:", components);
-      });
+  
+    this.componentsSub = this.languageService.showComponents$.subscribe(components => {
+      this.loading = false;
+      this.showComponents = components;
+    });
   }
+
+  ngOnDestroy(): void {
+    this.componentsSub?.unsubscribe();
+  }
+  
+  private processPreviewUrls(questions?: QuestionDTO[]): void {
+    questions?.forEach(q => {
+      q.previewUrls = {};
+      
+      const langs = this.languageService.languages;
+      langs.forEach(lang => {
+        const key = `picture${lang}` as keyof QuestionDTO;
+        if (q[key]?.length) {
+          q.previewUrls![lang] = this.byteArrayToDataUrl(q[key] as number[]);
+        }
+      });
+    });
+  }
+  
   setStep(step: number){
     this.currentStep = step
   }

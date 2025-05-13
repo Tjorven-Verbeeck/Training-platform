@@ -9,6 +9,8 @@ export class LanguageService {
   private showComponentsSubject = new BehaviorSubject<ComponentDTO[]>([]);
   showComponents$ = this.showComponentsSubject.asObservable();
 
+  private fullComponentList: ComponentDTO[] = [];
+
   public languages = ['English', 'Dutch', 'French', 'German'];
   public currentLanguage = 'English';
   
@@ -16,15 +18,23 @@ export class LanguageService {
 
   setLanguage(language: string) {
     this.currentLanguage = language;
+    this.updateShowComponents();
+  } 
+
+  setFullComponentList(components: ComponentDTO[]) {
+    this.fullComponentList = components;
+    this.updateShowComponents();
   }
 
-  updateShowComponents(components: ComponentDTO[] = []): void {
-    if (!Array.isArray(components)) {
+  updateShowComponents(components?: ComponentDTO[]): void {
+    const source = components ?? this.fullComponentList;
+
+    if (!Array.isArray(source)) {
       this.showComponentsSubject.next([]);
       return;
     }
   
-    const updated = components.map(component => ({
+    const updated = source.map(component => ({
       ...component,
       text: this.getTextByLanguage(component),
       base64Media: this.getMediaByLanguage(component),

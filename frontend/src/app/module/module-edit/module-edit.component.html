@@ -29,10 +29,7 @@
   >}
 </div>
 
-<app-languageselectbuttons
-  [components]="module.components"
-  [module]="module"
-></app-languageselectbuttons>
+<app-languageselectbuttons [module]="module"></app-languageselectbuttons>
 @if (currentStep == 1) {
 <div class="step-content">
   <div class="border border-gray-200 bg-white rounded p-6 mb-6 shadow-md">

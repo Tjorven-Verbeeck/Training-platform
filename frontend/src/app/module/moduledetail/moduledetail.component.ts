@@ -17,34 +17,34 @@ import { ComponentlistComponent } from "../../sharedui/componentlist/componentli
 })
 export class ModuledetailComponent implements OnInit {
   @Input("id") id: string = ""; 
+  
   module?: ModuleDTO;
   components: ComponentDTO[] = []; 
   showComponents?: ComponentDTO[] = [];
+  loading: boolean = true; 
 
   constructor(private moduleService: ModuleService, private componentService: ComponentService, private languageService: LanguageService) {}
 
   ngOnInit(): void {
-    this.moduleService.getSpecificModule(Number(this.id)).subscribe(p => {
-      this.module = p;
+    this.moduleService.getSpecificModule(Number(this.id)).subscribe(moduleData => {
+      this.module = moduleData;
       console.log("Module:", this.module);
-      this.languageService.setLanguage(this.languageService.currentLanguage);
       this.getComponentsForModule();
-      this.languageService.showComponents$.subscribe(components => {
-        this.showComponents = components;
-        console.log("Received updated components:", components);
-      });
+    });
+
+    this.languageService.showComponents$.subscribe(components => {
+      this.showComponents = components;
+      console.log("Received updated components:", components);
     });
   }
-
-  loading: boolean = true; 
 
   getComponentsForModule() {
     if (this.module?.id) {
       this.loading = true;
       this.componentService.getComponentsForSpecificModule(this.module.id).subscribe(
-        p => {
-          this.components = p;
-          this.languageService.updateShowComponents(this.components);
+        components  => {
+          this.components = components;
+          this.languageService.setFullComponentList(this.components);
           this.loading = false; 
         },
         error => {

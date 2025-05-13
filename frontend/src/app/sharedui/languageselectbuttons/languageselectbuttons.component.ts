@@ -11,23 +11,19 @@ import { ComponentDTO, ModuleDTO, Training } from '../../types';
   styleUrl: './languageselectbuttons.component.css'
 })
 export class LanguageselectbuttonsComponent {
-  @Input() components?: ComponentDTO[]
   @Input() module?: ModuleDTO
   @Input() training?: Training
   @Input() component?: ComponentDTO
   @Input() imagePreviewUrls?: { [key: string]: string | null }
   @Input() videoPreviewUrls?: { [key: string]: string | null }
-  languages = ['English', 'Dutch', 'French', 'German'];
-  currentLanguage = 'English';
+  languages: string[];
 
-  constructor(private languageService: LanguageService){}
+  constructor(private languageService: LanguageService){
+    this.languages = this.languageService.languages
+  }
 
   setLanguage(lang: string, components?: ComponentDTO[]) {
-    this.currentLanguage = lang;
-    this.languageService.setLanguage(lang);
-    if (components) {
-      this.languageService.updateShowComponents(components);
-    }
+    this.languageService.setLanguage(lang); 
   }
 
   isLanguageFilled(lang: string): boolean {
@@ -40,8 +36,6 @@ export class LanguageselectbuttonsComponent {
       const descriptionField = this.training[this.getLanguageField('description', lang)];
       return !!(nameField && descriptionField && (nameField !== '' && descriptionField !== ''));
     } else if (this.component) {
-      // console.log(this.componentImages?[lang]: null)
-      // console.log(this.componentVideos?[lang]: null)
       const textField = this.component[this.getLanguageField('text', lang)];
       const imageField = this.imagePreviewUrls ? this.imagePreviewUrls[lang] : null;
       const videoField = this.videoPreviewUrls ? this.videoPreviewUrls[lang] : null;
@@ -51,7 +45,11 @@ export class LanguageselectbuttonsComponent {
   }
 
   getLanguageField(fieldName: string, language?: string): string {
-    const langKey = (language || this.currentLanguage).toLowerCase();
+    const langKey = (language || this.languageService.currentLanguage).toLowerCase();
     return `${fieldName}${langKey.charAt(0).toUpperCase() + langKey.slice(1)}`;
+  }
+
+  get currentLanguage() {
+    return this.languageService.currentLanguage;
   }
 }

@@ -1,9 +1,6 @@
 <div class="bg-gray-100 min-h-screen p-6">
   <div class="max-w-5xl mx-auto bg-white shadow-xl rounded-2xl p-8">
-    <app-languageselectbuttons
-      [components]="components"
-      [module]="module"
-    ></app-languageselectbuttons>
+    <app-languageselectbuttons [module]="module"></app-languageselectbuttons>
     <div class="flex justify-between items-center border-b pb-4 mb-6">
       <h2 class="text-2xl font-bold text-gray-800">
         {{ getModuleName() }}

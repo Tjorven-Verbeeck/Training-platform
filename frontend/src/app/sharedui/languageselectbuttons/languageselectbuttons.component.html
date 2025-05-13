@@ -1,7 +1,7 @@
 <div class="flex justify-center space-x-4 mb-8">
   @for (lang of languages; track $index) {
   <button
-    (click)="setLanguage(lang, components)"
+    (click)="setLanguage(lang)"
     [ngClass]="{
       'bg-periskal-primary text-white': currentLanguage === lang,
       'bg-gray-300 text-gray-700': currentLanguage !== lang,
