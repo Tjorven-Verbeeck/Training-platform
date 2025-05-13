@@ -70,7 +70,6 @@ export class ExampreviewComponent implements OnInit {
         this.exam = exam;
         this.loading = false;
         this.initializeCurrentSelections();
-        console.log(this.exam);
         this.startCountdownTimer(exam.examDuration);
       },
       error: (err) => {
@@ -79,13 +78,9 @@ export class ExampreviewComponent implements OnInit {
       }
     });
     
-    //training$ = this.trainingService.getActiveTrainingById(Number(trainingId));
     this.trainingService.getActiveTrainingById(Number(trainingId)).subscribe(
       (training) => {
-        console.log(training.name);
-        console.log(training);
         this.training = training;
-        console.log(this.training);
       },
       (error) => {
         console.error('Error loading training:', error);
@@ -186,19 +181,14 @@ ngOnDestroy(): void {
     if (!this.exam || !this.submission || !this.examresult) {
       this.router.navigate(['/']);
     }
-    console.log("navigating to feedback \n\n\n\n\n")
     this.router.navigate(['skipper/examfeedback'], {
       state: { exam: this.exam, submission: this.submission, examresult: this.examresult, training: this.training }
     });
   }
 
   getTranslation(textObj: any): string {
-    //console.log("GOES INTO GET TRANSLATION");
     const langCode = this.selectedLang;
-    //console.log(langCode);
-    //console.log(this.selectedLang);
     const key = 'text' + this.langsDict.get(this.selectedLang);
-    //console.log("TRANSLATED: ", textObj[key]);
     return textObj[key] || textObj.textEnglish;
   }
 
