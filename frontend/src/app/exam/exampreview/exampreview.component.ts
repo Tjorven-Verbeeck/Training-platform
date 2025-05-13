@@ -202,6 +202,18 @@ ngOnDestroy(): void {
     return textObj[key] || textObj.textEnglish;
   }
 
+  getQuestionImage(question: QuestionDTO): string | null {
   
+  switch(this.selectedLang) {
+    case 'de':
+      return question['pictureGermanBase64'] ? 'data:image/png;base64,' + question['pictureGermanBase64'] : null;
+    case 'fr':
+      return question['pictureFrenchBase64'] ? 'data:image/png;base64,' + question['pictureFrenchBase64'] : null;
+    case 'nl':
+      return question['pictureDutchBase64'] ? 'data:image/png;base64,' + question['pictureDutchBase64'] : null;
+    default:
+      return question['pictureEnglishBase64'] ? 'data:image/png;base64,' + question['pictureEnglishBase64'] : null;
+    }
+  }
 
 }

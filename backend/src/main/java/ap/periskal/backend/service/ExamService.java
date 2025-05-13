@@ -2,6 +2,7 @@ package ap.periskal.backend.service;
 
 import java.time.LocalDateTime;
 import java.util.ArrayList;
+import java.util.Base64;
 import java.util.Collections;
 import java.util.List;
 import java.util.stream.Collectors;
@@ -81,6 +82,11 @@ public class ExamService {
             questionDTO.setTextGerman(question.getTextGerman());
             questionDTO.setTextFrench(question.getTextFrench());
             questionDTO.setTextDutch(question.getTextDutch());
+
+            questionDTO.setPictureEnglishBase64(encodeImage(question.getPictureEnglish()));
+            questionDTO.setPictureGermanBase64(encodeImage(question.getPictureGerman()));
+            questionDTO.setPictureFrenchBase64(encodeImage(question.getPictureFrench()));
+            questionDTO.setPictureDutchBase64(encodeImage(question.getPictureDutch()));
         
             questionDTO.setPictureEnglish(question.getPictureEnglish());
             questionDTO.setPictureGerman(question.getPictureGerman());
@@ -152,4 +158,16 @@ public class ExamService {
                 .submittedAt(result.getSubmittedAt())
                 .build();
     }
+
+    private String encodeImage(Byte[] imageBytes) {
+        if (imageBytes == null) return null;
+
+        byte[] primitiveBytes = new byte[imageBytes.length];
+        for (int i = 0; i < imageBytes.length; i++) {
+            primitiveBytes[i] = imageBytes[i];
+        }
+
+        return Base64.getEncoder().encodeToString(primitiveBytes);
+    }
+
 }
