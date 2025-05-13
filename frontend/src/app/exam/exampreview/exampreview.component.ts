@@ -1,6 +1,5 @@
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { HttpClient } from '@angular/common/http';
 import { ExamDTO, ExamResultDTO, QuestionDTO, SubmittedExamDTO, Training } from '../../types';
 import { ExamService } from '../exam.service';
 import { ActivatedRoute, Router } from '@angular/router';

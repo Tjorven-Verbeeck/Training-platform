@@ -1,9 +1,8 @@
 import { Injectable } from '@angular/core';
 import { ExamDTO, ExamResultDTO, SubmittedExamDTO } from '../types';
-import { lastValueFrom, Observable, BehaviorSubject } from 'rxjs';
+import { Observable, BehaviorSubject } from 'rxjs';
 import { environment } from '../../environments/environment';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
-import { switchMap } from 'rxjs/operators';
 
 @Injectable({
   providedIn: 'root'
