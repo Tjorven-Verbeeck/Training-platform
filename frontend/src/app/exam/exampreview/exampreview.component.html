@@ -6,9 +6,11 @@
   <!-- Title -->
   <div class="flex justify-between items-start mb-2">
     <div>
-      <p class="text-2xl font-semibold"> Exam for Training with ID: {{ exam?.trainingId }} </p>
-      <p class="text-gray-500">Answer the questions and submit before exiting exam. 
-        You cannot go to previous questions!</p>
+      <p class="text-2xl font-semibold"> @if (training) { {{ training.name }} } Exam </p>
+      <p class="text-gray-500">
+        Answer the questions and submit before exiting exam. 
+        You cannot go to previous questions!
+      </p>
     </div>
     
     <!-- Timer  -->
@@ -43,7 +45,7 @@
       <p class="text-lg font-semibold mb-2">
         Question {{ currentQuestionIndex + 1 }} of {{ exam.questions.length }}
       </p>
-      <p class="text-xl">{{ exam.questions[currentQuestionIndex].textEnglish }}</p>
+      <p class="text-xl"> {{ getTranslation(exam.questions[currentQuestionIndex]) }} </p>
     </div>
 
     <div class="space-y-4">
@@ -55,7 +57,7 @@
         (change)="toggleCurrentSelection(option['id'])"
         class="mr-2 h-5 w-5 rounded border-gray-300 text-blue-600 focus:ring-blue-500"
       />
-      {{ option.textEnglish }}
+      {{ getTranslation(option) }}
     </label>
   }
 </div>
@@ -76,14 +78,13 @@
 </div>
 }
 
+<!-- Loading -->
 @if (loading) {
   <p> Loading exam... </p>
 }
-
 @if (error) {
   <p class="error">{{ error }}</p>
 }
-
 @if (submission != undefined && examresult == undefined) {
   <p> Grading and scoring exam... </p>
 }
@@ -130,9 +131,12 @@
     </div>
   }
   <div class="flex justify-center mt-6 space-x-4">
-      <a class="text-gray-600 text-sm hover:underline">See Feedback</a>
+    <button 
+      class="text-gray-600 text-sm hover:underline" 
+      (click)="goToFeedback()"> 
+      See Feedback
+    </button>
   </div>
-
 </div>
 
 }

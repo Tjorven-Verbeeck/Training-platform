@@ -1,10 +1,11 @@
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
-import { ExamDTO, ExamResultDTO, SubmittedExamDTO } from '../../types';
+import { ExamDTO, ExamResultDTO, SubmittedExamDTO, Training } from '../../types';
 import { ExamService } from '../exam.service';
-import { ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { AuthService } from '../../auth/auth.service';
+import { TrainingService } from '../../training/training.service';
 
 @Component({
   standalone: true,
@@ -27,13 +28,26 @@ export class ExampreviewComponent implements OnInit {
   submission: SubmittedExamDTO | undefined;
   examresult: ExamResultDTO | undefined;
 
+  langsDict: Map<string, string> = new Map([
+    ['en', 'English'],
+    ['fr', 'French'],
+    ['nl', 'Dutch'],
+    ['de', 'German']
+  ]);
+  selectedLang: string = 'en';
+  training: Training | null = null;
+
   constructor(
     private route: ActivatedRoute,
     private examService: ExamService,
-    private authService: AuthService
+    private authService: AuthService,
+    private router: Router,
+    private trainingService: TrainingService
   ) {}
 
   async ngOnInit(): Promise<void> {
+    this.selectedLang = localStorage.getItem('selectedLang') || 'en';
+
     const trainingId = this.route.snapshot.queryParamMap.get('trainingId');
 
     if (!trainingId) {
@@ -50,7 +64,7 @@ export class ExampreviewComponent implements OnInit {
 
     this.loading = true;
 
-    this.examService.generateExam(Number(trainingId), userId).subscribe({
+    await this.examService.generateExam(Number(trainingId), userId).subscribe({
       next: (exam) => {
         this.exam = exam;
         this.loading = false;
@@ -64,6 +78,19 @@ export class ExampreviewComponent implements OnInit {
       }
     });
     
+    //training$ = this.trainingService.getActiveTrainingById(Number(trainingId));
+    this.trainingService.getActiveTrainingById(Number(trainingId)).subscribe(
+      (training) => {
+        console.log(training.name);
+        console.log(training);
+        this.training = training;
+        console.log(this.training);
+      },
+      (error) => {
+        console.error('Error loading training:', error);
+        this.training = null;
+      }
+    );
   }
 
   private initializeCurrentSelections(): void {
@@ -152,6 +179,26 @@ ngOnDestroy(): void {
         console.error('Failed to submit exam:', err);
       }
     });
+  }
+
+  goToFeedback() {
+    if (!this.exam || !this.submission || !this.examresult) {
+      this.router.navigate(['/']);
+    }
+    console.log("navigating to feedback \n\n\n\n\n")
+    this.router.navigate(['skipper/examfeedback'], {
+      state: { exam: this.exam, submission: this.submission, examresult: this.examresult, training: this.training }
+    });
+  }
+
+  getTranslation(textObj: any): string {
+    //console.log("GOES INTO GET TRANSLATION");
+    const langCode = this.selectedLang;
+    //console.log(langCode);
+    //console.log(this.selectedLang);
+    const key = 'text' + this.langsDict.get(this.selectedLang);
+    //console.log("TRANSLATED: ", textObj[key]);
+    return textObj[key] || textObj.textEnglish;
   }
 
 }
