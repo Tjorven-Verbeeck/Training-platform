@@ -94,7 +94,10 @@ public class CertificateService {
         }
         Map<String, String> placeholders = Map.of(
                 "{{product}}", trainingName,
-                "{{body_text}}", textProvider.getBodyText(lang),
+                "{{body_text}}",
+                textProvider.getBodyText(lang, result.getShipname(), trainingName,
+                        examResult.get().getExam().getTraining().getProduct(),
+                        examResult.get().getSubmittedAt().format(formatter)),
                 "{{name}}", result.getFirstname() + " " + result.getLastname(),
                 "{{date}}", examResult.get().getSubmittedAt().format(formatter));
 

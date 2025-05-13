@@ -30,7 +30,8 @@ export class CertificateService {
   createCertificate(examId: number): Observable<Blob>{
   
     return this.http.post(this.apiUrl + "/generate", examId, {
-      responseType: 'blob'
+      responseType: 'blob',
+      headers: this.getHeaders()
     })
   }
 }
