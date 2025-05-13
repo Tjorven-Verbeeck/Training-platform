@@ -100,12 +100,13 @@ public class CertificateService {
                         y += pos.getFontSize() * 0.25f;
                         float fontSize = pos.getFontSize();
 
-                        stream.beginText();
-                        stream.setFont(PDType1Font.HELVETICA_BOLD, fontSize);
+                        float placeholderWidth = PDType1Font.HELVETICA_BOLD.getStringWidth(placeholder) / 1000
+                                * fontSize;
+                        float placeholderHeight = fontSize + 2;
+
                         stream.setNonStrokingColor(Color.WHITE);
-                        stream.newLineAtOffset(x, y);
-                        stream.showText(placeholder);
-                        stream.endText();
+                        stream.addRect(x, y - fontSize * 0.25f, placeholderWidth, placeholderHeight);
+                        stream.fill();
 
                         stream.beginText();
                         stream.setNonStrokingColor(Color.BLACK);
