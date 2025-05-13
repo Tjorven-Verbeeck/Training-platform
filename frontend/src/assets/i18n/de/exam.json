@@ -1,0 +1,20 @@
+{
+    "FAILED": "Fehlgeschlagen",
+    "PASSED": "Bestanden",
+    "SUBMITTED_AT": "Abgeschlossen am",
+    "EXAM_SUMMARY": "Prüfungszusammenfassung",
+    "SCORE": "Punktzahl",
+    "CERTIFICATE_ISSUED": "Zertifikat ausgestellt",
+    "EXAM_FEEDBACK": "Prüfungsrückmeldung",
+    "SEE_FEEDBACK": "Feedback anzeigen",
+    "SUBMIT": "Absenden",
+    "EXAM_PROGRESS": "Prüfungsfortschritt",
+    "TIME_REMAINING": "Verbleibende Zeit",
+    "EXAM": "Prüfung",
+    "VALID_FOR": "Gültig für",
+    "ISSUE_DATE": "Ausgabedatum",
+    "CERTIFICATE_DETAILS": "Zertifikatsdetails",
+    "CONGRATULATIONS": "Herzlichen Glückwunsch",
+    "QUESTION": "Frage",
+    "OF": "von"
+}
