@@ -20,11 +20,13 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
 import ap.periskal.backend.exception.notfound.NotFoundException;
+import ap.periskal.backend.model.Certificate;
 import ap.periskal.backend.model.CertificateTemplate;
 import ap.periskal.backend.model.ExamResult;
 import ap.periskal.backend.model.soap.AuthenticateResult;
 import ap.periskal.backend.pdf.CertificateTextProvider;
 import ap.periskal.backend.pdf.PositionTextStripper;
+import ap.periskal.backend.repository.CertificateRepository;
 import ap.periskal.backend.repository.CertificateTemplateRepository;
 import ap.periskal.backend.repository.ExamResultRepository;
 import lombok.extern.slf4j.Slf4j;
@@ -36,14 +38,16 @@ public class CertificateService {
     private final CertificateTextProvider textProvider;
     private final UserSessionStore userSessionStore;
     private final ExamResultRepository examResultRepository;
+    private final CertificateRepository certificateRepository;
 
     public CertificateService(CertificateTemplateRepository certificateTemplateRepository,
             CertificateTextProvider certificateTextProvider, UserSessionStore userSessionStore,
-            ExamResultRepository examResultRepository) {
+            ExamResultRepository examResultRepository, CertificateRepository certificateRepository) {
         this.certificateTemplateRepository = certificateTemplateRepository;
         this.textProvider = certificateTextProvider;
         this.userSessionStore = userSessionStore;
         this.examResultRepository = examResultRepository;
+        this.certificateRepository = certificateRepository;
     }
 
     public CertificateTemplate updateTemplate(MultipartFile file) {
@@ -71,35 +75,15 @@ public class CertificateService {
 
     }
 
-    public byte[] generateCertificate(Long examId, String lang, String id)
-            throws java.io.IOException {
-
-        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd/MM/yyyy");
+    public byte[] generateCertificate(Long examId, String lang, String id) throws java.io.IOException {
         AuthenticateResult result = userSessionStore.get(id);
-        Optional<ExamResult> examResult = examResultRepository.findByUser_UserIdAndExam_IdAndPassedTrue(id, examId);
+        Optional<ExamResult> examResultOpt = examResultRepository.findByUser_UserIdAndExam_IdAndPassedTrue(id, examId);
 
-        String trainingName = "";
-        if (lang == "en") {
-            trainingName = examResult.get().getExam().getTraining().getNameEnglish();
-        } else if (lang == "fr") {
-            trainingName = examResult.get().getExam().getTraining().getNameFrench();
-        } else if (lang == "de") {
-            trainingName = examResult.get().getExam().getTraining().getNameGerman();
-        } else if (lang == "nl") {
-            trainingName = examResult.get().getExam().getTraining().getNameDutch();
+        if (examResultOpt.isEmpty()) {
+            throw new IllegalArgumentException("Exam result not found or not passed");
         }
 
-        if (trainingName == "") {
-            trainingName = examResult.get().getExam().getTraining().getNameEnglish();
-        }
-        Map<String, String> placeholders = Map.of(
-                "{{product}}", trainingName,
-                "{{body_text}}",
-                textProvider.getBodyText(lang, result.getShipname(), trainingName,
-                        examResult.get().getExam().getTraining().getProduct(),
-                        examResult.get().getSubmittedAt().format(formatter)),
-                "{{name}}", result.getFirstname() + " " + result.getLastname(),
-                "{{date}}", examResult.get().getSubmittedAt().format(formatter));
+        ExamResult examResult = examResultOpt.get();
 
         Optional<CertificateTemplate> certificateTemplateDb = certificateTemplateRepository.findById(1L);
         if (!certificateTemplateDb.isPresent()) {
@@ -107,6 +91,62 @@ public class CertificateService {
         }
 
         byte[] template = certificateTemplateDb.get().getPdfFile();
+
+        byte[] pdfEn = generateCertificatePdf("en", examResult, result, template);
+        byte[] pdfFr = generateCertificatePdf("fr", examResult, result, template);
+        byte[] pdfDe = generateCertificatePdf("de", examResult, result, template);
+        byte[] pdfNl = generateCertificatePdf("nl", examResult, result, template);
+
+        Optional<Certificate> checkCertificate = certificateRepository
+                .findByTrainingIdAndUserId(examResult.getExam().getTraining().getId(), id);
+        if (checkCertificate.isEmpty()) {
+            Certificate certificate = new Certificate();
+            certificate.setTrainingId(examResult.getExam().getTraining().getId());
+            certificate.setUserId(id);
+            certificate.setPdfFileEnglish(pdfEn);
+            certificate.setPdfFileFrench(pdfFr);
+            certificate.setPdfFileGerman(pdfDe);
+            certificate.setPdfFileDutch(pdfNl);
+            certificateRepository.save(certificate);
+        }
+
+        switch (lang.toLowerCase()) {
+            case "fr":
+                return pdfFr;
+            case "de":
+                return pdfDe;
+            case "nl":
+                return pdfNl;
+            default:
+                return pdfEn;
+        }
+    }
+
+    private byte[] generateCertificatePdf(String lang, ExamResult examResult, AuthenticateResult result,
+            byte[] template) throws java.io.IOException {
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd/MM/yyyy");
+
+        String trainingName = switch (lang.toLowerCase()) {
+            case "fr" -> examResult.getExam().getTraining().getNameFrench();
+            case "de" -> examResult.getExam().getTraining().getNameGerman();
+            case "nl" -> examResult.getExam().getTraining().getNameDutch();
+            default -> examResult.getExam().getTraining().getNameEnglish();
+        };
+
+        if (trainingName == null || trainingName.isEmpty()) {
+            trainingName = examResult.getExam().getTraining().getNameEnglish();
+        }
+
+        Map<String, String> placeholders = Map.of(
+                "{{product}}", trainingName,
+                "{{body_text}}", textProvider.getBodyText(
+                        lang,
+                        result.getShipname(),
+                        trainingName,
+                        examResult.getExam().getTraining().getProduct(),
+                        examResult.getSubmittedAt().format(formatter)),
+                "{{name}}", result.getFirstname() + " " + result.getLastname(),
+                "{{date}}", examResult.getSubmittedAt().format(formatter));
 
         try (PDDocument doc = PDDocument.load(new ByteArrayInputStream(template))) {
             PDPage page = doc.getPage(0);
@@ -122,7 +162,6 @@ public class CertificateService {
                 for (Map.Entry<String, String> entry : placeholders.entrySet()) {
                     String placeholder = entry.getKey();
                     String replacement = entry.getValue();
-
                     TextPosition pos = positions.get(placeholder);
 
                     if (pos != null) {
@@ -148,10 +187,7 @@ public class CertificateService {
                             float textWidth = PDType1Font.HELVETICA_BOLD.getStringWidth(replacement) / 1000 * fontSize;
 
                             float scaleFactor = maxAllowedWidth / textWidth;
-                            float adjustedFontSize = textWidth > maxAllowedWidth
-                                    ? fontSize * scaleFactor
-                                    : fontSize;
-
+                            float adjustedFontSize = textWidth > maxAllowedWidth ? fontSize * scaleFactor : fontSize;
                             adjustedFontSize = Math.max(adjustedFontSize, 12f);
 
                             textWidth = PDType1Font.HELVETICA_BOLD.getStringWidth(replacement) / 1000
@@ -166,7 +202,6 @@ public class CertificateService {
                             stream.newLineAtOffset(x, y);
                             drawWrappedText(stream, replacement, wrapLineHeight, wrapMaxWidth,
                                     PDType1Font.HELVETICA_BOLD, fontSize);
-
                         } else {
                             stream.setFont(PDType1Font.HELVETICA_BOLD, fontSize);
                             stream.newLineAtOffset(x, y);
@@ -174,9 +209,6 @@ public class CertificateService {
                         }
 
                         stream.endText();
-
-                    } else {
-                        log.warn("Placeholder not found in PDF: {}", placeholder);
                     }
                 }
             }
@@ -211,4 +243,14 @@ public class CertificateService {
         }
     }
 
+    // public List<byte[]> getAllCertificatesForUser(String userId) {
+
+    // List<Certificate> certificates = certificateRepository.findByUserId(userId);
+    // List<byte[]> pdfList = new ArrayList<>();
+    // certificates.forEach(p -> {
+    // pdfList.add(p.getPdfFile());
+    // });
+
+    // return pdfList;
+    // }
 }

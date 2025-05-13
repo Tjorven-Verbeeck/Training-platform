@@ -13,7 +13,6 @@ import jakarta.persistence.JoinColumn;
 import jakarta.persistence.JoinTable;
 import jakarta.persistence.ManyToMany;
 import jakarta.persistence.ManyToOne;
-import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -52,11 +51,7 @@ public class Exam {
     private LocalDateTime generatedAt;
 
     @ManyToMany
-    @JoinTable(
-        name = "exam_question",
-        joinColumns = @JoinColumn(name = "exam_id"),
-        inverseJoinColumns = @JoinColumn(name = "question_id")
-    )
+    @JoinTable(name = "exam_question", joinColumns = @JoinColumn(name = "exam_id"), inverseJoinColumns = @JoinColumn(name = "question_id"))
     private List<Question> questions = new ArrayList<>();
 
 }
