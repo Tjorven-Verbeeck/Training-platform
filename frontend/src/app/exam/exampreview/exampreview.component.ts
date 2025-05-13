@@ -163,7 +163,7 @@ ngOnDestroy(): void {
 
 
 create() {
-  this.certificateService.createCertificate().subscribe((pdfBlob) => {
+  this.certificateService.createCertificate(this.exam!.id).subscribe((pdfBlob) => {
     this.createCertificate.pdfFile = pdfBlob;
 
     const blobUrl = URL.createObjectURL(pdfBlob);

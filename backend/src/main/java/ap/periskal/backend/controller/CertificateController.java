@@ -1,7 +1,7 @@
 package ap.periskal.backend.controller;
 
 import java.io.IOException;
-import java.util.Locale;
+import java.security.Principal;
 
 import org.springframework.http.ContentDisposition;
 import org.springframework.http.HttpHeaders;
@@ -10,15 +10,13 @@ import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
+
 import org.springframework.web.bind.annotation.RequestPart;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 
-import ap.periskal.backend.dto.CertificateRequestDTO;
 import ap.periskal.backend.model.CertificateTemplate;
 import ap.periskal.backend.service.CertificateService;
-import jakarta.servlet.http.HttpServletRequest;
 
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -50,10 +48,12 @@ public class CertificateController {
 
     @PostMapping("/generate")
     public ResponseEntity<byte[]> generateCertificate(
-            @RequestBody CertificateRequestDTO requestDTO, @RequestHeader("Accept-Language") String language)
+            @RequestBody Long examId,
+            @RequestHeader("Accept-Language") String language,
+            Principal principal)
             throws ap.periskal.backend.exception.io.IOException, IOException {
 
-        byte[] generatedCertificate = certificateService.generateCertificate(requestDTO, language);
+        byte[] generatedCertificate = certificateService.generateCertificate(examId, language, principal.getName());
         HttpHeaders headers = new HttpHeaders();
         headers.setContentType(MediaType.APPLICATION_PDF);
         headers.setContentDisposition(ContentDisposition.inline().filename("certificate.pdf").build());

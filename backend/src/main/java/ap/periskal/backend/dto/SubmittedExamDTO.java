@@ -15,7 +15,7 @@ import lombok.Setter;
 @Builder
 public class SubmittedExamDTO {
     private Long examId;
-    private Long userId;
+    private String userId;
     private LocalDateTime submittedAt;
     private Map<Long, List<Long>> answers;
 }

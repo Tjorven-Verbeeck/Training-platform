@@ -17,7 +17,7 @@ import lombok.Setter;
 public class ExamDTO {
     private Long id;
     private Long trainingId;
-    private Long userId;
+    private String userId;
     private Long examDuration;
     private Long minimumScore;
     private Boolean examActive;

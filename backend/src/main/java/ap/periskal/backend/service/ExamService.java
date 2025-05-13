@@ -49,7 +49,6 @@ public class ExamService {
         for (Module module : training.getModules()) {
             List<Question> moduleQuestions = new ArrayList<>(module.getQuestions());
 
-
             Collections.shuffle(moduleQuestions);
 
             long requestedAmount = module.getQuestionAmount() == null ? 0 : module.getQuestionAmount();
@@ -75,44 +74,44 @@ public class ExamService {
         List<QuestionDTO> questions = selectedQuestions.stream().map(question -> {
 
             QuestionDTO questionDTO = new QuestionDTO();
-        
+
             questionDTO.setId(question.getId());
             questionDTO.setTextEnglish(question.getTextEnglish());
             questionDTO.setTextGerman(question.getTextGerman());
             questionDTO.setTextFrench(question.getTextFrench());
             questionDTO.setTextDutch(question.getTextDutch());
-        
+
             questionDTO.setPictureEnglish(question.getPictureEnglish());
             questionDTO.setPictureGerman(question.getPictureGerman());
             questionDTO.setPictureFrench(question.getPictureFrench());
             questionDTO.setPictureDutch(question.getPictureDutch());
-        
+
             List<OptionDTO> options = question.getOptions().stream()
-                .map(option -> OptionDTO.builder()
-                        .id(option.getId())
-                        .textEnglish(option.getTextEnglish())
-                        .textGerman(option.getTextGerman())
-                        .textFrench(option.getTextFrench())
-                        .textDutch(option.getTextDutch())
-                        .isCorrect(option.getIsCorrect())
-                        .build())
-                .collect(Collectors.toList());
-        
+                    .map(option -> OptionDTO.builder()
+                            .id(option.getId())
+                            .textEnglish(option.getTextEnglish())
+                            .textGerman(option.getTextGerman())
+                            .textFrench(option.getTextFrench())
+                            .textDutch(option.getTextDutch())
+                            .isCorrect(option.getIsCorrect())
+                            .build())
+                    .collect(Collectors.toList());
+
             questionDTO.setOptions(options);
-        
+
             return questionDTO;
         }).collect(Collectors.toList());
-        
+
         ExamDTO examDTO = ExamDTO.builder()
                 .id(savedExam.getId())
                 .trainingId(savedExam.getTraining().getId())
                 .questions(questions)
-                .userId(savedExam.getUser().getId())
+                .userId(savedExam.getUser().getUserId())
                 .examDuration(savedExam.getExamDuration())
                 .minimumScore(savedExam.getMinimumScore())
                 .generatedAt(savedExam.getGeneratedAt())
                 .build();
-    
+
         return examDTO;
     }
 
@@ -129,11 +128,12 @@ public class ExamService {
             boolean allCorrect = question.getOptions().stream()
                     .allMatch(opt -> opt.getIsCorrect().equals(selectedOptionIds.contains(opt.getId())));
 
-            if (allCorrect) score++;
+            if (allCorrect)
+                score++;
         }
 
-        double percentage = (double)score/maxScore*100;
-        
+        double percentage = (double) score / maxScore * 100;
+
         ExamResult result = ExamResult.builder()
                 .exam(exam)
                 .user(exam.getUser())

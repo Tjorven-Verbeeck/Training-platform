@@ -1,10 +1,11 @@
 package ap.periskal.backend.service;
 
-import ap.periskal.backend.dto.CertificateRequestDTO;
+import ap.periskal.backend.configuration.UserSessionStore;
 import ap.periskal.backend.exception.io.IOException;
 
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
+import java.time.format.DateTimeFormatter;
 import java.util.Map;
 import java.awt.Color;
 import java.util.Optional;
@@ -20,9 +21,12 @@ import org.springframework.web.multipart.MultipartFile;
 
 import ap.periskal.backend.exception.notfound.NotFoundException;
 import ap.periskal.backend.model.CertificateTemplate;
+import ap.periskal.backend.model.ExamResult;
+import ap.periskal.backend.model.soap.AuthenticateResult;
 import ap.periskal.backend.pdf.CertificateTextProvider;
 import ap.periskal.backend.pdf.PositionTextStripper;
 import ap.periskal.backend.repository.CertificateTemplateRepository;
+import ap.periskal.backend.repository.ExamResultRepository;
 import lombok.extern.slf4j.Slf4j;
 
 @Slf4j
@@ -30,11 +34,16 @@ import lombok.extern.slf4j.Slf4j;
 public class CertificateService {
     private final CertificateTemplateRepository certificateTemplateRepository;
     private final CertificateTextProvider textProvider;
+    private final UserSessionStore userSessionStore;
+    private final ExamResultRepository examResultRepository;
 
     public CertificateService(CertificateTemplateRepository certificateTemplateRepository,
-            CertificateTextProvider certificateTextProvider) {
+            CertificateTextProvider certificateTextProvider, UserSessionStore userSessionStore,
+            ExamResultRepository examResultRepository) {
         this.certificateTemplateRepository = certificateTemplateRepository;
         this.textProvider = certificateTextProvider;
+        this.userSessionStore = userSessionStore;
+        this.examResultRepository = examResultRepository;
     }
 
     public CertificateTemplate updateTemplate(MultipartFile file) {
@@ -62,13 +71,33 @@ public class CertificateService {
 
     }
 
-    public byte[] generateCertificate(CertificateRequestDTO certificateRequestDTO, String lang)
+    public byte[] generateCertificate(Long examId, String lang, String id)
             throws java.io.IOException {
 
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd/MM/yyyy");
+        AuthenticateResult result = userSessionStore.get(id);
+        Optional<ExamResult> examResult = examResultRepository.findByUser_UserIdAndExam_IdAndPassedTrue(id,
+                examId);
+
+        String trainingName = "";
+        if (lang == "en") {
+            trainingName = examResult.get().getExam().getTraining().getNameEnglish();
+        } else if (lang == "fr") {
+            trainingName = examResult.get().getExam().getTraining().getNameFrench();
+        } else if (lang == "de") {
+            trainingName = examResult.get().getExam().getTraining().getNameGerman();
+        } else if (lang == "nl") {
+            trainingName = examResult.get().getExam().getTraining().getNameDutch();
+        }
+
+        if (trainingName == "") {
+            trainingName = examResult.get().getExam().getTraining().getNameEnglish();
+        }
         Map<String, String> placeholders = Map.of(
-                "{{product}}", certificateRequestDTO.getProduct(),
+                "{{product}}", trainingName,
                 "{{body_text}}", textProvider.getBodyText(lang),
-                "{{name}}", certificateRequestDTO.getName());
+                "{{name}}", result.getFirstname() + " " + result.getLastname(),
+                "{{date}}", examResult.get().getSubmittedAt().format(formatter));
 
         Optional<CertificateTemplate> certificateTemplateDb = certificateTemplateRepository.findById(1L);
         if (!certificateTemplateDb.isPresent()) {

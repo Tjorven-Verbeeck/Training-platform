@@ -27,12 +27,9 @@ export class CertificateService {
   }
 
   
-  createCertificate(): Observable<Blob>{
-    const certificateData = {
-    name: "Timothy Nuyts",
-    product: "Product A en dat si sdsdfksjflj jffdsskf kan dit wel"
-};
-    return this.http.post(this.apiUrl + "/generate", certificateData, {
+  createCertificate(examId: number): Observable<Blob>{
+  
+    return this.http.post(this.apiUrl + "/generate", examId, {
       responseType: 'blob'
     })
   }

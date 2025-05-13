@@ -75,6 +75,7 @@ public class AuthService {
     public void authenticateWithDongleAndSetCookie(String dongleToken, HttpServletResponse response) {
         AuthenticateDongleResponse authResponse = soapClient.authenticateUserWithDongle(dongleToken);
 
+        AuthenticateResult result = authResponse.getAuthenticateDongleResult();
         if (authResponse != null && authResponse.getAuthenticateDongleResult() != null) {
             log.info("SOAP authentication successful for dongle login with token '{}'", dongleToken);
 
@@ -99,6 +100,9 @@ public class AuthService {
             log.error("Dongle authentication failed for token '{}'", dongleToken);
             throw new InvalidTokenException("Invalid dongle token or authentication failed");
         }
+
+        log.info("yo" + result.getShipname());
+        userSessionStore.store(result.getId(), result);
     }
 
     public void clearJwtCookie(HttpServletResponse response) {
