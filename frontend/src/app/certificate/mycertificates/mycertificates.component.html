@@ -1,11 +1,14 @@
 <div class="p-4">
+  @if (isLoading) {
+  <p>Loading certificates...</p>
+  } @else if (hasEnglishCertificates()) {
   <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-    @for (cert of certificates; track $index) {
+    @for (cert of getEnglishCertificates(); track cert.trainingId) {
     <div
       class="bg-white shadow-md rounded-xl overflow-hidden border border-gray-200 p-4"
     >
       <h2 class="text-lg font-semibold mb-2">
-        Exam {{ cert.trainingId }} - {{ cert.lang.toUpperCase() }}
+        {{ cert.trainingName }} ({{ cert.lang.toUpperCase() }})
       </h2>
       <iframe [src]="cert.url" class="w-full h-64 border rounded"></iframe>
       <div class="mt-4 text-right">
@@ -19,7 +22,43 @@
           Download PDF
         </a>
       </div>
+
+      <div class="mt-4">
+        <button
+          (click)="toggleOtherLanguages(cert.trainingId)"
+          class="text-yellow-600 hover:underline text-sm"
+        >
+          Show Other Languages
+        </button>
+        @if (showOtherLanguages[cert.trainingId]) { @for (otherCert of
+        getOtherCertificates(cert.trainingId); track $index) {
+        <div class="mt-4">
+          <iframe
+            [src]="otherCert.url"
+            class="w-full h-64 border rounded"
+          ></iframe>
+          <div class="mt-2 text-right">
+            <a
+              [href]="otherCert.url"
+              [download]="
+                'certificate-' +
+                otherCert.trainingId +
+                '-' +
+                otherCert.lang +
+                '.pdf'
+              "
+              class="text-yellow-600 hover:underline text-sm"
+            >
+              Download PDF ({{ otherCert.lang.toUpperCase() }})
+            </a>
+          </div>
+        </div>
+        } }
+      </div>
     </div>
     }
   </div>
+  } @else {
+  <p>No certificates available.</p>
+  }
 </div>
