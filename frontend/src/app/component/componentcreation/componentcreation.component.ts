@@ -202,4 +202,28 @@ export class ComponentcreationComponent {
     const langKey = (language || this.currentLanguage).toLowerCase();
     return `${fieldName}${langKey.charAt(0).toUpperCase() + langKey.slice(1)}`;
   }
+
+deleteImage(): void {
+  this.imagePreviewUrls[this.currentLanguage] = '';
+  
+  this.componentImages[this.currentLanguage] = null;
+
+  const fileInput = document.querySelector(`input[type="file"]#fileInput`) as HTMLInputElement;
+  if (fileInput) {
+    fileInput.value = '';
+  }
+}
+
+deleteVideo(): void {
+  this.videoPreviewUrls[this.currentLanguage] = '';
+
+  this.componentVideos[this.currentLanguage] = null;
+
+  const fileInput = document.querySelector(`input[type="file"]#fileInputVideo`) as HTMLInputElement;
+  if (fileInput) {
+    fileInput.value = '';
+  }
+}
+
+
 }
