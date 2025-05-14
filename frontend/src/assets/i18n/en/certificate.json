@@ -7,5 +7,7 @@
 "CLOSE":"Close",
 "NO_CERTIFICATES_AVAILABLE":"No certificates available.",
 "NO_CERTIFICATES_AVAILABLE2":"You haven't earned any certificates yet. Complete a training to receive one.",
-"MY_CERTIFICATES": "My certificates"
+"MY_CERTIFICATES": "My certificates",
+"TEMPLATE_REQUIREMENTS":"Template Requirements:",
+"INCLUDE":"Your PDF must include the following placeholders:"
 }

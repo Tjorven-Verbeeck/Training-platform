@@ -7,5 +7,7 @@
 "CLOSE":"Schließen",
 "NO_CERTIFICATES_AVAILABLE":"Keine Zertifikate verfügbar.",
 "NO_CERTIFICATES_AVAILABLE2":"Sie haben noch keine Zertifikate erworben. Absolvieren Sie eine Schulung, um eines zu erhalten.",
-"MY_CERTIFICATES": "Meine Zertifikate"
+"MY_CERTIFICATES": "Meine Zertifikate",
+"TEMPLATE_REQUIREMENTS":"Vorlagenanforderungen:",
+"INCLUDE":"Ihre PDF-Datei muss die folgenden Platzhalter enthalten:"
 }
