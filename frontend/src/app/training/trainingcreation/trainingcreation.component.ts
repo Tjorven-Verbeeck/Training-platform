@@ -11,11 +11,12 @@ import { AuthService } from '../../auth/auth.service';
 import { ExamPopupService } from '../exampopup/exampopup.service';
 import { LanguageselectbuttonsComponent } from "../../sharedui/languageselectbuttons/languageselectbuttons.component";
 import { LanguageService } from '../../language.service';
+import { ModulelistComponent } from "../../sharedui/modulelist/modulelist.component";
 
 @Component({
   selector: 'app-trainingcreation',
   standalone: true,
-  imports: [NgClass, SharedModule, RouterModule, LanguageselectbuttonsComponent],
+  imports: [NgClass, SharedModule, RouterModule, LanguageselectbuttonsComponent, ModulelistComponent],
   templateUrl: './trainingcreation.component.html',
   styleUrls: ['./trainingcreation.component.css']
 })
@@ -30,7 +31,7 @@ export class TrainingcreationComponent {
   isSuccess?: boolean;
   loading: boolean = false;
   selectedFile?: File;
-  trainingModules: ModuleDTO[] = [];  
+  trainingModules: ModuleDTO[] = [];
   products: any = [] ;
 
   userData: any = [];
@@ -43,7 +44,6 @@ export class TrainingcreationComponent {
     private router: Router,
     private authService: AuthService,
     private popupService: ExamPopupService,
-    private languageService: LanguageService
   ) {}
 
   setLanguage(language: string) {

@@ -20,6 +20,7 @@ export class ModulelistComponent implements OnChanges {
   @Input() exam?: boolean = false
   @Input() training?: Training
   @Input() language?: String = "English"
+  @Input() trainingModules?: ModuleDTO[] = [];
   modules: ModuleDTO[] = [];
   userData: any = [];
 
@@ -34,17 +35,20 @@ export class ModulelistComponent implements OnChanges {
     }
   
     if ((changes['training'] && changes['training'].currentValue) || 
-        (changes['language'] && !changes['language'].firstChange)) {
+        (changes['language'] && !changes['language'].firstChange)||
+        (changes['trainingModules'] && changes['trainingModules'].currentValue) ) {
       this.fetchModules();
     }
   }
   
   private fetchModules() {
-    if (!this.training?.id) return;
+    if (this.trainingModules){
+      this.modules = this.trainingModules.map(module => this.translateModule(module)) || [];
+    }
   
     const isAdmin = this.userData.role === "Administrator" || this.userData.role === "Support";
 
-    if(isAdmin){
+    if(isAdmin && this.training?.id){
       this.service.getSpecificTrainingModules(this.training.id).subscribe(
         {
           next: (modules) => {
@@ -56,7 +60,7 @@ export class ModulelistComponent implements OnChanges {
           }
         }
       )
-    }else{
+    }else if (this.training?.id){
       this.service.getActiveTrainingModules(this.training.id).subscribe(
         p =>{ this.modules = p}
       );

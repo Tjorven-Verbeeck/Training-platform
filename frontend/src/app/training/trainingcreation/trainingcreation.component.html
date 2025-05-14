@@ -160,10 +160,12 @@
   <div class="step-content">
     <div class="border border-gray-200 bg-white rounded p-6 mb-6">
       <div class="text-center">
-        <p class="text-gray-500">
-          {{ "NO_MODULES" | translate }} {{ "CLICK" | translate }}
-          <span class="font-semibold">{{ "ADD_MODULE" | translate }}</span>
-        </p>
+        @if (trainingModules) {
+        <app-modulelist
+          [trainingModules]="trainingModules"
+          [language]="currentLanguage"
+        ></app-modulelist>
+        }
         <button
           routerLink="/{{ userData.role?.toLowerCase() }}/module-creation"
           routerLinkActive="active-link"
