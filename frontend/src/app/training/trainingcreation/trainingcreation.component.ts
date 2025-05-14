@@ -10,6 +10,7 @@ import { SaveServiceService } from '../../save-service.service';
 import { AuthService } from '../../auth/auth.service';
 import { ExamPopupService } from '../exampopup/exampopup.service';
 import { LanguageselectbuttonsComponent } from "../../sharedui/languageselectbuttons/languageselectbuttons.component";
+import { LanguageService } from '../../language.service';
 
 @Component({
   selector: 'app-trainingcreation',
@@ -29,6 +30,7 @@ export class TrainingcreationComponent {
   isSuccess?: boolean;
   loading: boolean = false;
   selectedFile?: File;
+  imagePreviewUrls: { [key: string]: string } = {};
   trainingModules: ModuleDTO[] = [];  
   products: any = [] ;
 
@@ -42,13 +44,13 @@ export class TrainingcreationComponent {
     private saveService: SaveServiceService,
     private router: Router,
     private authService: AuthService,
-    private popupService: ExamPopupService
+    private popupService: ExamPopupService,
+    private languageService: LanguageService
   ) {}
 
   setLanguage(language: string) {
     this.currentLanguage = language;
   }
-   
 
   async ngOnInit() {
     this.componentService.moduleCounter++;  
@@ -92,24 +94,38 @@ export class TrainingcreationComponent {
     );
   }
 
+  generatePreview(file: File | undefined, language: string): void {
+    if (file) {
+      const reader = new FileReader();
+      reader.readAsDataURL(file);
+      reader.onload = () => {
+        this.imagePreviewUrls[language] = reader.result as string;
+        }
+      } else {
+      this.imagePreviewUrls[language] = '';
+    }
+  }
   
   onFileSelected(event: any): void {
     this.selectedFile = event.target.files[0];
+    this.generatePreview(this.selectedFile, this.getCurrentLanguage());
+  
+    event.target.value = '';
   }
 
+  getCurrentLanguage(){
+    return this.languageService.currentLanguage
+  }
   
   toggleActive(event: any): void {
     this.training.active = event.target.checked;
   }
 
-  
   removeModule(index: number) {
     this.trainingModules.splice(index, 1);
   }
 
-  
   saveTraining() {
-    
     if (!this.training.nameEnglish || !this.training.descriptionEnglish ) {
       this.isSuccess = false;
       this.saveMessage = this.messages[0];  

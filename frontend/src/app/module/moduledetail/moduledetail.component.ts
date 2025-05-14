@@ -3,7 +3,6 @@ import { ModuleService } from '../module.service';
 import { ComponentDTO, ModuleDTO } from '../../types';
 import { ComponentService } from '../../component/component.service';
 import { SharedModule } from '../../../shared/shared.module';
-import { MediaviewComponent } from "../../sharedui/mediaview/mediaview.component";
 import { LanguageService } from '../../language.service';
 import { LanguageselectbuttonsComponent } from "../../sharedui/languageselectbuttons/languageselectbuttons.component";
 import { ComponentlistComponent } from "../../sharedui/componentlist/componentlist.component";
