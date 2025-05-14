@@ -110,6 +110,7 @@ public class AuthServiceTest {
     void givenInvalidDongleToken_whenAuthenticateWithDongleAndSetCookie_thenThrowInvalidTokenException() {
         String dongleToken = "invalid_dongle_token";
         when(soapClientMock.authenticateUserWithDongle(dongleToken)).thenReturn(null);
+
         MockHttpServletResponse response = new MockHttpServletResponse();
 
         assertThatThrownBy(() -> authService.authenticateWithDongleAndSetCookie(dongleToken, response))
