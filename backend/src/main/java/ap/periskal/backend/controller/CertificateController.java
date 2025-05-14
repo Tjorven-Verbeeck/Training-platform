@@ -55,7 +55,7 @@ public class CertificateController {
             @RequestBody Long examId,
             @RequestHeader("Accept-Language") String language,
             Principal principal)
-            throws ap.periskal.backend.exception.io.IOException, IOException {
+            throws IOException {
 
         byte[] generatedCertificate = certificateService.generateCertificate(examId, language, principal.getName());
         HttpHeaders headers = new HttpHeaders();

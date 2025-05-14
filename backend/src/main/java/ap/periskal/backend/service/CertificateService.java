@@ -77,27 +77,47 @@ public class CertificateService {
 
     }
 
-    public byte[] generateCertificate(Long examId, String lang, String id) throws java.io.IOException {
+    public byte[] generateCertificate(Long examId, String lang, String id) {
         AuthenticateResult result = userSessionStore.get(id);
         Optional<ExamResult> examResultOpt = examResultRepository.findByUser_UserIdAndExam_IdAndPassedTrue(id, examId);
 
         if (examResultOpt.isEmpty()) {
-            throw new IllegalArgumentException("Exam result not found or not passed");
+            throw new NotFoundException("Exam result not found or not passed");
         }
 
         ExamResult examResult = examResultOpt.get();
 
         Optional<CertificateTemplate> certificateTemplateDb = certificateTemplateRepository.findById(1L);
         if (!certificateTemplateDb.isPresent()) {
-            throw new IllegalArgumentException("Certificate template not found.");
+            throw new NotFoundException("Certificate template not found.");
         }
 
         byte[] template = certificateTemplateDb.get().getPdfFile();
 
-        byte[] pdfEn = generateCertificatePdf("en", examResult, result, template);
-        byte[] pdfFr = generateCertificatePdf("fr", examResult, result, template);
-        byte[] pdfDe = generateCertificatePdf("de", examResult, result, template);
-        byte[] pdfNl = generateCertificatePdf("nl", examResult, result, template);
+        byte[] pdfEn;
+        try {
+            pdfEn = generateCertificatePdf("en", examResult, result, template);
+        } catch (java.io.IOException e) {
+            throw new IOException("error In generateCertificatePdf english");
+        }
+        byte[] pdfFr;
+        try {
+            pdfFr = generateCertificatePdf("fr", examResult, result, template);
+        } catch (java.io.IOException e) {
+            throw new IOException("error In generateCertificatePdf french");
+        }
+        byte[] pdfDe;
+        try {
+            pdfDe = generateCertificatePdf("de", examResult, result, template);
+        } catch (java.io.IOException e) {
+            throw new IOException("error In generateCertificatePdf german");
+        }
+        byte[] pdfNl;
+        try {
+            pdfNl = generateCertificatePdf("nl", examResult, result, template);
+        } catch (java.io.IOException e) {
+            throw new IOException("error In generateCertificatePdf dutch");
+        }
 
         Optional<Certificate> checkCertificate = certificateRepository
                 .findByTrainingIdAndUserId(examResult.getExam().getTraining().getId(), id);
@@ -222,18 +242,31 @@ public class CertificateService {
     }
 
     private void drawWrappedText(PDPageContentStream stream, String text, int lineHeight, int maxWidth,
-            PDFont font, float fontSize) throws java.io.IOException {
+            PDFont font, float fontSize) {
         String[] words = text.split(" ");
         StringBuilder line = new StringBuilder();
         float leading = lineHeight;
 
         for (String word : words) {
             String testLine = line + word + " ";
-            float testLineWidth = font.getStringWidth(testLine) / 1000 * fontSize;
+            float testLineWidth;
+            try {
+                testLineWidth = font.getStringWidth(testLine) / 1000 * fontSize;
+            } catch (java.io.IOException e) {
+                throw new IOException("error In testLineWidth");
+            }
 
             if (testLineWidth > maxWidth) {
-                stream.showText(line.toString().trim());
-                stream.newLineAtOffset(0, -leading);
+                try {
+                    stream.showText(line.toString().trim());
+                } catch (java.io.IOException e) {
+                    throw new IOException("error In showText");
+                }
+                try {
+                    stream.newLineAtOffset(0, -leading);
+                } catch (java.io.IOException e) {
+                    throw new IOException("error In newLineAtOffset");
+                }
                 line = new StringBuilder(word + " ");
             } else {
                 line.append(word).append(" ");
@@ -241,7 +274,11 @@ public class CertificateService {
         }
 
         if (!line.toString().isEmpty()) {
-            stream.showText(line.toString().trim());
+            try {
+                stream.showText(line.toString().trim());
+            } catch (java.io.IOException e) {
+                throw new IOException("error In showText");
+            }
         }
     }
 
