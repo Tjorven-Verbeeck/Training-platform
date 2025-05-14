@@ -1,5 +1,11 @@
 {"UPLOAD_CERTIFICATE_TEMPLATE": "Certificaatsjabloon uploaden",
 "CURRENT_TEMPLATE":"Huidige sjabloon",
 "SELECTED_FILE_PREVIEW":"Geselecteerd bestandsvoorbeeld",
-"UPLOAD": "Uploaden"
+"UPLOAD": "Uploaden",
+"SHOW_ALL_LANGUAGES":"Toon alle talen",
+"CERTIFICATES_FOR":"Certificaten voor",
+"CLOSE":"Sluiten",
+"NO_CERTIFICATES_AVAILABLE":"Geen certificaten beschikbaar",
+"NO_CERTIFICATES_AVAILABLE2":"Je hebt nog geen certificaten behaald. Volg een training om er een te ontvangen.",
+"MY_CERTIFICATES": "Mijn certificaten"
 }

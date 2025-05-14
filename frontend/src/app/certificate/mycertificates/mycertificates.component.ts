@@ -4,11 +4,12 @@ import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 import { TrainingService } from '../../training/training.service';
 import { CommonModule } from '@angular/common';
 import { catchError } from 'rxjs';
+import { SharedModule } from '../../../shared/shared.module';
 
 @Component({
   selector: 'app-mycertificates',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, SharedModule],
   templateUrl: './mycertificates.component.html',
   styleUrls: ['./mycertificates.component.css']
 })

@@ -1,5 +1,11 @@
 {"UPLOAD_CERTIFICATE_TEMPLATE": "Upload Certificate Template",
 "CURRENT_TEMPLATE":"Current Template",
 "SELECTED_FILE_PREVIEW":"Selected File Preview",
-"UPLOAD": "Upload"
+"UPLOAD": "Upload",
+"SHOW_ALL_LANGUAGES":"Show All Languages",
+"CERTIFICATES_FOR":"Certificates for",
+"CLOSE":"Close",
+"NO_CERTIFICATES_AVAILABLE":"No certificates available.",
+"NO_CERTIFICATES_AVAILABLE2":"You haven't earned any certificates yet. Complete a training to receive one.",
+"MY_CERTIFICATES": "My certificates"
 }
