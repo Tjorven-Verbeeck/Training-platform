@@ -1,0 +1,13 @@
+{"UPLOAD_CERTIFICATE_TEMPLATE": "Télécharger un modèle de certificat",
+"CURRENT_TEMPLATE":"Modèle actuel",
+"SELECTED_FILE_PREVIEW":"Aperçu du fichier sélectionné",
+"UPLOAD": "Télécharger",
+"SHOW_ALL_LANGUAGES":"Afficher toutes les langues",
+"CERTIFICATES_FOR":"Certificats pour",
+"CLOSE":"Fermer",
+"NO_CERTIFICATES_AVAILABLE":"Aucun certificat disponible.",
+"NO_CERTIFICATES_AVAILABLE2":"Vous n'avez pas encore obtenu de certificat. Suivez une formation pour en obtenir un.",
+"MY_CERTIFICATES": "Mes certificats",
+"TEMPLATE_REQUIREMENTS":"Exigences du modèle :",
+"INCLUDE":"Votre PDF doit inclure les espaces réservés suivants :"
+}

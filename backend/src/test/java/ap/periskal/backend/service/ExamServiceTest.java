@@ -53,7 +53,7 @@ class ExamServiceTest {
     // region POST tests
 
     @Test
-    void givenTrainingWithNoModules_whenGenerateExam_thenReturnExamWithEmptyQuestions(){
+    void givenTrainingWithNoModules_whenGenerateExam_thenReturnExamWithEmptyQuestions() {
         Long trainingId = 1L;
         String userId = "user1";
 
@@ -64,7 +64,6 @@ class ExamServiceTest {
         training.setModules(new ArrayList<>());
 
         User user = new User();
-        user.setId(1L);
         user.setUserId(userId);
 
         when(trainingRepository.findById(trainingId)).thenReturn(Optional.of(training));
@@ -88,7 +87,7 @@ class ExamServiceTest {
     }
 
     @Test
-    void givenEmptyUserId_whenGenerateExam_thenThrowRuntimeException(){
+    void givenEmptyUserId_whenGenerateExam_thenThrowRuntimeException() {
         Long trainingId = 1L;
         String userId = "";
 
@@ -98,7 +97,7 @@ class ExamServiceTest {
     }
 
     @Test
-    void givenNullTrainingId_whenGenerateExam_thenThrowRuntimeException(){
+    void givenNullTrainingId_whenGenerateExam_thenThrowRuntimeException() {
         Long trainingId = null;
         String userId = "user1";
 
@@ -108,83 +107,79 @@ class ExamServiceTest {
     }
 
     @Test
-    void givenTrainingWithMultipleModules_whenGenerateExam_thenCombineModuleQuestions(){
+    void givenTrainingWithMultipleModules_whenGenerateExam_thenCombineModuleQuestions() {
         Long trainingId = 1L;
         String userId = "user1";
-    
+
         Module module1 = new Module();
         module1.setQuestionAmount(3L);
         module1.setQuestions(IntStream.rangeClosed(1, 5)
-        .mapToObj(i -> {
-            Question q = new Question();
-            q.setId((long)i);
-            q.setTextEnglish("Module1-Q" + i);
-            return q;
-        }).collect(Collectors.toList()));
-    
+                .mapToObj(i -> {
+                    Question q = new Question();
+                    q.setId((long) i);
+                    q.setTextEnglish("Module1-Q" + i);
+                    return q;
+                }).collect(Collectors.toList()));
 
         Module module2 = new Module();
         module2.setQuestionAmount(2L);
         module2.setQuestions(IntStream.rangeClosed(6, 8)
-            .mapToObj(i -> {
-                Question q = new Question();
-                q.setId((long)i);
-                q.setTextEnglish("Module2-Q" + i);
-                return q;
-            }).collect(Collectors.toList()));
-    
+                .mapToObj(i -> {
+                    Question q = new Question();
+                    q.setId((long) i);
+                    q.setTextEnglish("Module2-Q" + i);
+                    return q;
+                }).collect(Collectors.toList()));
+
         Training training = new Training();
         training.setId(trainingId);
         training.setModules(List.of(module1, module2));
-    
+
         User user = new User();
         user.setUserId(userId);
-    
+
         when(trainingRepository.findById(trainingId)).thenReturn(Optional.of(training));
         when(userRepository.findByUserId(userId)).thenReturn(Optional.of(user));
         when(examRepository.save(any())).thenAnswer(inv -> inv.getArgument(0));
-    
+
         ExamDTO result = examService.generateExam(trainingId, userId);
-    
+
         assertEquals(5, result.getQuestions().size());
         verify(examRepository).save(any(Exam.class));
     }
 
     @Test
-    void givenPartiallyCorrectAnswers_whenEvaluateExam_thenReturnPartialScore(){
+    void givenPartiallyCorrectAnswers_whenEvaluateExam_thenReturnPartialScore() {
         Exam exam = new Exam();
         exam.setId(1L);
         exam.setMinimumScore(50L);
-    
+
         Question q1 = new Question();
         q1.setId(1L);
         q1.setOptions(List.of(
-            createOption(1L, true),
-            createOption(2L, false)
-        ));
-    
+                createOption(1L, true),
+                createOption(2L, false)));
+
         Question q2 = new Question();
         q2.setId(2L);
         q2.setOptions(List.of(
-            createOption(3L, false),
-            createOption(4L, true)
-        ));
-    
+                createOption(3L, false),
+                createOption(4L, true)));
+
         exam.setQuestions(List.of(q1, q2));
-    
+
         SubmittedExamDTO submission = SubmittedExamDTO.builder()
-            .examId(1L)
-            .answers(Map.of(
-                1L, List.of(1L),
-                2L, List.of(3L)
-            ))
-        .build();
-    
+                .examId(1L)
+                .answers(Map.of(
+                        1L, List.of(1L),
+                        2L, List.of(3L)))
+                .build();
+
         when(examRepository.findById(1L)).thenReturn(Optional.of(exam));
         when(examResultRepository.save(any())).thenAnswer(inv -> inv.getArgument(0));
-    
+
         ExamResultDTO result = examService.evaluateAndSaveResult(submission);
-    
+
         assertEquals(1, result.getScore());
         assertEquals(2, result.getMaxScore());
         assertTrue(result.isPassed());

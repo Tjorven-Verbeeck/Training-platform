@@ -1,9 +1,13 @@
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { ExamDTO, ExamResultDTO, QuestionDTO, SubmittedExamDTO, Training } from '../../types';
+import { HttpClient } from '@angular/common/http';
+import { certificateTemplate, ExamDTO, ExamResultDTO, SubmittedExamDTO } from '../../types';
+import {  QuestionDTO, Training } from '../../types';
 import { ExamService } from '../exam.service';
 import { ActivatedRoute, Router } from '@angular/router';
 import { AuthService } from '../../auth/auth.service';
+import { CertificateService } from '../../certificate/certificate.service';
+import { SafeResourceUrl } from '@angular/platform-browser';
 import { TrainingService } from '../../training/training.service';
 import { SharedModule } from '../../../shared/shared.module';
 
@@ -27,7 +31,11 @@ export class ExampreviewComponent implements OnInit {
 
   submission: SubmittedExamDTO | undefined;
   examresult: ExamResultDTO | undefined;
+  isGenerating: boolean = false;
 
+  
+  createCertificate:  certificateTemplate = { pdfFile: null };
+  createdPdfUrl: SafeResourceUrl | null = null;
   langsDict: Map<string, string> = new Map([
     ['en', 'English'],
     ['fr', 'French'],
@@ -40,7 +48,7 @@ export class ExampreviewComponent implements OnInit {
   constructor(
     private route: ActivatedRoute,
     private examService: ExamService,
-    private authService: AuthService,
+    private authService: AuthService, private certificateService: CertificateService,
     private router: Router,
     private trainingService: TrainingService
   ) {}
@@ -175,6 +183,25 @@ ngOnDestroy(): void {
       }
     });
   }
+
+
+create() {
+  this.certificateService.createCertificate(this.exam!.id).subscribe((pdfBlob) => {
+    this.createCertificate.pdfFile = pdfBlob;
+
+    const blobUrl = URL.createObjectURL(pdfBlob);
+
+    const a = document.createElement('a');
+    a.href = blobUrl;
+    a.download = 'certificate.pdf';  
+    document.body.appendChild(a);    
+    a.click();
+
+    document.body.removeChild(a);
+    URL.revokeObjectURL(blobUrl);
+    this.isGenerating = true;
+  });
+}
 
   goToFeedback() {
     if (!this.exam || !this.submission || !this.examresult) {

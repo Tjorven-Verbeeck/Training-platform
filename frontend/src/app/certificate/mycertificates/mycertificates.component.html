@@ -1,0 +1,100 @@
+<div class="p-4">
+  @if (hasEnglishCertificates()) {
+  <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+    @for (cert of getEnglishCertificates(); track cert.trainingId) {
+    <div
+      class="bg-white shadow-md rounded-xl overflow-hidden border border-gray-200 p-4 cursor-pointer"
+      (click)="openModal(cert)"
+    >
+      <h2 class="text-lg font-semibold mb-2">
+        {{ cert.trainingName }} ({{ cert.lang.toUpperCase() }})
+      </h2>
+      <iframe [src]="cert.url" class="w-full h-64 border rounded"></iframe>
+      <div class="mt-4 text-right">
+        <button
+          class="text-yellow-600 hover:underline text-sm"
+          (click)="openModal(cert)"
+        >
+          {{ "SHOW_ALL_LANGUAGES" | translate }}
+        </button>
+      </div>
+    </div>
+    }
+  </div>
+
+  @if (isModalOpen) {
+  <div
+    class="fixed inset-0 z-50 flex items-center justify-center backdrop-blur-sm bg-white/30"
+    (click)="closeModal()"
+  >
+    <div
+      class="bg-white p-6 rounded-lg shadow-xl max-w-4xl w-full"
+      (click)="$event.stopPropagation()"
+    >
+      <h3 class="text-xl font-semibold mb-4 text-center">
+        {{ "CERTIFICATES_FOR" | translate }} "{{ currentCert.trainingName }}"
+      </h3>
+
+      <div
+        class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4"
+      >
+        @for (cert of getAllCertificatesForTraining(currentCert.trainingId);
+        track cert.lang) {
+        <div class="bg-gray-50 border rounded-lg shadow p-2">
+          <h4 class="text-sm font-medium text-center mb-1">
+            {{ cert.lang.toUpperCase() }}
+          </h4>
+          <iframe [src]="cert.url" class="w-full h-48 border rounded"></iframe>
+          <div class="mt-2 text-center">
+            <a
+              [href]="cert.url"
+              [download]="
+                'certificate-' + cert.trainingId + '-' + cert.lang + '.pdf'
+              "
+              class="text-yellow-600 hover:underline text-xs"
+            >
+              Download PDF
+            </a>
+          </div>
+        </div>
+        }
+      </div>
+
+      <div class="mt-6 text-center">
+        <button
+          class="px-4 py-2 bg-yellow-600 text-white rounded hover:bg-yellow-700 text-sm"
+          (click)="closeModal()"
+        >
+          {{ "CLOSE" | translate }}
+        </button>
+      </div>
+    </div>
+  </div>
+  } } @else {
+  <div
+    class="flex flex-col items-center justify-center text-center text-gray-500 mt-12"
+  >
+    <svg
+      xmlns="http://www.w3.org/2000/svg"
+      class="h-16 w-16 mb-4 text-gray-300"
+      fill="none"
+      viewBox="0 0 24 24"
+      stroke="currentColor"
+    >
+      <path
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        stroke-width="2"
+        d="M9 17v-1a3 3 0 013-3h0a3 3 0 013 3v1m-6 0h6m6-4a9 9 0 11-18 0 9 9 0 0118 0z"
+      />
+    </svg>
+    <h2 class="text-lg font-semibold mb-1">
+      {{ "NO_CERTIFICATES_AVAILABLE" | translate }}
+    </h2>
+    <p class="text-sm">
+      {{ "NO_CERTIFICATES_AVAILABLE2" | translate }}
+    </p>
+  </div>
+
+  }
+</div>

@@ -27,20 +27,20 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 public class ExamControllerTest {
 
-    private MockMvc mockMvc;
-    private ExamService examService;
+        private MockMvc mockMvc;
+        private ExamService examService;
 
-    @BeforeEach
-    public void setUp() {
-        examService = Mockito.mock(ExamService.class);
-        ExamController examController = new ExamController(examService);
-        mockMvc = MockMvcBuilders
-            .standaloneSetup(examController)
-            .setControllerAdvice(new GlobalExceptionHandler())
-            .build();
-    }
+        @BeforeEach
+        public void setUp() {
+                examService = Mockito.mock(ExamService.class);
+                ExamController examController = new ExamController(examService);
+                mockMvc = MockMvcBuilders
+                                .standaloneSetup(examController)
+                                .setControllerAdvice(new GlobalExceptionHandler())
+                                .build();
+        }
 
-    // region POST tests
+        // region POST tests
 
         @Test
         void givenValidRequest_whenGenerateExam_thenReturnsExam() throws Exception {
@@ -51,7 +51,7 @@ public class ExamControllerTest {
                 ExamDTO mockExamDTO = new ExamDTO();
                 mockExamDTO.setId(1L);
                 mockExamDTO.setTrainingId(1L);
-                mockExamDTO.setUserId(1L);
+                mockExamDTO.setUserId("per1");
                 mockExamDTO.setExamDuration(1L);
                 mockExamDTO.setMinimumScore(1L);
                 mockExamDTO.setExamActive(true);
@@ -61,17 +61,17 @@ public class ExamControllerTest {
                 Principal mockPrincipal = () -> "test-user";
 
                 ResultActions result = mockMvc.perform(post("/exam")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"trainingId\":1,\"userId\":\"user1\"}")
-                        .principal(mockPrincipal));
+                                .contentType(MediaType.APPLICATION_JSON)
+                                .content("{\"trainingId\":1,\"userId\":\"user1\"}")
+                                .principal(mockPrincipal));
 
                 result.andExpect(status().isOk())
-                        .andExpect(jsonPath("$.id").value(1))
-                        .andExpect(jsonPath("$.trainingId").value(1))
-                        .andExpect(jsonPath("$.userId").value(1))
-                        .andExpect(jsonPath("$.examDuration").value(1))
-                        .andExpect(jsonPath("$.minimumScore").value(1))
-                        .andExpect(jsonPath("$.examActive").value(true));
+                                .andExpect(jsonPath("$.id").value(1))
+                                .andExpect(jsonPath("$.trainingId").value(1))
+                                .andExpect(jsonPath("$.userId").value("per1"))
+                                .andExpect(jsonPath("$.examDuration").value(1))
+                                .andExpect(jsonPath("$.minimumScore").value(1))
+                                .andExpect(jsonPath("$.examActive").value(true));
 
                 verify(examService).generateExam(1L, "user1");
         }
@@ -83,11 +83,11 @@ public class ExamControllerTest {
                 mockAnswers.put(2L, List.of(3L, 4L));
 
                 SubmittedExamDTO submittedExam = SubmittedExamDTO.builder()
-                        .examId(1L)
-                        .userId(1L)
-                        .submittedAt(LocalDateTime.now())
-                        .answers(mockAnswers)
-                        .build();
+                                .examId(1L)
+                                .userId("per1")
+                                .submittedAt(LocalDateTime.now())
+                                .answers(mockAnswers)
+                                .build();
 
                 ExamResultDTO mockExamResultDTO = new ExamResultDTO();
                 mockExamResultDTO.setScore(85);
@@ -98,23 +98,23 @@ public class ExamControllerTest {
                 Principal mockPrincipal = () -> "test-user";
 
                 String submittedExamJson = "{"
-                        + "\"examId\": 1,"
-                        + "\"userId\": 1,"
-                        + "\"submittedAt\": \"2025-05-12T15:30:00\","
-                        + "\"answers\": {"
-                        + "\"1\": [1, 2],"
-                        + "\"2\": [3, 4]"
-                        + "}"
-                        + "}";
+                                + "\"examId\": 1,"
+                                + "\"userId\": \"per1\","
+                                + "\"submittedAt\": \"2025-05-12T15:30:00\","
+                                + "\"answers\": {"
+                                + "\"1\": [1, 2],"
+                                + "\"2\": [3, 4]"
+                                + "}"
+                                + "}";
 
                 ResultActions result = mockMvc.perform(post("/exam/grade")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(submittedExamJson)
-                        .principal(mockPrincipal));
+                                .contentType(MediaType.APPLICATION_JSON)
+                                .content(submittedExamJson)
+                                .principal(mockPrincipal));
 
                 result.andExpect(status().isOk())
-                        .andExpect(jsonPath("$.score").value(85))
-                        .andExpect(jsonPath("$.passed").value(true));
+                                .andExpect(jsonPath("$.score").value(85))
+                                .andExpect(jsonPath("$.passed").value(true));
 
                 verify(examService).evaluateAndSaveResult(any(SubmittedExamDTO.class));
         }
@@ -124,24 +124,24 @@ public class ExamControllerTest {
                 ExamResultDTO mockResult = new ExamResultDTO();
                 mockResult.setScore(0);
                 mockResult.setPassed(false);
-    
+
                 when(examService.evaluateAndSaveResult(any())).thenReturn(mockResult);
 
                 String submission = "{"
-                        + "\"examId\":1,"
-                        + "\"userId\":1,"
-                        + "\"answers\":{}"
-                        + "}";
+                                + "\"examId\":1,"
+                                + "\"userId\":1,"
+                                + "\"answers\":{}"
+                                + "}";
 
                 mockMvc.perform(post("/exam/grade")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(submission)
-                        .principal(() -> "user1"))
-                        .andExpect(status().isOk())
-                        .andExpect(jsonPath("$.score").value(0))
-                        .andExpect(jsonPath("$.passed").value(false));
+                                .contentType(MediaType.APPLICATION_JSON)
+                                .content(submission)
+                                .principal(() -> "user1"))
+                                .andExpect(status().isOk())
+                                .andExpect(jsonPath("$.score").value(0))
+                                .andExpect(jsonPath("$.passed").value(false));
         }
 
-    // endregion
+        // endregion
 
 }

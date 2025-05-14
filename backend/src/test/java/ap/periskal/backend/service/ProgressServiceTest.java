@@ -95,7 +95,7 @@ public class ProgressServiceTest {
         assertThat(progress).isNotNull();
         assertThat(progress.isCompleted()).isTrue();
         assertThat(progress.getComponent().getId()).isEqualTo(component1.getId());
-        assertThat(progress.getUser().getId()).isEqualTo(user.getId());
+        assertThat(progress.getUser().getUserId()).isEqualTo(user.getUserId());
     }
 
     @Test

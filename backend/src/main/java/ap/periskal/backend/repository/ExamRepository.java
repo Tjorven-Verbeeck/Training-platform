@@ -12,5 +12,4 @@ import ap.periskal.backend.model.Exam;
 public interface ExamRepository extends JpaRepository<Exam, Long> {
 
     Optional<Exam> findByTrainingIdAndGeneratedAt(Long trainingId, LocalDateTime generatedAt);
-    
 }
