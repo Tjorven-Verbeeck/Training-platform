@@ -6,8 +6,7 @@ import { NgClass } from '@angular/common';
 import { SharedModule } from '../../../shared/shared.module';
 import { ModulelistComponent } from "../../sharedui/modulelist/modulelist.component";
 import { AuthService } from '../../auth/auth.service';
-import { first, Subscription } from 'rxjs';
-import { TrainingcreationComponent } from '../trainingcreation/trainingcreation.component';
+import { first} from 'rxjs';
 import { ModuleService } from '../../module/module.service';
 import { ComponentService } from '../../component/component.service';
 import { SaveServiceService } from '../../save-service.service';
@@ -19,7 +18,7 @@ import { SaveServiceService } from '../../save-service.service';
   templateUrl: './training-edit.component.html',
   styleUrls: ['./training-edit.component.css']
 })
-export class TrainingEditComponent {
+export class TrainingEditComponent implements OnInit {
   languages = ['English', 'Dutch', 'French', 'German'];
   currentLanguage = 'English';
   steps: string[] = ["BASIC_SETUP", "MODULES", "EXAM", "PREVIEW"];
@@ -33,6 +32,7 @@ export class TrainingEditComponent {
   trainingModules: ModuleDTO[] = [];
   userData: any = [];
   products: any = [];
+  bannerImagePreview?: string;
 
   constructor(
       private trainingService: TrainingService, 
@@ -61,6 +61,7 @@ export class TrainingEditComponent {
             this.trainingModules = training.modules || [];
             console.log('Loaded training for editing:', this.training);
             console.log(this.training.modules)
+            this.bannerImagePreview = training.bannerBase64;
           }).catch(error => {
             console.error('Error loading training:', error);
           });
@@ -68,7 +69,6 @@ export class TrainingEditComponent {
       });
     
       this.componentService.moduleCounter++;
-      
       console.log(this.componentService.moduleCounter);
       try {
         this.userData = await this.authService.getUserData();
@@ -81,7 +81,6 @@ export class TrainingEditComponent {
     
     setStep(step: number) {
       this.currentStep = step;
-  
       this.saveService.setTrainingDetails(
         this.training.nameEnglish, this.training.descriptionEnglish, 
         this.training.nameGerman, this.training.descriptionGerman, 
@@ -103,44 +102,45 @@ export class TrainingEditComponent {
       this.trainingModules.splice(index, 1);
     }
   
-    
     saveTraining() {
-      if (!this.training.nameEnglish || !this.training.descriptionEnglish) {
-        this.isSuccess = false;
-        this.saveMessage = this.messages[0];
-        setTimeout(() => (this.saveMessage = undefined), 3000);
-        return;
-      }
-    
-      this.loading = true;
-      this.saveMessage = undefined;
-      this.training.modules = this.trainingModules;
-    
-      console.log(this.trainingModules);
-    
-      const formData = new FormData();
-      formData.append('training', new Blob([JSON.stringify(this.training)], { type: 'application/json' }));
-    
-      if (this.selectedFile) {
-        formData.append('imageFile', this.selectedFile);
-      }
-    
-      this.trainingService.updateTraining(this.training.id, formData)
-        .then(() => {
-          this.isSuccess = true;
-          this.saveMessage = this.messages[1];
-          this.router.navigate([`/${this.userData.role?.toLowerCase()}/training-overview`]);
-        })
-        .catch(() => {
-          this.isSuccess = false;
-          this.saveMessage = this.messages[2];
-        })
-        .finally(() => {
-          this.loading = false;
-          setTimeout(() => this.saveMessage = undefined, 3000);
-          this.moduleService.clearModules();
-        });
-    }
+  if (!this.training.nameEnglish || !this.training.descriptionEnglish) {
+    this.isSuccess = false;
+    this.saveMessage = this.messages[0];
+    setTimeout(() => (this.saveMessage = undefined), 3000);
+    return;
+  }
+
+  this.loading = true;
+  this.saveMessage = undefined;
+  this.training.modules = this.trainingModules;
+
+  const formData = new FormData();
+  formData.append('training', new Blob([JSON.stringify(this.training)], { type: 'application/json' }));
+
+  if (this.selectedFile) {
+    formData.append('imageFile', this.selectedFile);
+  } else if (this.bannerImagePreview) {
+    formData.append('imageFile', new Blob([])); 
+  }
+
+  // Now, update the training
+  this.trainingService.updateTraining(this.training.id, formData)
+    .then(() => {
+      this.isSuccess = true;
+      this.saveMessage = this.messages[1];
+      this.router.navigate([`/${this.userData.role?.toLowerCase()}/training-overview`]);
+    })
+    .catch(() => {
+      this.isSuccess = false;
+      this.saveMessage = this.messages[2];
+    })
+    .finally(() => {
+      this.loading = false;
+      setTimeout(() => this.saveMessage = undefined, 3000);
+      this.moduleService.clearModules();
+    });
+}
+
     
     isLanguageFilled(lang: string): boolean {
       const nameField = this.training[this.getLanguageField('name', lang)];
@@ -164,4 +164,21 @@ export class TrainingEditComponent {
     
       input.value = value;
     }
-  }
+
+    onBannerImageSelected(event: any): void {
+      const file = event.target.files[0];
+      if (file) {
+        const reader = new FileReader();
+        reader.onload = (e: any) => {
+          this.bannerImagePreview = e.target.result;
+        };
+        reader.readAsDataURL(file);
+      }
+      this.onFileSelected(event)
+    }
+
+    deleteBannerImage() {
+      this.bannerImagePreview = undefined;
+      this.selectedFile = undefined;
+    }
+}
