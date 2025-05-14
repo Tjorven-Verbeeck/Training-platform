@@ -1,48 +1,48 @@
-// package ap.periskal.backend.controller;
+// // package ap.periskal.backend.controller;
 
-// import ap.periskal.backend.dto.ExamDTO;
-// import ap.periskal.backend.dto.ExamGenerationRequestDTO;
-// import ap.periskal.backend.dto.ExamResultDTO;
-// import ap.periskal.backend.dto.SubmittedExamDTO;
-// import ap.periskal.backend.exception.GlobalExceptionHandler;
-// import ap.periskal.backend.service.ExamService;
-// import org.junit.jupiter.api.BeforeEach;
-// import org.junit.jupiter.api.Test;
-// import org.mockito.Mockito;
-// import org.springframework.http.MediaType;
-// import org.springframework.test.web.servlet.MockMvc;
-// import org.springframework.test.web.servlet.ResultActions;
-// import org.springframework.test.web.servlet.setup.MockMvcBuilders;
+// // import ap.periskal.backend.dto.ExamDTO;
+// // import ap.periskal.backend.dto.ExamGenerationRequestDTO;
+// // import ap.periskal.backend.dto.ExamResultDTO;
+// // import ap.periskal.backend.dto.SubmittedExamDTO;
+// // import ap.periskal.backend.exception.GlobalExceptionHandler;
+// // import ap.periskal.backend.service.ExamService;
+// // import org.junit.jupiter.api.BeforeEach;
+// // import org.junit.jupiter.api.Test;
+// // import org.mockito.Mockito;
+// // import org.springframework.http.MediaType;
+// // import org.springframework.test.web.servlet.MockMvc;
+// // import org.springframework.test.web.servlet.ResultActions;
+// // import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
-// import java.security.Principal;
-// import java.time.LocalDateTime;
-// import java.util.HashMap;
-// import java.util.List;
-// import java.util.Map;
+// // import java.security.Principal;
+// // import java.time.LocalDateTime;
+// // import java.util.HashMap;
+// // import java.util.List;
+// // import java.util.Map;
 
-// import static org.mockito.ArgumentMatchers.any;
-// import static org.mockito.Mockito.*;
-// import static
-// org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
-// import static
-// org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
+// // import static org.mockito.ArgumentMatchers.any;
+// // import static org.mockito.Mockito.*;
+// // import static
+// // org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+// // import static
+// // org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
-// public class ExamControllerTest {
+// // public class ExamControllerTest {
 
-// private MockMvc mockMvc;
-// private ExamService examService;
+// // private MockMvc mockMvc;
+// // private ExamService examService;
 
-// @BeforeEach
-// public void setUp() {
-// examService = Mockito.mock(ExamService.class);
-// ExamController examController = new ExamController(examService);
-// mockMvc = MockMvcBuilders
-// .standaloneSetup(examController)
-// .setControllerAdvice(new GlobalExceptionHandler())
-// .build();
-// }
+// // @BeforeEach
+// // public void setUp() {
+// // examService = Mockito.mock(ExamService.class);
+// // ExamController examController = new ExamController(examService);
+// // mockMvc = MockMvcBuilders
+// // .standaloneSetup(examController)
+// // .setControllerAdvice(new GlobalExceptionHandler())
+// // .build();
+// // }
 
-// // region POST tests
+// // // region POST tests
 
 // @Test
 // void givenValidRequest_whenGenerateExam_thenReturnsExam() throws Exception {
@@ -123,6 +123,30 @@
 // verify(examService).evaluateAndSaveResult(any(SubmittedExamDTO.class));
 // }
 
-// // endregion
+// @Test
+// void givenSubmissionWithEmptyQuestions_whenSubmitExam_thenReturnZeroScore()
+// throws Exception {
+// ExamResultDTO mockResult = new ExamResultDTO();
+// mockResult.setScore(0);
+// mockResult.setPassed(false);
 
+// when(examService.evaluateAndSaveResult(any())).thenReturn(mockResult);
+
+// String submission = "{"
+// + "\"examId\":1,"
+// + "\"userId\":1,"
+// + "\"answers\":{}"
+// + "}";
+
+// mockMvc.perform(post("/exam/grade")
+// .contentType(MediaType.APPLICATION_JSON)
+// .content(submission)
+// .principal(() -> "user1"))
+// .andExpect(status().isOk())
+// .andExpect(jsonPath("$.score").value(0))
+// .andExpect(jsonPath("$.passed").value(false));
 // }
+
+// // // endregion
+
+// // }

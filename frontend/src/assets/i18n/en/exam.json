@@ -1,0 +1,20 @@
+{
+    "FAILED": "Failed",
+    "PASSED": "Passed",
+    "SUBMITTED_AT": "Completed on",
+    "EXAM_SUMMARY": "Exam Summary",
+    "SCORE": "Score",
+    "CERTIFICATE_ISSUED": "Certificate issued",
+    "EXAM_FEEDBACK": "Exam feedback",
+    "SEE_FEEDBACK": "See feedback",
+    "SUBMIT": "Submit",
+    "EXAM_PROGRESS": "Exam progress",
+    "TIME_REMAINING": "Time remaining",
+    "EXAM": "Exam",
+    "VALID_FOR": "Valid for",
+    "ISSUE_DATE": "Issue date",
+    "CERTIFICATE_DETAILS": "Certificate details",
+    "CONGRATULATIONS": "Congratulations",
+    "QUESTION": "Question",
+    "OF": "of"
+}

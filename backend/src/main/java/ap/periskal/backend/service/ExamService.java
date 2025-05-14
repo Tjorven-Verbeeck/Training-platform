@@ -2,6 +2,7 @@ package ap.periskal.backend.service;
 
 import java.time.LocalDateTime;
 import java.util.ArrayList;
+import java.util.Base64;
 import java.util.Collections;
 import java.util.List;
 import java.util.stream.Collectors;
@@ -31,125 +32,145 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor
 public class ExamService {
 
-    private final ExamRepository examRepository;
-    private final TrainingRepository trainingRepository;
-    private final UserRepository userRepository;
+        private final ExamRepository examRepository;
+        private final TrainingRepository trainingRepository;
+        private final UserRepository userRepository;
 
-    private final ExamResultRepository examResultRepository;
+        private final ExamResultRepository examResultRepository;
 
-    public ExamDTO generateExam(Long trainingId, String userId) {
-        Training training = trainingRepository.findById(trainingId)
-                .orElseThrow(() -> new TrainingNotFoundException("Training not found with ID: " + trainingId));
+        public ExamDTO generateExam(Long trainingId, String userId) {
+                Training training = trainingRepository.findById(trainingId)
+                                .orElseThrow(() -> new TrainingNotFoundException(
+                                                "Training not found with ID: " + trainingId));
 
-        User user = userRepository.findByUserId(userId)
-                .orElseThrow(() -> new UserNotFoundException("User not found with ID: " + userId));
+                User user = userRepository.findByUserId(userId)
+                                .orElseThrow(() -> new UserNotFoundException("User not found with ID: " + userId));
 
-        List<Question> selectedQuestions = new ArrayList<>();
+                List<Question> selectedQuestions = new ArrayList<>();
 
-        for (Module module : training.getModules()) {
-            List<Question> moduleQuestions = new ArrayList<>(module.getQuestions());
+                for (Module module : training.getModules()) {
+                        List<Question> moduleQuestions = new ArrayList<>(module.getQuestions());
 
-            Collections.shuffle(moduleQuestions);
+                        Collections.shuffle(moduleQuestions);
 
-            long requestedAmount = module.getQuestionAmount() == null ? 0 : module.getQuestionAmount();
-            if (requestedAmount >= moduleQuestions.size()) {
-                selectedQuestions.addAll(moduleQuestions);
-            } else {
+                        long requestedAmount = module.getQuestionAmount() == null ? 0 : module.getQuestionAmount();
+                        if (requestedAmount >= moduleQuestions.size()) {
+                                selectedQuestions.addAll(moduleQuestions);
+                        } else {
 
-                selectedQuestions.addAll(moduleQuestions.subList(0, (int) requestedAmount));
-            }
+                                selectedQuestions.addAll(moduleQuestions.subList(0, (int) requestedAmount));
+                        }
+                }
+
+                Exam exam = Exam.builder()
+                                .training(training)
+                                .user(user)
+                                .questions(selectedQuestions)
+                                .examDuration(training.getExamDuration())
+                                .minimumScore(training.getMinimumExamScore())
+                                .generatedAt(LocalDateTime.now())
+                                .build();
+
+                Exam savedExam = examRepository.save(exam);
+
+                List<QuestionDTO> questions = selectedQuestions.stream().map(question -> {
+
+                        QuestionDTO questionDTO = new QuestionDTO();
+
+                        questionDTO.setId(question.getId());
+                        questionDTO.setTextEnglish(question.getTextEnglish());
+                        questionDTO.setTextGerman(question.getTextGerman());
+                        questionDTO.setTextFrench(question.getTextFrench());
+                        questionDTO.setTextDutch(question.getTextDutch());
+
+                        questionDTO.setPictureEnglishBase64(encodeImage(question.getPictureEnglish()));
+                        questionDTO.setPictureGermanBase64(encodeImage(question.getPictureGerman()));
+                        questionDTO.setPictureFrenchBase64(encodeImage(question.getPictureFrench()));
+                        questionDTO.setPictureDutchBase64(encodeImage(question.getPictureDutch()));
+
+                        questionDTO.setPictureEnglish(question.getPictureEnglish());
+                        questionDTO.setPictureGerman(question.getPictureGerman());
+                        questionDTO.setPictureFrench(question.getPictureFrench());
+                        questionDTO.setPictureDutch(question.getPictureDutch());
+
+                        List<OptionDTO> options = question.getOptions().stream()
+                                        .map(option -> OptionDTO.builder()
+                                                        .id(option.getId())
+                                                        .textEnglish(option.getTextEnglish())
+                                                        .textGerman(option.getTextGerman())
+                                                        .textFrench(option.getTextFrench())
+                                                        .textDutch(option.getTextDutch())
+                                                        .isCorrect(option.getIsCorrect())
+                                                        .build())
+                                        .collect(Collectors.toList());
+
+                        questionDTO.setOptions(options);
+
+                        return questionDTO;
+                }).collect(Collectors.toList());
+
+                ExamDTO examDTO = ExamDTO.builder()
+                                .id(savedExam.getId())
+                                .trainingId(savedExam.getTraining().getId())
+                                .questions(questions)
+                                .userId(savedExam.getUser().getUserId())
+                                .examDuration(savedExam.getExamDuration())
+                                .minimumScore(savedExam.getMinimumScore())
+                                .generatedAt(savedExam.getGeneratedAt())
+                                .build();
+
+                return examDTO;
         }
 
-        Exam exam = Exam.builder()
-                .training(training)
-                .user(user)
-                .questions(selectedQuestions)
-                .examDuration(training.getExamDuration())
-                .minimumScore(training.getMinimumExamScore())
-                .generatedAt(LocalDateTime.now())
-                .build();
+        public ExamResultDTO evaluateAndSaveResult(SubmittedExamDTO submitted) {
+                Exam exam = examRepository.findById(submitted.getExamId())
+                                .orElseThrow(() -> new RuntimeException("Exam not found"));
 
-        Exam savedExam = examRepository.save(exam);
+                int score = 0;
+                int maxScore = exam.getQuestions().size();
 
-        List<QuestionDTO> questions = selectedQuestions.stream().map(question -> {
+                for (Question question : exam.getQuestions()) {
+                        List<Long> selectedOptionIds = submitted.getAnswers().getOrDefault(question.getId(), List.of());
 
-            QuestionDTO questionDTO = new QuestionDTO();
+                        boolean allCorrect = question.getOptions().stream()
+                                        .allMatch(opt -> opt.getIsCorrect()
+                                                        .equals(selectedOptionIds.contains(opt.getId())));
 
-            questionDTO.setId(question.getId());
-            questionDTO.setTextEnglish(question.getTextEnglish());
-            questionDTO.setTextGerman(question.getTextGerman());
-            questionDTO.setTextFrench(question.getTextFrench());
-            questionDTO.setTextDutch(question.getTextDutch());
+                        if (allCorrect)
+                                score++;
+                }
 
-            questionDTO.setPictureEnglish(question.getPictureEnglish());
-            questionDTO.setPictureGerman(question.getPictureGerman());
-            questionDTO.setPictureFrench(question.getPictureFrench());
-            questionDTO.setPictureDutch(question.getPictureDutch());
+                double percentage = (double) score / maxScore * 100;
 
-            List<OptionDTO> options = question.getOptions().stream()
-                    .map(option -> OptionDTO.builder()
-                            .id(option.getId())
-                            .textEnglish(option.getTextEnglish())
-                            .textGerman(option.getTextGerman())
-                            .textFrench(option.getTextFrench())
-                            .textDutch(option.getTextDutch())
-                            .isCorrect(option.getIsCorrect())
-                            .build())
-                    .collect(Collectors.toList());
+                ExamResult result = ExamResult.builder()
+                                .exam(exam)
+                                .user(exam.getUser())
+                                .score(score)
+                                .maxScore(maxScore)
+                                .passed(percentage >= exam.getMinimumScore())
+                                .submittedAt(LocalDateTime.now())
+                                .build();
 
-            questionDTO.setOptions(options);
+                examResultRepository.save(result);
 
-            return questionDTO;
-        }).collect(Collectors.toList());
-
-        ExamDTO examDTO = ExamDTO.builder()
-                .id(savedExam.getId())
-                .trainingId(savedExam.getTraining().getId())
-                .questions(questions)
-                .userId(savedExam.getUser().getUserId())
-                .examDuration(savedExam.getExamDuration())
-                .minimumScore(savedExam.getMinimumScore())
-                .generatedAt(savedExam.getGeneratedAt())
-                .build();
-
-        return examDTO;
-    }
-
-    public ExamResultDTO evaluateAndSaveResult(SubmittedExamDTO submitted) {
-        Exam exam = examRepository.findById(submitted.getExamId())
-                .orElseThrow(() -> new RuntimeException("Exam not found"));
-
-        int score = 0;
-        int maxScore = exam.getQuestions().size();
-
-        for (Question question : exam.getQuestions()) {
-            List<Long> selectedOptionIds = submitted.getAnswers().getOrDefault(question.getId(), List.of());
-
-            boolean allCorrect = question.getOptions().stream()
-                    .allMatch(opt -> opt.getIsCorrect().equals(selectedOptionIds.contains(opt.getId())));
-
-            if (allCorrect)
-                score++;
+                return ExamResultDTO.builder()
+                                .score(score)
+                                .maxScore(maxScore)
+                                .passed(result.isPassed())
+                                .submittedAt(result.getSubmittedAt())
+                                .build();
         }
 
-        double percentage = (double) score / maxScore * 100;
+        private String encodeImage(Byte[] imageBytes) {
+                if (imageBytes == null)
+                        return null;
 
-        ExamResult result = ExamResult.builder()
-                .exam(exam)
-                .user(exam.getUser())
-                .score(score)
-                .maxScore(maxScore)
-                .passed(percentage >= exam.getMinimumScore())
-                .submittedAt(LocalDateTime.now())
-                .build();
+                byte[] primitiveBytes = new byte[imageBytes.length];
+                for (int i = 0; i < imageBytes.length; i++) {
+                        primitiveBytes[i] = imageBytes[i];
+                }
 
-        examResultRepository.save(result);
+                return Base64.getEncoder().encodeToString(primitiveBytes);
+        }
 
-        return ExamResultDTO.builder()
-                .score(score)
-                .maxScore(maxScore)
-                .passed(result.isPassed())
-                .submittedAt(result.getSubmittedAt())
-                .build();
-    }
 }
