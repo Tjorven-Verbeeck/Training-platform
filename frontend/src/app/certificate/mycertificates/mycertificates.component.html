@@ -1,64 +1,76 @@
 <div class="p-4">
-  @if (isLoading) {
-  <p>Loading certificates...</p>
-  } @else if (hasEnglishCertificates()) {
+  @if (hasEnglishCertificates()) {
   <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
     @for (cert of getEnglishCertificates(); track cert.trainingId) {
     <div
-      class="bg-white shadow-md rounded-xl overflow-hidden border border-gray-200 p-4"
+      class="bg-white shadow-md rounded-xl overflow-hidden border border-gray-200 p-4 cursor-pointer"
+      (click)="openModal(cert)"
     >
       <h2 class="text-lg font-semibold mb-2">
         {{ cert.trainingName }} ({{ cert.lang.toUpperCase() }})
       </h2>
       <iframe [src]="cert.url" class="w-full h-64 border rounded"></iframe>
       <div class="mt-4 text-right">
-        <a
-          [href]="cert.url"
-          [download]="
-            'certificate-' + cert.trainingId + '-' + cert.lang + '.pdf'
-          "
-          class="text-yellow-600 hover:underline text-sm"
-        >
-          Download PDF
-        </a>
-      </div>
-
-      <div class="mt-4">
         <button
-          (click)="toggleOtherLanguages(cert.trainingId)"
           class="text-yellow-600 hover:underline text-sm"
+          (click)="openModal(cert)"
         >
-          Show Other Languages
+          Show All Languages
         </button>
-        @if (showOtherLanguages[cert.trainingId]) { @for (otherCert of
-        getOtherCertificates(cert.trainingId); track $index) {
-        <div class="mt-4">
-          <iframe
-            [src]="otherCert.url"
-            class="w-full h-64 border rounded"
-          ></iframe>
-          <div class="mt-2 text-right">
-            <a
-              [href]="otherCert.url"
-              [download]="
-                'certificate-' +
-                otherCert.trainingId +
-                '-' +
-                otherCert.lang +
-                '.pdf'
-              "
-              class="text-yellow-600 hover:underline text-sm"
-            >
-              Download PDF ({{ otherCert.lang.toUpperCase() }})
-            </a>
-          </div>
-        </div>
-        } }
       </div>
     </div>
     }
   </div>
-  } @else {
+
+  @if (isModalOpen) {
+  <div
+    class="fixed inset-0 z-50 flex items-center justify-center backdrop-blur-sm bg-white/30"
+    (click)="closeModal()"
+  >
+    <div
+      class="bg-white p-6 rounded-lg shadow-xl max-w-4xl w-full"
+      (click)="$event.stopPropagation()"
+    >
+      <h3 class="text-xl font-semibold mb-4 text-center">
+        Certificates for "{{ currentCert.trainingName }}"
+      </h3>
+
+      <div
+        class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4"
+      >
+        @for (cert of getAllCertificatesForTraining(currentCert.trainingId);
+        track cert.lang) {
+        <div class="bg-gray-50 border rounded-lg shadow p-2">
+          <h4 class="text-sm font-medium text-center mb-1">
+            {{ cert.lang.toUpperCase() }}
+          </h4>
+          <iframe [src]="cert.url" class="w-full h-48 border rounded"></iframe>
+          <div class="mt-2 text-center">
+            <a
+              [href]="cert.url"
+              [download]="
+                'certificate-' + cert.trainingId + '-' + cert.lang + '.pdf'
+              "
+              class="text-yellow-600 hover:underline text-xs"
+            >
+              Download PDF
+            </a>
+          </div>
+        </div>
+        }
+      </div>
+
+      <div class="mt-6 text-center">
+        <button
+          class="px-4 py-2 bg-yellow-600 text-white rounded hover:bg-yellow-700 text-sm"
+          (click)="closeModal()"
+        >
+          Close
+        </button>
+      </div>
+    </div>
+  </div>
+  } } @else {
   <p>No certificates available.</p>
   }
 </div>
