@@ -33,29 +33,32 @@ export class MycertificatesComponent implements OnInit {
   ) {}
 
   ngOnInit() {
-    console.log("[DEBUG] ngOnInit started");
+  console.log("[DEBUG] ngOnInit started");
 
-    // Fetch all certificates
-    this.certificateService.getAllCertificates().subscribe({
-      next: certs => {
-        console.log("[DEBUG] Fetched certs from API:", certs);
-        if (!certs || certs.length === 0) {
-          console.warn("[DEBUG] No certificates fetched from the API");
-        }
+  this.certificates = [];
 
-        certs.forEach(cert => {
-          try {
-            const byteCharacters = atob(cert.pdf);
-            const byteNumbers = Array.from(byteCharacters, c => c.charCodeAt(0));
-            const byteArray = new Uint8Array(byteNumbers);
-            const blob = new Blob([byteArray], { type: 'application/pdf' });
-            const url = window.URL.createObjectURL(blob);
-            const safeUrl = this.sanitizer.bypassSecurityTrustResourceUrl(url);
+  this.certificateService.getAllCertificates().subscribe({
+    next: certs => {
+      console.log("[DEBUG] Fetched certs from API:", certs);
+      if (!certs || certs.length === 0) {
+        console.warn("[DEBUG] No certificates fetched from the API");
+      }
 
-            this.trainingService.getActiveTrainingById(cert.trainingId).subscribe({
-              next: training => {
-                console.log(`[DEBUG] Training for ID ${cert.trainingId}:`, training);
-                if (training) {
+      certs.forEach(cert => {
+        try {
+          const byteCharacters = atob(cert.pdf);
+          const byteNumbers = Array.from(byteCharacters, c => c.charCodeAt(0));
+          const byteArray = new Uint8Array(byteNumbers);
+          const blob = new Blob([byteArray], { type: 'application/pdf' });
+          const url = window.URL.createObjectURL(blob);
+          const safeUrl = this.sanitizer.bypassSecurityTrustResourceUrl(url);
+
+          this.trainingService.getActiveTrainingById(cert.trainingId).subscribe({
+            next: training => {
+              console.log(`[DEBUG] Training for ID ${cert.trainingId}:`, training);
+              if (training) {
+                // Check if certificate already exists before pushing to avoid duplication
+                if (!this.certificates.some(existingCert => existingCert.trainingId === cert.trainingId && existingCert.lang === cert.lang)) {
                   this.certificates.push({
                     trainingId: cert.trainingId,
                     lang: cert.lang,
@@ -63,23 +66,24 @@ export class MycertificatesComponent implements OnInit {
                     trainingName: training.name || "Unknown Training"
                   });
                 }
-                this.cdr.detectChanges();
-              },
-              error: err => {
-                console.error(`[ERROR] Failed to get training ${cert.trainingId}`, err);
               }
-            });
+              this.cdr.detectChanges();
+            },
+            error: err => {
+              console.error(`[ERROR] Failed to get training ${cert.trainingId}`, err);
+            }
+          });
 
-          } catch (e) {
-            console.error("[ERROR] Failed to decode base64 PDF:", e);
-          }
-        });
-      },
-      error: err => {
-        console.error("[ERROR] Failed to fetch certificates:", err);
-      }
-    });
-  }
+        } catch (e) {
+          console.error("[ERROR] Failed to decode base64 PDF:", e);
+        }
+      });
+    },
+    error: err => {
+      console.error("[ERROR] Failed to fetch certificates:", err);
+    }
+  });
+}
 
   toggleOtherLanguages(trainingId: number) {
     this.showOtherLanguages[trainingId] = !this.showOtherLanguages[trainingId];
