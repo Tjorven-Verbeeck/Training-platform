@@ -31,9 +31,9 @@ export class ExampreviewComponent implements OnInit {
 
   submission: SubmittedExamDTO | undefined;
   examresult: ExamResultDTO | undefined;
+  isGenerating: boolean = false;
 
   
-  //test needs to put somewhere else
   createCertificate:  certificateTemplate = { pdfFile: null };
   createdPdfUrl: SafeResourceUrl | null = null;
   langsDict: Map<string, string> = new Map([
@@ -199,6 +199,7 @@ create() {
 
     document.body.removeChild(a);
     URL.revokeObjectURL(blobUrl);
+    this.isGenerating = true;
   });
 }
 
