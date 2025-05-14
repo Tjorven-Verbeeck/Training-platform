@@ -32,6 +32,7 @@ export class TrainingcreationComponent {
   products: any = [] ;
 
   userData: any = [];
+  bannerImagePreview: string | null = null;
   
 
   constructor(
@@ -191,5 +192,22 @@ export class TrainingcreationComponent {
   getLanguageField(fieldName: string, language?: string): string {
     const langKey = (language || this.currentLanguage).toLowerCase();
     return `${fieldName}${langKey.charAt(0).toUpperCase() + langKey.slice(1)}`;
+  }
+  
+  onBannerImageSelected(event: any): void {
+    const file = event.target.files[0];
+    if (file) {
+      const reader = new FileReader();
+      reader.onload = () => {
+        this.bannerImagePreview = reader.result as string;
+      };
+      reader.readAsDataURL(file);
+    }
+    this.onFileSelected(event)
+  }
+
+  deleteBannerImage(): void {
+    this.bannerImagePreview = null;
+    this.selectedFile = undefined;
   }
 }
