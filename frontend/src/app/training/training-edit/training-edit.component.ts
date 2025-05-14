@@ -12,6 +12,7 @@ import { ModuleService } from '../../module/module.service';
 import { ComponentService } from '../../component/component.service';
 import { SaveServiceService } from '../../save-service.service';
 import { LanguageselectbuttonsComponent } from "../../sharedui/languageselectbuttons/languageselectbuttons.component";
+import { LanguageService } from '../../language.service';
 
 @Component({
   selector: 'app-trainingedit',
@@ -42,7 +43,8 @@ export class TrainingEditComponent {
       private saveService: SaveServiceService,
       private route: ActivatedRoute,
       private router: Router,
-      private authService: AuthService
+      private authService: AuthService,
+      private languageService: LanguageService
     ) {}
 
     setLanguage(language: string) {
@@ -60,6 +62,8 @@ export class TrainingEditComponent {
           this.trainingService.getTraining(trainingId).then(training => {
             this.training = training;
             this.trainingModules = training.modules || [];
+            // TODO:
+            // check if image exists and if it exists, call generatepreview with that file
             console.log('Loaded training for editing:', this.training);
             console.log(this.training.modules)
           }).catch(error => {
@@ -94,6 +98,11 @@ export class TrainingEditComponent {
   
     onFileSelected(event: any): void {
       this.selectedFile = event.target.files[0];
+      this.trainingService.generatePreview(this.selectedFile);
+    }
+
+    getImagePreviewUrl() {
+      return this.trainingService.imagePreviewUrl
     }
   
     toggleActive(event: any): void {
@@ -140,6 +149,7 @@ export class TrainingEditComponent {
           this.loading = false;
           setTimeout(() => this.saveMessage = undefined, 3000);
           this.moduleService.clearModules();
+          this.trainingService.imagePreviewUrl = ''
         });
     }
     

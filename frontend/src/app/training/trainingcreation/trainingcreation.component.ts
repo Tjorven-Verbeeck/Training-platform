@@ -30,13 +30,11 @@ export class TrainingcreationComponent {
   isSuccess?: boolean;
   loading: boolean = false;
   selectedFile?: File;
-  imagePreviewUrls: { [key: string]: string } = {};
   trainingModules: ModuleDTO[] = [];  
   products: any = [] ;
 
   userData: any = [];
   
-
   constructor(
     private trainingService: TrainingService, 
     private moduleService: ModuleService, 
@@ -94,27 +92,15 @@ export class TrainingcreationComponent {
     );
   }
 
-  generatePreview(file: File | undefined, language: string): void {
-    if (file) {
-      const reader = new FileReader();
-      reader.readAsDataURL(file);
-      reader.onload = () => {
-        this.imagePreviewUrls[language] = reader.result as string;
-        }
-      } else {
-      this.imagePreviewUrls[language] = '';
-    }
-  }
-  
   onFileSelected(event: any): void {
     this.selectedFile = event.target.files[0];
-    this.generatePreview(this.selectedFile, this.getCurrentLanguage());
+    this.trainingService.generatePreview(this.selectedFile);
   
     event.target.value = '';
   }
 
-  getCurrentLanguage(){
-    return this.languageService.currentLanguage
+  getImagePreviewUrl() {
+    return this.trainingService.imagePreviewUrl;
   }
   
   toggleActive(event: any): void {
@@ -196,6 +182,7 @@ export class TrainingcreationComponent {
         this.loading = false;  
         setTimeout(() => this.saveMessage = undefined, 3000);  
         this.moduleService.clearModules();  
+        this.trainingService.imagePreviewUrl = '';
       });
   }
   

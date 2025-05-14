@@ -105,9 +105,9 @@
       />
 
       <!-- Show Image Preview -->
-      @if (imagePreviewUrls[getCurrentLanguage()]) {
+      @if (getImagePreviewUrl()) {
       <img
-        [src]="imagePreviewUrls[getCurrentLanguage()]"
+        [src]="getImagePreviewUrl()"
         class="w-20 h-20 mt-2 border rounded"
         alt="Selected Image Preview"
       />
