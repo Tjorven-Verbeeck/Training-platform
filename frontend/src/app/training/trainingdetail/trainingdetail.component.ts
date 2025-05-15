@@ -1,16 +1,19 @@
 import { Component, Input, OnInit } from '@angular/core';
 import { Training } from '../../types';
 import { TrainingService } from '../training.service';
-import { RouterLink, RouterLinkActive } from '@angular/router';
+import { Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { ModulelistComponent } from "../../sharedui/modulelist/modulelist.component";
 import { CommonModule } from '@angular/common';
 import { SharedModule } from '../../../shared/shared.module';
 import { AuthService } from '../../auth/auth.service';
+import { LanguageselectbuttonsComponent } from "../../sharedui/languageselectbuttons/languageselectbuttons.component";
+import { LanguageService } from '../../language.service';
+import { Subscription } from 'rxjs';
 
 @Component({
   selector: 'app-trainingdetail',
   standalone: true,
-  imports: [RouterLink, RouterLinkActive, ModulelistComponent, SharedModule, CommonModule],
+  imports: [RouterLink, RouterLinkActive, ModulelistComponent, SharedModule, CommonModule, LanguageselectbuttonsComponent],
   templateUrl: './trainingdetail.component.html',
   styleUrl: './trainingdetail.component.css'
 })
@@ -20,13 +23,33 @@ export class TrainingdetailComponent implements OnInit {
   training?: Training;
   showTraining: Partial<Training> = {};;
   userData: any = [];
-  languages = ['English', 'Dutch', 'French', 'German'];
-  currentLanguage = 'English';
 
-  constructor(private service: TrainingService, private authService: AuthService){}
+  private languageSub?: Subscription;
 
-  setLanguage(language: string) {
-    this.currentLanguage = language;
+  constructor(private service: TrainingService, private authService: AuthService, private languageService: LanguageService){}
+
+  async ngOnInit(): Promise<void> {
+    this.languageSub = this.languageService.language$.subscribe(() => {
+      this.updateShowTraining();
+    });
+    try{
+      this.userData = await this.authService.getUserData();
+      this.service.getTraining(this.id).then((training)=>{
+        this.training = training;
+        this.showTraining.name = this.training.nameEnglish ?? "no english name";
+        this.showTraining.description = this.training.descriptionEnglish ?? "no english description"
+      })
+    } catch (error) {
+      console.error('Error fetching user data:', error);
+      this.userData = null;
+    }
+  }
+
+  ngOnDestroy(): void {
+    this.languageSub?.unsubscribe();
+  }
+
+  updateShowTraining() {
     if (!this.training) return; 
     if (this.currentLanguage === "English") {
       this.showTraining.name = this.getValue(this.training.nameEnglish);
@@ -41,24 +64,13 @@ export class TrainingdetailComponent implements OnInit {
       this.showTraining.name = this.getValue(this.training.nameGerman);
       this.showTraining.description = this.getValue(this.training.descriptionGerman);
     }
-    
-  }
-
-  async ngOnInit(): Promise<void> {
-    try{
-    this.userData = await this.authService.getUserData();
-    this.service.getTraining(this.id).then((training)=>{
-      this.training = training;
-      this.showTraining.name = this.training.nameEnglish ?? "no english name";
-      this.showTraining.description = this.training.descriptionEnglish ?? "no english description"
-    })
-  } catch (error) {
-    console.error('Error fetching user data:', error);
-    this.userData = null;
-  }
   }
 
   private getValue(value: string | null | undefined): string {
     return value && value.trim() !== "" ? value : "Not available in this language";
   }
+
+  get currentLanguage(): string {
+    return this.languageService.currentLanguage;
+  } 
 }

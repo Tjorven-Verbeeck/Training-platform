@@ -4,18 +4,19 @@ import { SharedModule } from '../../../shared/shared.module';
 import { ComponentService } from '../component.service';
 import { Router } from '@angular/router';
 import { AuthService } from '../../auth/auth.service';
+import { MediaviewComponent } from "../../sharedui/mediaview/mediaview.component";
+import { LanguageselectbuttonsComponent } from "../../sharedui/languageselectbuttons/languageselectbuttons.component";
+import { LanguageService } from '../../language.service';
 
 @Component({
   selector: 'app-component-edit',
   standalone: true,
-  imports: [SharedModule],
+  imports: [SharedModule, MediaviewComponent, LanguageselectbuttonsComponent],
   templateUrl: './component-edit.component.html',
   styleUrl: './component-edit.component.css'
 })
 export class ComponentEditComponent {
   @Input("id") id: string = "";
-  languages = ['English', 'Dutch', 'French', 'German'];
-  currentLanguage = 'English';
   steps: string[] = ["BASIC_SETUP", "PREVIEW"];
   currentStep: number = 1;
   component: ComponentDTO = {} as ComponentDTO;
@@ -31,12 +32,8 @@ export class ComponentEditComponent {
   constructor(
     private service: ComponentService,
     private router: Router,
-    private authService: AuthService
+    private authService: AuthService, private languageService: LanguageService
   ) { }
-
-  setLanguage(language: string) {
-    this.currentLanguage = language;
-  }
 
   async ngOnInit(): Promise<void> {
     try {
@@ -44,7 +41,7 @@ export class ComponentEditComponent {
       console.log("Fetched component:", component);
       if (component) {
         this.component = component;
-        this.languages.forEach(lang => {
+        this.languageService.languages.forEach(lang => {
           const media = this.getMediaByLanguage(lang);
           if (media) {
             if (this.component.mediaType === "image/jpeg") {
@@ -80,7 +77,7 @@ export class ComponentEditComponent {
   onImageFileSelected(event: any): void {
     const file = event.target.files[0];
     if (file) {
-      switch (this.currentLanguage) {
+      switch (this.getCurrentLanguage()) {
         case 'English':
           this.component.imageEnglish = file;
           this.component.videoEnglish = undefined;
@@ -98,7 +95,7 @@ export class ComponentEditComponent {
           this.component.videoFrench = undefined;
           break;
       }
-      this.generatePreview(file, this.currentLanguage, 'image');
+      this.generatePreview(file, this.getCurrentLanguage(), 'image');
       event.target.value = '';
     }
   }
@@ -106,7 +103,7 @@ export class ComponentEditComponent {
   onVideoFileSelected(event: any): void {
     const file = event.target.files[0];
     if (file) {
-      switch (this.currentLanguage) {
+      switch (this.getCurrentLanguage()) {
         case 'English':
           this.component.videoEnglish = file;
           this.component.imageEnglish = undefined;
@@ -124,7 +121,7 @@ export class ComponentEditComponent {
           this.component.imageFrench = undefined;
           break;
       }
-      this.generatePreview(file, this.currentLanguage, 'video');
+      this.generatePreview(file, this.getCurrentLanguage(), 'video');
       event.target.value = '';
     }
   }
@@ -132,6 +129,11 @@ export class ComponentEditComponent {
   updateComponentData(): void {
     this.loading = true;
     this.saveMessage = undefined;
+    if ((this.component.textEnglish?.trim() == '' || this.component.textEnglish == undefined)) {
+      this.saveMessage = "ENGLISH_COMPONENT_CANNOT_BE_EMPTY"
+      this.loading = false
+      return
+    }
 
     const formData = new FormData();
     const updateDTO = {
@@ -145,7 +147,7 @@ export class ComponentEditComponent {
     };
     formData.append('component', new Blob([JSON.stringify(updateDTO)], { type: 'application/json' }));
 
-    this.languages.forEach((lang) => {
+    this.languageService.languages.forEach((lang) => {
       const imageField = `image${lang}` as keyof ComponentDTO;
       const videoField = `video${lang}` as keyof ComponentDTO;
       formData.append(`images[${lang}]`, this.component[imageField] ? this.component[imageField] as File : new Blob([]));
@@ -216,7 +218,11 @@ export class ComponentEditComponent {
   }
 
   getLanguageField(fieldName: string, language?: string): string {
-    const langKey = (language || this.currentLanguage).toLowerCase();
+    const langKey = (language || this.getCurrentLanguage()).toLowerCase();
     return `${fieldName}${langKey.charAt(0).toUpperCase() + langKey.slice(1)}`;
+  }
+
+  getCurrentLanguage() {
+    return this.languageService.currentLanguage
   }
 }

@@ -44,12 +44,10 @@ export class SharedDashboardComponent implements OnInit {
       this.userData = null;
     }
 
-    
     const storedLang = localStorage.getItem('selectedLang') || 'en';
     this.selectedLang = this.getLanguageName(storedLang);  
     this.translate.use(storedLang);  
 
-    
     this.trainingService.languageChanged.subscribe(lang => {
       this.translate.use(lang);  
       this.selectedLang = this.getLanguageName(lang);  
@@ -57,7 +55,6 @@ export class SharedDashboardComponent implements OnInit {
     });
   }
 
-  
   getLanguageName(langCode: string): string {
     for (let [lang, code] of this.langsDict) {
       if (code === langCode) {
@@ -67,7 +64,6 @@ export class SharedDashboardComponent implements OnInit {
     return 'English';  
   }
 
-  
   changeLanguage(lang: string) {
     const languageCode = this.langsDict.get(lang) || 'en';
     this.trainingService.updateLanguage(languageCode);
@@ -79,9 +75,14 @@ export class SharedDashboardComponent implements OnInit {
     this.saveService.resetAll();
   }
 
-  isTrainingRouteActive(): boolean {
+  isOverviewRouteActive(): boolean {
     const url = this.router.url;
     return url.includes('/training-overview') || url.includes('/training-detail') || url.includes('/module-detail');
+  }
+
+  isCreateRouteActive(): boolean {
+    const url = this.router.url;
+    return url.includes('/training-creation') || url.includes('/module-creation') || url.includes('/component-creation');
   }
 
   logout() {

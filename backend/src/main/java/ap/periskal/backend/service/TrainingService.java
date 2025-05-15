@@ -238,6 +238,9 @@ public class TrainingService {
         Training existingTraining = trainingRepository.findById(id)
                 .orElseThrow(() -> new TrainingNotFoundException("Training not found with ID: " + id));
 
+        if (imageFile == null) {
+            existingTraining.setBannerPath(null);
+        }
         if (!existingTraining.getNameEnglish().equals(trainingDTO.getNameEnglish())
                 && trainingRepository.existsByNameEnglish(trainingDTO.getNameEnglish())) {
             throw new DuplicateTrainingException(

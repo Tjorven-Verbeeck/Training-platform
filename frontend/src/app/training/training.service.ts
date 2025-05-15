@@ -11,6 +11,7 @@ import { switchMap } from 'rxjs/operators';
 
 export class TrainingService {
   private apiUrl = `${environment.apiUrl}/training`;
+  public imagePreviewUrl?: string  = '';
   
   languageChanged = new BehaviorSubject<string>(localStorage.getItem('selectedLang') || 'en');
 
@@ -67,6 +68,18 @@ export class TrainingService {
     return this.languageChanged.pipe(
       switchMap(() => this.http.get<Training[]>(`${this.apiUrl}/active`, { headers: this.getHeaders() }))
     );
+  }
+
+  generatePreview(file: File | undefined): void {
+    if (file) {
+      const reader = new FileReader();
+      reader.readAsDataURL(file);
+      reader.onload = () => {
+        this.imagePreviewUrl = reader.result as string;
+        }
+      } else {
+      this.imagePreviewUrl = '';
+    }
   }
   
   updateLanguage(lang: string) {

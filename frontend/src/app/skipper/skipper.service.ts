@@ -2,7 +2,7 @@ import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { BehaviorSubject, Observable } from 'rxjs';
 import { environment } from '../../environments/environment';
-import { Assignment,  SkipperDTO, Training } from '../types';
+import { Assignment,  ExamResultDetailsDTO,  SkipperDTO, Training } from '../types';
 
 @Injectable({
   providedIn: 'root'
@@ -31,6 +31,10 @@ export class SkipperService {
 
   getAllAssignmentForUser(id: string): Observable<Assignment[]>{
     return this.http.get<Assignment[]>(this.apiUrl+ "/assign/" + id)
+  }
+
+  getExamResults(userId: string): Observable<ExamResultDetailsDTO[]> {
+    return this.http.get<ExamResultDetailsDTO[]>(`${this.apiUrl}/skipper/${userId}/results`);
   }
 
 }

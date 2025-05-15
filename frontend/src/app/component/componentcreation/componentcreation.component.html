@@ -28,24 +28,11 @@
     </span></button
   >}
 </div>
-<div class="flex justify-center space-x-4 mb-8">
-  @for (lang of languages; track $index) {
-  <button
-    (click)="setLanguage(lang)"
-    [ngClass]="{
-      'bg-periskal-primary text-white': currentLanguage === lang,
-      'bg-green-400 text-white':
-        isLanguageFilled(lang) && currentLanguage !== lang,
-      'bg-gray-300 text-gray-700':
-        !isLanguageFilled(lang) && currentLanguage !== lang
-    }"
-    class="px-4 py-2 rounded"
-  >
-    {{ lang | translate }}
-  </button>
-
-  }
-</div>
+<app-languageselectbuttons
+  [component]="component"
+  [imagePreviewUrls]="imagePreviewUrls"
+  [videoPreviewUrls]="videoPreviewUrls"
+></app-languageselectbuttons>
 
 @if (currentStep == 1) {
 <div class="step-content">
@@ -63,7 +50,7 @@
     ></textarea>
     <div class="flex justify-end -mt-4">
       <span class="text-gray-500 text-sm">
-        {{ (component[getLanguageField('text')]?.length || 0) }}/2000
+        {{ component[getLanguageField("text")]?.length || 0 }}/2000
       </span>
     </div>
 
@@ -88,13 +75,22 @@
     />
 
     <!-- Show Image Preview -->
-    @if (imagePreviewUrls[currentLanguage]) {
-    <img
-      [src]="imagePreviewUrls[currentLanguage]"
-      class="w-20 h-20 mt-2 border rounded"
-      alt="Selected Image Preview"
-    />
-    } } @if (!component['imageEnglish']) {
+    @if (imagePreviewUrls[getCurrentLanguage()]) {
+    <div class="flex items-center mt-2">
+      <img
+        [src]="imagePreviewUrls[getCurrentLanguage()]"
+        class="w-20 h-20 mt-2 border rounded"
+        alt="Selected Image Preview"
+      />
+      <button
+        type="button"
+        (click)="deleteImage()"
+        class="ml-2 text-red-500 hover:text-red-700"
+      >
+        X
+      </button>
+    </div>
+    } } @if (!componentImages["English"]) {
 
     <!-- Video Upload Section -->
     <label class="block text-gray-700 font-semibold mt-4 mb-4">
@@ -104,7 +100,7 @@
       for="fileInputVideo"
       class="cursor-pointer border border-gray-300 p-2 w-full rounded"
     >
-      Choose an image file...
+      Choose a video file...
     </label>
     <input
       id="fileInputVideo"
@@ -115,12 +111,21 @@
     />
 
     <!-- Show Video Preview -->
-    @if (videoPreviewUrls[currentLanguage]) {
-    <video
-      [src]="videoPreviewUrls[currentLanguage]"
-      class="w-20 h-20 mt-2 border rounded"
-      controls
-    ></video>
+    @if (videoPreviewUrls[getCurrentLanguage()]) {
+    <div class="flex items-center mt-2">
+      <video
+        [src]="videoPreviewUrls[getCurrentLanguage()]"
+        class="w-20 h-20 mt-2 border rounded"
+        controls
+      ></video>
+      <button
+        type="button"
+        (click)="deleteVideo()"
+        class="ml-2 text-red-500 hover:text-red-700"
+      >
+        X
+      </button>
+    </div>
     } }
 
     <h3 class="text-lg font-semibold text-gray-700 mb-4 mt-4">
@@ -176,11 +181,11 @@
         </p>
 
         <!-- Image Preview for the current language -->
-        @if (imagePreviewUrls[currentLanguage]) {
+        @if (imagePreviewUrls[getCurrentLanguage()]) {
         <div>
           <div class="overflow-hidden rounded-lg shadow-sm border">
             <img
-              [src]="imagePreviewUrls[currentLanguage]"
+              [src]="imagePreviewUrls[getCurrentLanguage()]"
               alt="Component Image"
               class="w-full object-cover max-h-80"
             />
@@ -189,13 +194,13 @@
         }
 
         <!-- Video Preview for the current language -->
-        @if (videoPreviewUrls[currentLanguage]) {
+        @if (videoPreviewUrls[getCurrentLanguage()]) {
         <div>
           <div class="overflow-hidden rounded-lg shadow-sm border">
             <video
               controls
               class="w-full rounded-lg"
-              [src]="videoPreviewUrls[currentLanguage]"
+              [src]="videoPreviewUrls[getCurrentLanguage()]"
             ></video>
           </div>
         </div>

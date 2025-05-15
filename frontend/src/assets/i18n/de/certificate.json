@@ -1,0 +1,14 @@
+{"UPLOAD_CERTIFICATE_TEMPLATE": "Zertifikatvorlage hochladen",
+"CURRENT_TEMPLATE":"Aktuelle Vorlage",
+"SELECTED_FILE_PREVIEW":"Vorschau der ausgewählten Datei",
+"UPLOAD": "Hochladen",
+"SHOW_ALL_LANGUAGES":"Alle Sprachen anzeigen",
+"CERTIFICATES_FOR":"Zertifikate für",
+"CLOSE":"Schließen",
+"NO_CERTIFICATES_AVAILABLE":"Keine Zertifikate verfügbar.",
+"NO_CERTIFICATES_AVAILABLE2":"Sie haben noch keine Zertifikate erworben. Absolvieren Sie eine Schulung, um eines zu erhalten.",
+"MY_CERTIFICATES": "Meine Zertifikate",
+"TEMPLATE_REQUIREMENTS":"Vorlagenanforderungen:",
+"INCLUDE":"Ihre PDF-Datei muss die folgenden Platzhalter enthalten:",
+"CERTIFICATE":"Zertifikat"
+}

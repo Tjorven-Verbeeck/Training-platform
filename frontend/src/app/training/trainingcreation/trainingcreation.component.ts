@@ -9,19 +9,20 @@ import { SharedModule } from '../../../shared/shared.module';
 import { SaveServiceService } from '../../save-service.service';
 import { AuthService } from '../../auth/auth.service';
 import { ExamPopupService } from '../exampopup/exampopup.service';
+import { LanguageselectbuttonsComponent } from "../../sharedui/languageselectbuttons/languageselectbuttons.component";
+import { LanguageService } from '../../language.service';
+import { ModulelistComponent } from "../../sharedui/modulelist/modulelist.component";
 
 @Component({
   selector: 'app-trainingcreation',
   standalone: true,
-  imports: [NgClass, SharedModule, RouterModule],
+  imports: [NgClass, SharedModule, RouterModule, LanguageselectbuttonsComponent, ModulelistComponent],
   templateUrl: './trainingcreation.component.html',
   styleUrls: ['./trainingcreation.component.css']
 })
 export class TrainingcreationComponent {
-  languages = ['English', 'Dutch', 'French', 'German'];
-  currentLanguage = 'English';
   steps: string[] = ["BASIC_SETUP", "MODULES", "PREVIEW"];
-  messages: string[] = ["TITLE_DESC_REQUIRED", "TRAINING_CREATE_SUCCESS", "TRAINING_CREATE_FAILURE"];
+  messages: string[] = ["TITLE_DESC_REQUIRED", "TRAINING_CREATE_SUCCESS", "TRAINING_CREATE_FAILURE", "TITLE_CANNOT_BE_THE_SAME_AS_EXISTING_TRAINING"];
   currentStep: number = 1;
   training: Training = {} as Training;
   saveMessage?: string;
@@ -29,11 +30,11 @@ export class TrainingcreationComponent {
   loading: boolean = false;
   selectedFile?: File;
   trainingModules: ModuleDTO[] = [];
-  products: any = [];
+  products: any = [] ;
 
   userData: any = [];
-
-
+  bannerImagePreview: string | null = null;
+  
   constructor(
     private trainingService: TrainingService,
     private moduleService: ModuleService,
@@ -41,13 +42,9 @@ export class TrainingcreationComponent {
     private saveService: SaveServiceService,
     private router: Router,
     private authService: AuthService,
-    private popupService: ExamPopupService
-  ) { }
-
-  setLanguage(language: string) {
-    this.currentLanguage = language;
-  }
-
+    private popupService: ExamPopupService,
+    private languageService: LanguageService
+  ) {}
 
   async ngOnInit() {
     this.componentService.moduleCounter++;
@@ -91,34 +88,52 @@ export class TrainingcreationComponent {
     );
   }
 
-
   onFileSelected(event: any): void {
     this.selectedFile = event.target.files[0];
+    this.trainingService.generatePreview(this.selectedFile);
+  
+    event.target.value = '';
   }
 
-
+  getImagePreviewUrl() {
+    return this.trainingService.imagePreviewUrl;
+  }
+  
   toggleActive(event: any): void {
     this.training.active = event.target.checked;
   }
-
 
   removeModule(index: number) {
     this.trainingModules.splice(index, 1);
   }
 
-
   saveTraining() {
-
-    if (!this.training.nameEnglish || !this.training.descriptionEnglish) {
+    if (!this.training.nameEnglish || !this.training.descriptionEnglish ) {
       this.isSuccess = false;
       this.saveMessage = this.messages[0];
       setTimeout(() => (this.saveMessage = undefined), 3000);
       return;
     }
 
-    this.loading = true;
-    this.saveMessage = undefined;
-    this.training.modules = this.trainingModules;
+    this.trainingService.getAllTraining().subscribe((trainings: Training[]) => {
+      for (let training of trainings) {
+        if (
+          this.training.nameEnglish === training.nameEnglish ||
+          this.training.nameDutch === training.nameDutch ||
+          this.training.nameGerman === training.nameGerman ||
+          this.training.nameFrench === training.nameFrench
+        ) {
+          this.isSuccess = false;
+          this.saveMessage = this.messages[3];
+          setTimeout(() => (this.saveMessage = undefined), 3000);
+          return;
+        }
+      }
+    });
+
+    this.loading = true;  
+    this.saveMessage = undefined;  
+    this.training.modules = this.trainingModules;  
 
     console.log(this.trainingModules)
 
@@ -159,7 +174,7 @@ export class TrainingcreationComponent {
       });
       // Append component media
       mod.components?.forEach((component, componentIndex) => {
-        this.languages.forEach((lang) => {
+        this.languageService.languages.forEach((lang) => {
           const imageField = `image${lang}` as keyof ComponentDTO;
           const videoField = `video${lang}` as keyof ComponentDTO;
           if (component[imageField]) {
@@ -197,9 +212,10 @@ export class TrainingcreationComponent {
         this.saveMessage = this.messages[2];
       })
       .finally(() => {
-        this.loading = false;
-        setTimeout(() => this.saveMessage = undefined, 3000);
-        this.moduleService.clearModules();
+        this.loading = false;  
+        setTimeout(() => this.saveMessage = undefined, 3000);  
+        this.moduleService.clearModules();  
+        this.trainingService.imagePreviewUrl = '';
       });
   }
 
@@ -210,7 +226,16 @@ export class TrainingcreationComponent {
   }
 
   getLanguageField(fieldName: string, language?: string): string {
-    const langKey = (language || this.currentLanguage).toLowerCase();
+    const langKey = (language || this.languageService.currentLanguage).toLowerCase();
     return `${fieldName}${langKey.charAt(0).toUpperCase() + langKey.slice(1)}`;
+  }
+
+  get currentLanguage(): string {
+    return this.languageService.currentLanguage;
+  } 
+
+  deleteBannerImage(): void {
+    this.trainingService.imagePreviewUrl = '';
+    this.selectedFile = undefined;
   }
 }
