@@ -22,6 +22,7 @@ import { ExampreviewComponent } from './exam/exampreview/exampreview.component';
 import { UploadComponent } from './certificate/upload/upload.component';
 import { MycertificatesComponent } from './certificate/mycertificates/mycertificates.component';
 import { ExamFeedbackComponent } from './exam/examfeedback/examfeedback.component';
+import { SkipperResultsComponent } from './skipper/skipper-result/skipper-result.component';
 
 export const routes: Routes = [
     {path: 'administrator', component: SharedDashboardComponent, canActivate:[AuthGuard], data: { expectedRoles: ["Administrator"] }, children: [
@@ -63,6 +64,7 @@ export const routes: Routes = [
         {path:"training/:id/modules/:moduleId", component: ModuleContentComponent },
         {path:"skipper-overview", component: SkipperComponent},
         {path: "assign/:userId", component: SkipperassignmentComponent},
+        {path:"results/:userId", component: SkipperResultsComponent},
         {path:"", redirectTo: 'training-overview', pathMatch: "full"}
     ]},
     {path: 'skipper', component: SharedDashboardComponent, canActivate:[AuthGuard], data: { expectedRoles: ["Administrator", "Support", "Fleetmanager", "Skipper"] }, children: [

@@ -25,6 +25,17 @@
     >
       {{ "ASSIGN_TRAINING" | translate }}
     </button>
+    <button
+      class="absolute top-16 right-5 bg-yellow-500 hover:bg-yellow-600 text-white font-semibold py-2 px-4 rounded-lg text-sm shadow-md transition-all"
+      [routerLink]="[
+        '/',
+        userData.role.toLowerCase(),
+        'results',
+        skipper.userId,
+      ]"
+    >
+    {{ "VIEW_EXAM_RESULTS" | translate }}
+    </button>
 
     <div class="grid grid-cols-2 gap-6 text-lg text-gray-600 mt-4">
       <div>

@@ -9,12 +9,13 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import ap.periskal.backend.dto.AssignTrainingRequestDTO;
+import ap.periskal.backend.dto.ExamResultDetailsDTO;
 import ap.periskal.backend.dto.SkipperDTO;
 import ap.periskal.backend.dto.UserDTO;
 import ap.periskal.backend.model.TrainingAssignment;
 import ap.periskal.backend.model.soap.Client;
 import ap.periskal.backend.service.AuthService;
-
+import ap.periskal.backend.service.ExamService;
 import ap.periskal.backend.service.SkipperService;
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.extern.slf4j.Slf4j;
@@ -28,10 +29,12 @@ public class SkipperController {
 
     private final AuthService authService;
     private final SkipperService skipperService;
+    private final ExamService examService;
 
-    public SkipperController(AuthService authService, SkipperService skipperService) {
+    public SkipperController(AuthService authService, SkipperService skipperService, ExamService examService) {
         this.authService = authService;
         this.skipperService = skipperService;
+        this.examService = examService;
     }
 
     @GetMapping("/skippers")
@@ -70,6 +73,11 @@ public class SkipperController {
     @GetMapping("/assign/{id}")
     public ResponseEntity<List<TrainingAssignment>> getMethodName(@PathVariable String id) {
         return ResponseEntity.ok(skipperService.GetAllAssignmentsForUser(id));
+    }
+
+    @GetMapping("/skipper/{userId}/results")
+    public List<ExamResultDetailsDTO> getResultsForSkipper(@PathVariable String userId) {
+        return examService.getResultsForUser(userId);
     }
 
 }

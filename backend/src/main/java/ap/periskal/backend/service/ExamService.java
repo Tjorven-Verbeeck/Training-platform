@@ -11,6 +11,7 @@ import org.springframework.stereotype.Service;
 
 import ap.periskal.backend.dto.ExamDTO;
 import ap.periskal.backend.dto.ExamResultDTO;
+import ap.periskal.backend.dto.ExamResultDetailsDTO;
 import ap.periskal.backend.dto.OptionDTO;
 import ap.periskal.backend.dto.QuestionDTO;
 import ap.periskal.backend.dto.SubmittedExamDTO;
@@ -172,5 +173,24 @@ public class ExamService {
 
                 return Base64.getEncoder().encodeToString(primitiveBytes);
         }
+
+    public List<ExamResultDetailsDTO> getResultsForUser(String userId) {
+                List<ExamResult> results = examResultRepository.findByUser_UserId(userId);
+
+                System.out.println("\n\n\n\n\n\n\n"+results+"\n\n\n\n\n\n\n\n\n");
+
+                return results.stream().map(result -> ExamResultDetailsDTO.builder()
+                        .submittedAt(result.getSubmittedAt())
+                        .score(result.getScore())
+                        .maxScore(result.getMaxScore())
+                        .passed(result.isPassed())
+                        .examId(result.getExam().getId())
+                        .trainingNameEnglish(result.getExam().getTraining().getNameEnglish())
+                        .trainingNameDutch(result.getExam().getTraining().getNameDutch())
+                        .trainingNameFrench(result.getExam().getTraining().getNameFrench())
+                        .trainingNameGerman(result.getExam().getTraining().getNameGerman())
+                        .build()
+                ).collect(Collectors.toList());
+    }
 
 }
