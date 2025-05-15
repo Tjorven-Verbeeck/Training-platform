@@ -2,11 +2,12 @@ import { Component, OnInit } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { SkipperService } from '../skipper.service';
 import { ExamResultDetailsDTO, ExamResultDTO } from '../../types';
+import { SharedModule } from '../../../shared/shared.module';
 
 @Component({
   selector: 'app-skipper-result',
   standalone: true,
-  imports: [],
+  imports: [SharedModule],
   templateUrl: './skipper-result.component.html',
   styleUrl: './skipper-result.component.css'
 })
