@@ -9,5 +9,6 @@
 "NO_CERTIFICATES_AVAILABLE2":"Vous n'avez pas encore obtenu de certificat. Suivez une formation pour en obtenir un.",
 "MY_CERTIFICATES": "Mes certificats",
 "TEMPLATE_REQUIREMENTS":"Exigences du modèle :",
-"INCLUDE":"Votre PDF doit inclure les espaces réservés suivants :"
+"INCLUDE":"Votre PDF doit inclure les espaces réservés suivants :",
+"CERTIFICATE":"Certificat"
 }

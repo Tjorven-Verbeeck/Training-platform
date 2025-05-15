@@ -172,3 +172,16 @@ export interface ExamResultDTO {
     //totalQuestions: number;
     //correctAnswers: number;
 }
+
+export interface ExamResultDetailsDTO {
+    score: number;
+    maxScore: number
+    passed: boolean;
+    submittedAt?: string;
+    examId: number
+    trainingId: number
+    trainingNameEnglish: string;
+    trainingNameGerman: string;
+    trainingNameFrench: string;
+    trainingNameDutch: string;
+}
