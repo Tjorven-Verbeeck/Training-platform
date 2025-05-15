@@ -115,6 +115,7 @@ export interface ConfirmResult {
     confirmed: boolean;
     id?: number;
 }
+
 export interface Progress{
     userId: number;
     componentId: number;
@@ -131,12 +132,56 @@ export interface SkipperDTO {
     lastname: string;
     trainings: Training[];
 }
+
 export interface Assignment{
     trainingId: number;
     skipperId: string;
     date: string;
 
 }
+
 export interface AssignedTraining extends Training {
     assignmentDate?: string;
-  }
+}
+
+export interface ExamDTO {
+    id: number;
+    trainingId: number;
+    examDuration: number;
+    minimumcore: number;
+    userId: number;
+    questions: QuestionDTO[];
+}
+  
+export interface certificateTemplate{
+    pdfFile:  Blob  | null;
+}
+
+export interface SubmittedExamDTO {
+    examId: number;
+    userId: number;
+    submittedAt?: string;
+    answers: {[questionId: number]: number[];};
+}
+
+export interface ExamResultDTO {
+    id: number;
+    score: number;
+    maxScore: number;
+    passed: boolean;
+    //totalQuestions: number;
+    //correctAnswers: number;
+}
+
+export interface ExamResultDetailsDTO {
+    score: number;
+    maxScore: number
+    passed: boolean;
+    submittedAt?: string;
+    examId: number
+    trainingId: number
+    trainingNameEnglish: string;
+    trainingNameGerman: string;
+    trainingNameFrench: string;
+    trainingNameDutch: string;
+}

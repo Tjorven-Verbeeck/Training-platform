@@ -61,6 +61,26 @@
               {{ "MY_PROGRESS" | translate }}
             </a>
           </li>
+          } @if (userData.role == "Administrator") {
+          <li>
+            <a
+              routerLink="/{{ userData.role?.toLowerCase() }}/template"
+              routerLinkActive="active-link"
+              class="block px-2 py-2 rounded hover:bg-gray-100 text-gray-700 font-bold"
+            >
+              {{ "TEMPLATE" | translate }}
+            </a>
+          </li>
+          } @if (userData.role == "Skipper") {
+          <li>
+            <a
+              routerLink="/{{ userData.role?.toLowerCase() }}/mycertificates"
+              routerLinkActive="active-link"
+              class="block px-2 py-2 rounded hover:bg-gray-100 text-gray-700 font-bold"
+            >
+              {{ "MY_CERTIFICATES" | translate }}
+            </a>
+          </li>
           }
         </ul>
       </nav>

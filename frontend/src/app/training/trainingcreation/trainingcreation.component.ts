@@ -33,6 +33,7 @@ export class TrainingcreationComponent {
   products: any = [] ;
 
   userData: any = [];
+  bannerImagePreview: string | null = null;
   
   constructor(
     private trainingService: TrainingService, 
@@ -211,4 +212,9 @@ export class TrainingcreationComponent {
   get currentLanguage(): string {
     return this.languageService.currentLanguage;
   } 
+
+  deleteBannerImage(): void {
+    this.trainingService.imagePreviewUrl = '';
+    this.selectedFile = undefined;
+  }
 }

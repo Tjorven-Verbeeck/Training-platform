@@ -1,7 +1,7 @@
 import { Component, Input, OnInit } from '@angular/core';
 import { Training } from '../../types';
 import { TrainingService } from '../training.service';
-import { RouterLink, RouterLinkActive } from '@angular/router';
+import { Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { ModulelistComponent } from "../../sharedui/modulelist/modulelist.component";
 import { CommonModule } from '@angular/common';
 import { SharedModule } from '../../../shared/shared.module';
@@ -17,6 +17,7 @@ import { Subscription } from 'rxjs';
   templateUrl: './trainingdetail.component.html',
   styleUrl: './trainingdetail.component.css'
 })
+
 export class TrainingdetailComponent implements OnInit {
   @Input("id") id: number = 0;
   training?: Training;

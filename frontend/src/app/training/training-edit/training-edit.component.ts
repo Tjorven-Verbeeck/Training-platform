@@ -6,8 +6,7 @@ import { NgClass } from '@angular/common';
 import { SharedModule } from '../../../shared/shared.module';
 import { ModulelistComponent } from "../../sharedui/modulelist/modulelist.component";
 import { AuthService } from '../../auth/auth.service';
-import { first, Subscription } from 'rxjs';
-import { TrainingcreationComponent } from '../trainingcreation/trainingcreation.component';
+import { first} from 'rxjs';
 import { ModuleService } from '../../module/module.service';
 import { ComponentService } from '../../component/component.service';
 import { SaveServiceService } from '../../save-service.service';
@@ -33,8 +32,8 @@ export class TrainingEditComponent {
   trainingModules: ModuleDTO[] = [];
   userData: any = [];
   products: any = [];
+  bannerImagePreview?: string;
 
-  // private languageSub?: Subscription;
 
   constructor(
       private trainingService: TrainingService, 
@@ -48,8 +47,6 @@ export class TrainingEditComponent {
     ) {}
 
     async ngOnInit() {
-    //   this.languageSub = this.languageService.language$.subscribe(() => {
-    // });
       this.route.params.pipe(first()).subscribe(params => {
         const trainingId = +params['id'];
         if (trainingId) {
@@ -60,10 +57,10 @@ export class TrainingEditComponent {
           this.trainingService.getTraining(trainingId).then(training => {
             this.training = training;
             this.trainingModules = training.modules || [];
-            // TODO:
-            // check if image exists and if it exists, call generatepreview with that file
             console.log('Loaded training for editing:', this.training);
             console.log(this.training.modules)
+            this.bannerImagePreview = training.bannerBase64;
+            this.trainingService.imagePreviewUrl = this.bannerImagePreview
           }).catch(error => {
             console.error('Error loading training:', error);
           });
@@ -71,7 +68,6 @@ export class TrainingEditComponent {
       });
     
       this.componentService.moduleCounter++;
-      
       console.log(this.componentService.moduleCounter);
       try {
         this.userData = await this.authService.getUserData();
@@ -84,7 +80,6 @@ export class TrainingEditComponent {
     
     setStep(step: number) {
       this.currentStep = step;
-  
       this.saveService.setTrainingDetails(
         this.training.nameEnglish, this.training.descriptionEnglish, 
         this.training.nameGerman, this.training.descriptionGerman, 
@@ -134,22 +129,6 @@ export class TrainingEditComponent {
         }
       }
     });
-
-      this.trainingService.getAllTraining().subscribe((trainings: Training[]) => {
-        for (let training of trainings) {
-          if (
-            this.training.nameEnglish === training.nameEnglish ||
-            this.training.nameDutch === training.nameDutch ||
-            this.training.nameGerman === training.nameGerman ||
-            this.training.nameFrench === training.nameFrench
-          ) {
-            this.isSuccess = false;
-            this.saveMessage = this.messages[3];
-            setTimeout(() => (this.saveMessage = undefined), 3000);
-            return;
-          }
-        }
-      });
     
       this.loading = true;
       this.saveMessage = undefined;
@@ -162,7 +141,10 @@ export class TrainingEditComponent {
     
       if (this.selectedFile) {
         formData.append('imageFile', this.selectedFile);
+      } else if (this.bannerImagePreview) {
+        formData.append('imageFile', new Blob([])); 
       }
+
     
       this.trainingService.updateTraining(this.training.id, formData)
         .then(() => {
@@ -208,4 +190,21 @@ export class TrainingEditComponent {
     get currentLanguage(){
       return this.languageService.currentLanguage
     }
-  }
+    
+    onBannerImageSelected(event: any): void {
+      const file = event.target.files[0];
+      if (file) {
+        const reader = new FileReader();
+        reader.onload = (e: any) => {
+          this.bannerImagePreview = e.target.result;
+        };
+        reader.readAsDataURL(file);
+      }
+      this.onFileSelected(event)
+    }
+
+    deleteBannerImage() {
+      this.trainingService.imagePreviewUrl = '';
+      this.selectedFile = undefined;
+    }
+}

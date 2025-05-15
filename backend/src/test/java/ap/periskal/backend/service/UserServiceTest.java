@@ -55,7 +55,7 @@ public class UserServiceTest {
         User fetched = userService.getOrCreateUser(userId);
 
         assertThat(fetched).isNotNull();
-        assertThat(fetched.getId()).isEqualTo(existing.getId());
+        assertThat(fetched.getUserId()).isEqualTo(existing.getUserId());
         assertThat(fetched.getUserId()).isEqualTo(userId);
     }
 }

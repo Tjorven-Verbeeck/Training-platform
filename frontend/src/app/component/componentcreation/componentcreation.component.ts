@@ -197,4 +197,26 @@ export class ComponentcreationComponent {
   getCurrentLanguage(){
     return this.languageService.currentLanguage
   }
+
+  deleteImage(): void {
+    this.imagePreviewUrls[this.getCurrentLanguage()] = '';
+    
+    this.componentImages[this.getCurrentLanguage()] = null;
+
+    const fileInput = document.querySelector(`input[type="file"]#fileInput`) as HTMLInputElement;
+    if (fileInput) {
+      fileInput.value = '';
+    }
+  }
+
+  deleteVideo(): void {
+    this.videoPreviewUrls[this.getCurrentLanguage()] = '';
+
+    this.componentVideos[this.getCurrentLanguage()] = null;
+
+    const fileInput = document.querySelector(`input[type="file"]#fileInputVideo`) as HTMLInputElement;
+    if (fileInput) {
+      fileInput.value = '';
+    }
+  }
 }

@@ -10,7 +10,7 @@ import { switchMap } from 'rxjs/operators';
 })
 export class TrainingService {
   private apiUrl = `${environment.apiUrl}/training`;
-  imagePreviewUrl: string  = '';
+  public imagePreviewUrl?: string  = '';
   
   languageChanged = new BehaviorSubject<string>(localStorage.getItem('selectedLang') || 'en');
 

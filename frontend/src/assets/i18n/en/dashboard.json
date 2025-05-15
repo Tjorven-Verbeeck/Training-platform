@@ -3,5 +3,6 @@
     "TRAINING_OVERVIEW": "Training Overview",
     "CREATE_TRAINING": "Create Training",
     "SHOW_SKIPPER": "Show skippers",
-    "LOGOUT": "Logout"
+    "LOGOUT": "Logout",
+    "TEMPLATE": "Certificate template"
 }
