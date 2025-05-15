@@ -29,24 +29,7 @@
   >}
 </div>
 
-<!-- Language Selection Buttons -->
-<div class="flex justify-center space-x-4 mb-8">
-  @for (lang of languages; track $index) {
-  <button
-    (click)="setLanguage(lang)"
-    [ngClass]="{
-      'bg-periskal-primary text-white': currentLanguage === lang,
-      'bg-green-400 text-white':
-        isLanguageFilled(lang) && currentLanguage !== lang,
-      'bg-gray-300 text-gray-700':
-        !isLanguageFilled(lang) && currentLanguage !== lang
-    }"
-    class="px-4 py-2 rounded"
-  >
-    {{ lang | translate }}
-  </button>
-  }
-</div>
+<app-languageselectbuttons [module]="module"></app-languageselectbuttons>
 
 @if (currentStep == 1) {
 <div class="step-content">
@@ -125,24 +108,10 @@
 <div class="step-content">
   <div class="border border-gray-200 bg-white rounded p-6 mb-6">
     <div class="text-center">
-      @for (item of moduleComponents; track $index) {
-      <div class="p-4 rounded-lg shadow-inner bg-gray-50 mb-3 text-left">
-        <div class="flex justify-between">
-          <h3 class="font-semibold">{{ item[getLanguageField("text")] }}</h3>
-          <div class="flex items-center">
-            <p
-              [ngClass]="{
-                'text-green-600 bg-green-100': item.active,
-                'text-red-600 bg-red-100': !item.active
-              }"
-              class="px-3 py-1 rounded-full"
-            >
-              {{ (item.active ? "ACTIVE" : "INACTIVE") | translate }}
-            </p>
-          </div>
-        </div>
-      </div>
-      }
+      <app-componentlist
+        [loading]="loading"
+        [showComponents]="showComponents"
+      ></app-componentlist>
       <button
         (click)="navigateToComponentCreation()"
         class="mt-4 px-4 py-2 bg-periskal-primary text-white rounded hover:bg-periskal-hover"
@@ -264,24 +233,10 @@
     <h3 class="text-lg font-semibold text-gray-700 mb-4">
       {{ "PREVIEW" | translate }}
     </h3>
-    @for (item of moduleComponents; track $index) {
-    <div class="p-4 rounded-lg shadow-inner bg-gray-50 mb-3 text-left">
-      <div class="flex justify-between">
-        <h3 class="font-semibold">{{ item[getLanguageField("text")] }}</h3>
-        <div class="flex items-center">
-          <p
-            [ngClass]="{
-              'text-green-600 bg-green-100': item.active,
-              'text-red-600 bg-red-100': !item.active
-            }"
-            class="px-3 py-1 rounded-full"
-          >
-            {{ (item.active ? "ACTIVE" : "INACTIVE") | translate }}
-          </p>
-        </div>
-      </div>
-    </div>
-    }
+    <app-componentlist
+      [loading]="loading"
+      [showComponents]="showComponents"
+    ></app-componentlist>
   </div>
 </div>
 }

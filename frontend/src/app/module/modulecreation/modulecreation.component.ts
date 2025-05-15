@@ -6,18 +6,19 @@ import { ActivatedRoute, RouterModule, Router } from '@angular/router';
 import { ComponentService } from '../../component/component.service';
 import { SharedModule } from '../../../shared/shared.module';
 import { AuthService } from '../../auth/auth.service';
+import { LanguageService } from '../../language.service';
+import { LanguageselectbuttonsComponent } from "../../sharedui/languageselectbuttons/languageselectbuttons.component";
+import { ComponentlistComponent } from "../../sharedui/componentlist/componentlist.component";
 
 @Component({
   selector: 'app-modulecreation',
   standalone: true,
-  imports: [NgClass, SharedModule, RouterModule],
+  imports: [NgClass, SharedModule, RouterModule, LanguageselectbuttonsComponent, ComponentlistComponent],
   templateUrl: './modulecreation.component.html',
   styleUrl: './modulecreation.component.css'
 })
 
 export class ModulecreationComponent implements OnInit {
-  languages = ['English', 'Dutch', 'French', 'German'];
-  currentLanguage = 'English';
   steps: string[] = ['BASIC_SETUP', 'COMPONENTS', 'QUESTIONPOOL', 'PREVIEW'];
   currentStep = 1;
   saveMessage?: string;
@@ -26,16 +27,16 @@ export class ModulecreationComponent implements OnInit {
   trainingId?: number | null;
   userData: any = null;
   questionImages: { [key: string]: File | null } = {};
-
+  showComponents?: ComponentDTO[] = [];
   moduleComponents: ComponentDTO[] = [];
 
   constructor(
       private moduleService: ModuleService,
       private componentService: ComponentService,
       private router: Router,
-      // private saveService: SaveServiceService,
       private route: ActivatedRoute,
-      private authService: AuthService
+      private authService: AuthService,
+      private languageService: LanguageService
   ) {
       this.route.paramMap.subscribe(params => {
           const id = params.get('id');
@@ -49,10 +50,6 @@ export class ModulecreationComponent implements OnInit {
       });
   }
 
-  setLanguage(language: string): void {
-    this.currentLanguage = language;
-  }
-
   async ngOnInit(): Promise<void> {
       if (!this.moduleService.getCurrentModule()) {
           this.moduleService.setCurrentModule({} as ModuleDTO);
@@ -63,8 +60,18 @@ export class ModulecreationComponent implements OnInit {
         mod.questions = [];
       }
 
+      this.loading = true
       this.moduleComponents = this.componentService.getComponents();
+      this.languageService.setFullComponentList(this.moduleComponents);
+      
       console.log('Components to attach:', this.moduleComponents);
+
+      this.languageService.showComponents$.subscribe(components => {
+        this.showComponents = components;
+        console.log("Received updated components:", components);
+      });
+
+      this.loading = false
 
       mod.nameEnglish = this.moduleService.getModuleName('English');
       mod.descriptionEnglish = this.moduleService.getModuleDescription('English');
@@ -89,13 +96,15 @@ export class ModulecreationComponent implements OnInit {
   }
 
   setStep(step: number) {
-      this.currentStep = step;
-      this.moduleService.setModuleDetails(
-        this.module.nameEnglish, this.module.descriptionEnglish, 
-        this.module.nameGerman, this.module.descriptionGerman, 
-        this.module.nameFrench, this.module.descriptionFrench, 
-        this.module.nameDutch, this.module.descriptionDutch,
-        this.module.active,);
+    this.currentStep = step;
+    const mod = this.module;
+    this.moduleService.setModuleDetails(
+      mod.nameEnglish, mod.descriptionEnglish,
+      mod.nameGerman, mod.descriptionGerman,
+      mod.nameFrench, mod.descriptionFrench,
+      mod.nameDutch, mod.descriptionDutch,
+      mod.active
+    );
   }
 
   toggleActive(event: Event): void {
@@ -103,60 +112,57 @@ export class ModulecreationComponent implements OnInit {
   }
 
   saveModule(): void {
-      if (!this.module.nameEnglish || !this.module.descriptionEnglish) {
-          this.isSuccess = false;
-          this.saveMessage = "TITLE_DESC_REQUIRED";
-          setTimeout(() => (this.saveMessage = undefined), 3000);
-          return;
-      }
+    if (!this.module.nameEnglish || !this.module.descriptionEnglish) {
+      this.isSuccess = false;
+      this.saveMessage = "TITLE_DESC_REQUIRED";
+      setTimeout(() => (this.saveMessage = undefined), 3000);
+      return;
+    }
         
-      this.loading = true;
-      this.saveMessage = undefined;
+    this.loading = true;
+    this.saveMessage = undefined;
 
-      console.log(this.moduleComponents);
+    console.log(this.moduleComponents);
 
-      this.module.components = this.moduleComponents;
+    this.module.components = this.moduleComponents;
 
-      if (this.trainingId) {
-          this.module.trainingID = this.trainingId;
-          this.moduleService.createModule(this.module)
-              .then(() => {
-                  this.isSuccess = true;
-                  this.saveMessage = "MODULE_CREATE_SUCCESS";
-                  this.moduleService.resetModule();
-                  setTimeout(() => this.router.navigate([`/${this.userData.role?.toLowerCase()}/edit-training/${this.trainingId}`]), 1000);
-              })
-              .catch(() => {
-                  this.isSuccess = false;
-                  this.saveMessage = "MODULE_CREATE_FAILURE";
-              })
-              .finally(() => {
-                  this.componentService.clearComponents();
-                  this.loading = false;
-                  setTimeout(() => (this.saveMessage = undefined), 3000);
-              });
-      } else {
-          this.moduleService.addModule(this.module);
-          setTimeout(() => this.router.navigate(['/' + this.userData.role?.toLowerCase() + '/training-creation']), 1000);
-      }
+    if (this.trainingId) {
+      this.module.trainingID = this.trainingId;
+      this.moduleService.createModule(this.module)
+          .then(() => {
+              this.isSuccess = true;
+              this.saveMessage = "MODULE_CREATE_SUCCESS";
+              this.moduleService.resetModule();
+              setTimeout(() => this.router.navigate([`/${this.userData.role?.toLowerCase()}/edit-training/${this.trainingId}`]), 1000);
+          })
+          .catch(() => {
+              this.isSuccess = false;
+              this.saveMessage = "MODULE_CREATE_FAILURE";
+          })
+          .finally(() => {
+              this.componentService.clearComponents();
+              this.loading = false;
+              setTimeout(() => (this.saveMessage = undefined), 3000);
+          });
+    } else {
+        this.moduleService.addModule(this.module);
+        setTimeout(() => this.router.navigate(['/' + this.userData.role?.toLowerCase() + '/training-creation']), 1000);
+    }
   }
 
   navigateToComponentCreation(): void {
-    if (this.trainingId){
-      this.router.navigate([
-        '/' + this.userData.role?.toLowerCase(),
-        'component-creation',
-        this.trainingId,
-        this.module.id | -1
-      ]); 
-    } else {
-      this.router.navigate(['/' + this.userData.role?.toLowerCase(), 'component-creation'])
-    }       
+    const path = [
+      '/' + this.userData.role?.toLowerCase(),
+      'component-creation'
+    ];
+    if (this.trainingId) {
+      path.push(this.trainingId.toString(), (this.module.id || -1).toString());
+    }
+    this.router.navigate(path);
   }
 
   isLanguageFilled(lang: string): boolean {
-    const mod = this.moduleService.getCurrentModule();
-    if (!mod) return false;
+    const mod = this.module;
     const nameField = mod[this.getLanguageField('name', lang)];
     const descField = mod[this.getLanguageField('description', lang)];
     return !!(nameField && descField);
@@ -166,7 +172,6 @@ export class ModulecreationComponent implements OnInit {
     const key = (language || this.currentLanguage).toLowerCase();
     return `${fieldName}${key.charAt(0).toUpperCase() + key.slice(1)}`;
   }
-
 
   addQuestion(): void {
     this.module.questions!.push({
@@ -192,7 +197,6 @@ export class ModulecreationComponent implements OnInit {
   
     const question = this.module.questions![questionIndex];
   
-    
     switch (this.currentLanguage) {
       case 'English':
         question.imageEnglish = file;
@@ -208,17 +212,16 @@ export class ModulecreationComponent implements OnInit {
         break;
     }
   
-    
     const reader = new FileReader();
     reader.onload = () => {
       if (!question.previewUrls) question.previewUrls = {};
       question.previewUrls[this.currentLanguage] = reader.result as string;
     };
     reader.readAsDataURL(file);
-  
     event.target.value = '';
   }
-  
-  
-  
+
+  get currentLanguage(): string {
+    return this.languageService.currentLanguage;
+  }  
 }

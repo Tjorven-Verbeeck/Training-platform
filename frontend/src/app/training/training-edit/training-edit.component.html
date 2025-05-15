@@ -31,25 +31,7 @@
     }
   </div>
 
-  <!-- Language Selection Buttons -->
-  <div class="flex justify-center space-x-4 mb-8">
-    @for (lang of languages; track $index) {
-    <button
-      (click)="setLanguage(lang)"
-      [ngClass]="{
-        'bg-periskal-primary text-white': currentLanguage === lang,
-        'bg-green-400 text-white':
-          isLanguageFilled(lang) && currentLanguage !== lang,
-        'bg-gray-300 text-gray-700':
-          !isLanguageFilled(lang) && currentLanguage !== lang
-      }"
-      class="px-4 py-2 rounded"
-    >
-      {{ lang | translate }}
-    </button>
-
-    }
-  </div>
+  <app-languageselectbuttons [training]="training"></app-languageselectbuttons>
 
   <!-- Step 1: Language & Basic Setup -->
   @if (currentStep ===1) {
@@ -100,10 +82,13 @@
           {{ training[getLanguageField("description")]?.length || 0 }}/255
         </span>
       </div>
-      <!-- Training Banner Image Upload Section -->
-      <label class="block text-gray-700 font-semibold mb-2">
-        {{ "TRAINING_BANNER" | translate }} ({{ "OPTIONAL" | translate }})
-      </label>
+
+      <!-- Image Upload Section -->
+      <label class="block text-gray-700 font-semibold mb-2"
+        >{{ "TRAINING_BANNER" | translate }} ({{
+          "OPTIONAL" | translate
+        }})</label
+      >
       <label
         for="fileInput"
         class="cursor-pointer border border-gray-300 p-2 w-full rounded"
@@ -113,18 +98,18 @@
       <input
         id="fileInput"
         type="file"
-        (change)="onBannerImageSelected($event)"
+        (change)="onFileSelected($event)"
         accept="image/*"
         class="hidden"
       />
 
-      <!-- Banner Image Preview Section -->
-      @if (bannerImagePreview) {
+      <!-- Show Image Preview -->
+      @if (getImagePreviewUrl()) {
       <div class="mt-4">
         <img
-          [src]="bannerImagePreview"
-          alt="Preview"
+          [src]="getImagePreviewUrl()"
           class="w-20 h-20 mt-2 border rounded"
+          alt="Selected Image Preview"
         />
         <button
           type="button"
@@ -135,7 +120,8 @@
         </button>
       </div>
       }
-      <h3 class="text-lg font-semibold text-gray-700 mt-4 mb-4">
+
+      <h3 class="text-lg font-semibold text-gray-700 mb-4">
         {{ "TRAINING_SETTINGS" | translate }}
       </h3>
       <div class="flex items-center space-x-4 mb-4">

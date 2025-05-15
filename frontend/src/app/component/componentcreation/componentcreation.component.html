@@ -28,24 +28,11 @@
     </span></button
   >}
 </div>
-<div class="flex justify-center space-x-4 mb-8">
-  @for (lang of languages; track $index) {
-  <button
-    (click)="setLanguage(lang)"
-    [ngClass]="{
-      'bg-periskal-primary text-white': currentLanguage === lang,
-      'bg-green-400 text-white':
-        isLanguageFilled(lang) && currentLanguage !== lang,
-      'bg-gray-300 text-gray-700':
-        !isLanguageFilled(lang) && currentLanguage !== lang
-    }"
-    class="px-4 py-2 rounded"
-  >
-    {{ lang | translate }}
-  </button>
-
-  }
-</div>
+<app-languageselectbuttons
+  [component]="component"
+  [imagePreviewUrls]="imagePreviewUrls"
+  [videoPreviewUrls]="videoPreviewUrls"
+></app-languageselectbuttons>
 
 @if (currentStep == 1) {
 <div class="step-content">
@@ -88,10 +75,10 @@
     />
 
     <!-- Show Image Preview -->
-    @if (imagePreviewUrls[currentLanguage]) {
+    @if (imagePreviewUrls[getCurrentLanguage()]) {
     <div class="flex items-center mt-2">
       <img
-        [src]="imagePreviewUrls[currentLanguage]"
+        [src]="imagePreviewUrls[getCurrentLanguage()]"
         class="w-20 h-20 mt-2 border rounded"
         alt="Selected Image Preview"
       />
@@ -113,7 +100,7 @@
       for="fileInputVideo"
       class="cursor-pointer border border-gray-300 p-2 w-full rounded"
     >
-      Choose an video file...
+      Choose a video file...
     </label>
     <input
       id="fileInputVideo"
@@ -124,10 +111,10 @@
     />
 
     <!-- Show Video Preview -->
-    @if (videoPreviewUrls[currentLanguage]) {
+    @if (videoPreviewUrls[getCurrentLanguage()]) {
     <div class="flex items-center mt-2">
       <video
-        [src]="videoPreviewUrls[currentLanguage]"
+        [src]="videoPreviewUrls[getCurrentLanguage()]"
         class="w-20 h-20 mt-2 border rounded"
         controls
       ></video>
@@ -194,11 +181,11 @@
         </p>
 
         <!-- Image Preview for the current language -->
-        @if (imagePreviewUrls[currentLanguage]) {
+        @if (imagePreviewUrls[getCurrentLanguage()]) {
         <div>
           <div class="overflow-hidden rounded-lg shadow-sm border">
             <img
-              [src]="imagePreviewUrls[currentLanguage]"
+              [src]="imagePreviewUrls[getCurrentLanguage()]"
               alt="Component Image"
               class="w-full object-cover max-h-80"
             />
@@ -207,13 +194,13 @@
         }
 
         <!-- Video Preview for the current language -->
-        @if (videoPreviewUrls[currentLanguage]) {
+        @if (videoPreviewUrls[getCurrentLanguage()]) {
         <div>
           <div class="overflow-hidden rounded-lg shadow-sm border">
             <video
               controls
               class="w-full rounded-lg"
-              [src]="videoPreviewUrls[currentLanguage]"
+              [src]="videoPreviewUrls[getCurrentLanguage()]"
             ></video>
           </div>
         </div>

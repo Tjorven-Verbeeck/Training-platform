@@ -1,4 +1,4 @@
-import { Component, Input, OnChanges, OnInit, SimpleChange, SimpleChanges } from '@angular/core';
+import { Component, Input, OnChanges, SimpleChanges } from '@angular/core';
 import { ModuleDTO, Training } from '../../types';
 import { ModuleService } from '../../module/module.service';
 import { RouterLink } from '@angular/router';
@@ -20,12 +20,12 @@ export class ModulelistComponent implements OnChanges {
   @Input() exam?: boolean = false
   @Input() training?: Training
   @Input() language?: String = "English"
+  @Input() trainingModules?: ModuleDTO[] = [];
   modules: ModuleDTO[] = [];
   userData: any = [];
 
-  constructor(private service: ModuleService, private authService: AuthService,private translate: TranslateService) {
+  constructor(private service: ModuleService, private authService: AuthService, private translate: TranslateService) {  }
 
-  }
   async ngOnChanges(changes: SimpleChanges): Promise<void> {
     try {
       this.userData = await this.authService.getUserData();
@@ -35,17 +35,20 @@ export class ModulelistComponent implements OnChanges {
     }
   
     if ((changes['training'] && changes['training'].currentValue) || 
-        (changes['language'] && !changes['language'].firstChange)) {
+        (changes['language'] && !changes['language'].firstChange)||
+        (changes['trainingModules'] && changes['trainingModules'].currentValue) ) {
       this.fetchModules();
     }
   }
   
   private fetchModules() {
-    if (!this.training?.id) return;
+    if (this.trainingModules){
+      this.modules = this.trainingModules.map(module => this.translateModule(module)) || [];
+    }
   
     const isAdmin = this.userData.role === "Administrator" || this.userData.role === "Support";
 
-    if(isAdmin){
+    if(isAdmin && this.training?.id){
       this.service.getSpecificTrainingModules(this.training.id).subscribe(
         {
           next: (modules) => {
@@ -57,7 +60,7 @@ export class ModulelistComponent implements OnChanges {
           }
         }
       )
-    }else{
+    }else if (this.training?.id){
       this.service.getActiveTrainingModules(this.training.id).subscribe(
         p =>{ this.modules = p}
       );
