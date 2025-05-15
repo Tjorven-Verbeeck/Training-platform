@@ -20,7 +20,7 @@ export class ComponentService {
   async createComponent(formData: FormData): Promise<ComponentDTO> {
     try {
       console.log("Creating component with form data for module");
-      return await lastValueFrom(this.http.post<ComponentDTO>(`${this.apiUrl}`, formData));
+      return await lastValueFrom(this.http.post<ComponentDTO>(this.apiUrl, formData));
     } catch (error) {
       console.error("Error creating component:", error);
       throw new Error("Failed to create component");
@@ -29,9 +29,7 @@ export class ComponentService {
 
   async updateComponent(formData: FormData): Promise<ComponentDTO> {
     try {
-      return await lastValueFrom(this.http.put<ComponentDTO>(this.apiUrl, formData, {
-      })
-      );
+      return await lastValueFrom(this.http.put<ComponentDTO>(this.apiUrl, formData));
     } catch (error) {
       console.error("Error updating component:", error)
       throw new Error("Failed to update component")

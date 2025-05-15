@@ -126,12 +126,8 @@ export class ComponentcreationComponent {
       this.languages.forEach((lang) => {
         const imageField = `image${lang}` as keyof ComponentDTO;
         const videoField = `video${lang}` as keyof ComponentDTO;
-        if (this.component[imageField]) {
-          formData.append(`imageFile${lang}`, this.component[imageField] as File);
-        }
-        if (this.component[videoField]) {
-          formData.append(`videoFile${lang}`, this.component[videoField] as File);
-        }
+        formData.append(`images[${lang}]`, this.component[imageField] ? this.component[imageField] as File : new Blob([]));
+        formData.append(`videos[${lang}]`, this.component[videoField] ? this.component[videoField] as File : new Blob([]));
       });
 
       this.service.createComponent(formData)
@@ -153,7 +149,7 @@ export class ComponentcreationComponent {
     } else {
       this.service.addComponent(this.component);
       this.isSuccess = true;
-      this.saveMessage = 'COMPONENT_STORED_SUCCESS';
+      this.saveMessage = 'COMPONENT_CREATE_SUCCESS';
       setTimeout(() => {
         if (this.trainingId) {
           this.router.navigate([`/${this.userData.role?.toLowerCase()}/module-creation/${this.trainingId}`]);

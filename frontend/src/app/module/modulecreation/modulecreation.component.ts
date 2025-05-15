@@ -30,22 +30,22 @@ export class ModulecreationComponent implements OnInit {
   moduleComponents: ComponentDTO[] = [];
 
   constructor(
-      private moduleService: ModuleService,
-      private componentService: ComponentService,
-      private router: Router,
-      private route: ActivatedRoute,
-      private authService: AuthService
+    private moduleService: ModuleService,
+    private componentService: ComponentService,
+    private router: Router,
+    private route: ActivatedRoute,
+    private authService: AuthService
   ) {
-      this.route.paramMap.subscribe(params => {
-          const id = params.get('id');
-          this.trainingId = id ? +id : null;
-          if (this.trainingId) {
-              const currentModule = this.moduleService.getCurrentModule();
-              if (currentModule) {
-                  currentModule.trainingID = this.trainingId;
-              }
-          }
-      });
+    this.route.paramMap.subscribe(params => {
+      const id = params.get('id');
+      this.trainingId = id ? +id : null;
+      if (this.trainingId) {
+        const currentModule = this.moduleService.getCurrentModule();
+        if (currentModule) {
+          currentModule.trainingID = this.trainingId;
+        }
+      }
+    });
   }
 
   setLanguage(language: string): void {
@@ -53,48 +53,48 @@ export class ModulecreationComponent implements OnInit {
   }
 
   async ngOnInit(): Promise<void> {
-      if (!this.moduleService.getCurrentModule()) {
-          this.moduleService.setCurrentModule({} as ModuleDTO);
-      }
+    if (!this.moduleService.getCurrentModule()) {
+      this.moduleService.setCurrentModule({} as ModuleDTO);
+    }
 
-      const mod = this.module;
-      if (!mod.questions) {
-        mod.questions = [];
-      }
+    const mod = this.module;
+    if (!mod.questions) {
+      mod.questions = [];
+    }
 
-      this.moduleComponents = this.componentService.getComponents();
-      console.log('Components to attach:', this.moduleComponents);
+    this.moduleComponents = this.componentService.getComponents();
+    console.log('Components to attach:', this.moduleComponents);
 
-      mod.nameEnglish = this.moduleService.getModuleName('English');
-      mod.descriptionEnglish = this.moduleService.getModuleDescription('English');
-      mod.nameGerman = this.moduleService.getModuleName('German');
-      mod.descriptionGerman = this.moduleService.getModuleDescription('German');
-      mod.nameFrench = this.moduleService.getModuleName('French');
-      mod.descriptionFrench = this.moduleService.getModuleDescription('French');
-      mod.nameDutch = this.moduleService.getModuleName('Dutch');
-      mod.descriptionDutch = this.moduleService.getModuleDescription('Dutch');
-      mod.active = this.moduleService.isModuleActive();
-        
-      try {
-          this.userData = await this.authService.getUserData();
-        } catch (error) {
-          console.error('Error fetching user data:', error);
-          this.userData = null;
-      }
+    mod.nameEnglish = this.moduleService.getModuleName('English');
+    mod.descriptionEnglish = this.moduleService.getModuleDescription('English');
+    mod.nameGerman = this.moduleService.getModuleName('German');
+    mod.descriptionGerman = this.moduleService.getModuleDescription('German');
+    mod.nameFrench = this.moduleService.getModuleName('French');
+    mod.descriptionFrench = this.moduleService.getModuleDescription('French');
+    mod.nameDutch = this.moduleService.getModuleName('Dutch');
+    mod.descriptionDutch = this.moduleService.getModuleDescription('Dutch');
+    mod.active = this.moduleService.isModuleActive();
+
+    try {
+      this.userData = await this.authService.getUserData();
+    } catch (error) {
+      console.error('Error fetching user data:', error);
+      this.userData = null;
+    }
   }
 
   get module(): ModuleDTO {
-      return this.moduleService.getCurrentModule()!;
+    return this.moduleService.getCurrentModule()!;
   }
 
   setStep(step: number) {
-      this.currentStep = step;
-      this.moduleService.setModuleDetails(
-        this.module.nameEnglish, this.module.descriptionEnglish, 
-        this.module.nameGerman, this.module.descriptionGerman, 
-        this.module.nameFrench, this.module.descriptionFrench, 
-        this.module.nameDutch, this.module.descriptionDutch,
-        this.module.active,);
+    this.currentStep = step;
+    this.moduleService.setModuleDetails(
+      this.module.nameEnglish, this.module.descriptionEnglish,
+      this.module.nameGerman, this.module.descriptionGerman,
+      this.module.nameFrench, this.module.descriptionFrench,
+      this.module.nameDutch, this.module.descriptionDutch,
+      this.module.active,);
   }
 
   toggleActive(event: Event): void {
@@ -102,55 +102,97 @@ export class ModulecreationComponent implements OnInit {
   }
 
   saveModule(): void {
-      if (!this.module.nameEnglish || !this.module.descriptionEnglish) {
-          this.isSuccess = false;
-          this.saveMessage = "TITLE_DESC_REQUIRED";
-          setTimeout(() => (this.saveMessage = undefined), 3000);
-          return;
-      }
-        
-      this.loading = true;
-      this.saveMessage = undefined;
-
-      console.log(this.moduleComponents);
-
-      this.module.components = this.moduleComponents;
-
-      if (this.trainingId) {
-          this.module.trainingID = this.trainingId;
-          this.moduleService.createModule(this.module)
-              .then(() => {
-                  this.isSuccess = true;
-                  this.saveMessage = "MODULE_CREATE_SUCCESS";
-                  this.moduleService.resetModule();
-                  setTimeout(() => this.router.navigate([`/${this.userData.role?.toLowerCase()}/edit-training/${this.trainingId}`]), 1000);
-              })
-              .catch(() => {
-                  this.isSuccess = false;
-                  this.saveMessage = "MODULE_CREATE_FAILURE";
-              })
-              .finally(() => {
-                  this.componentService.clearComponents();
-                  this.loading = false;
-                  setTimeout(() => (this.saveMessage = undefined), 3000);
-              });
-      } else {
-          this.moduleService.addModule(this.module);
-          setTimeout(() => this.router.navigate(['/' + this.userData.role?.toLowerCase() + '/training-creation']), 1000);
-      }
+  if (!this.module.nameEnglish || !this.module.descriptionEnglish) {
+    this.isSuccess = false;
+    this.saveMessage = "TITLE_DESC_REQUIRED";
+    setTimeout(() => (this.saveMessage = undefined), 3000);
+    return;
   }
 
+  this.loading = true;
+  this.saveMessage = undefined;
+
+  console.log(this.moduleComponents);
+
+  this.module.components = this.moduleComponents;
+
+  if (this.trainingId) {
+    const formData = new FormData();
+    this.module.trainingID = this.trainingId;
+    formData.append('module', new Blob([JSON.stringify(this.module)], { type: 'application/json' }));
+    // Append component media
+    this.module.components?.forEach((component, componentIndex) => {
+      this.languages.forEach((lang) => {
+        const imageField = `image${lang}` as keyof ComponentDTO;
+        const videoField = `video${lang}` as keyof ComponentDTO;
+        if (component[imageField]) {
+          formData.append(
+            `componentImages[${componentIndex}][${lang}]`,
+            component[imageField] as File
+          );
+        }
+        if (component[videoField]) {
+          formData.append(
+            `componentVideos[${componentIndex}][${lang}]`,
+            component[videoField] as File
+          );
+        }
+      });
+    });
+    // Append question images
+    this.module.questions?.forEach((question, questionIndex) => {
+      this.languages.forEach((lang) => {
+        const imageField = `image${lang}` as keyof QuestionDTO;
+        if (question[imageField]) {
+          formData.append(
+            `questionImages[0][${questionIndex}][${lang.toLowerCase().substring(0, 2)}]`,
+            question[imageField] as File
+          );
+        }
+      });
+    });
+
+    formData.forEach((value, key) => {
+      if (value instanceof File) {
+        console.log(`${key}: ${value.name}`);
+      } else {
+        console.log(`${key}: ${value}`);
+      }
+    });
+
+    this.moduleService.createModule(formData)
+      .then(() => {
+        this.isSuccess = true;
+        this.saveMessage = "MODULE_CREATE_SUCCESS";
+        this.moduleService.resetModule();
+        setTimeout(() => this.router.navigate([`/${this.userData.role?.toLowerCase()}/edit-training/${this.trainingId}`]), 1000);
+      })
+      .catch(() => {
+        this.isSuccess = false;
+        this.saveMessage = "MODULE_CREATE_FAILURE";
+      })
+      .finally(() => {
+        this.componentService.clearComponents();
+        this.loading = false;
+        setTimeout(() => (this.saveMessage = undefined), 3000);
+      });
+  } else {
+    this.moduleService.addModule(this.module);
+    setTimeout(() => this.router.navigate(['/' + this.userData.role?.toLowerCase() + '/training-creation']), 1000);
+  }
+}
+
   navigateToComponentCreation(): void {
-    if (this.trainingId){
+    if (this.trainingId) {
       this.router.navigate([
         '/' + this.userData.role?.toLowerCase(),
         'component-creation',
         this.trainingId,
         this.module.id | -1
-      ]); 
+      ]);
     } else {
       this.router.navigate(['/' + this.userData.role?.toLowerCase(), 'component-creation'])
-    }       
+    }
   }
 
   isLanguageFilled(lang: string): boolean {
@@ -166,11 +208,10 @@ export class ModulecreationComponent implements OnInit {
     return `${fieldName}${key.charAt(0).toUpperCase() + key.slice(1)}`;
   }
 
-
   addQuestion(): void {
     this.module.questions!.push({
       textEnglish: '', textGerman: '', textFrench: '', textDutch: '',
-      options: [{ textEnglish: '', textGerman: '', textFrench: '', textDutch: '',imageEnglish: undefined, imageGerman: undefined, imageFrench: undefined, imageDutch: undefined,previewUrls: {}, isCorrect: false }]
+      options: [{ textEnglish: '', textGerman: '', textFrench: '', textDutch: '', imageEnglish: undefined, imageGerman: undefined, imageFrench: undefined, imageDutch: undefined, previewUrls: {}, isCorrect: false }]
     });
   }
 
@@ -188,10 +229,10 @@ export class ModulecreationComponent implements OnInit {
   onImageFileSelected(event: any, questionIndex: number): void {
     const file = event.target.files[0];
     if (!file) return;
-  
+
     const question = this.module.questions![questionIndex];
-  
-    
+
+
     switch (this.currentLanguage) {
       case 'English':
         question.imageEnglish = file;
@@ -206,18 +247,17 @@ export class ModulecreationComponent implements OnInit {
         question.imageDutch = file;
         break;
     }
-  
-    
+
     const reader = new FileReader();
     reader.onload = () => {
       if (!question.previewUrls) question.previewUrls = {};
       question.previewUrls[this.currentLanguage] = reader.result as string;
     };
     reader.readAsDataURL(file);
-  
+
     event.target.value = '';
   }
-  
-  
-  
+
+
+
 }

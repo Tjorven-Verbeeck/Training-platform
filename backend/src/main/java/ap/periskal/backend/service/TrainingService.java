@@ -1,19 +1,5 @@
 package ap.periskal.backend.service;
 
-import java.io.IOException;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.nio.file.Paths;
-import java.util.ArrayList;
-import java.util.Base64;
-import java.util.List;
-import java.util.Map;
-import java.util.stream.Collectors;
-
-import org.springframework.beans.factory.annotation.Value;
-import org.springframework.stereotype.Service;
-import org.springframework.web.multipart.MultipartFile;
-
 import ap.periskal.backend.dto.ComponentDTO;
 import ap.periskal.backend.dto.ModuleDTO;
 import ap.periskal.backend.dto.OptionDTO;
@@ -21,6 +7,7 @@ import ap.periskal.backend.dto.QuestionDTO;
 import ap.periskal.backend.dto.TrainingBannerAdminDTO;
 import ap.periskal.backend.dto.TrainingBannerDTO;
 import ap.periskal.backend.dto.TrainingDTO;
+import ap.periskal.backend.exception.io.FileReadException;
 import ap.periskal.backend.exception.notfound.TrainingNotFoundException;
 import ap.periskal.backend.exception.validation.training.DuplicateTrainingException;
 import ap.periskal.backend.exception.validation.training.InvalidTrainingDataException;
@@ -31,6 +18,15 @@ import ap.periskal.backend.model.Question;
 import ap.periskal.backend.model.Training;
 import ap.periskal.backend.repository.TrainingRepository;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.stereotype.Service;
+import org.springframework.web.multipart.MultipartFile;
+
+import java.util.ArrayList;
+import java.util.Base64;
+import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
 
 @Slf4j
 @Service
@@ -40,16 +36,22 @@ public class TrainingService {
     private final ProgressService progressService;
 
     @Value("${upload.dir}/training/banner")
-    String uploadDirBanner;
+    private String uploadDirBanner;
+
+    @Value("${upload.dir}/component/video")
+    private String uploadDirVideo;
 
     public TrainingService(TrainingRepository trainingRepository, ProgressService progressService) {
         this.trainingRepository = trainingRepository;
         this.progressService = progressService;
     }
 
-    public TrainingDTO createTraining(TrainingDTO trainingDTO, MultipartFile image,
-            Map<String, MultipartFile> questionImages)
-            throws Exception {
+    public TrainingDTO createTraining(
+            TrainingDTO trainingDTO,
+            MultipartFile imageFile,
+            Map<String, MultipartFile> componentImages,
+            Map<String, MultipartFile> componentVideos,
+            Map<String, MultipartFile> questionImages) throws Exception {
         validateTrainingDTO(trainingDTO);
 
         if (trainingRepository.existsByNameEnglish(trainingDTO.getNameEnglish())) {
@@ -69,7 +71,11 @@ public class TrainingService {
                 .descriptionFrench(trainingDTO.getDescriptionFrench())
                 .modules(new ArrayList<>())
                 .product(trainingDTO.getProduct())
+                .examDuration(trainingDTO.getExamDuration())
+                .minimumExamScore(trainingDTO.getMinimumExamScore())
+                .examActive(trainingDTO.isExamActive())
                 .build();
+
         if (imageFile != null && !imageFile.isEmpty()) {
             training.setBannerImage(imageFile.getBytes());
         }
@@ -95,23 +101,65 @@ public class TrainingService {
 
                 if (moduleDTO.getComponents() != null && !moduleDTO.getComponents().isEmpty()) {
                     List<Component> components = new ArrayList<>();
-                    for (ComponentDTO componentDTO : moduleDTO.getComponents()) {
+                    for (int compIndex = 0; compIndex < moduleDTO.getComponents().size(); compIndex++) {
+                        ComponentDTO componentDTO = moduleDTO.getComponents().get(compIndex);
                         Component component = Component.builder()
                                 .textEnglish(componentDTO.getTextEnglish())
                                 .active(componentDTO.isActive())
-                                .imagePathEnglish(componentDTO.getImagePathEnglish())
-                                .videoPathEnglish(componentDTO.getVideoPathEnglish())
                                 .textDutch(componentDTO.getTextDutch())
-                                .imagePathDutch(componentDTO.getImagePathDutch())
-                                .videoPathDutch(componentDTO.getVideoPathDutch())
                                 .textGerman(componentDTO.getTextGerman())
-                                .imagePathGerman(componentDTO.getImagePathGerman())
-                                .videoPathGerman(componentDTO.getVideoPathGerman())
                                 .textFrench(componentDTO.getTextFrench())
-                                .imagePathFrench(componentDTO.getImagePathFrench())
-                                .videoPathFrench(componentDTO.getVideoPathFrench())
+                                .module(module)
                                 .build();
-                        component.setModule(module);
+
+                        for (String lang : List.of("English", "Dutch", "German", "French")) {
+                            String imageKey = String.format("componentImages[%d][%d][%s]", moduleIndex, compIndex,
+                                    lang);
+                            MultipartFile imgFile = componentImages != null ? componentImages.get(imageKey) : null;
+                            if (imgFile != null && !imgFile.isEmpty()) {
+                                try {
+                                    switch (lang) {
+                                        case "English":
+                                            component.setImageEnglish(imgFile.getBytes());
+                                            break;
+                                        case "Dutch":
+                                            component.setImageDutch(imgFile.getBytes());
+                                            break;
+                                        case "German":
+                                            component.setImageGerman(imgFile.getBytes());
+                                            break;
+                                        case "French":
+                                            component.setImageFrench(imgFile.getBytes());
+                                            break;
+                                    }
+                                } catch (java.io.IOException e) {
+                                    log.error("Failed to read image file for component {} in module {}, language {}",
+                                            compIndex, moduleIndex, lang);
+                                    throw new FileReadException("Failed to read image file for component");
+                                }
+                            }
+
+                            String videoKey = String.format("componentVideos[%d][%d][%s]", moduleIndex, compIndex,
+                                    lang);
+                            MultipartFile vidFile = componentVideos != null ? componentVideos.get(videoKey) : null;
+                            if (vidFile != null && !vidFile.isEmpty()) {
+                                Map<String, String> videoPaths = GlobalService.saveMedia(vidFile, uploadDirVideo, lang);
+                                switch (lang) {
+                                    case "English":
+                                        component.setVideoPathEnglish(videoPaths.get("videoPath" + lang));
+                                        break;
+                                    case "Dutch":
+                                        component.setVideoPathDutch(videoPaths.get("videoPath" + lang));
+                                        break;
+                                    case "German":
+                                        component.setVideoPathGerman(videoPaths.get("videoPath" + lang));
+                                        break;
+                                    case "French":
+                                        component.setVideoPathFrench(videoPaths.get("videoPath" + lang));
+                                        break;
+                                }
+                            }
+                        }
                         components.add(component);
                     }
                     module.setComponents(components);
@@ -128,7 +176,6 @@ public class TrainingService {
 
                         if (questionImages != null) {
                             String baseKey = String.format("questionImages[%d][%d]", moduleIndex, questionIndex);
-
                             MultipartFile enImg = questionImages.get(baseKey + "[en]");
                             MultipartFile deImg = questionImages.get(baseKey + "[de]");
                             MultipartFile frImg = questionImages.get(baseKey + "[fr]");
@@ -179,11 +226,13 @@ public class TrainingService {
 
         Training savedTraining = trainingRepository.save(training);
         log.info("Saved training with ID: {}", savedTraining.getId());
-
         return convertToDTO(savedTraining);
     }
 
-    public TrainingDTO updateTraining(Long id, TrainingDTO trainingDTO, MultipartFile imageFile) throws Exception {
+    public TrainingDTO updateTraining(
+            Long id,
+            TrainingDTO trainingDTO,
+            MultipartFile imageFile) throws Exception {
         validateTrainingDTO(trainingDTO);
 
         Training existingTraining = trainingRepository.findById(id)
@@ -220,7 +269,7 @@ public class TrainingService {
     public List<TrainingBannerAdminDTO> getAllTraining() {
         List<TrainingBannerAdminDTO> trainings = trainingRepository.findAll()
                 .stream()
-                .map(training -> convertToAdminBannerDTO(training))
+                .map(this::convertToAdminBannerDTO)
                 .collect(Collectors.toList());
         if (trainings.isEmpty()) {
             String message = "No trainings found.";
@@ -251,6 +300,93 @@ public class TrainingService {
             return new ArrayList<>();
         }
         return activeTrainings;
+    }
+
+    public TrainingBannerDTO getActiveTrainingForUser(Long id, String lang, String userId) {
+        return trainingRepository.findByIdAndActiveTrue(id)
+                .map(training -> convertToTrainingBannerDTO(training, lang, userId))
+                .orElse(null);
+    }
+
+    private TrainingDTO convertToDTO(Training training) {
+        return TrainingDTO.builder()
+                .id(training.getId())
+                .active(training.getActive())
+                .nameEnglish(training.getNameEnglish())
+                .descriptionEnglish(training.getDescriptionEnglish())
+                .nameDutch(training.getNameDutch())
+                .descriptionDutch(training.getDescriptionDutch())
+                .nameGerman(training.getNameGerman())
+                .descriptionGerman(training.getDescriptionGerman())
+                .nameFrench(training.getNameFrench())
+                .descriptionFrench(training.getDescriptionFrench())
+                .product(training.getProduct())
+                .examDuration(training.getExamDuration())
+                .minimumExamScore(training.getMinimumExamScore())
+                .examActive(training.isExamActive())
+                .modules(training.getModules() == null ? List.of()
+                        : training.getModules().stream()
+                                .map(module -> ModuleDTO.builder()
+                                        .id(module.getId())
+                                        .nameEnglish(module.getNameEnglish())
+                                        .descriptionEnglish(module.getDescriptionEnglish())
+                                        .nameDutch(module.getNameDutch())
+                                        .descriptionDutch(module.getDescriptionDutch())
+                                        .nameGerman(module.getNameGerman())
+                                        .descriptionGerman(module.getDescriptionGerman())
+                                        .nameFrench(module.getNameFrench())
+                                        .descriptionFrench(module.getDescriptionFrench())
+                                        .active(module.getActive())
+                                        .components(module.getComponents() == null ? List.of()
+                                                : module.getComponents().stream()
+                                                        .map(component -> ComponentDTO.builder()
+                                                                .id(component.getId())
+                                                                .textEnglish(component.getTextEnglish())
+                                                                .active(component.getActive())
+                                                                .videoPathEnglish(component.getVideoPathEnglish())
+                                                                .textDutch(component.getTextDutch())
+                                                                .videoPathDutch(component.getVideoPathDutch())
+                                                                .textGerman(component.getTextGerman())
+                                                                .videoPathGerman(component.getVideoPathGerman())
+                                                                .textFrench(component.getTextFrench())
+                                                                .videoPathFrench(component.getVideoPathFrench())
+                                                                .mediaType(null)
+                                                                .moduleId(module.getId())
+                                                                .build())
+                                                        .collect(Collectors.toList()))
+                                        .questions(module.getQuestions() == null ? List.of()
+                                                : module.getQuestions().stream()
+                                                        .map(question -> QuestionDTO.builder()
+                                                                .id(question.getId())
+                                                                .textEnglish(question.getTextEnglish())
+                                                                .textGerman(question.getTextGerman())
+                                                                .textFrench(question.getTextFrench())
+                                                                .textDutch(question.getTextDutch())
+                                                                .pictureEnglish(question.getPictureEnglish())
+                                                                .pictureFrench(question.getPictureFrench())
+                                                                .pictureGerman(question.getPictureGerman())
+                                                                .pictureDutch(question.getPictureDutch())
+                                                                .options(question.getOptions() == null ? List.of()
+                                                                        : question.getOptions().stream()
+                                                                                .map(option -> OptionDTO.builder()
+                                                                                        .id(option.getId())
+                                                                                        .textEnglish(
+                                                                                                option.getTextEnglish())
+                                                                                        .textGerman(
+                                                                                                option.getTextGerman())
+                                                                                        .textFrench(
+                                                                                                option.getTextFrench())
+                                                                                        .textDutch(
+                                                                                                option.getTextDutch())
+                                                                                        .isCorrect(
+                                                                                                option.getIsCorrect())
+                                                                                        .build())
+                                                                                .collect(Collectors.toList()))
+                                                                .build())
+                                                        .collect(Collectors.toList()))
+                                        .build())
+                                .collect(Collectors.toList()))
+                .build();
     }
 
     private TrainingBannerDTO convertToTrainingBannerDTO(Training training, String lang, String userID) {
@@ -292,14 +428,57 @@ public class TrainingService {
 
         return new TrainingBannerDTO(
                 training.getId(),
-                training.getActive(), name,
+                training.getActive(),
+                name,
                 description,
                 encodeBannerImage(training.getBannerImage()),
-                training.getProduct(), progressService.calculateTrainingProgress(training.getId(), userID),
+                training.getProduct(),
+                progressService.calculateTrainingProgress(training.getId(), userID),
                 training.getExamDuration(),
                 training.getMinimumExamScore(),
                 training.isExamActive(),
                 progressService.getLatestProgressTimeForTraining(training.getId(), userID));
+    }
+
+    private TrainingBannerAdminDTO convertToAdminBannerDTO(Training training) {
+        return new TrainingBannerAdminDTO(
+                training.getId(),
+                training.getActive(),
+                training.getNameEnglish(),
+                training.getDescriptionEnglish(),
+                training.getNameDutch(),
+                training.getDescriptionDutch(),
+                training.getNameGerman(),
+                training.getDescriptionGerman(),
+                training.getNameFrench(),
+                training.getDescriptionFrench(),
+                encodeBannerImage(training.getBannerImage()),
+                training.getProduct(),
+                training.getExamDuration(),
+                training.getMinimumExamScore(),
+                training.isExamActive());
+    }
+
+    private String encodeBannerImage(byte[] imageBytes) {
+        if (imageBytes == null || imageBytes.length == 0) {
+            return null;
+        }
+        return "data:image/jpeg;base64," + Base64.getEncoder().encodeToString(imageBytes);
+    }
+
+    private Byte[] toBytes(MultipartFile file) {
+        byte[] bytes;
+        try {
+            bytes = file.getBytes();
+        } catch (java.io.IOException e) {
+            throw new FileReadException("Failed to read image file");
+        }
+        Byte[] byteObjects = new Byte[bytes.length];
+        int i = 0;
+        for (byte b : bytes) {
+            byteObjects[i++] = b;
+        }
+        return byteObjects;
     }
 
     private void validateTrainingDTO(TrainingDTO trainingDTO) {
@@ -336,125 +515,4 @@ public class TrainingService {
             }
         }
     }
-
-    private TrainingDTO convertToDTO(Training training) {
-        return TrainingDTO.builder()
-                .id(training.getId())
-                .active(training.getActive())
-                .nameEnglish(training.getNameEnglish())
-                .descriptionEnglish(training.getDescriptionEnglish())
-                .nameDutch(training.getNameDutch())
-                .descriptionDutch(training.getDescriptionDutch())
-                .nameGerman(training.getNameGerman())
-                .descriptionGerman(training.getDescriptionGerman())
-                .nameFrench(training.getNameFrench())
-                .descriptionFrench(training.getDescriptionFrench())
-                .product(training.getProduct())
-                .examDuration(training.getExamDuration())
-                .minimumExamScore(training.getMinimumExamScore())
-                .examActive(training.isExamActive())
-                .modules(training.getModules() == null ? List.of()
-                        : training.getModules().stream()
-                                .map(module -> ModuleDTO.builder()
-                                        .nameEnglish(module.getNameEnglish())
-                                        .descriptionEnglish(module.getDescriptionEnglish())
-                                        .nameDutch(module.getNameDutch())
-                                        .descriptionDutch(module.getDescriptionDutch())
-                                        .nameGerman(module.getNameGerman())
-                                        .descriptionGerman(module.getDescriptionGerman())
-                                        .nameFrench(module.getNameFrench())
-                                        .descriptionFrench(module.getDescriptionFrench())
-                                        .active(module.getActive())
-                                        .components(module.getComponents() == null ? List.of()
-                                                : module.getComponents().stream()
-                                                        .map(component -> ComponentDTO.builder()
-                                                                .textEnglish(component.getTextEnglish())
-                                                                .active(component.getActive())
-                                                                .imagePathEnglish(component.getImagePathEnglish())
-                                                                .videoPathEnglish(component.getVideoPathEnglish())
-                                                                .textDutch(component.getTextDutch())
-                                                                .imagePathDutch(component.getImagePathDutch())
-                                                                .videoPathDutch(component.getVideoPathDutch())
-                                                                .textGerman(component.getTextGerman())
-                                                                .imagePathGerman(component.getImagePathGerman())
-                                                                .videoPathGerman(component.getVideoPathGerman())
-                                                                .textFrench(component.getTextFrench())
-                                                                .imagePathFrench(component.getImagePathFrench())
-                                                                .videoPathFrench(component.getVideoPathFrench())
-                                                                .build())
-                                                        .collect(Collectors.toList()))
-                                        .questions(module.getQuestions() == null ? List.of()
-                                                : module.getQuestions().stream()
-                                                        .map(question -> QuestionDTO.builder()
-                                                                .textEnglish(question.getTextEnglish())
-                                                                .textGerman(question.getTextGerman())
-                                                                .textFrench(question.getTextFrench())
-                                                                .textDutch(question.getTextDutch())
-                                                                .pictureEnglish(question.getPictureEnglish())
-                                                                .pictureFrench(question.getPictureFrench())
-                                                                .pictureGerman(question.getPictureGerman())
-                                                                .pictureDutch(question.getPictureDutch())
-                                                                .options(question.getOptions() == null ? List.of()
-                                                                        : question.getOptions().stream()
-                                                                                .map(option -> OptionDTO.builder()
-                                                                                        .textEnglish(
-                                                                                                option.getTextEnglish())
-                                                                                        .textGerman(
-                                                                                                option.getTextGerman())
-                                                                                        .textFrench(
-                                                                                                option.getTextFrench())
-                                                                                        .textDutch(
-                                                                                                option.getTextDutch())
-                                                                                        .isCorrect(
-                                                                                                option.getIsCorrect())
-                                                                                        .build())
-                                                                                .collect(Collectors.toList()))
-                                                                .build())
-                                                        .collect(Collectors.toList()))
-                                        .build())
-                                .collect(Collectors.toList()))
-                .build();
-    }
-
-    private TrainingBannerAdminDTO convertToAdminBannerDTO(Training training) {
-        return new TrainingBannerAdminDTO(
-                training.getId(),
-                training.getActive(),
-                training.getNameEnglish(),
-                training.getDescriptionEnglish(),
-                training.getNameDutch(),
-                training.getDescriptionDutch(),
-                training.getNameGerman(),
-                training.getDescriptionGerman(),
-                training.getNameFrench(),
-                training.getDescriptionFrench(),
-                encodeBannerImage(training.getBannerImage()),
-                training.getProduct(),
-                training.getExamDuration(),
-                training.getMinimumExamScore(),
-                training.isExamActive());
-    }
-
-    private String encodeBannerImage(byte[] imageBytes) {
-        if (imageBytes == null || imageBytes.length == 0) {
-            return null;
-        }
-        return "data:image/jpeg;base64," + Base64.getEncoder().encodeToString(imageBytes);
-    }
-
-    public TrainingBannerDTO getActiveTrainingForUser(Long id, String lang, String userId) {
-        return trainingRepository.findByIdAndActiveTrue(id)
-                .map(training -> convertToTrainingBannerDTO(training, lang, userId)).orElse(null);
-    }
-
-    private Byte[] toBytes(MultipartFile file) throws IOException {
-        byte[] bytes = file.getBytes();
-        Byte[] byteObjects = new Byte[bytes.length];
-        int i = 0;
-        for (byte b : bytes) {
-            byteObjects[i++] = b;
-        }
-        return byteObjects;
-    }
-
 }

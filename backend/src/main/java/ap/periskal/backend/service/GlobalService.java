@@ -10,7 +10,6 @@ import org.springframework.web.multipart.MultipartFile;
 import ap.periskal.backend.exception.io.DirectoryCreationException;
 import ap.periskal.backend.exception.io.FileTransferException;
 import ap.periskal.backend.exception.validation.media.InvalidFileTypeException;
-import ap.periskal.backend.exception.validation.media.MediaUploadConflictException;
 import lombok.extern.slf4j.Slf4j;
 
 @Slf4j
@@ -19,40 +18,18 @@ public final class GlobalService {
     private GlobalService() {
     }
 
-    public static Map<String, String> saveMedia(MultipartFile imageFile, MultipartFile videoFile,
-            String uploadDirImage, String uploadDirVideo,
-            String language) {
-        if ((imageFile == null || imageFile.isEmpty()) && (videoFile == null || videoFile.isEmpty())) {
+    public static Map<String, String> saveMedia(MultipartFile videoFile, String uploadDirVideo, String language) {
+        if (videoFile == null || videoFile.isEmpty()) {
             return Map.of();
         }
 
-        if (imageFile != null && !imageFile.isEmpty() && videoFile != null && !videoFile.isEmpty()) {
-            throw new MediaUploadConflictException("Video and Image cannot both be uploaded at the same time.");
-        }
-
         Map<String, String> mediaPaths = new HashMap<>();
-
-        if (imageFile != null && !imageFile.isEmpty()) {
-            mediaPaths.put("imagePath" + language, createImage(imageFile, uploadDirImage));
-        }
-        if (videoFile != null && !videoFile.isEmpty()) {
-            mediaPaths.put("videoPath" + language, createVideo(videoFile, uploadDirVideo));
-        }
-
+        mediaPaths.put("videoPath" + language, createVideo(videoFile, uploadDirVideo));
         return mediaPaths;
     }
 
-    public static String createImage(MultipartFile imageFile, String uploadDir) {
-        String[] allowedExtensions = { ".jpg", ".jpeg", ".png", ".gif" };
-        return createFile(imageFile, uploadDir, allowedExtensions);
-    }
-
-    public static String createVideo(MultipartFile videoFile, String uploadDir) {
+    private static String createVideo(MultipartFile file, String uploadDir) {
         String[] allowedExtensions = { ".mp4", ".mov", ".avi", ".wmv", ".avchd", ".webm", ".flv" };
-        return createFile(videoFile, uploadDir, allowedExtensions);
-    }
-
-    private static String createFile(MultipartFile file, String uploadDir, String[] allowedExtensions) {
         String originalFileName = file.getOriginalFilename();
         if (originalFileName != null) {
             originalFileName = originalFileName.trim();
@@ -87,11 +64,6 @@ public final class GlobalService {
         return filePath;
     }
 
-    public static boolean isImageFile(String fileName) {
-        String[] allowedExtensions = { ".jpg", ".jpeg", ".png", ".gif" };
-        return isValidFileType(fileName, allowedExtensions);
-    }
-
     public static boolean isVideoFile(String fileName) {
         String[] allowedExtensions = { ".mp4", ".mov", ".avi", ".wmv", ".avchd", ".webm", ".flv" };
         return isValidFileType(fileName, allowedExtensions);
@@ -106,5 +78,4 @@ public final class GlobalService {
         }
         return false;
     }
-
 }

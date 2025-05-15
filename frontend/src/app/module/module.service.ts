@@ -61,9 +61,9 @@ export class ModuleService {
     });
   }
 
-  async createModule(module: ModuleDTO): Promise<ModuleDTO> {
+  async createModule(module: FormData): Promise<ModuleDTO> {
     try {
-      console.log('Creating module:', module);
+      console.log('Creating module from form data');
       const created = await lastValueFrom(this.http.post<ModuleDTO>(this.apiUrl, module));
       this.resetModule();
       return created;
