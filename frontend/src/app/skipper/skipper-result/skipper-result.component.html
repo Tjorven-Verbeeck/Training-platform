@@ -1,32 +1,39 @@
-<div class="max-w-4xl mx-auto mt-8 p-4">
-  <h2 class="text-2xl font-semibold mb-6">{{ "EXAM_SUMMARY" | translate }}</h2>
+<div class="max-w-4xl mx-auto mt-8 p-6 bg-white rounded-xl shadow-sm border border-gray-100">
+  <h2 class="text-2xl font-semibold mb-6 text-gray-800">{{ "EXAM_SUMMARY" | translate }}</h2>
 
   @if (results.length === 0) {
-    <p class="text-gray-500 italic">No exam results found for this skipper.</p>
+    <p class="text-gray-500 italic p-4 bg-gray-50 rounded-lg">No exam results found for this skipper.</p>
   } @else {
-    
-    <table class="w-full border text-sm">
-      <thead class="bg-gray-100">
-        <tr>
-          <th class="px-4 py-2 text-left">{{ "TRAINING_TITLE" | translate }}</th>
-          <th class="px-4 py-2 text-left">{{ "SUBMITTED_AT" | translate }}</th>
-          <th class="px-4 py-2 text-left">{{ "SCORE" | translate }}</th>
-          <th class="px-4 py-2 text-left">{{ "PASSED" | translate }}</th>
+    <table class="w-full">
+      <thead>
+        <tr class="border-b border-gray-200">
+          <th class="px-4 py-3 text-left text-sm font-medium text-gray-600 uppercase tracking-wider">{{ "TRAINING_TITLE" | translate }}</th>
+          <th class="px-4 py-3 text-left text-sm font-medium text-gray-600 uppercase tracking-wider">{{ "SUBMITTED_AT" | translate }}</th>
+          <th class="px-4 py-3 text-left text-sm font-medium text-gray-600 uppercase tracking-wider">{{ "SCORE" | translate }}</th>
+          <th class="px-4 py-3 text-left text-sm font-medium text-gray-600 uppercase tracking-wider">{{ "EXAM_FEEDBACK" | translate }}</th>
         </tr>
       </thead>
       <tbody>
         @for (result of results; track $index) {
-          <tr class="border-t">
-            <td class="px-4 py-2">{{ result.trainingNameEnglish }}</td>
-            <td class="px-4 py-2">{{ result.submittedAt }}</td>
-            <td class="px-4 py-2">{{ result.score }} / {{ result.maxScore }}</td>
-            <td class="px-4 py-2">
-              <span
-                class="font-bold"
-                [class.text-green-600]="result.passed"
-                [class.text-red-600]="!result.passed"
-              >
-                {{ result.passed ? '✅' : '❌' }}
+          <tr class="border-b border-gray-100 hover:bg-blue-50 transition-colors">
+            <td class="px-4 py-3 text-gray-800">{{ result.trainingNameEnglish }}</td>
+            <td class="px-4 py-3 text-gray-600">{{ result.submittedAt | date:'yyyy-MM-dd HH:mm:ss' }}</td>
+            <td class="px-4 py-3 font-medium">
+              <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium"
+                [class.bg-green-100]="result.passed"
+                [class.text-green-800]="result.passed"
+                [class.bg-red-100]="!result.passed"
+                [class.text-red-800]="!result.passed">
+                {{ result.score }} / {{ result.maxScore }}
+              </span>
+            </td>
+            <td class="px-4 py-3">
+              <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium"
+                [class.bg-green-100]="result.passed"
+                [class.text-green-800]="result.passed"
+                [class.bg-red-100]="!result.passed"
+                [class.text-red-800]="!result.passed">
+                {{ (result.passed ? '✅ ' : '❌ ') + (result.passed ? ("CERTIFICATE" | translate) : ("FAILED" | translate)) }}
               </span>
             </td>
           </tr>

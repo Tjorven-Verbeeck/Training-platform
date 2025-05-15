@@ -9,5 +9,6 @@
 "NO_CERTIFICATES_AVAILABLE2":"Sie haben noch keine Zertifikate erworben. Absolvieren Sie eine Schulung, um eines zu erhalten.",
 "MY_CERTIFICATES": "Meine Zertifikate",
 "TEMPLATE_REQUIREMENTS":"Vorlagenanforderungen:",
-"INCLUDE":"Ihre PDF-Datei muss die folgenden Platzhalter enthalten:"
+"INCLUDE":"Ihre PDF-Datei muss die folgenden Platzhalter enthalten:",
+"CERTIFICATE":"Zertifikat"
 }

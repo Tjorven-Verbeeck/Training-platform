@@ -9,5 +9,6 @@
 "NO_CERTIFICATES_AVAILABLE2":"Je hebt nog geen certificaten behaald. Volg een training om er een te ontvangen.",
 "MY_CERTIFICATES": "Mijn certificaten",
 "TEMPLATE_REQUIREMENTS":"Sjabloonvereisten:",
-"INCLUDE":"Uw PDF moet de volgende tijdelijke aanduidingen bevatten:"
+"INCLUDE":"Uw PDF moet de volgende tijdelijke aanduidingen bevatten:",
+"CERTIFICATE":"Certificaat"
 }
