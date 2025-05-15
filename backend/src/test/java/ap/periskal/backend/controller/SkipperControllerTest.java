@@ -20,6 +20,7 @@ import org.springframework.test.web.servlet.ResultActions;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
 import ap.periskal.backend.dto.AssignTrainingRequestDTO;
+import ap.periskal.backend.dto.ExamResultDetailsDTO;
 import ap.periskal.backend.dto.SkipperDTO;
 import ap.periskal.backend.dto.TrainingBannerDTO;
 import ap.periskal.backend.dto.UserDTO;
@@ -31,6 +32,7 @@ import ap.periskal.backend.model.TrainingAssignment;
 import ap.periskal.backend.model.User;
 import ap.periskal.backend.model.soap.Client;
 import ap.periskal.backend.service.AuthService;
+import ap.periskal.backend.service.ExamService;
 import ap.periskal.backend.service.SkipperService;
 import jakarta.servlet.http.HttpServletRequest;
 
@@ -39,13 +41,15 @@ public class SkipperControllerTest {
         private MockMvc mockMvc;
         private AuthService authService;
         private SkipperService skipperService;
+        private ExamService examService;
 
         @BeforeEach
         public void setUp() {
                 authService = mock(AuthService.class);
                 skipperService = mock(SkipperService.class);
+                examService = mock(ExamService.class);
 
-                SkipperController skipperController = new SkipperController(authService, skipperService);
+                SkipperController skipperController = new SkipperController(authService, skipperService, examService);
                 mockMvc = MockMvcBuilders.standaloneSetup(skipperController)
                                 .setControllerAdvice(new GlobalExceptionHandler())
                                 .build();
@@ -150,7 +154,7 @@ public class SkipperControllerTest {
                 when(authService.getUserFromRequest(any(HttpServletRequest.class))).thenReturn(userDTO);
                 when(skipperService.getSkippersWithProgress(anyList())).thenReturn(List.of(skipperDTO));
 
-                SkipperController skipperController = new SkipperController(authService, skipperService);
+                SkipperController skipperController = new SkipperController(authService, skipperService, null);
                 mockMvc = MockMvcBuilders.standaloneSetup(skipperController)
                                 .setControllerAdvice(new GlobalExceptionHandler())
                                 .build();
@@ -240,7 +244,7 @@ public class SkipperControllerTest {
 
                 when(skipperService.getSkippersWithProgress(anyList())).thenReturn(List.of(skipperDTO));
 
-                SkipperController skipperController = new SkipperController(authService, skipperService);
+                SkipperController skipperController = new SkipperController(authService, skipperService, null);
 
                 mockMvc = MockMvcBuilders.standaloneSetup(skipperController)
                                 .setControllerAdvice(new GlobalExceptionHandler())
@@ -290,7 +294,7 @@ public class SkipperControllerTest {
                                 .thenReturn(List.of("ProductA", "ProductB", "ProductC"));
                 when(authService.getUserFromRequest(any(HttpServletRequest.class))).thenReturn(fleetManager);
 
-                SkipperController skipperController = new SkipperController(authService, skipperService);
+                SkipperController skipperController = new SkipperController(authService, skipperService, null);
 
                 mockMvc = MockMvcBuilders.standaloneSetup(skipperController)
                                 .setControllerAdvice(new GlobalExceptionHandler())
@@ -401,6 +405,36 @@ public class SkipperControllerTest {
                                 .andExpect(jsonPath("$[1].trainingId").value(2));
 
                 verify(skipperService).GetAllAssignmentsForUser("user123");
+        }
+
+        @Test
+        void givenValidUserId_whenGetResultsForSkipper_thenReturnsExamResults() throws Exception {
+                String userId = "user123";
+                ExamResultDetailsDTO result1 = ExamResultDetailsDTO.builder()
+                .examId(1L)
+                .trainingNameEnglish("Safety Exam")
+                .score(85)
+                .passed(true)
+                .build();
+                ExamResultDetailsDTO result2 = ExamResultDetailsDTO.builder()
+                .examId(2L)
+                .trainingNameEnglish("Navigation Exam")
+                .score(72)
+                .passed(false)
+                .build();
+    
+                when(examService.getResultsForUser(userId)).thenReturn(List.of(result1, result2));
+
+                mockMvc.perform(get("/fleet/skipper/{userId}/results", userId))
+                .andExpect(status().isOk())
+                .andExpect(content().contentType(MediaType.APPLICATION_JSON))
+                .andExpect(jsonPath("$[0].examId").value(1))
+                .andExpect(jsonPath("$[0].trainingNameEnglish").value("Safety Exam"))
+                .andExpect(jsonPath("$[0].passed").value(true))
+                .andExpect(jsonPath("$[1].examId").value(2))
+                .andExpect(jsonPath("$[1].passed").value(false));
+
+                verify(examService).getResultsForUser(userId);
         }
 
         // endregion

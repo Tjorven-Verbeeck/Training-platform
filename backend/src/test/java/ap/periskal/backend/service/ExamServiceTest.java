@@ -21,8 +21,10 @@ import static org.mockito.Mockito.when;
 
 import ap.periskal.backend.dto.ExamDTO;
 import ap.periskal.backend.dto.ExamResultDTO;
+import ap.periskal.backend.dto.ExamResultDetailsDTO;
 import ap.periskal.backend.dto.SubmittedExamDTO;
 import ap.periskal.backend.model.Exam;
+import ap.periskal.backend.model.ExamResult;
 import ap.periskal.backend.model.Module;
 import ap.periskal.backend.model.Option;
 import ap.periskal.backend.model.Question;
@@ -50,7 +52,7 @@ class ExamServiceTest {
         examService = new ExamService(examRepository, trainingRepository, userRepository, examResultRepository);
     }
 
-    // region POST tests
+    // region tests
 
     @Test
     void givenTrainingWithNoModules_whenGenerateExam_thenReturnExamWithEmptyQuestions() {
@@ -186,6 +188,47 @@ class ExamServiceTest {
     }
 
     // endregion
+
+    @Test
+    void givenValidUserId_whenGetResultsForUser_thenReturnExamResultDetails() {
+        String userId = "user123";
+        Exam exam = new Exam();
+        exam.setId(1L);
+    
+        Training training = new Training();
+        training.setNameEnglish("Safety Training");
+        training.setNameDutch("Veiligheidstraining");
+        training.setNameFrench("Formation sécurité");
+        training.setNameGerman("Sicherheitstraining");
+        exam.setTraining(training);
+
+        ExamResult examResult = new ExamResult();
+        examResult.setSubmittedAt(LocalDateTime.now());
+        examResult.setScore(80);
+        examResult.setMaxScore(100);
+        examResult.setPassed(true);
+        examResult.setExam(exam);
+
+        when(examResultRepository.findByUser_UserId(userId)).thenReturn(List.of(examResult));
+
+        List<ExamResultDetailsDTO> results = examService.getResultsForUser(userId);
+
+        assertNotNull(results);
+        assertEquals(1, results.size());
+    
+        ExamResultDetailsDTO dto = results.get(0);
+        assertEquals(examResult.getSubmittedAt(), dto.getSubmittedAt());
+        assertEquals(examResult.getScore(), dto.getScore());
+        assertEquals(examResult.getMaxScore(), dto.getMaxScore());
+        assertEquals(examResult.isPassed(), dto.isPassed());
+        assertEquals(exam.getId(), dto.getExamId());
+        assertEquals(training.getNameEnglish(), dto.getTrainingNameEnglish());
+        assertEquals(training.getNameDutch(), dto.getTrainingNameDutch());
+        assertEquals(training.getNameFrench(), dto.getTrainingNameFrench());
+        assertEquals(training.getNameGerman(), dto.getTrainingNameGerman());
+
+        verify(examResultRepository).findByUser_UserId(userId);
+    }
 
     // region Helpermethods
 
