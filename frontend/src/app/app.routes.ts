@@ -38,8 +38,9 @@ export const routes: Routes = [
         {path:"component-creation/:trainingId/:moduleId", component: ComponentcreationComponent},
         {path:"module-detail/:id", component: ModuledetailComponent},
         {path:"skipper-overview", component: SkipperComponent},
-        {path: "assign/:userId", component: SkipperassignmentComponent},
+        {path:"assign/:userId", component: SkipperassignmentComponent},
         {path:"template", component: UploadComponent},
+        {path:"results/:userId", component: SkipperResultsComponent},
         {path:"", redirectTo: 'training-overview', pathMatch: "full"}
     ]},
     {path: 'support', component: SharedDashboardComponent, canActivate:[AuthGuard], data: { expectedRoles: ["Administrator", "Support"] }, children: [
@@ -55,7 +56,8 @@ export const routes: Routes = [
         {path:"component-creation/:trainingId/:moduleId", component: ComponentcreationComponent},
         {path:"module-detail/:id", component: ModuledetailComponent},
         {path:"skipper-overview", component: SkipperComponent},
-        {path: "assign/:userId", component: SkipperassignmentComponent},
+        {path:"assign/:userId", component: SkipperassignmentComponent},
+        {path:"results/:userId", component: SkipperResultsComponent},
         {path:"", redirectTo: 'training-overview', pathMatch: "full"}
     ]},
     {path: 'fleetmanager', component: SharedDashboardComponent, canActivate:[AuthGuard], data: { expectedRoles: ["Administrator", "Support", "Fleetmanager"] }, children: [
@@ -63,7 +65,7 @@ export const routes: Routes = [
         {path:"training-detail/:id", component: ActivetrainingdetailComponent},
         {path:"training/:id/modules/:moduleId", component: ModuleContentComponent },
         {path:"skipper-overview", component: SkipperComponent},
-        {path: "assign/:userId", component: SkipperassignmentComponent},
+        {path:"assign/:userId", component: SkipperassignmentComponent},
         {path:"results/:userId", component: SkipperResultsComponent},
         {path:"", redirectTo: 'training-overview', pathMatch: "full"}
     ]},
