@@ -22,10 +22,8 @@ import { LanguageService } from '../../language.service';
   styleUrls: ['./training-edit.component.css']
 })
 export class TrainingEditComponent {
-  languages = ['English', 'Dutch', 'French', 'German'];
-  currentLanguage = 'English';
   steps: string[] = ["BASIC_SETUP", "MODULES", "EXAM", "PREVIEW"];
-  messages: string[] = ["TITLE_DESC_REQUIRED", "TRAINING_UPDATE_SUCCESS", "TRAINING_UPDATE_FAILURE"];
+  messages: string[] = ["TITLE_DESC_REQUIRED", "TRAINING_UPDATE_SUCCESS", "TRAINING_UPDATE_FAILURE", "TITLE_CANNOT_BE_THE_SAME_AS_EXISTING_TRAINING"];
   currentStep: number = 1;
   training: Training = {} as Training;
   saveMessage?: string;
@@ -35,6 +33,8 @@ export class TrainingEditComponent {
   trainingModules: ModuleDTO[] = [];
   userData: any = [];
   products: any = [];
+
+  // private languageSub?: Subscription;
 
   constructor(
       private trainingService: TrainingService, 
@@ -47,11 +47,9 @@ export class TrainingEditComponent {
       private languageService: LanguageService
     ) {}
 
-    setLanguage(language: string) {
-      this.currentLanguage = language;
-    }
-
     async ngOnInit() {
+    //   this.languageSub = this.languageService.language$.subscribe(() => {
+    // });
       this.route.params.pipe(first()).subscribe(params => {
         const trainingId = +params['id'];
         if (trainingId) {
@@ -113,7 +111,6 @@ export class TrainingEditComponent {
       this.trainingModules.splice(index, 1);
     }
   
-    
     saveTraining() {
       if (!this.training.nameEnglish || !this.training.descriptionEnglish) {
         this.isSuccess = false;
@@ -121,6 +118,38 @@ export class TrainingEditComponent {
         setTimeout(() => (this.saveMessage = undefined), 3000);
         return;
       }
+
+      this.trainingService.getAllTraining().subscribe((trainings: Training[]) => {
+      for (let training of trainings) {
+        if (
+          this.training.nameEnglish === training.nameEnglish ||
+          this.training.nameDutch === training.nameDutch ||
+          this.training.nameGerman === training.nameGerman ||
+          this.training.nameFrench === training.nameFrench
+        ) {
+          this.isSuccess = false;
+          this.saveMessage = this.messages[3];
+          setTimeout(() => (this.saveMessage = undefined), 3000);
+          return;
+        }
+      }
+    });
+
+      this.trainingService.getAllTraining().subscribe((trainings: Training[]) => {
+        for (let training of trainings) {
+          if (
+            this.training.nameEnglish === training.nameEnglish ||
+            this.training.nameDutch === training.nameDutch ||
+            this.training.nameGerman === training.nameGerman ||
+            this.training.nameFrench === training.nameFrench
+          ) {
+            this.isSuccess = false;
+            this.saveMessage = this.messages[3];
+            setTimeout(() => (this.saveMessage = undefined), 3000);
+            return;
+          }
+        }
+      });
     
       this.loading = true;
       this.saveMessage = undefined;
@@ -174,5 +203,9 @@ export class TrainingEditComponent {
       if (value < min) value = min;
     
       input.value = value;
+    }
+
+    get currentLanguage(){
+      return this.languageService.currentLanguage
     }
   }

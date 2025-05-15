@@ -21,10 +21,8 @@ import { ModulelistComponent } from "../../sharedui/modulelist/modulelist.compon
   styleUrls: ['./trainingcreation.component.css']
 })
 export class TrainingcreationComponent {
-  languages = ['English', 'Dutch', 'French', 'German'];
-  currentLanguage = 'English';
   steps: string[] = ["BASIC_SETUP", "MODULES", "PREVIEW"];
-  messages: string[] = ["TITLE_DESC_REQUIRED", "TRAINING_CREATE_SUCCESS", "TRAINING_CREATE_FAILURE"];
+  messages: string[] = ["TITLE_DESC_REQUIRED", "TRAINING_CREATE_SUCCESS", "TRAINING_CREATE_FAILURE", "TITLE_CANNOT_BE_THE_SAME_AS_EXISTING_TRAINING"];
   currentStep: number = 1;
   training: Training = {} as Training;
   saveMessage?: string;
@@ -44,11 +42,8 @@ export class TrainingcreationComponent {
     private router: Router,
     private authService: AuthService,
     private popupService: ExamPopupService,
+    private languageService: LanguageService
   ) {}
-
-  setLanguage(language: string) {
-    this.currentLanguage = language;
-  }
 
   async ngOnInit() {
     this.componentService.moduleCounter++;  
@@ -118,6 +113,22 @@ export class TrainingcreationComponent {
       setTimeout(() => (this.saveMessage = undefined), 3000);
       return;
     }
+
+    this.trainingService.getAllTraining().subscribe((trainings: Training[]) => {
+      for (let training of trainings) {
+        if (
+          this.training.nameEnglish === training.nameEnglish ||
+          this.training.nameDutch === training.nameDutch ||
+          this.training.nameGerman === training.nameGerman ||
+          this.training.nameFrench === training.nameFrench
+        ) {
+          this.isSuccess = false;
+          this.saveMessage = this.messages[3];
+          setTimeout(() => (this.saveMessage = undefined), 3000);
+          return;
+        }
+      }
+    });
 
     this.loading = true;  
     this.saveMessage = undefined;  
@@ -193,7 +204,11 @@ export class TrainingcreationComponent {
   }
   
   getLanguageField(fieldName: string, language?: string): string {
-    const langKey = (language || this.currentLanguage).toLowerCase();
+    const langKey = (language || this.languageService.currentLanguage).toLowerCase();
     return `${fieldName}${langKey.charAt(0).toUpperCase() + langKey.slice(1)}`;
   }
+
+  get currentLanguage(): string {
+    return this.languageService.currentLanguage;
+  } 
 }

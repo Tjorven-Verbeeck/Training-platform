@@ -12,14 +12,19 @@ export class LanguageService {
   private fullComponentList: ComponentDTO[] = [];
 
   public languages = ['English', 'Dutch', 'French', 'German'];
-  public currentLanguage = 'English';
+  private currentLanguageSubject = new BehaviorSubject<string>('English');
+  language$ = this.currentLanguageSubject.asObservable();
   
   constructor() { }
 
   setLanguage(language: string) {
-    this.currentLanguage = language;
+    this.currentLanguageSubject.next(language);
     this.updateShowComponents();
   } 
+
+  public get currentLanguage(): string {
+  return this.currentLanguageSubject.value;
+  }
 
   setFullComponentList(components: ComponentDTO[]) {
     this.fullComponentList = components;
