@@ -177,8 +177,6 @@ public class ExamService {
     public List<ExamResultDetailsDTO> getResultsForUser(String userId) {
                 List<ExamResult> results = examResultRepository.findByUser_UserId(userId);
 
-                System.out.println("\n\n\n\n\n\n\n"+results+"\n\n\n\n\n\n\n\n\n");
-
                 return results.stream().map(result -> ExamResultDetailsDTO.builder()
                         .submittedAt(result.getSubmittedAt())
                         .score(result.getScore())

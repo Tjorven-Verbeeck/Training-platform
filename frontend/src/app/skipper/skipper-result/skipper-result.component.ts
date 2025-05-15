@@ -25,7 +25,6 @@ export class SkipperResultsComponent implements OnInit {
     this.userId = this.route.snapshot.paramMap.get('userId')!;
     this.skipperService.getExamResults(this.userId).subscribe((data) => {
     this.results = data;
-    console.log(this.results);
     });
   }
 }
