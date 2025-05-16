@@ -52,6 +52,7 @@ export class ComponentcreationComponent {
   }
 
   async ngOnInit() {
+    this.languageService.setLanguage("English");
     try {
       this.userData = await this.authService.getUserData();
     } catch (error) {
@@ -73,6 +74,16 @@ export class ComponentcreationComponent {
     if (file) {
       this.componentImages[this.getCurrentLanguage()] = file; 
       this.componentVideos[this.getCurrentLanguage()] = null; 
+      if(this.getCurrentLanguage() == "English"){
+          this.componentVideos["English"] = null
+          this.componentVideos["French"] = null
+          this.componentVideos["Dutch"] = null
+          this.componentVideos["German"] = null
+        this.videoPreviewUrls["English"] = "";
+        this.videoPreviewUrls["French"] = "";
+        this.videoPreviewUrls["Dutch"] = "";
+        this.videoPreviewUrls["German"] = "";
+      }
       this.generatePreview(file, this.getCurrentLanguage(), 'image');
   
       event.target.value = '';
