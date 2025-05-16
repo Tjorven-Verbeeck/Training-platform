@@ -38,6 +38,7 @@ export class ComponentEditComponent {
   constructor(private service: ComponentService, private router: Router, private authService: AuthService, private languageService: LanguageService) { }
 
   async ngOnInit(): Promise<void> {
+    this.languageService.setLanguage("English");
     this.service.getSpecificComponent(Number(this.id))
       .then((c) => {
         console.log("Fetched component:", c);
