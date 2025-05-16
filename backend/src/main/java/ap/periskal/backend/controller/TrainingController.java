@@ -28,7 +28,7 @@ public class TrainingController {
         this.trainingService = trainingService;
     }
 
-    @PostMapping(consumes = "multipart/form-data")
+    @PostMapping()
     public ResponseEntity<TrainingDTO> createTraining(
             @RequestPart("training") TrainingDTO trainingDTO,
             @RequestPart(required = false) MultipartFile imageFile,
@@ -43,7 +43,7 @@ public class TrainingController {
         return ResponseEntity.status(HttpStatus.CREATED).body(newTraining);
     }
 
-    @PutMapping(value = "/{id}", consumes = "multipart/form-data")
+    @PutMapping(value = "/{id}")
     public ResponseEntity<TrainingDTO> updateTraining(
             @PathVariable Long id,
             @RequestPart("training") TrainingDTO trainingDTO,

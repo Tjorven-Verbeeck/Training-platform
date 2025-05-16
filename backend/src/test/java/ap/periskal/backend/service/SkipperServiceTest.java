@@ -75,47 +75,46 @@ class SkipperServiceTest {
         assertTrue(result.containsAll(List.of("A", "B", "C")));
     }
 
-    // @Test
-    // void getSkippersWithProgress_returnsSkipperWithTrainingProgress() {
-    //     Client skipper = new Client();
-    //     skipper.setId("1");
-    //     skipper.setUsername("s1");
-    //     skipper.setPassword("p1");
-    //     skipper.setFirstname("A");
-    //     skipper.setLastname("B");
-    //     skipper.setShipname("Ship1");
-    //     skipper.setRole("Skipper");
-    //     skipper.setProducts(List.of("X"));
+    @Test
+    void getSkippersWithProgress_returnsSkipperWithTrainingProgress() {
+        Client skipper = new Client();
+        skipper.setId("1");
+        skipper.setUsername("s1");
+        skipper.setPassword("p1");
+        skipper.setFirstname("A");
+        skipper.setLastname("B");
+        skipper.setShipname("Ship1");
+        skipper.setRole("Skipper");
+        skipper.setProducts(List.of("X"));
 
-    //     User user = new User();
-    //     user.setUserId("1");
-    //     user.setUsername("s1");
-    //     user.setProducts(List.of("X"));
+        User user = new User();
+        user.setUserId("1");
+        user.setUsername("s1");
+        user.setProducts(List.of("X"));
 
-    //     Training training = new Training();
-    //     training.setId(100L);
-    //     training.setNameEnglish("Nav Basics");
-    //     training.setDescriptionEnglish("Intro to Nav");
-    //     training.setProduct("X");
-    //     training.setBannerPath("banner.png");
-    //     training.setActive(true);
+        Training training = new Training();
+        training.setId(100L);
+        training.setNameEnglish("Nav Basics");
+        training.setDescriptionEnglish("Intro to Nav");
+        training.setProduct("X");
+        training.setActive(true);
 
-    //     when(userRepository.findByUserId("1")).thenReturn(Optional.of(user));
-    //     when(trainingRepository.findByActiveTrue()).thenReturn(List.of(training));
-    //     when(progressService.calculateTrainingProgress(100L, "1")).thenReturn(50);
+        when(userRepository.findByUserId("1")).thenReturn(Optional.of(user));
+        when(trainingRepository.findByActiveTrue()).thenReturn(List.of(training));
+        when(progressService.calculateTrainingProgress(100L, "1")).thenReturn(50);
 
-    //     List<SkipperDTO> result = skipperService.getSkippersWithProgress(List.of(skipper));
+        List<SkipperDTO> result = skipperService.getSkippersWithProgress(List.of(skipper));
 
-    //     assertEquals(1, result.size());
-    //     SkipperDTO dto = result.get(0);
-    //     assertEquals("1", dto.getUserId());
-    //     assertEquals("s1", dto.getUsername());
-    //     assertEquals(1, dto.getTrainings().size());
+        assertEquals(1, result.size());
+        SkipperDTO dto = result.get(0);
+        assertEquals("1", dto.getUserId());
+        assertEquals("s1", dto.getUsername());
+        assertEquals(1, dto.getTrainings().size());
 
-    //     TrainingBannerDTO t = dto.getTrainings().get(0);
-    //     assertEquals(50, t.getProgressPercentage());
-    //     assertEquals("Nav Basics", t.getName());
-    // }
+        TrainingBannerDTO t = dto.getTrainings().get(0);
+        assertEquals(50, t.getProgressPercentage());
+        assertEquals("Nav Basics", t.getName());
+    }
 
     @Test
     void getSkippersWithProgress_skipsTrainingIfNoUserInDB() {

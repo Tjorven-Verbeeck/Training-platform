@@ -15,7 +15,6 @@ import org.springframework.test.web.servlet.ResultActions;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
 import java.security.Principal;
-import java.time.LocalDateTime;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -81,13 +80,6 @@ public class ExamControllerTest {
                 Map<Long, List<Long>> mockAnswers = new HashMap<>();
                 mockAnswers.put(1L, List.of(1L, 2L));
                 mockAnswers.put(2L, List.of(3L, 4L));
-
-                SubmittedExamDTO submittedExam = SubmittedExamDTO.builder()
-                                .examId(1L)
-                                .userId("per1")
-                                .submittedAt(LocalDateTime.now())
-                                .answers(mockAnswers)
-                                .build();
 
                 ExamResultDTO mockExamResultDTO = new ExamResultDTO();
                 mockExamResultDTO.setScore(85);

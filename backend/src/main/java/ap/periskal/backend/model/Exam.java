@@ -52,6 +52,7 @@ public class Exam {
 
     @ManyToMany
     @JoinTable(name = "exam_question", joinColumns = @JoinColumn(name = "exam_id"), inverseJoinColumns = @JoinColumn(name = "question_id"))
+    @Builder.Default
     private List<Question> questions = new ArrayList<>();
 
 }
