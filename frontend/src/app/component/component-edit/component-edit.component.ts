@@ -74,28 +74,65 @@ export class ComponentEditComponent {
     this.component.active = event.target.checked;
   }
 
+  // onImageFileSelected(event: any): void {
+  //   const file = event.target.files[0];
+  //   if (file) {
+  //     switch (this.getCurrentLanguage()) {
+  //       case 'English':
+  //         this.component.imageEnglish = file;
+  //         this.component.videoEnglish = undefined;
+  //         break;
+  //       case 'Dutch':
+  //         this.component.imageDutch = file;
+  //         this.component.videoDutch = undefined;
+  //         break;
+  //       case 'German':
+  //         this.component.imageGerman = file;
+  //         this.component.videoGerman = undefined;
+  //         break;
+  //       case 'French':
+  //         this.component.imageFrench = file;
+  //         this.component.videoFrench = undefined;
+  //         break;
+  //     }
+  //     this.generatePreview(file, this.getCurrentLanguage(), 'image');
+  //     event.target.value = '';
+  //   }
+  // }
+
+  // onVideoFileSelected(event: any): void {
+  //   const file = event.target.files[0];
+  //   if (file) {
+  //     switch (this.getCurrentLanguage()) {
+  //       case 'English':
+  //         this.component.videoEnglish = file;
+  //         this.component.imageEnglish = undefined;
+  //         break;
+  //       case 'Dutch':
+  //         this.component.videoDutch = file;
+  //         this.component.imageDutch = undefined;
+  //         break;
+  //       case 'German':
+  //         this.component.videoGerman = file;
+  //         this.component.imageGerman = undefined;
+  //         break;
+  //       case 'French':
+  //         this.component.videoFrench = file;
+  //         this.component.imageFrench = undefined;
+  //         break;
+  //     }
+  //     this.generatePreview(file, this.getCurrentLanguage(), 'video');
+  //     event.target.value = '';
+  //   }
+  // }
+
   onImageFileSelected(event: any): void {
     const file = event.target.files[0];
     if (file) {
-      switch (this.getCurrentLanguage()) {
-        case 'English':
-          this.component.imageEnglish = file;
-          this.component.videoEnglish = undefined;
-          break;
-        case 'Dutch':
-          this.component.imageDutch = file;
-          this.component.videoDutch = undefined;
-          break;
-        case 'German':
-          this.component.imageGerman = file;
-          this.component.videoGerman = undefined;
-          break;
-        case 'French':
-          this.component.imageFrench = file;
-          this.component.videoFrench = undefined;
-          break;
-      }
+      this.componentImages[this.getCurrentLanguage()] = file;
+      this.componentVideos[this.getCurrentLanguage()] = null;
       this.generatePreview(file, this.getCurrentLanguage(), 'image');
+
       event.target.value = '';
     }
   }
@@ -103,25 +140,10 @@ export class ComponentEditComponent {
   onVideoFileSelected(event: any): void {
     const file = event.target.files[0];
     if (file) {
-      switch (this.getCurrentLanguage()) {
-        case 'English':
-          this.component.videoEnglish = file;
-          this.component.imageEnglish = undefined;
-          break;
-        case 'Dutch':
-          this.component.videoDutch = file;
-          this.component.imageDutch = undefined;
-          break;
-        case 'German':
-          this.component.videoGerman = file;
-          this.component.imageGerman = undefined;
-          break;
-        case 'French':
-          this.component.videoFrench = file;
-          this.component.imageFrench = undefined;
-          break;
-      }
+      this.componentVideos[this.getCurrentLanguage()] = file;
+      this.componentImages[this.getCurrentLanguage()] = null;
       this.generatePreview(file, this.getCurrentLanguage(), 'video');
+
       event.target.value = '';
     }
   }
@@ -147,12 +169,17 @@ export class ComponentEditComponent {
     };
     formData.append('component', new Blob([JSON.stringify(updateDTO)], { type: 'application/json' }));
 
-    this.languageService.languages.forEach((lang) => {
-      const imageField = `image${lang}` as keyof ComponentDTO;
-      const videoField = `video${lang}` as keyof ComponentDTO;
-      formData.append(`images[${lang}]`, this.component[imageField] ? this.component[imageField] as File : new Blob([]));
-      formData.append(`videos[${lang}]`, this.component[videoField] ? this.component[videoField] as File : new Blob([]));
+    Object.keys(this.componentImages).forEach((lang) => {
+      if (this.componentImages[lang]) {
+        formData.append(`componentImages${lang}`, this.componentImages[lang]!);
+      }
     });
+    Object.keys(this.componentVideos).forEach((lang) => {
+      if (this.componentVideos[lang]) {
+        formData.append(`componentVideos${lang}`, this.componentVideos[lang]!);
+      }
+    });
+
 
     formData.forEach((value, key) => {
       if (value instanceof File) {

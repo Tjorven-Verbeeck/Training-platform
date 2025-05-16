@@ -1,6 +1,7 @@
 package ap.periskal.backend.controller;
 
 import java.security.Principal;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -32,10 +33,20 @@ public class ComponentController {
     @PostMapping(consumes = "multipart/form-data")
     public ResponseEntity<ComponentDTO> createComponent(
             @RequestPart("component") ComponentDTO componentDTO,
-            @RequestParam(name="images", required = false) Map<String, MultipartFile> images,
-            @RequestParam(name="videos",required = false) Map<String, MultipartFile> videos) {
-        log.info("Received images: {}", images);
-        log.info("Received videos: {}", videos);
+            @RequestParam Map<String, MultipartFile> files) {
+        Map<String, MultipartFile> images = new HashMap<>();
+        Map<String, MultipartFile> videos = new HashMap<>();
+
+        for (Map.Entry<String, MultipartFile> entry : files.entrySet()) {
+            String key = entry.getKey();
+            if (key.startsWith("componentImages")) {
+                String lang = key.substring("componentImages".length());
+                images.put(lang, entry.getValue());
+            } else if (key.startsWith("videoFile")) {
+                String lang = key.substring("videoFile".length());
+                videos.put(lang, entry.getValue());
+            }
+        }
 
         ComponentDTO createdComponent = componentService.createComponent(componentDTO, images, videos);
         return ResponseEntity.ok(createdComponent);
@@ -43,13 +54,24 @@ public class ComponentController {
 
     @PutMapping(consumes = "multipart/form-data")
     public ResponseEntity<ComponentDTO> updateComponent(
-            @RequestPart("component") ComponentDTO componentDTO,
-            @RequestParam(required = false) Map<String, MultipartFile> images,
-            @RequestParam(required = false) Map<String, MultipartFile> videos) {
-        log.info("Received images: {}", images);
-        log.info("Received videos: {}", videos);
+            @RequestPart("component") ComponentDTO componentDTO, 
+            @RequestParam Map<String, MultipartFile> files) {
+        Map<String, MultipartFile> images = new HashMap<>();
+        Map<String, MultipartFile> videos = new HashMap<>();
 
-        ComponentDTO updatedComponent = componentService.updateComponent(componentDTO, images, videos);
+        for (Map.Entry<String, MultipartFile> entry : files.entrySet()) {
+            String key = entry.getKey();
+            if (key.startsWith("componentImages")) {
+                String lang = key.substring("componentImages".length());
+                images.put(lang, entry.getValue());
+            } else if (key.startsWith("videoFile")) {
+                String lang = key.substring("videoFile".length());
+                videos.put(lang, entry.getValue());
+            }
+        }
+
+        ComponentDTO updatedComponent = componentService.updateComponent(componentDTO, images,
+                videos);
         return ResponseEntity.ok(updatedComponent);
     }
 

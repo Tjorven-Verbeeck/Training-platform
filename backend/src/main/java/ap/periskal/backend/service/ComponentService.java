@@ -302,7 +302,6 @@ public class ComponentService {
             base64Media.put(lang, null);
         }
 
-        // 4) Bouw de DTO
         return ComponentShowAdminDTO.builder()
                 .id(component.getId())
                 .textEnglish(texts.get("English"))
@@ -408,10 +407,10 @@ public class ComponentService {
     }
 
     public Map<String, String> saveComponentMedia(
-            MultipartFile imageFileEnglish, MultipartFile videoFileEnglish,
-            MultipartFile imageFileDutch, MultipartFile videoFileDutch,
-            MultipartFile imageFileGerman, MultipartFile videoFileGerman,
-            MultipartFile imageFileFrench, MultipartFile videoFileFrench) {
+            MultipartFile videoFileEnglish,
+            MultipartFile videoFileDutch,
+            MultipartFile videoFileGerman,
+            MultipartFile videoFileFrench) {
 
         Map<String, String> mediaPaths = new HashMap<>();
         mediaPaths.putAll(
