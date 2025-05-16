@@ -1,10 +1,9 @@
 package ap.periskal.backend.service;
 
-import java.io.IOException;
 import java.lang.reflect.Method;
 import java.nio.file.Files;
-import java.nio.file.Path;
 import java.nio.file.Paths;
+import java.util.Arrays;
 import java.util.Base64;
 import java.util.Collections;
 import java.util.HashMap;
@@ -20,12 +19,10 @@ import org.springframework.web.multipart.MultipartFile;
 import ap.periskal.backend.dto.ComponentDTO;
 import ap.periskal.backend.dto.ComponentShowAdminDTO;
 import ap.periskal.backend.dto.ComponentShowDTO;
-import ap.periskal.backend.dto.EditComponentDTO;
 import ap.periskal.backend.exception.io.FileReadException;
 import ap.periskal.backend.exception.notfound.ComponentNotFoundException;
 import ap.periskal.backend.exception.notfound.ModuleNotFoundException;
 import ap.periskal.backend.exception.validation.UnsupportedLanguageException;
-import ap.periskal.backend.exception.validation.media.InvalidFileTypeException;
 import ap.periskal.backend.model.Component;
 import ap.periskal.backend.model.Module;
 import ap.periskal.backend.model.Progress;
@@ -45,6 +42,9 @@ public class ComponentService {
     private final ProgressRepository progressRepository;
     private final UserRepository userRepository;
 
+    @Value("${upload.dir}/component/video")
+    private String uploadDirVideo;
+
     public ComponentService(ComponentRepository componentRepository, ModuleRepository moduleRepository,
             ProgressRepository progressRepository, UserRepository userRepository) {
         this.componentRepository = componentRepository;
@@ -53,39 +53,9 @@ public class ComponentService {
         this.userRepository = userRepository;
     }
 
-    @Value("${upload.dir}/component/video")
-    private String uploadDirVideo;
+    public ComponentDTO createComponent(ComponentDTO componentDTO,
+            Map<String, MultipartFile> images, Map<String, MultipartFile> videos) {
 
-    @Value("${upload.dir}/component/image")
-    private String uploadDirImage;
-
-    public ComponentDTO updateComponent(ComponentDTO componentDTO) {
-        Component component = componentRepository.findById(componentDTO.getId())
-                .orElseThrow(() -> {
-                    String message = "Component not found with ID: " + componentDTO.getId();
-                    log.error(message);
-                    return new ComponentNotFoundException(message);
-                });
-
-        component.setTextEnglish(componentDTO.getTextEnglish());
-        component.setActive(componentDTO.isActive());
-        component.setImagePathEnglish(componentDTO.getImagePathEnglish());
-        component.setVideoPathEnglish(componentDTO.getVideoPathEnglish());
-        component.setTextDutch(componentDTO.getTextDutch());
-        component.setImagePathDutch(componentDTO.getImagePathDutch());
-        component.setVideoPathDutch(componentDTO.getVideoPathDutch());
-        component.setTextGerman(componentDTO.getTextGerman());
-        component.setImagePathGerman(componentDTO.getImagePathGerman());
-        component.setVideoPathGerman(componentDTO.getVideoPathGerman());
-        component.setTextFrench(componentDTO.getTextFrench());
-        component.setImagePathFrench(componentDTO.getImagePathFrench());
-        component.setVideoPathFrench(componentDTO.getVideoPathFrench());
-
-        Component updatedComponent = componentRepository.save(component);
-        return convertToDTO(updatedComponent);
-    }
-
-    public ComponentDTO createComponent(ComponentDTO componentDTO) {
         Module module = moduleRepository.findById(componentDTO.getModuleId())
                 .orElseThrow(() -> {
                     String message = "Module not found with ID: " + componentDTO.getModuleId();
@@ -96,28 +66,127 @@ public class ComponentService {
         Component component = new Component();
         component.setTextEnglish(componentDTO.getTextEnglish());
         component.setActive(componentDTO.isActive());
-        component.setImagePathEnglish(componentDTO.getImagePathEnglish());
-        component.setVideoPathEnglish(componentDTO.getVideoPathEnglish());
         component.setTextDutch(componentDTO.getTextDutch());
-        component.setImagePathDutch(componentDTO.getImagePathDutch());
-        component.setVideoPathDutch(componentDTO.getVideoPathDutch());
         component.setTextGerman(componentDTO.getTextGerman());
-        component.setImagePathGerman(componentDTO.getImagePathGerman());
-        component.setVideoPathGerman(componentDTO.getVideoPathGerman());
         component.setTextFrench(componentDTO.getTextFrench());
-        component.setImagePathFrench(componentDTO.getImagePathFrench());
-        component.setVideoPathFrench(componentDTO.getVideoPathFrench());
         component.setModule(module);
+
+        List<String> languages = Arrays.asList("English", "Dutch", "German", "French");
+        for (String lang : languages) {
+            MultipartFile image = images != null ? images.get(lang) : null;
+            if (image != null && !image.isEmpty()) {
+                try {
+                    switch (lang) {
+                        case "English":
+                            component.setImageEnglish(image.getBytes());
+                            break;
+                        case "Dutch":
+                            component.setImageDutch(image.getBytes());
+                            break;
+                        case "German":
+                            component.setImageGerman(image.getBytes());
+                            break;
+                        case "French":
+                            component.setImageFrench(image.getBytes());
+                            break;
+                    }
+                } catch (java.io.IOException e) {
+                    throw new FileReadException("Failed to read image.");
+                }
+            }
+
+            MultipartFile video = videos != null ? videos.get(lang) : null;
+            if (video != null && !video.isEmpty()) {
+                Map<String, String> mediaPaths = GlobalService.saveMedia(video, uploadDirVideo, lang);
+                switch (lang) {
+                    case "English":
+                        component.setVideoPathEnglish(mediaPaths.get("videoPath" + lang));
+                        break;
+                    case "Dutch":
+                        component.setVideoPathDutch(mediaPaths.get("videoPath" + lang));
+                        break;
+                    case "German":
+                        component.setVideoPathGerman(mediaPaths.get("videoPath" + lang));
+                        break;
+                    case "French":
+                        component.setVideoPathFrench(mediaPaths.get("videoPath" + lang));
+                        break;
+                }
+            }
+        }
 
         Component savedComponent = componentRepository.save(component);
         return convertToDTO(savedComponent);
 
     }
 
+    public ComponentDTO updateComponent(ComponentDTO componentDTO,
+            Map<String, MultipartFile> images, Map<String, MultipartFile> videos) {
+        Component component = componentRepository.findById(componentDTO.getId())
+                .orElseThrow(() -> {
+                    String message = "Component not found with ID: " + componentDTO.getId();
+                    log.error(message);
+                    return new ComponentNotFoundException(message);
+                });
+
+        component.setTextEnglish(componentDTO.getTextEnglish());
+        component.setActive(componentDTO.isActive());
+        component.setTextDutch(componentDTO.getTextDutch());
+        component.setTextGerman(componentDTO.getTextGerman());
+        component.setTextFrench(componentDTO.getTextFrench());
+
+        List<String> languages = Arrays.asList("English", "Dutch", "German", "French");
+        for (String lang : languages) {
+            MultipartFile image = images != null ? images.get(lang) : null;
+            if (image != null && !image.isEmpty()) {
+                try {
+                    switch (lang) {
+                        case "English":
+                            component.setImageEnglish(image.getBytes());
+                            break;
+                        case "Dutch":
+                            component.setImageDutch(image.getBytes());
+                            break;
+                        case "German":
+                            component.setImageGerman(image.getBytes());
+                            break;
+                        case "French":
+                            component.setImageFrench(image.getBytes());
+                            break;
+                    }
+                } catch (java.io.IOException e) {
+                    throw new FileReadException("Failed to read image.");
+                }
+            }
+
+            MultipartFile video = videos != null ? videos.get(lang) : null;
+            if (video != null && !video.isEmpty()) {
+                Map<String, String> mediaPaths = GlobalService.saveMedia(video, uploadDirVideo, lang);
+                switch (lang) {
+                    case "English":
+                        component.setVideoPathEnglish(mediaPaths.get("videoPath" + lang));
+                        break;
+                    case "Dutch":
+                        component.setVideoPathDutch(mediaPaths.get("videoPath" + lang));
+                        break;
+                    case "German":
+                        component.setVideoPathGerman(mediaPaths.get("videoPath" + lang));
+                        break;
+                    case "French":
+                        component.setVideoPathFrench(mediaPaths.get("videoPath" + lang));
+                        break;
+                }
+            }
+        }
+
+        Component updatedComponent = componentRepository.save(component);
+        return convertToDTO(updatedComponent);
+    }
+
     public List<ComponentShowAdminDTO> getComponentsByModule(Long moduleId) {
         List<ComponentShowAdminDTO> components = componentRepository.findByModuleId(moduleId)
                 .stream()
-                .map(component -> convertToAdminDTO(component))
+                .map(this::convertToAdminDTO)
                 .collect(Collectors.toList());
 
         if (components.isEmpty()) {
@@ -159,140 +228,14 @@ public class ComponentService {
                 .collect(Collectors.toList());
     }
 
-    public EditComponentDTO getComponent(Long id) {
+    public ComponentShowAdminDTO getComponent(Long id) {
         Component component = componentRepository.findById(id)
                 .orElseThrow(() -> {
                     String message = "Component not found with ID: " + id;
                     log.error(message);
                     return new ComponentNotFoundException(message);
                 });
-        return convertToEditDTO(component);
-    }
-
-    EditComponentDTO convertToEditDTO(Component component) {
-
-        String textEnglish = component.getTextEnglish();
-        String textDutch = component.getTextDutch();
-        String textGerman = component.getTextGerman();
-        String textFrench = component.getTextFrench();
-
-        String[] mediaPathsEnglish = { component.getImagePathEnglish(), component.getVideoPathEnglish() };
-        String[] mediaPathsDutch = { component.getImagePathDutch(), component.getVideoPathDutch() };
-        String[] mediaPathsGerman = { component.getImagePathGerman(), component.getVideoPathGerman() };
-        String[] mediaPathsFrench = { component.getImagePathFrench(), component.getVideoPathFrench() };
-
-        String base64MediaEnglish = null, mediaType = null;
-        String base64MediaDutch = null;
-        String base64MediaGerman = null;
-        String base64MediaFrench = null;
-
-        for (String mediaPath : mediaPathsEnglish) {
-            if (getBase64MediaFromUrl(mediaPath) != null) {
-                base64MediaEnglish = getBase64MediaFromUrl(mediaPath);
-            }
-        }
-
-        for (String mediaPath : mediaPathsDutch) {
-            if (getBase64MediaFromUrl(mediaPath) != null) {
-                base64MediaDutch = getBase64MediaFromUrl(mediaPath);
-            }
-        }
-
-        for (String mediaPath : mediaPathsGerman) {
-            if (getBase64MediaFromUrl(mediaPath) != null) {
-                base64MediaGerman = getBase64MediaFromUrl(mediaPath);
-            }
-        }
-
-        for (String mediaPath : mediaPathsFrench) {
-            if (getBase64MediaFromUrl(mediaPath) != null) {
-                base64MediaFrench = getBase64MediaFromUrl(mediaPath);
-            }
-        }
-
-        mediaType = getMediaType(base64MediaEnglish);
-
-        return EditComponentDTO.builder()
-                .id(component.getId())
-                .textEnglish(textEnglish)
-                .base64MediaEnglish(base64MediaEnglish)
-                .imagePathEnglish(mediaPathsEnglish[0])
-                .videoPathEnglish(mediaPathsEnglish[1])
-                .textDutch(textDutch)
-                .base64MediaDutch(base64MediaDutch)
-                .imagePathDutch(mediaPathsDutch[0])
-                .videoPathDutch(mediaPathsDutch[1])
-                .textGerman(textGerman)
-                .base64MediaGerman(base64MediaGerman)
-                .imagePathGerman(mediaPathsGerman[0])
-                .videoPathGerman(mediaPathsGerman[1])
-                .textFrench(textFrench)
-                .base64MediaFrench(base64MediaFrench)
-                .imagePathFrench(mediaPathsFrench[0])
-                .videoPathFrench(mediaPathsFrench[1])
-                .mediaType(mediaType)
-                .active(component.getActive())
-                .moduleId(component.getModule().getId())
-                .build();
-    }
-
-    ComponentShowAdminDTO convertToAdminDTO(Component component) {
-
-        String textEnglish = component.getTextEnglish();
-        String textDutch = component.getTextDutch();
-        String textGerman = component.getTextGerman();
-        String textFrench = component.getTextFrench();
-
-        String[] mediaPathsEnglish = { component.getImagePathEnglish(), component.getVideoPathEnglish() };
-        String[] mediaPathsDutch = { component.getImagePathDutch(), component.getVideoPathDutch() };
-        String[] mediaPathsGerman = { component.getImagePathGerman(), component.getVideoPathGerman() };
-        String[] mediaPathsFrench = { component.getImagePathFrench(), component.getVideoPathFrench() };
-
-        String base64MediaEnglish = null, mediaType = null;
-        String base64MediaDutch = null;
-        String base64MediaGerman = null;
-        String base64MediaFrench = null;
-
-        for (String mediaPath : mediaPathsEnglish) {
-            if (getBase64MediaFromUrl(mediaPath) != null) {
-                base64MediaEnglish = getBase64MediaFromUrl(mediaPath);
-            }
-        }
-
-        for (String mediaPath : mediaPathsDutch) {
-            if (getBase64MediaFromUrl(mediaPath) != null) {
-                base64MediaDutch = getBase64MediaFromUrl(mediaPath);
-            }
-        }
-
-        for (String mediaPath : mediaPathsGerman) {
-            if (getBase64MediaFromUrl(mediaPath) != null) {
-                base64MediaGerman = getBase64MediaFromUrl(mediaPath);
-            }
-        }
-
-        for (String mediaPath : mediaPathsFrench) {
-            if (getBase64MediaFromUrl(mediaPath) != null) {
-                base64MediaFrench = getBase64MediaFromUrl(mediaPath);
-            }
-        }
-
-        mediaType = getMediaType(base64MediaEnglish);
-
-        return ComponentShowAdminDTO.builder()
-                .id(component.getId())
-                .textEnglish(textEnglish)
-                .base64MediaEnglish(base64MediaEnglish)
-                .textDutch(textDutch)
-                .base64MediaDutch(base64MediaDutch)
-                .textGerman(textGerman)
-                .base64MediaGerman(base64MediaGerman)
-                .textFrench(textFrench)
-                .base64MediaFrench(base64MediaFrench)
-                .mediaType(mediaType)
-                .active(component.getActive())
-                .moduleId(component.getModule().getId())
-                .build();
+        return convertToAdminDTO(component);
     }
 
     private ComponentDTO convertToDTO(Component component) {
@@ -303,14 +246,74 @@ public class ComponentService {
                 .textGerman(component.getTextGerman())
                 .textFrench(component.getTextFrench())
                 .active(component.getActive())
-                .imagePathEnglish(component.getImagePathEnglish())
-                .imagePathDutch(component.getImagePathDutch())
-                .imagePathGerman(component.getImagePathGerman())
-                .imagePathFrench(component.getImagePathFrench())
                 .videoPathEnglish(component.getVideoPathEnglish())
                 .videoPathDutch(component.getVideoPathDutch())
                 .videoPathGerman(component.getVideoPathGerman())
                 .videoPathFrench(component.getVideoPathFrench())
+                .moduleId(component.getModule().getId())
+                .build();
+    }
+
+    ComponentShowAdminDTO convertToAdminDTO(Component component) {
+        Map<String, String> texts = new HashMap<>();
+        Map<String, byte[]> images = new HashMap<>();
+        Map<String, String> videos = new HashMap<>();
+
+        texts.put("English", component.getTextEnglish());
+        texts.put("Dutch", component.getTextDutch());
+        texts.put("German", component.getTextGerman());
+        texts.put("French", component.getTextFrench());
+
+        images.put("English", component.getImageEnglish());
+        images.put("Dutch", component.getImageDutch());
+        images.put("German", component.getImageGerman());
+        images.put("French", component.getImageFrench());
+
+        videos.put("English", component.getVideoPathEnglish());
+        videos.put("Dutch", component.getVideoPathDutch());
+        videos.put("German", component.getVideoPathGerman());
+        videos.put("French", component.getVideoPathFrench());
+
+        Map<String, String> base64Media = new HashMap<>();
+        String chosenMediaType = null;
+
+        for (String lang : texts.keySet()) {
+            byte[] img = images.get(lang);
+            if (img != null && img.length > 0) {
+                String b64 = Base64.getEncoder().encodeToString(img);
+                base64Media.put(lang, "data:image/jpeg;base64," + b64);
+                chosenMediaType = "image/jpeg";
+                continue;
+            }
+
+            String path = videos.get(lang);
+            if (path != null && !path.trim().isEmpty()) {
+                try {
+                    byte[] vidBytes = Files.readAllBytes(Paths.get(path).normalize());
+                    String b64 = Base64.getEncoder().encodeToString(vidBytes);
+                    base64Media.put(lang, "data:video/mp4;base64," + b64);
+                    chosenMediaType = "video/mp4";
+                    continue;
+                } catch (java.io.IOException e) {
+                    log.error("Could not read {} media at {}: {}", lang, path, e.getMessage());
+                }
+            }
+
+            base64Media.put(lang, null);
+        }
+
+        return ComponentShowAdminDTO.builder()
+                .id(component.getId())
+                .textEnglish(texts.get("English"))
+                .base64MediaEnglish(base64Media.get("English"))
+                .textDutch(texts.get("Dutch"))
+                .base64MediaDutch(base64Media.get("Dutch"))
+                .textGerman(texts.get("German"))
+                .base64MediaGerman(base64Media.get("German"))
+                .textFrench(texts.get("French"))
+                .base64MediaFrench(base64Media.get("French"))
+                .mediaType(chosenMediaType)
+                .active(component.getActive())
                 .moduleId(component.getModule().getId())
                 .build();
     }
@@ -323,51 +326,56 @@ public class ComponentService {
             text = component.getTextEnglish();
         }
 
-        String mediaPath = getComponentField(component, "getImagePath" + language, null);
-        if (mediaPath == null) {
-            mediaPath = getComponentField(component, "getVideoPath" + language, null);
-        }
+        byte[] imageBytes = null;
+        String videoPath = null;
 
-        if (mediaPath == null) {
-            mediaPath = component.getImagePathEnglish();
-            if (mediaPath == null) {
-                mediaPath = component.getVideoPathEnglish();
-            }
+        switch (language) {
+            case "Dutch":
+                imageBytes = component.getImageDutch();
+                videoPath = component.getVideoPathDutch();
+                break;
+            case "German":
+                imageBytes = component.getImageGerman();
+                videoPath = component.getVideoPathGerman();
+                break;
+            case "French":
+                imageBytes = component.getImageFrench();
+                videoPath = component.getVideoPathFrench();
+                break;
+            default:
+                imageBytes = component.getImageEnglish();
+                videoPath = component.getVideoPathEnglish();
+        }
+        if ((imageBytes == null || imageBytes.length == 0) &&
+                (videoPath == null || videoPath.trim().isEmpty())) {
+            imageBytes = component.getImageEnglish();
+            videoPath = component.getVideoPathEnglish();
         }
 
         String base64Media = null;
         String mediaType = null;
 
-        if (mediaPath != null) {
+        if (imageBytes != null && imageBytes.length > 0) {
+            String b64 = Base64.getEncoder().encodeToString(imageBytes);
+            base64Media = "data:image/jpeg;base64," + b64;
+        } else if (videoPath != null && !videoPath.trim().isEmpty()) {
             try {
-                Path filePath = Paths.get(mediaPath).normalize();
-                byte[] mediaBytes = Files.readAllBytes(filePath);
-                base64Media = Base64.getEncoder().encodeToString(mediaBytes);
-
-                if (GlobalService.isVideoFile(mediaPath)) {
-                    mediaType = "video/mp4";
-                    base64Media = "data:video/mp4;base64," + base64Media;
-                } else if (GlobalService.isImageFile(mediaPath)) {
-                    mediaType = "image/jpeg";
-                    base64Media = "data:image/jpeg;base64," + base64Media;
-                } else {
-                    String message = "Unsupported media format for file: " + mediaPath;
-                    log.error(message);
-                    throw new InvalidFileTypeException(message);
-                }
-            } catch (IOException e) {
-                log.error("Error reading media file at {}: {}", mediaPath, e.getMessage());
-                throw new FileReadException("Error reading media file: " + mediaPath);
+                byte[] vidBytes = Files.readAllBytes(Paths.get(videoPath).normalize());
+                String b64 = Base64.getEncoder().encodeToString(vidBytes);
+                base64Media = "data:video/mp4;base64," + b64;
+            } catch (java.io.IOException e) {
+                log.error("Error reading video file at {}: {}", videoPath, e.getMessage());
+                throw new FileReadException("Could not read media file: " + videoPath);
             }
         }
 
         return ComponentShowDTO.builder()
                 .id(component.getId())
                 .text(text)
+                .mediaType(mediaType)
+                .base64Media(base64Media)
                 .active(component.getActive())
                 .moduleId(component.getModule().getId())
-                .base64Media(base64Media)
-                .mediaType(mediaType)
                 .build();
     }
 
@@ -399,40 +407,22 @@ public class ComponentService {
     }
 
     public Map<String, String> saveComponentMedia(
-            MultipartFile imageFileEnglish, MultipartFile videoFileEnglish,
-            MultipartFile imageFileDutch, MultipartFile videoFileDutch,
-            MultipartFile imageFileGerman, MultipartFile videoFileGerman,
-            MultipartFile imageFileFrench, MultipartFile videoFileFrench) {
+            MultipartFile videoFileEnglish,
+            MultipartFile videoFileDutch,
+            MultipartFile videoFileGerman,
+            MultipartFile videoFileFrench) {
 
         Map<String, String> mediaPaths = new HashMap<>();
         mediaPaths.putAll(
-                GlobalService.saveMedia(imageFileEnglish, videoFileEnglish, uploadDirImage, uploadDirVideo, "English"));
+                GlobalService.saveMedia(videoFileEnglish, uploadDirVideo, "English"));
         mediaPaths.putAll(
-                GlobalService.saveMedia(imageFileDutch, videoFileDutch, uploadDirImage, uploadDirVideo, "Dutch"));
+                GlobalService.saveMedia(videoFileDutch, uploadDirVideo, "Dutch"));
         mediaPaths.putAll(
-                GlobalService.saveMedia(imageFileGerman, videoFileGerman, uploadDirImage, uploadDirVideo, "German"));
+                GlobalService.saveMedia(videoFileGerman, uploadDirVideo, "German"));
         mediaPaths.putAll(
-                GlobalService.saveMedia(imageFileFrench, videoFileFrench, uploadDirImage, uploadDirVideo, "French"));
+                GlobalService.saveMedia(videoFileFrench, uploadDirVideo, "French"));
 
         return mediaPaths;
-    }
-
-    public String getBase64MediaFromUrl(String mediaPath) {
-        if (mediaPath != null) {
-            try {
-                Path filePath = Paths.get(mediaPath).normalize();
-                byte[] mediaBytes = Files.readAllBytes(filePath);
-                String base64Encoded = Base64.getEncoder().encodeToString(mediaBytes);
-                String base64Media = GlobalService.isVideoFile(mediaPath)
-                        ? "data:video/mp4;base64," + base64Encoded
-                        : "data:image/jpeg;base64," + base64Encoded;
-                return base64Media;
-            } catch (IOException e) {
-                log.error("Error reading media file at {}: {}", mediaPath, e.getMessage());
-                return null;
-            }
-        }
-        return null;
     }
 
     public String getMediaType(String base64Media) {

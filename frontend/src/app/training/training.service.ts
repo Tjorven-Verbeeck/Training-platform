@@ -8,6 +8,7 @@ import { switchMap } from 'rxjs/operators';
 @Injectable({
   providedIn: 'root'
 })
+
 export class TrainingService {
   private apiUrl = `${environment.apiUrl}/training`;
   public imagePreviewUrl?: string  = '';
@@ -22,6 +23,7 @@ export class TrainingService {
   
   async saveTraining(formData: FormData): Promise<Training> { 
     try {
+      console.log("FormData before send:", formData);
       return await lastValueFrom(this.http.post<Training>(this.apiUrl, formData));
     } catch (error) {
       console.error("Error saving training:", error);

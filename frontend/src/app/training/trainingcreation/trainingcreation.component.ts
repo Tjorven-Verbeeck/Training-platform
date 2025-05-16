@@ -2,7 +2,7 @@ import { Component } from '@angular/core';
 import { TrainingService } from '../training.service';
 import { ModuleService } from '../../module/module.service';
 import { NgClass } from '@angular/common';
-import { ModuleDTO, Training } from '../../types';
+import { ComponentDTO, ModuleDTO, Training } from '../../types';
 import { Router, RouterModule } from '@angular/router';
 import { ComponentService } from '../../component/component.service';
 import { SharedModule } from '../../../shared/shared.module';
@@ -36,9 +36,9 @@ export class TrainingcreationComponent {
   bannerImagePreview: string | null = null;
   
   constructor(
-    private trainingService: TrainingService, 
-    private moduleService: ModuleService, 
-    private componentService: ComponentService, 
+    private trainingService: TrainingService,
+    private moduleService: ModuleService,
+    private componentService: ComponentService,
     private saveService: SaveServiceService,
     private router: Router,
     private authService: AuthService,
@@ -47,9 +47,9 @@ export class TrainingcreationComponent {
   ) {}
 
   async ngOnInit() {
-    this.componentService.moduleCounter++;  
+    this.componentService.moduleCounter++;
     console.log(this.componentService.moduleCounter);
-    
+
     this.trainingModules = this.moduleService.getModules();
     console.log('Modules to attach:', this.trainingModules);
 
@@ -61,7 +61,7 @@ export class TrainingcreationComponent {
     this.training.descriptionFrench = this.saveService.getTrainingDescription('French');
     this.training.nameDutch = this.saveService.getTrainingName('Dutch');
     this.training.descriptionDutch = this.saveService.getTrainingDescription('Dutch');
-    
+
     this.selectedFile = this.saveService.getTrainingImage();
     this.training.active = this.saveService.getTrainingActive();
     this.training.product = this.saveService.getProduct();
@@ -73,18 +73,18 @@ export class TrainingcreationComponent {
     } catch (error) {
       console.error('Error fetching user data:', error);
       this.userData = null;
-  }
+    }
   }
 
   setStep(step: number) {
     this.currentStep = step;
-    
+
     this.saveService.setTrainingDetails(
-      this.training.nameEnglish, this.training.descriptionEnglish, 
-      this.training.nameGerman, this.training.descriptionGerman, 
-      this.training.nameFrench, this.training.descriptionFrench, 
-      this.training.nameDutch, this.training.descriptionDutch,this.training.active,this.training.product, 
-      this.selectedFile 
+      this.training.nameEnglish, this.training.descriptionEnglish,
+      this.training.nameGerman, this.training.descriptionGerman,
+      this.training.nameFrench, this.training.descriptionFrench,
+      this.training.nameDutch, this.training.descriptionDutch, this.training.active, this.training.product,
+      this.selectedFile
     );
   }
 
@@ -110,7 +110,7 @@ export class TrainingcreationComponent {
   saveTraining() {
     if (!this.training.nameEnglish || !this.training.descriptionEnglish ) {
       this.isSuccess = false;
-      this.saveMessage = this.messages[0];  
+      this.saveMessage = this.messages[0];
       setTimeout(() => (this.saveMessage = undefined), 3000);
       return;
     }
@@ -139,10 +139,12 @@ export class TrainingcreationComponent {
 
     const formData = new FormData();
     formData.append('training', new Blob([JSON.stringify(this.training)], { type: 'application/json' }));
-    
+
+    // Append training banner image
     if (this.selectedFile) {
       formData.append('imageFile', this.selectedFile);
     }
+    // Append question images
     this.trainingModules.forEach((mod, moduleIndex) => {
       mod.questions?.forEach((question, questionIndex) => {
         if (question.imageEnglish) {
@@ -170,25 +172,44 @@ export class TrainingcreationComponent {
           );
         }
       });
+      // Append component media
+      mod.components?.forEach((component, componentIndex) => {
+        this.languageService.languages.forEach((lang) => {
+          const imageField = `image${lang}` as keyof ComponentDTO;
+          const videoField = `video${lang}` as keyof ComponentDTO;
+          if (component[imageField]) {
+            formData.append(
+              `componentImages[${moduleIndex}][${componentIndex}][${lang}]`,
+              component[imageField] as File
+            );
+          }
+          if (component[videoField]) {
+            formData.append(
+              `componentVideos[${moduleIndex}][${componentIndex}][${lang}]`,
+              component[videoField] as File
+            );
+          }
+        });
+      });
     })
-    
+
     this.trainingService.saveTraining(formData)
       .then((createdTraining) => {
-        this.training = {} as Training; 
+        this.training = {} as Training;
         this.selectedFile = undefined;
         this.isSuccess = true;
-        this.saveMessage = this.messages[1];  
+        this.saveMessage = this.messages[1];
         this.popupService.showConfirmPopup().then((confirmed) => {
           if (confirmed) {
-            this.router.navigate([`/${this.userData.role?.toLowerCase()}/edit-training/` + createdTraining.id], {state: { step: 3 }});
+            this.router.navigate([`/${this.userData.role?.toLowerCase()}/edit-training/` + createdTraining.id], { state: { step: 3 } });
           } else if (!confirmed) {
             this.router.navigate([`/${this.userData.role?.toLowerCase()}/training-overview`]);
-          }  
+          }
         });
       })
       .catch(() => {
-        this.isSuccess = false;  
-        this.saveMessage = this.messages[2];  
+        this.isSuccess = false;
+        this.saveMessage = this.messages[2];
       })
       .finally(() => {
         this.loading = false;  
@@ -197,13 +218,13 @@ export class TrainingcreationComponent {
         this.trainingService.imagePreviewUrl = '';
       });
   }
-  
+
   isLanguageFilled(lang: string): boolean {
     const nameField = this.training[this.getLanguageField('name', lang)];
     const descriptionField = this.training[this.getLanguageField('description', lang)];
-    return !!(nameField && descriptionField);  
+    return !!(nameField && descriptionField);
   }
-  
+
   getLanguageField(fieldName: string, language?: string): string {
     const langKey = (language || this.languageService.currentLanguage).toLowerCase();
     return `${fieldName}${langKey.charAt(0).toUpperCase() + langKey.slice(1)}`;

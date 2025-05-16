@@ -6,6 +6,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
 
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -14,6 +15,7 @@ import ap.periskal.backend.dto.ComponentDTO;
 import ap.periskal.backend.dto.ModuleDTO;
 import ap.periskal.backend.dto.OptionDTO;
 import ap.periskal.backend.dto.QuestionDTO;
+import ap.periskal.backend.exception.io.FileReadException;
 import ap.periskal.backend.exception.notfound.ModuleNotFoundException;
 import ap.periskal.backend.exception.notfound.TrainingNotFoundException;
 import ap.periskal.backend.exception.validation.module.InvalidModuleDataException;
@@ -34,6 +36,9 @@ public class ModuleService {
     private final TrainingRepository trainingRepository;
     private final ProgressService progressService;
 
+    @Value("${upload.dir}/component/video")
+    private String uploadDirVideo;
+
     public ModuleService(ModuleRepository moduleRepository, TrainingRepository trainingRepository,
             ProgressService progressService) {
         this.moduleRepository = moduleRepository;
@@ -43,6 +48,8 @@ public class ModuleService {
 
     public ModuleDTO createModule(
             ModuleDTO moduleDTO,
+            Map<String, MultipartFile> componentImages,
+            Map<String, MultipartFile> componentVideos,
             Map<String, MultipartFile> questionImages) throws Exception {
 
         validateModuleDTO(moduleDTO);
@@ -73,24 +80,70 @@ public class ModuleService {
                 .build();
 
         if (moduleDTO.getComponents() != null && !moduleDTO.getComponents().isEmpty()) {
-            List<Component> components = moduleDTO.getComponents().stream()
-                    .map(cDto -> Component.builder()
-                            .textEnglish(cDto.getTextEnglish())
-                            .active(cDto.isActive())
-                            .imagePathEnglish(cDto.getImagePathEnglish())
-                            .videoPathEnglish(cDto.getVideoPathEnglish())
-                            .textDutch(cDto.getTextDutch())
-                            .imagePathDutch(cDto.getImagePathDutch())
-                            .videoPathDutch(cDto.getVideoPathDutch())
-                            .textGerman(cDto.getTextGerman())
-                            .imagePathGerman(cDto.getImagePathGerman())
-                            .videoPathGerman(cDto.getVideoPathGerman())
-                            .textFrench(cDto.getTextFrench())
-                            .imagePathFrench(cDto.getImagePathFrench())
-                            .videoPathFrench(cDto.getVideoPathFrench())
-                            .module(module)
-                            .build())
-                    .collect(Collectors.toList());
+            List<Component> components = new ArrayList<>();
+            for (int i = 0; i < moduleDTO.getComponents().size(); i++) {
+                ComponentDTO cDto = moduleDTO.getComponents().get(i);
+                Component component = Component.builder()
+                        .textEnglish(cDto.getTextEnglish())
+                        .active(cDto.isActive())
+                        .textDutch(cDto.getTextDutch())
+                        .textGerman(cDto.getTextGerman())
+                        .textFrench(cDto.getTextFrench())
+                        .module(module)
+                        .build();
+
+                for (String lang : List.of("English", "Dutch", "German", "French")) {
+                    String imageKey = String.format("componentImages[%d][%s]", i, lang);
+                    if (componentImages != null && componentImages.containsKey(imageKey)) {
+                        MultipartFile imgFile = componentImages.get(imageKey);
+                        if (imgFile != null && !imgFile.isEmpty()) {
+                            try {
+                                switch (lang) {
+                                    case "English":
+                                        component.setImageEnglish(imgFile.getBytes());
+                                        break;
+                                    case "Dutch":
+                                        component.setImageDutch(imgFile.getBytes());
+                                        break;
+                                    case "German":
+                                        component.setImageGerman(imgFile.getBytes());
+                                        break;
+                                    case "French":
+                                        component.setImageFrench(imgFile.getBytes());
+                                        break;
+                                }
+                            } catch (IOException e) {
+                                throw new FileReadException(
+                                        "Failed to read image file for component " + i + ", language " + lang);
+                            }
+                        }
+                    }
+
+                    String videoKey = String.format("componentVideos[%d][%s]", i, lang);
+                    if (componentVideos != null && componentVideos.containsKey(videoKey)) {
+                        MultipartFile vidFile = componentVideos.get(videoKey);
+                        if (vidFile != null && !vidFile.isEmpty()) {
+                            Map<String, String> videoPaths = GlobalService.saveMedia(vidFile, uploadDirVideo, lang);
+                            switch (lang) {
+                                case "English":
+                                    component.setVideoPathEnglish(videoPaths.get("videoPath" + lang));
+                                    break;
+                                case "Dutch":
+                                    component.setVideoPathDutch(videoPaths.get("videoPath" + lang));
+                                    break;
+                                case "German":
+                                    component.setVideoPathGerman(videoPaths.get("videoPath" + lang));
+                                    break;
+                                case "French":
+                                    component.setVideoPathFrench(videoPaths.get("videoPath" + lang));
+                                    break;
+                            }
+                        }
+                    }
+                }
+
+                components.add(component);
+            }
             module.setComponents(components);
         }
 
@@ -106,7 +159,7 @@ public class ModuleService {
                         .module(module);
 
                 if (questionImages != null) {
-                    String baseKey = String.format("questionImages[%d][%d]", 0, qIndex);
+                    String baseKey = String.format("questionImages[0][%d]", qIndex);
                     MultipartFile en = questionImages.get(baseKey + "[en]");
                     MultipartFile de = questionImages.get(baseKey + "[de]");
                     MultipartFile fr = questionImages.get(baseKey + "[fr]");
@@ -146,7 +199,8 @@ public class ModuleService {
         return convertToDTO(saved);
     }
 
-    public ModuleDTO updateModule(ModuleDTO moduleDTO, Map<String, MultipartFile> questionImages) throws Exception {
+    public ModuleDTO updateModule(ModuleDTO moduleDTO, Map<String, MultipartFile> componentImages,
+            Map<String, MultipartFile> componentVideos, Map<String, MultipartFile> questionImages) throws Exception {
         validateModuleDTO(moduleDTO);
 
         Module module = moduleRepository.findById(moduleDTO.getId())
@@ -185,20 +239,20 @@ public class ModuleService {
                         .module(module);
 
                 if (questionImages != null) {
-                    String baseKey = String.format("questionImages[%d][%d]", 0, qIndex);
+                    String baseKey = String.format("questionImages[0][%d]", qIndex);
                     MultipartFile en = questionImages.get(baseKey + "[en]");
+                    MultipartFile de = questionImages.get(baseKey + "[de]");
+                    MultipartFile fr = questionImages.get(baseKey + "[fr]");
+                    MultipartFile nl = questionImages.get(baseKey + "[nl]");
                     if (en != null && !en.isEmpty()) {
                         qb.pictureEnglish(toBytes(en));
                     }
-                    MultipartFile de = questionImages.get(baseKey + "[de]");
                     if (de != null && !de.isEmpty()) {
                         qb.pictureGerman(toBytes(de));
                     }
-                    MultipartFile fr = questionImages.get(baseKey + "[fr]");
                     if (fr != null && !fr.isEmpty()) {
                         qb.pictureFrench(toBytes(fr));
                     }
-                    MultipartFile nl = questionImages.get(baseKey + "[nl]");
                     if (nl != null && !nl.isEmpty()) {
                         qb.pictureDutch(toBytes(nl));
                     }
@@ -278,17 +332,14 @@ public class ModuleService {
                                 .id(component.getId())
                                 .textEnglish(component.getTextEnglish())
                                 .active(component.getActive())
-                                .imagePathEnglish(component.getImagePathEnglish())
                                 .videoPathEnglish(component.getVideoPathEnglish())
                                 .textDutch(component.getTextDutch())
-                                .imagePathDutch(component.getImagePathDutch())
                                 .videoPathDutch(component.getVideoPathDutch())
                                 .textGerman(component.getTextGerman())
-                                .imagePathGerman(component.getImagePathGerman())
                                 .videoPathGerman(component.getVideoPathGerman())
                                 .textFrench(component.getTextFrench())
-                                .imagePathFrench(component.getImagePathFrench())
                                 .videoPathFrench(component.getVideoPathFrench())
+                                .mediaType(null)
                                 .moduleId(module.getId())
                                 .build())
                         .collect(Collectors.toList()))
@@ -402,8 +453,13 @@ public class ModuleService {
         return str == null || str.trim().isEmpty();
     }
 
-    private Byte[] toBytes(MultipartFile file) throws IOException {
-        byte[] raw = file.getBytes();
+    private Byte[] toBytes(MultipartFile file) {
+        byte[] raw;
+        try {
+            raw = file.getBytes();
+        } catch (java.io.IOException e) {
+            throw new FileReadException("Failed to read image file");
+        }
         Byte[] boxed = new Byte[raw.length];
         for (int i = 0; i < raw.length; i++) {
             boxed[i] = raw[i];

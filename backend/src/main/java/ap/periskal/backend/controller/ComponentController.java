@@ -13,7 +13,6 @@ import org.springframework.web.multipart.MultipartFile;
 import ap.periskal.backend.dto.ComponentDTO;
 import ap.periskal.backend.dto.ComponentShowAdminDTO;
 import ap.periskal.backend.dto.ComponentShowDTO;
-import ap.periskal.backend.dto.EditComponentDTO;
 import ap.periskal.backend.exception.io.FileReadException;
 import ap.periskal.backend.service.ComponentService;
 import lombok.extern.slf4j.Slf4j;
@@ -27,70 +26,53 @@ public class ComponentController {
     @Value("${upload.dir}/component/video")
     String uploadDirVideo;
 
-    @Value("${upload.dir}/component/image")
-    String uploadDirImage;
-
     public ComponentController(ComponentService componentService) {
         this.componentService = componentService;
     }
 
     @PostMapping(consumes = "multipart/form-data")
-    public ResponseEntity<Map<String, String>> createComponentMedia(
-            @RequestPart(value = "imageFileEnglish", required = false) MultipartFile imageFileEnglish,
-            @RequestPart(value = "videoFileEnglish", required = false) MultipartFile videoFileEnglish,
-            @RequestPart(value = "imageFileDutch", required = false) MultipartFile imageFileDutch,
-            @RequestPart(value = "videoFileDutch", required = false) MultipartFile videoFileDutch,
-            @RequestPart(value = "imageFileGerman", required = false) MultipartFile imageFileGerman,
-            @RequestPart(value = "videoFileGerman", required = false) MultipartFile videoFileGerman,
-            @RequestPart(value = "imageFileFrench", required = false) MultipartFile imageFileFrench,
-            @RequestPart(value = "videoFileFrench", required = false) MultipartFile videoFileFrench) {
+    public ResponseEntity<ComponentDTO> createComponent(
+            @RequestPart("component") ComponentDTO componentDTO,
+            @RequestParam Map<String, MultipartFile> files) {
+        Map<String, MultipartFile> images = new HashMap<>();
+        Map<String, MultipartFile> videos = new HashMap<>();
 
-        Map<String, String> mediaPaths = componentService.saveComponentMedia(imageFileEnglish, videoFileEnglish,
-                imageFileDutch, videoFileDutch, imageFileGerman, videoFileGerman, imageFileFrench, videoFileFrench);
-        return ResponseEntity.ok(mediaPaths);
+        for (Map.Entry<String, MultipartFile> entry : files.entrySet()) {
+            String key = entry.getKey();
+            if (key.startsWith("componentImages")) {
+                String lang = key.substring("componentImages".length());
+                images.put(lang, entry.getValue());
+            } else if (key.startsWith("videoFile")) {
+                String lang = key.substring("videoFile".length());
+                videos.put(lang, entry.getValue());
+            }
+        }
+
+        ComponentDTO createdComponent = componentService.createComponent(componentDTO, images, videos);
+        return ResponseEntity.ok(createdComponent);
     }
 
     @PutMapping(consumes = "multipart/form-data")
     public ResponseEntity<ComponentDTO> updateComponent(
-            @RequestPart("component") ComponentDTO componentDTO,
-            @RequestPart(value = "imageFileEnglish", required = false) MultipartFile imageFileEnglish,
-            @RequestPart(value = "videoFileEnglish", required = false) MultipartFile videoFileEnglish,
-            @RequestPart(value = "imageFileDutch", required = false) MultipartFile imageFileDutch,
-            @RequestPart(value = "videoFileDutch", required = false) MultipartFile videoFileDutch,
-            @RequestPart(value = "imageFileGerman", required = false) MultipartFile imageFileGerman,
-            @RequestPart(value = "videoFileGerman", required = false) MultipartFile videoFileGerman,
-            @RequestPart(value = "imageFileFrench", required = false) MultipartFile imageFileFrench,
-            @RequestPart(value = "videoFileFrench", required = false) MultipartFile videoFileFrench) {
+            @RequestPart("component") ComponentDTO componentDTO, 
+            @RequestParam Map<String, MultipartFile> files) {
+        Map<String, MultipartFile> images = new HashMap<>();
+        Map<String, MultipartFile> videos = new HashMap<>();
 
-        Map<String, String> mediaPaths = componentService.saveComponentMedia(imageFileEnglish, videoFileEnglish,
-                imageFileDutch, videoFileDutch, imageFileGerman, videoFileGerman, imageFileFrench, videoFileFrench);
-        componentDTO.applyMediaPaths(mediaPaths);
-        ComponentDTO updatedComponent = componentService.updateComponent(componentDTO);
+        for (Map.Entry<String, MultipartFile> entry : files.entrySet()) {
+            String key = entry.getKey();
+            if (key.startsWith("componentImages")) {
+                String lang = key.substring("componentImages".length());
+                images.put(lang, entry.getValue());
+            } else if (key.startsWith("videoFile")) {
+                String lang = key.substring("videoFile".length());
+                videos.put(lang, entry.getValue());
+            }
+        }
+
+        ComponentDTO updatedComponent = componentService.updateComponent(componentDTO, images,
+                videos);
         return ResponseEntity.ok(updatedComponent);
-    }
-
-    @PostMapping(value = "/create", consumes = "multipart/form-data")
-    public ResponseEntity<Map<String, Object>> createComponent(
-            @RequestPart("component") ComponentDTO componentDTO,
-            @RequestPart(value = "imageFileEnglish", required = false) MultipartFile imageFileEnglish,
-            @RequestPart(value = "videoFileEnglish", required = false) MultipartFile videoFileEnglish,
-            @RequestPart(value = "imageFileDutch", required = false) MultipartFile imageFileDutch,
-            @RequestPart(value = "videoFileDutch", required = false) MultipartFile videoFileDutch,
-            @RequestPart(value = "imageFileGerman", required = false) MultipartFile imageFileGerman,
-            @RequestPart(value = "videoFileGerman", required = false) MultipartFile videoFileGerman,
-            @RequestPart(value = "imageFileFrench", required = false) MultipartFile imageFileFrench,
-            @RequestPart(value = "videoFileFrench", required = false) MultipartFile videoFileFrench) {
-
-        Map<String, String> mediaPaths = componentService.saveComponentMedia(imageFileEnglish, videoFileEnglish,
-                imageFileDutch, videoFileDutch, imageFileGerman, videoFileGerman, imageFileFrench, videoFileFrench);
-        componentDTO.applyMediaPaths(mediaPaths);
-        ComponentDTO createdComponent = componentService.createComponent(componentDTO);
-
-        Map<String, Object> response = new HashMap<>();
-        response.put("component", createdComponent);
-        response.putAll(mediaPaths);
-
-        return ResponseEntity.ok(response);
     }
 
     @GetMapping("/all/{id}")
@@ -109,10 +91,9 @@ public class ComponentController {
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<EditComponentDTO> getComponent(@PathVariable Long id,
+    public ResponseEntity<ComponentShowAdminDTO> getComponent(@PathVariable Long id,
             @RequestHeader("Accept-Language") String lang) throws FileReadException {
-
-        EditComponentDTO component = componentService.getComponent(id);
+        ComponentShowAdminDTO component = componentService.getComponent(id);
         return ResponseEntity.ok(component);
     }
 }

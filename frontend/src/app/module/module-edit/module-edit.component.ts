@@ -18,20 +18,20 @@ import { Subscription } from 'rxjs';
   templateUrl: './module-edit.component.html',
   styleUrl: './module-edit.component.css'
 })
-
 export class ModuleEditComponent {
-  @Input("id") id: string ="";  
-  steps: string[] = ["BASIC_SETUP", "COMPONENTS", "QUESTIONPOOL", "PREVIEW"]
-  currentStep: number = 1
-  module : ModuleDTO = {} as ModuleDTO
-  saveMessage?: string
-  isSuccess?: boolean
+  @Input("id") id: string = "";
+  steps: string[] = ["BASIC_SETUP", "COMPONENTS", "QUESTIONPOOL", "PREVIEW"];
+  currentStep: number = 1;
+  module: ModuleDTO = {} as ModuleDTO;
+  saveMessage?: string;
+  isSuccess?: boolean;
   loading: boolean = false;
   userData: any = [];
   showComponents?: ComponentDTO[] = [];
   private componentsSub?: Subscription;
+  questionImages: { [key: string]: File | null } = {};
 
-  constructor(private moduleService: ModuleService, private router: Router, private authService: AuthService, private languageService: LanguageService, private componentService: ComponentService){}
+  constructor(private moduleService: ModuleService, private router: Router, private authService: AuthService, private languageService: LanguageService, private componentService: ComponentService) { }
 
   ngOnInit(): void {
     this.languageService.setLanguage("English");
@@ -46,7 +46,7 @@ export class ModuleEditComponent {
         });
       }
     });
-  
+
     this.componentsSub = this.languageService.showComponents$.subscribe(components => {
       this.loading = false;
       this.showComponents = components;
@@ -56,11 +56,11 @@ export class ModuleEditComponent {
   ngOnDestroy(): void {
     this.componentsSub?.unsubscribe();
   }
-  
+
   private processPreviewUrls(questions?: QuestionDTO[]): void {
     questions?.forEach(q => {
       q.previewUrls = {};
-      
+
       const langs = this.languageService.languages;
       langs.forEach(lang => {
         const key = `picture${lang}` as keyof QuestionDTO;
@@ -70,9 +70,9 @@ export class ModuleEditComponent {
       });
     });
   }
-  
-  setStep(step: number){
-    this.currentStep = step
+
+  setStep(step: number) {
+    this.currentStep = step;
   }
 
   toggleActive(event: any): void {
@@ -86,68 +86,47 @@ export class ModuleEditComponent {
       setTimeout(() => (this.saveMessage = undefined), 3000);
       return;
     }
-  
+
     this.loading = true;
     this.saveMessage = undefined;
 
-this.module.questions?.forEach(q => {
-  if ((!q.pictureEnglish || q.pictureEnglish.length === 0) && q.previewUrls?.['English']) {
-    q.pictureEnglish = this.dataUrlToByteArray(q.previewUrls['English']);
-    console.log('Question preview restored bytes (English):', q.pictureEnglish);
-  }
-  if ((!q.pictureGerman || q.pictureGerman.length === 0) && q.previewUrls?.['German']) {
-    q.pictureGerman = this.dataUrlToByteArray(q.previewUrls['German']);
-  }
-  if ((!q.pictureFrench || q.pictureFrench.length === 0) && q.previewUrls?.['French']) {
-    q.pictureFrench = this.dataUrlToByteArray(q.previewUrls['French']);
-  }
-  if ((!q.pictureDutch || q.pictureDutch.length === 0) && q.previewUrls?.['Dutch']) {
-    q.pictureDutch = this.dataUrlToByteArray(q.previewUrls['Dutch']);
-  }
-});
-
-    const formData = new FormData();
-    
-    formData.append(
-      "module",
-      new Blob([JSON.stringify(this.module)], { type: "application/json" })
-    );
-  
-    this.module.questions?.forEach((q, questionIndex) => {
-      if (q.imageEnglish) {
-        formData.append(
-          `questionImages[0][${questionIndex}][en]`,
-          q.imageEnglish
-        );
+    this.module.questions?.forEach(q => {
+      if ((!q.pictureEnglish || q.pictureEnglish.length === 0) && q.previewUrls?.['English']) {
+        q.pictureEnglish = this.dataUrlToByteArray(q.previewUrls['English']);
+        console.log('Question preview restored bytes (English):', q.pictureEnglish);
       }
-      if (q.imageGerman) {
-        formData.append(
-          `questionImages[0][${questionIndex}][de]`,
-          q.imageGerman
-        );
+      if ((!q.pictureGerman || q.pictureGerman.length === 0) && q.previewUrls?.['German']) {
+        q.pictureGerman = this.dataUrlToByteArray(q.previewUrls['German']);
       }
-      if (q.imageFrench) {
-        formData.append(
-          `questionImages[0][${questionIndex}][fr]`,
-          q.imageFrench
-        );
+      if ((!q.pictureFrench || q.pictureFrench.length === 0) && q.previewUrls?.['French']) {
+        q.pictureFrench = this.dataUrlToByteArray(q.previewUrls['French']);
       }
-      if (q.imageDutch) {
-        formData.append(
-          `questionImages[0][${questionIndex}][nl]`,
-          q.imageDutch
-        );
+      if ((!q.pictureDutch || q.pictureDutch.length === 0) && q.previewUrls?.['Dutch']) {
+        q.pictureDutch = this.dataUrlToByteArray(q.previewUrls['Dutch']);
       }
     });
-    
-    this.moduleService
-      .updateModule(formData)        
+
+    const formData = new FormData();
+    formData.append("module", new Blob([JSON.stringify(this.module)], { type: "application/json" }));
+
+    // Append question images
+    this.module.questions?.forEach((q, questionIndex) => {
+      this.languageService.languages.forEach(lang => {
+        const imageField = `image${lang}` as keyof QuestionDTO;
+        if (q[imageField]) {
+          formData.append(
+            `questionImages[0][${questionIndex}][${lang.toLowerCase().substring(0, 2)}]`,
+            q[imageField] as File
+          );
+        }
+      });
+    });
+
+    this.moduleService.updateModule(formData)
       .then(() => {
         this.isSuccess = true;
         this.saveMessage = "MODULE_UPDATE_SUCCESS";
-        this.router.navigate([
-          `/${this.userData.role?.toLowerCase()}/edit-training/${this.module.trainingID}`,
-        ]);
+        this.router.navigate([`/${this.userData.role?.toLowerCase()}/edit-training/${this.module.trainingID}`]);
       })
       .catch((error) => {
         console.error("Error updating module:", error);
@@ -166,11 +145,11 @@ this.module.questions?.forEach(q => {
   }
 
   addQuestion(): void {
-  this.module.questions!.push({
-    type:        'Multiple Choice',
-    textEnglish: '', textGerman: '', textFrench: '', textDutch: '',
-    options: [{ textEnglish: '', textGerman: '', textFrench: '', textDutch: '', isCorrect: false }]
-  });
+    this.module.questions!.push({
+      type: 'Multiple Choice',
+      textEnglish: '', textGerman: '', textFrench: '', textDutch: '',
+      options: [{ textEnglish: '', textGerman: '', textFrench: '', textDutch: '', isCorrect: false }]
+    });
   }
 
   removeQuestion(idx: number): void {
@@ -188,10 +167,9 @@ this.module.questions?.forEach(q => {
   onImageFileSelected(event: any, questionIndex: number): void {
     const file = event.target.files[0];
     if (!file) return;
-  
+
     const question = this.module.questions![questionIndex];
-  
-    
+
     switch (this.getCurrentLanguage()) {
       case 'English':
         question.imageEnglish = file;
@@ -206,28 +184,23 @@ this.module.questions?.forEach(q => {
         question.imageDutch = file;
         break;
     }
-  
-    
+
     const reader = new FileReader();
     reader.onload = () => {
       if (!question.previewUrls) question.previewUrls = {};
       question.previewUrls[this.getCurrentLanguage()] = reader.result as string;
     };
     reader.readAsDataURL(file);
-  
+
     event.target.value = '';
   }
- 
-  
+
   private byteArrayToDataUrl(bytes: number[]): string {
-    
-    const binary = bytes
-      .map(b => String.fromCharCode((b + 256) % 256))
-      .join('');
+    const binary = bytes.map(b => String.fromCharCode((b + 256) % 256)).join('');
     const base64 = btoa(binary);
-    
     return `data:image/png;base64,${base64}`;
   }
+
   private dataUrlToByteArray(dataUrl: string): number[] {
     const base64 = dataUrl.split(',')[1];
     const binary = atob(base64);
@@ -237,10 +210,9 @@ this.module.questions?.forEach(q => {
     }
     return bytes;
   }
-  
-  getCurrentLanguage(){
+
+  getCurrentLanguage() {
     return this.languageService.currentLanguage
   }
 
-  
 }

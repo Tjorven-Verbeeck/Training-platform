@@ -35,16 +35,16 @@ public class Training {
     @Builder.Default
     private Boolean active = false;
 
+    @Lob
+    @Column(name = "banner_image", columnDefinition = "MEDIUMBLOB")
+    private byte[] bannerImage;
+
     @Column
     private String nameEnglish;
 
     @Lob
     @Column
     private String descriptionEnglish;
-
-    @Column
-    @Builder.Default
-    private String bannerPath = null;
 
     @Column
     private String nameGerman;

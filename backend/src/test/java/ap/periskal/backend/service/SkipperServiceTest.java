@@ -97,7 +97,6 @@ class SkipperServiceTest {
         training.setNameEnglish("Nav Basics");
         training.setDescriptionEnglish("Intro to Nav");
         training.setProduct("X");
-        training.setBannerPath("banner.png");
         training.setActive(true);
 
         when(userRepository.findByUserId("1")).thenReturn(Optional.of(user));

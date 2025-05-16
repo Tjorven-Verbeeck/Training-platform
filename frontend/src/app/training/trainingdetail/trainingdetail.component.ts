@@ -51,7 +51,6 @@ export class TrainingdetailComponent implements OnInit {
 
   updateShowTraining() {
     if (!this.training) return; 
-    
     if (this.currentLanguage === "English") {
       this.showTraining.name = this.getValue(this.training.nameEnglish);
       this.showTraining.description = this.getValue(this.training.descriptionEnglish);

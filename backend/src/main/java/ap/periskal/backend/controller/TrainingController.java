@@ -28,13 +28,31 @@ public class TrainingController {
         this.trainingService = trainingService;
     }
 
-    @PostMapping(consumes = "multipart/form-data")
-    public ResponseEntity<TrainingDTO> createTraining(@RequestPart("training") TrainingDTO trainingDTO,
-            @RequestPart(value = "imageFile", required = false) MultipartFile imageFile,
-            @RequestParam Map<String, MultipartFile> questionImages)
-            throws Exception {
-        TrainingDTO newTraining = trainingService.createTraining(trainingDTO, imageFile, questionImages);
+    @PostMapping()
+    public ResponseEntity<TrainingDTO> createTraining(
+            @RequestPart("training") TrainingDTO trainingDTO,
+            @RequestPart(required = false) MultipartFile imageFile,
+            @RequestParam(required = false) Map<String, MultipartFile> componentImages,
+            @RequestParam(required = false) Map<String, MultipartFile> componentVideos,
+            @RequestParam(required = false) Map<String, MultipartFile> questionImages) throws Exception {
+        log.info("Received componentImages keys: {}", componentImages != null ? componentImages.keySet() : null);
+        log.info("Received componentVideos keys: {}", componentVideos != null ?  componentVideos.keySet(): null);
+        log.info("Received questionImages keys: {}", questionImages != null?  questionImages.keySet() : null);	
+        TrainingDTO newTraining = trainingService.createTraining(trainingDTO, imageFile, componentImages,
+                componentVideos, questionImages);
         return ResponseEntity.status(HttpStatus.CREATED).body(newTraining);
+    }
+
+    @PutMapping(value = "/{id}")
+    public ResponseEntity<TrainingDTO> updateTraining(
+            @PathVariable Long id,
+            @RequestPart("training") TrainingDTO trainingDTO,
+            @RequestPart(required = false) MultipartFile imageFile,
+            @RequestParam(required = false) Map<String, MultipartFile> componentImages,
+            @RequestParam(required = false) Map<String, MultipartFile> componentVideos,
+            @RequestParam(required = false) Map<String, MultipartFile> questionImages) throws Exception {
+        TrainingDTO updated = trainingService.updateTraining(id, trainingDTO, imageFile);
+        return ResponseEntity.ok(updated);
     }
 
     @GetMapping()
@@ -47,14 +65,6 @@ public class TrainingController {
     public ResponseEntity<TrainingBannerAdminDTO> getTraining(@PathVariable long id) {
         TrainingBannerAdminDTO result = trainingService.getTraining(id);
         return ResponseEntity.ok(result);
-    }
-
-    @PutMapping("/{id}")
-    public ResponseEntity<TrainingDTO> updateTraining(@PathVariable Long id,
-            @RequestPart("training") TrainingDTO training,
-            @RequestPart(value = "imageFile", required = false) MultipartFile imageFile) throws Exception {
-        TrainingDTO updated = trainingService.updateTraining(id, training, imageFile);
-        return ResponseEntity.ok(updated);
     }
 
     @GetMapping("/active")

@@ -15,25 +15,21 @@ import { LanguageService } from '../../language.service';
   templateUrl: './componentcreation.component.html',
   styleUrls: ['./componentcreation.component.css'],
 })
-
 export class ComponentcreationComponent {
   steps: string[] = ['BASIC_SETUP', 'PREVIEW'];
   currentStep: number = 1;
-  component: ComponentDTO = {} as ComponentDTO;
   saveMessage?: string;
   isSuccess?: boolean;
   loading: boolean = false;
-  selectedFile: File | null = null;
-  selectedImage: File | null = null;
-  selectedVideo: File | null = null;
+
+  component: ComponentDTO = {} as ComponentDTO;
   imagePreviewUrls: { [key: string]: string } = {};
   videoPreviewUrls: { [key: string]: string } = {};
   moduleId?: number | null;
   trainingId?: number | null;
   userData: any = [];
-  componentImages: { [key: string]: File | null } = {}; 
-  componentVideos: { [key: string]: File | null } = {}; 
-  componentTexts: { [key: string]: string } = {}; 
+  componentImages: { [key: string]: File | null } = {};
+  componentVideos: { [key: string]: File | null } = {};
 
   constructor(
     private service: ComponentService,
@@ -85,94 +81,73 @@ export class ComponentcreationComponent {
         this.videoPreviewUrls["German"] = "";
       }
       this.generatePreview(file, this.getCurrentLanguage(), 'image');
-  
+
       event.target.value = '';
     }
   }
-  
+
   onVideoFileSelected(event: any): void {
     const file = event.target.files[0];
     if (file) {
-      this.componentVideos[this.getCurrentLanguage()] = file; 
-      this.componentImages[this.getCurrentLanguage()] = null; 
+      this.componentVideos[this.getCurrentLanguage()] = file;
+      this.componentImages[this.getCurrentLanguage()] = null;
       this.generatePreview(file, this.getCurrentLanguage(), 'video');
-  
+
       event.target.value = '';
     }
   }
-  
-  onTextChange(event: any): void {
-    const text = event.target.value;
-    this.componentTexts[this.getCurrentLanguage()] = text;
-  }
 
   saveComponentData(): void {
-    const moduleExists = !!this.moduleId && this.moduleId != -1;
+    const moduleExists = !!this.moduleId && this.moduleId !== -1;
     this.loading = true;
     this.saveMessage = undefined;
 
-    const formData = new FormData();
+    if (moduleExists) {
+      const formData = new FormData();
+      this.component.moduleId = this.moduleId!;
+      formData.append('component', new Blob([JSON.stringify(this.component)], { type: 'application/json' }));
 
-    this.component.moduleId = this.moduleId!;
-    formData.append('component', new Blob([JSON.stringify(this.component)], { type: 'application/json' }));
-
-    
-    Object.keys(this.componentImages).forEach((lang) => {
-      if (this.componentImages[lang]) {
-        formData.append(`imageFile${lang}`, this.componentImages[lang]!);
-      }
-    });
-    Object.keys(this.componentVideos).forEach((lang) => {
-      if (this.componentVideos[lang]) {
-        formData.append(`videoFile${lang}`, this.componentVideos[lang]!);
-      }
-    });
-    Object.keys(this.componentTexts).forEach((lang) => {
-      formData.append(`text_${lang}`, this.componentTexts[lang]);
-    });
-    
-    const savePromise = !moduleExists
-      ? this.service.saveComponentMedia(formData)
-      : this.service.createComponent(formData)      
-
-    savePromise
-      .then((response) => {          
-          if (response.imagePathEnglish  || response.videoPathEnglish || response.videoPathDutch || response.imagePathDutch || response.videoPathGerman || response.imagePathGerman || response.videoPathFrench || response.imagePathFrench || (!this.selectedImage && !this.selectedVideo)) {
-            this.component.imagePathEnglish = response.imagePathEnglish;
-            this.component.videoPathEnglish = response.videoPathEnglish;
-            this.component.imagePathDutch = response.imagePathDutch;
-            this.component.videoPathDutch = response.videoPathDutch;
-            this.component.imagePathGerman = response.imagePathGerman;
-            this.component.videoPathGerman = response.videoPathGerman;
-            this.component.imagePathFrench = response.imagePathFrench;
-            this.component.videoPathFrench = response.videoPathFrench;
-            this.isSuccess = true;
-            this.saveMessage = "MEDIA_UPLOAD_SUCCESS";
-          } else {
-            throw new Error("No media path returned");
-          }
-
-        setTimeout(() => {
-          if (this.trainingId && moduleExists) {
-            this.router.navigate(['/' + this.userData.role?.toLowerCase() + '/edit-module/' + this.trainingId]);          
-          } else if (this.trainingId && !moduleExists) {
-            this.service.addComponent(this.component);
-            this.router.navigate(['/' + this.userData.role?.toLowerCase() + '/module-creation/' + this.trainingId]);          
-          }else {
-            this.service.addComponent(this.component);
-            this.router.navigate(['/' + this.userData.role?.toLowerCase() + '/module-creation']);
-          }
-        }, 1000);
-      })
-
-      .catch(() => {
-        this.isSuccess = false;
-        this.saveMessage = 'COMPONENT_CREATE_FAILURE';
-      })
-      .finally(() => {
-        this.loading = false;
-        setTimeout(() => (this.saveMessage = undefined), 3000);
+      Object.keys(this.componentImages).forEach((lang) => {
+        if (this.componentImages[lang]) {
+          formData.append(`componentImages${lang}`, this.componentImages[lang]!);
+        }
       });
+      Object.keys(this.componentVideos).forEach((lang) => {
+        if (this.componentVideos[lang]) {
+          formData.append(`componentVideos${lang}`, this.componentVideos[lang]!);
+        }
+      });
+
+      this.service.createComponent(formData)
+        .then(() => {
+          this.isSuccess = true;
+          this.saveMessage = 'COMPONENT_CREATE_SUCCESS';
+          setTimeout(() => {
+            this.router.navigate([`/${this.userData.role?.toLowerCase()}/edit-module/${this.moduleId}`]);
+          }, 1000);
+        })
+        .catch(() => {
+          this.isSuccess = false;
+          this.saveMessage = 'COMPONENT_CREATE_FAILURE';
+        })
+        .finally(() => {
+          this.loading = false;
+          setTimeout(() => (this.saveMessage = undefined), 3000);
+        });
+    } else {
+      this.service.addComponent(this.component);
+      this.isSuccess = true;
+      this.saveMessage = 'COMPONENT_CREATE_SUCCESS';
+      setTimeout(() => {
+        if (this.trainingId) {
+          this.router.navigate([`/${this.userData.role?.toLowerCase()}/module-creation/${this.trainingId}`]);
+        } else {
+          this.router.navigate([`/${this.userData.role?.toLowerCase()}/module-creation`]);
+        }
+      }, 1000);
+      this.loading = false;
+      setTimeout(() => (this.saveMessage = undefined), 3000);
+    }
   }
 
   generatePreview(file: File | null, language: string, type: 'image' | 'video'): void {
@@ -194,9 +169,9 @@ export class ComponentcreationComponent {
       }
     }
   }
-  
+
   isLanguageFilled(lang: string): boolean {
-    const textField = this.componentTexts[lang];
+    const textField = this.component[this.getLanguageField('text', lang)];
     return !!textField;
   }
 
@@ -205,13 +180,13 @@ export class ComponentcreationComponent {
     return `${fieldName}${langKey.charAt(0).toUpperCase() + langKey.slice(1)}`;
   }
 
-  getCurrentLanguage(){
+  getCurrentLanguage() {
     return this.languageService.currentLanguage
   }
 
   deleteImage(): void {
     this.imagePreviewUrls[this.getCurrentLanguage()] = '';
-    
+
     this.componentImages[this.getCurrentLanguage()] = null;
 
     const fileInput = document.querySelector(`input[type="file"]#fileInput`) as HTMLInputElement;

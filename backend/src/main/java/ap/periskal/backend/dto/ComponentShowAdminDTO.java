@@ -12,15 +12,14 @@ import lombok.NoArgsConstructor;
 public class ComponentShowAdminDTO {
     private Long id;
     private String mediaType;
-    private String textEnglish;
-    private String base64MediaEnglish;
-    private String textDutch;
-    private String base64MediaDutch;
-    private String textGerman;
-    private String base64MediaGerman;
-    private String textFrench;
     private String base64MediaFrench;
-
+    private String base64MediaEnglish;
+    private String base64MediaDutch;
+    private String base64MediaGerman;
+    private String textEnglish;
+    private String textDutch;
+    private String textGerman;
+    private String textFrench;
     private Boolean active;
     private Long moduleId;
 }

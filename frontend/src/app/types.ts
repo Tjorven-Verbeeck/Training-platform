@@ -13,7 +13,6 @@ export interface Training {
     nameDutch: string; 
     descriptionDutch: string; 
 
-    bannerPath?: string; 
     bannerBase64?: string;
     product: string;
     progressPercentage: number;
@@ -57,17 +56,19 @@ export interface ComponentDTO {
     imagePath?: string;
     videoPath?: string
     textEnglish?: string;
-    imagePathEnglish?: string;
-    videoPathEnglish?: string
     textDutch?: string;
-    imagePathDutch?: string;
-    videoPathDutch?: string;
     textGerman?: string;
-    imagePathGerman?: string;
-    videoPathGerman?: string;
     textFrench?: string;
-    imagePathFrench?: string;
-    videoPathFrench?: string
+
+    videoEnglish?: File | Blob;
+    videoDutch?: File | Blob;
+    videoGerman?: File | Blob;
+    videoFrench?: File | Blob;
+
+    imageEnglish?: File | Blob;
+    imageDutch?: File | Blob;
+    imageGerman?: File | Blob;
+    imageFrench?: File | Blob;
 
     moduleId: number;
     

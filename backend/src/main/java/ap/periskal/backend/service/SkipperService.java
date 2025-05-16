@@ -1,5 +1,6 @@
 package ap.periskal.backend.service;
 
+import java.util.Base64;
 import java.time.LocalDateTime;
 import java.util.Collections;
 import java.util.List;
@@ -62,12 +63,17 @@ public class SkipperService {
                         .map(entry -> {
                             Training training = entry.getKey();
                             int progress = entry.getValue();
+                            String bannerBase64 = null;
+                            if (training.getBannerImage() != null) {
+                                bannerBase64 = "data:image;base64," +
+                                        Base64.getEncoder().encodeToString(training.getBannerImage());
+                            }
                             return TrainingBannerDTO.builder()
                                     .id(training.getId())
                                     .name(training.getNameEnglish())
                                     .description(training.getDescriptionEnglish())
                                     .product(training.getProduct())
-                                    .bannerBase64(training.getBannerPath())
+                                    .bannerBase64(bannerBase64)
                                     .active(training.getActive())
                                     .progressPercentage(progress)
                                     .build();

@@ -27,9 +27,7 @@ import ap.periskal.backend.dto.UserDTO;
 import ap.periskal.backend.exception.GlobalExceptionHandler;
 import ap.periskal.backend.exception.authentication.InvalidTokenException;
 import ap.periskal.backend.exception.authentication.MissingTokenException;
-import ap.periskal.backend.model.Training;
 import ap.periskal.backend.model.TrainingAssignment;
-import ap.periskal.backend.model.User;
 import ap.periskal.backend.model.soap.Client;
 import ap.periskal.backend.service.AuthService;
 import ap.periskal.backend.service.ExamService;
@@ -185,52 +183,27 @@ public class SkipperControllerTest {
                 Client skipper = createClient("SKIPX", "multisailor", "123", "Alice", "Waves", "Bluebird", "SKIPPER",
                                 List.of("A"));
                 UserDTO userDTO = new UserDTO("managerZ", "manz", "FLEET", List.of("A"), List.of(skipper));
-
-                User user = new User();
-                user.setUserId("SKIPX");
-                user.setUsername("multisailor");
-                user.setProducts(List.of("A"));
-
-                Training training1 = new Training();
-                training1.setId(999L);
-                training1.setNameEnglish("Intro Nav");
-                training1.setDescriptionEnglish("Intro Course");
-                training1.setProduct("A");
-                training1.setBannerPath("img1");
-                training1.setActive(true);
-
-                Training training2 = new Training();
-                training2.setId(9999L);
-                training2.setNameEnglish("Advanced Nav");
-                training2.setDescriptionEnglish("Advanced Course");
-                training2.setProduct("A");
-                training2.setBannerPath("img2");
-                training2.setActive(true);
-
                 when(authService.getUserFromRequest(any(HttpServletRequest.class))).thenReturn(userDTO);
-
                 SkipperService skipperService = mock(SkipperService.class);
-
                 List<TrainingBannerDTO> trainingDTOs = List.of(
                                 TrainingBannerDTO.builder()
-                                                .id(training1.getId())
-                                                .name(training1.getNameEnglish())
-                                                .description(training1.getDescriptionEnglish())
-                                                .product(training1.getProduct())
-                                                .bannerBase64(training1.getBannerPath())
-                                                .active(training1.getActive())
+                                                .id(999L)
+                                                .name("Intro Nav")
+                                                .description("Intro Course")
+                                                .product("A")
+                                                .bannerBase64("data:image/jpeg;base64,/9j/4AAQSkZJRgABAQEAYABgAAD...")
+                                                .active(true)
                                                 .progressPercentage(30)
                                                 .build(),
                                 TrainingBannerDTO.builder()
-                                                .id(training2.getId())
-                                                .name(training2.getNameEnglish())
-                                                .description(training2.getDescriptionEnglish())
-                                                .product(training2.getProduct())
-                                                .bannerBase64(training2.getBannerPath())
-                                                .active(training2.getActive())
+                                                .id(9999L)
+                                                .name("Advanced Nav")
+                                                .description("Advanced Course")
+                                                .product("A")
+                                                .bannerBase64("data:image/jpeg;base64,/9j/4AAQSkZJRgABAQEAYABgAAD...")
+                                                .active(true)
                                                 .progressPercentage(70)
                                                 .build());
-
                 SkipperDTO skipperDTO = SkipperDTO.builder()
                                 .userId("SKIPX")
                                 .username("multisailor")
@@ -241,11 +214,8 @@ public class SkipperControllerTest {
                                 .role("SKIPPER")
                                 .trainings(trainingDTOs)
                                 .build();
-
                 when(skipperService.getSkippersWithProgress(anyList())).thenReturn(List.of(skipperDTO));
-
                 SkipperController skipperController = new SkipperController(authService, skipperService, null);
-
                 mockMvc = MockMvcBuilders.standaloneSetup(skipperController)
                                 .setControllerAdvice(new GlobalExceptionHandler())
                                 .build();
@@ -305,11 +275,8 @@ public class SkipperControllerTest {
                 result.andExpect(status().isOk())
                                 .andExpect(content().contentType(MediaType.APPLICATION_JSON))
                                 .andExpect(jsonPath("$").isArray())
-                                .andExpect(jsonPath("$", hasSize(3))) // Expecting 3 products
-                                .andExpect(jsonPath("$", containsInAnyOrder("ProductA", "ProductB", "ProductC"))); // Expect
-                                                                                                                   // these
-                                                                                                                   // exact
-                                                                                                                   // products
+                                .andExpect(jsonPath("$", hasSize(3)))
+                                .andExpect(jsonPath("$", containsInAnyOrder("ProductA", "ProductB", "ProductC")));
         }
 
         @Test
@@ -411,28 +378,28 @@ public class SkipperControllerTest {
         void givenValidUserId_whenGetResultsForSkipper_thenReturnsExamResults() throws Exception {
                 String userId = "user123";
                 ExamResultDetailsDTO result1 = ExamResultDetailsDTO.builder()
-                .examId(1L)
-                .trainingNameEnglish("Safety Exam")
-                .score(85)
-                .passed(true)
-                .build();
+                                .examId(1L)
+                                .trainingNameEnglish("Safety Exam")
+                                .score(85)
+                                .passed(true)
+                                .build();
                 ExamResultDetailsDTO result2 = ExamResultDetailsDTO.builder()
-                .examId(2L)
-                .trainingNameEnglish("Navigation Exam")
-                .score(72)
-                .passed(false)
-                .build();
-    
+                                .examId(2L)
+                                .trainingNameEnglish("Navigation Exam")
+                                .score(72)
+                                .passed(false)
+                                .build();
+
                 when(examService.getResultsForUser(userId)).thenReturn(List.of(result1, result2));
 
                 mockMvc.perform(get("/fleet/skipper/{userId}/results", userId))
-                .andExpect(status().isOk())
-                .andExpect(content().contentType(MediaType.APPLICATION_JSON))
-                .andExpect(jsonPath("$[0].examId").value(1))
-                .andExpect(jsonPath("$[0].trainingNameEnglish").value("Safety Exam"))
-                .andExpect(jsonPath("$[0].passed").value(true))
-                .andExpect(jsonPath("$[1].examId").value(2))
-                .andExpect(jsonPath("$[1].passed").value(false));
+                                .andExpect(status().isOk())
+                                .andExpect(content().contentType(MediaType.APPLICATION_JSON))
+                                .andExpect(jsonPath("$[0].examId").value(1))
+                                .andExpect(jsonPath("$[0].trainingNameEnglish").value("Safety Exam"))
+                                .andExpect(jsonPath("$[0].passed").value(true))
+                                .andExpect(jsonPath("$[1].examId").value(2))
+                                .andExpect(jsonPath("$[1].passed").value(false));
 
                 verify(examService).getResultsForUser(userId);
         }
