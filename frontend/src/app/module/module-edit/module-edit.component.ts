@@ -34,6 +34,7 @@ export class ModuleEditComponent {
   constructor(private moduleService: ModuleService, private router: Router, private authService: AuthService, private languageService: LanguageService, private componentService: ComponentService) { }
 
   ngOnInit(): void {
+    this.languageService.setLanguage("English");
     this.authService.getUserData().then(data => this.userData = data).catch(() => this.userData = null);
     this.loading = true;
     this.moduleService.getSpecificModule(+this.id).subscribe(m => {

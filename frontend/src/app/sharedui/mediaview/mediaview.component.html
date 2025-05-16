@@ -1,17 +1,13 @@
-@if (component != null && component.base64Media != null) {
-@if(component.mediaType ==='image/jpeg') {
-<app-imagewithpopup [image]="component.base64Media"> </app-imagewithpopup>
+@if (component != null && media != null) { @if(component.mediaType
+==='image/jpeg') {
+<app-imagewithpopup [image]="media"> </app-imagewithpopup>
 } @if (component.mediaType === 'video/mp4') {
 <div
   class="overflow-hidden rounded-lg shadow-sm border max-w-[400px] cursor-pointer"
 >
-  <video
-    controls
-    class="w-full rounded-lg"
-    [src]="component.base64Media"
-  ></video>
+  <video controls class="w-full rounded-lg" [src]="media"></video>
 </div>
-} } @else if (component != null && component.base64Media == null &&
+} } @else if (component != null && media == null &&
 component.base64MediaEnglish) {
 <p>No media available for this language</p>
 }

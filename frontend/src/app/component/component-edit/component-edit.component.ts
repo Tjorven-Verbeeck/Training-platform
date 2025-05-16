@@ -36,6 +36,7 @@ export class ComponentEditComponent {
   ) { }
 
   async ngOnInit(): Promise<void> {
+    this.languageService.setLanguage("English");
     try {
       const component = await this.service.getSpecificComponent(Number(this.id));
       console.log("Fetched component:", component);
@@ -73,58 +74,6 @@ export class ComponentEditComponent {
   toggleActive(event: any): void {
     this.component.active = event.target.checked;
   }
-
-  // onImageFileSelected(event: any): void {
-  //   const file = event.target.files[0];
-  //   if (file) {
-  //     switch (this.getCurrentLanguage()) {
-  //       case 'English':
-  //         this.component.imageEnglish = file;
-  //         this.component.videoEnglish = undefined;
-  //         break;
-  //       case 'Dutch':
-  //         this.component.imageDutch = file;
-  //         this.component.videoDutch = undefined;
-  //         break;
-  //       case 'German':
-  //         this.component.imageGerman = file;
-  //         this.component.videoGerman = undefined;
-  //         break;
-  //       case 'French':
-  //         this.component.imageFrench = file;
-  //         this.component.videoFrench = undefined;
-  //         break;
-  //     }
-  //     this.generatePreview(file, this.getCurrentLanguage(), 'image');
-  //     event.target.value = '';
-  //   }
-  // }
-
-  // onVideoFileSelected(event: any): void {
-  //   const file = event.target.files[0];
-  //   if (file) {
-  //     switch (this.getCurrentLanguage()) {
-  //       case 'English':
-  //         this.component.videoEnglish = file;
-  //         this.component.imageEnglish = undefined;
-  //         break;
-  //       case 'Dutch':
-  //         this.component.videoDutch = file;
-  //         this.component.imageDutch = undefined;
-  //         break;
-  //       case 'German':
-  //         this.component.videoGerman = file;
-  //         this.component.imageGerman = undefined;
-  //         break;
-  //       case 'French':
-  //         this.component.videoFrench = file;
-  //         this.component.imageFrench = undefined;
-  //         break;
-  //     }
-  //     this.generatePreview(file, this.getCurrentLanguage(), 'video');
-  //     event.target.value = '';
-  //   }
-  // }
 
   onImageFileSelected(event: any): void {
     const file = event.target.files[0];

@@ -51,9 +51,11 @@ export class ModulecreationComponent implements OnInit {
   }
 
   async ngOnInit(): Promise<void> {
-    if (!this.moduleService.getCurrentModule()) {
-      this.moduleService.setCurrentModule({} as ModuleDTO);
-    }
+
+    this.languageService.setLanguage("English"); 
+      if (!this.moduleService.getCurrentModule()) {
+          this.moduleService.setCurrentModule({} as ModuleDTO);
+      }
 
     const mod = this.module;
     if (!mod.questions) {
