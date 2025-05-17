@@ -121,6 +121,28 @@ export class ModulecreationComponent implements OnInit {
     setTimeout(() => (this.saveMessage = undefined), 3000);
     return;
   }
+  
+  this.module.questions?.forEach(question => {
+    console.log(!question.textEnglish)
+    if (!question.textEnglish || question.textEnglish.trim() == '') {
+      this.isSuccess = false;
+      this.saveMessage = "QUESTION_IN_ENGLISH_IS_REQUIRED";
+      setTimeout(() => (this.saveMessage = undefined), 3000);
+      return;
+    }
+    question.options.forEach(option => {
+      if (!option.textEnglish || option.textEnglish.trim() == ''){
+        this.isSuccess = false;
+        this.saveMessage = "QUESTION_OPTION_IN_ENGLISH_IS_REQUIRED";
+        setTimeout(() => (this.saveMessage = undefined), 3000);
+        return;
+      }
+    });
+  });
+
+  if (this.saveMessage == "QUESTION_IN_ENGLISH_IS_REQUIRED" || this.saveMessage == "QUESTION_OPTION_IN_ENGLISH_IS_REQUIRED"){
+    return
+  }
 
   this.loading = true;
   this.saveMessage = undefined;
@@ -223,6 +245,7 @@ export class ModulecreationComponent implements OnInit {
       textEnglish: '', textGerman: '', textFrench: '', textDutch: '',
       options: [{ textEnglish: '', textGerman: '', textFrench: '', textDutch: '', imageEnglish: undefined, imageGerman: undefined, imageFrench: undefined, imageDutch: undefined, previewUrls: {}, isCorrect: false }]
     });
+    console.log(this.module.questions)
   }
 
   get currentLanguage(): string {
