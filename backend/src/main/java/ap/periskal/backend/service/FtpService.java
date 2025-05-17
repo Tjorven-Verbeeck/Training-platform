@@ -67,7 +67,7 @@ public class FtpService {
         }
     }
 
-    public boolean uploadVideo(String remoteFilename, InputStream videoStream) {
+    public List<String> uploadVideo(String remoteFilename, InputStream videoStream) {
         FTPSClient ftp = new FTPSClient("SSL", false);
         ftp.setAuthValue("SSL");
         ftp.addProtocolCommandListener(new PrintCommandListener(new PrintWriter(System.out)));
@@ -100,11 +100,16 @@ public class FtpService {
             boolean ok = ftp.storeFile(remoteFilename, videoStream);
             videoStream.close();
 
+            FTPFile[] updatedFiles = ftp.listFiles();
+            List<String> updatedNames = Arrays.stream(updatedFiles)
+                    .map(FTPFile::getName)
+                    .collect(Collectors.toList());
+            log.info("Contents of '{}': {}", dir, updatedNames);
+
             ftp.logout();
             ftp.disconnect();
 
-            log.info("Upload of '{}' to '/{}/' {}", remoteFilename, dir, ok ? "succeeded" : "failed");
-            return ok;
+            return updatedNames;
 
         } catch (java.io.IOException e) {
             log.error("FTPS upload failed", e);
