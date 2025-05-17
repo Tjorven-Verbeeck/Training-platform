@@ -24,5 +24,6 @@
     "QUESTION_TEXT_PLACEHOLDER": "Espace réservé pour le texte de la question",
     "QUESTION_TYPE": "Type de question",
     "QUESTION_TEXT": "Texte de la question",
-    "ADD_QUESTION": "Ajouter une question"
+    "ADD_QUESTION": "Ajouter une question",
+    "NO_QUESTIONS": "Aucune question n'a encore été ajoutée."
 }
