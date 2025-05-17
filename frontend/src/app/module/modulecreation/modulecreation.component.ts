@@ -30,6 +30,8 @@ export class ModulecreationComponent implements OnInit {
   questionImages: { [key: string]: File | null } = {};
   showComponents?: ComponentDTO[] = [];
   moduleComponents: ComponentDTO[] = [];
+  imagePreviewUrls: { [key: string]: string } = {};
+  videoPreviewUrls: { [key: string]: string } = {};
 
   constructor(
       private moduleService: ModuleService,
@@ -261,4 +263,24 @@ export class ModulecreationComponent implements OnInit {
   get currentLanguage(): string {
     return this.languageService.currentLanguage;
   }  
+
+  generatePreview(file: File | null, language: string, type: 'image' | 'video'): void {
+    if (file) {
+      const reader = new FileReader();
+      reader.readAsDataURL(file);
+      reader.onload = () => {
+        if (type === 'image') {
+          this.imagePreviewUrls[language] = reader.result as string;
+        } else if (type === 'video') {
+          this.videoPreviewUrls[language] = reader.result as string;
+        }
+      };
+    } else {
+      if (type === 'image') {
+        this.imagePreviewUrls[language] = '';
+      } else {
+        this.videoPreviewUrls[language] = '';
+      }
+    }
+  }
 }
