@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { asNativeElements, Component, OnInit } from '@angular/core';
 import { ComponentDTO, ModuleDTO, QuestionDTO } from '../../types';
 import { ModuleService } from '../module.service';
 import { NgClass } from '@angular/common';
@@ -123,6 +123,7 @@ export class ModulecreationComponent implements OnInit {
   }
   
   this.module.questions?.forEach(question => {
+    let answer = false
     console.log(!question.textEnglish)
     if (!question.textEnglish || question.textEnglish.trim() == '') {
       this.isSuccess = false;
@@ -137,10 +138,19 @@ export class ModulecreationComponent implements OnInit {
         setTimeout(() => (this.saveMessage = undefined), 3000);
         return;
       }
+      if (option.isCorrect){
+        answer = true
+      }
     });
+    if (!answer){
+      this.isSuccess = false;
+      this.saveMessage = "ONE_OPTION_PER_QUESTION_MUST_BE_CORRECT";
+      setTimeout(() => (this.saveMessage = undefined), 3000);
+      return;
+    }
   });
 
-  if (this.saveMessage == "QUESTION_IN_ENGLISH_IS_REQUIRED" || this.saveMessage == "QUESTION_OPTION_IN_ENGLISH_IS_REQUIRED"){
+  if (this.saveMessage == "QUESTION_IN_ENGLISH_IS_REQUIRED" || this.saveMessage == "QUESTION_OPTION_IN_ENGLISH_IS_REQUIRED" || this.saveMessage == "ONE_OPTION_PER_QUESTION_MUST_BE_CORRECT"){
     return
   }
 
