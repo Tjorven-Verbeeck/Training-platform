@@ -16,7 +16,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
 
-public class GlobalServiceTest {
+class GlobalServiceTest {
 
     private MultipartFile mockVideoFile;
     private String uploadDirVideo = "/uploads/videos";
@@ -37,9 +37,13 @@ public class GlobalServiceTest {
 
         Map<String, String> mediaPaths = GlobalService.saveMedia(mockVideoFile, uploadDirVideo, language);
 
-        assertThat(mediaPaths).containsKey("videoPath" + language);
-        assertThat(mediaPaths.get("videoPath" + language)).startsWith(uploadDirVideo);
-        assertThat(mediaPaths.get("videoPath" + language)).endsWith(".mp4");
+        assertThat(mediaPaths)
+            .containsKey("videoPath" + language)
+            .extracting(m -> m.get("videoPath" + language))
+            .satisfies(path -> {
+                assertThat(path).asString().startsWith(uploadDirVideo);
+                assertThat(path).asString().endsWith(".mp4");
+            });
     }
 
     @Test

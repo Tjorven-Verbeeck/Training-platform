@@ -27,14 +27,14 @@ import ap.periskal.backend.exception.notfound.ComponentNotFoundException;
 import ap.periskal.backend.service.ComponentService;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
-public class ComponentControllerTest {
+class ComponentControllerTest {
 
     private MockMvc mockMvc;
     private ComponentService componentService;
     private static final ObjectMapper objectMapper = new ObjectMapper();
 
     @BeforeEach
-    public void setUp() {
+    void setUp() {
         componentService = mock(ComponentService.class);
         ComponentController componentController = new ComponentController(componentService);
         mockMvc = MockMvcBuilders.standaloneSetup(componentController)

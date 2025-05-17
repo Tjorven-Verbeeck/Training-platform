@@ -45,6 +45,9 @@ public class ComponentService {
     @Value("${upload.dir}/component/video")
     private String uploadDirVideo;
 
+    private static final String VIDEO_BASE64_PREFIX = "data:video/mp4;base64,";
+    private static final String IMAGE_BASE64_PREFIX = "data:image/jpeg;base64,";
+
     public ComponentService(ComponentRepository componentRepository, ModuleRepository moduleRepository,
             ProgressRepository progressRepository, UserRepository userRepository) {
         this.componentRepository = componentRepository;
@@ -187,7 +190,7 @@ public class ComponentService {
         List<ComponentShowAdminDTO> components = componentRepository.findByModuleId(moduleId)
                 .stream()
                 .map(this::convertToAdminDTO)
-                .collect(Collectors.toList());
+                .toList();
 
         if (components.isEmpty()) {
             String message = "No components found for module ID: " + moduleId;
@@ -281,7 +284,7 @@ public class ComponentService {
             byte[] img = images.get(lang);
             if (img != null && img.length > 0) {
                 String b64 = Base64.getEncoder().encodeToString(img);
-                base64Media.put(lang, "data:image/jpeg;base64," + b64);
+                base64Media.put(lang, IMAGE_BASE64_PREFIX + b64);
                 chosenMediaType = "image/jpeg";
                 continue;
             }
@@ -291,7 +294,7 @@ public class ComponentService {
                 try {
                     byte[] vidBytes = Files.readAllBytes(Paths.get(path).normalize());
                     String b64 = Base64.getEncoder().encodeToString(vidBytes);
-                    base64Media.put(lang, "data:video/mp4;base64," + b64);
+                    base64Media.put(lang, VIDEO_BASE64_PREFIX + b64);
                     chosenMediaType = "video/mp4";
                     continue;
                 } catch (java.io.IOException e) {
@@ -328,6 +331,7 @@ public class ComponentService {
 
         byte[] imageBytes = null;
         String videoPath = null;
+        String mediaType = null;
 
         switch (language) {
             case "Dutch":
@@ -352,17 +356,30 @@ public class ComponentService {
             videoPath = component.getVideoPathEnglish();
         }
 
-        String base64Media = null;
-        String mediaType = null;
-
         if (imageBytes != null && imageBytes.length > 0) {
             String b64 = Base64.getEncoder().encodeToString(imageBytes);
-            base64Media = "data:image/jpeg;base64," + b64;
+            mediaType = "image/jpeg";
+            return ComponentShowDTO.builder()
+                .id(component.getId())
+                .text(text)
+                .mediaType(mediaType)
+                .base64Media(IMAGE_BASE64_PREFIX + b64)
+                .active(component.getActive())
+                .moduleId(component.getModule().getId())
+                .build();
         } else if (videoPath != null && !videoPath.trim().isEmpty()) {
             try {
                 byte[] vidBytes = Files.readAllBytes(Paths.get(videoPath).normalize());
                 String b64 = Base64.getEncoder().encodeToString(vidBytes);
-                base64Media = "data:video/mp4;base64," + b64;
+                mediaType = "video/mp4";
+                return ComponentShowDTO.builder()
+                    .id(component.getId())
+                    .text(text)
+                    .mediaType(mediaType)
+                    .base64Media(VIDEO_BASE64_PREFIX + b64)
+                    .active(component.getActive())
+                    .moduleId(component.getModule().getId())
+                    .build();
             } catch (java.io.IOException e) {
                 log.error("Error reading video file at {}: {}", videoPath, e.getMessage());
                 throw new FileReadException("Could not read media file: " + videoPath);
@@ -373,14 +390,13 @@ public class ComponentService {
                 .id(component.getId())
                 .text(text)
                 .mediaType(mediaType)
-                .base64Media(base64Media)
+                .base64Media(null)
                 .active(component.getActive())
                 .moduleId(component.getModule().getId())
                 .build();
     }
 
     private String getLanguage(String lang) {
-        System.out.println("test");
         switch (lang) {
             case "de":
                 return "German";
@@ -427,9 +443,9 @@ public class ComponentService {
 
     public String getMediaType(String base64Media) {
         if (base64Media != null) {
-            if (base64Media.startsWith("data:image/jpeg;base64,")) {
+            if (base64Media.startsWith(IMAGE_BASE64_PREFIX)) {
                 return "image/jpeg";
-            } else if (base64Media.startsWith("data:video/mp4;base64,")) {
+            } else if (base64Media.startsWith(VIDEO_BASE64_PREFIX)) {
                 return "video/mp4";
             }
         }
