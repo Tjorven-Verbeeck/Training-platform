@@ -41,16 +41,18 @@ public class ComponentService {
     private final ModuleRepository moduleRepository;
     private final ProgressRepository progressRepository;
     private final UserRepository userRepository;
+    private final FtpService ftpService;
 
     @Value("${upload.dir}/component/video")
     private String uploadDirVideo;
 
     public ComponentService(ComponentRepository componentRepository, ModuleRepository moduleRepository,
-            ProgressRepository progressRepository, UserRepository userRepository) {
+            ProgressRepository progressRepository, UserRepository userRepository, FtpService ftpService) {
         this.componentRepository = componentRepository;
         this.moduleRepository = moduleRepository;
         this.progressRepository = progressRepository;
         this.userRepository = userRepository;
+        this.ftpService = ftpService;
     }
 
     public ComponentDTO createComponent(ComponentDTO componentDTO,
@@ -235,6 +237,12 @@ public class ComponentService {
                     log.error(message);
                     return new ComponentNotFoundException(message);
                 });
+        // tijdelijk
+        List<String> files = ftpService.listFilesOnFtpServer();
+        log.info("files to show");
+        files.forEach(p -> {
+            log.info(p);
+        });
         return convertToAdminDTO(component);
     }
 
