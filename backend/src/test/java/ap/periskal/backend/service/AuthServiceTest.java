@@ -25,7 +25,7 @@ import ap.periskal.backend.model.soap.AuthenticateResult;
 import jakarta.servlet.http.HttpServletRequest;
 
 @ActiveProfiles("test")
-public class AuthServiceTest {
+class AuthServiceTest {
 
     private AuthService authService;
     private SoapClient soapClientMock;

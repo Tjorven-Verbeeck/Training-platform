@@ -6,7 +6,6 @@ import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.stream.Collectors;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -45,7 +44,7 @@ import jakarta.transaction.Transactional;
 @ActiveProfiles("test")
 @TestConstructor(autowireMode = TestConstructor.AutowireMode.ALL)
 @Transactional
-public class ModuleServiceTest {
+class ModuleServiceTest {
 
     private final ModuleRepository moduleRepository;
     private final TrainingRepository trainingRepository;
@@ -59,7 +58,7 @@ public class ModuleServiceTest {
     private static final String TRAINING_NAME_2 = "Training 2";
     private static final String TRAINING_DESC_2 = "Description for Training 2";
 
-    public ModuleServiceTest(ModuleRepository moduleRepository, TrainingRepository trainingRepository,
+    ModuleServiceTest(ModuleRepository moduleRepository, TrainingRepository trainingRepository,
             ModuleService moduleService) {
         this.moduleRepository = moduleRepository;
         this.trainingRepository = trainingRepository;
@@ -500,7 +499,8 @@ public class ModuleServiceTest {
 
     @Test
     void givenValidModule_whenUpdateModuleName_thenModuleNameIsUpdated() throws Exception {
-        Module existingModule = moduleRepository.findAll().get(0);
+        Module existingModule = moduleRepository.findAll().stream().findFirst()
+                .orElseThrow(() -> new IllegalStateException("No module found"));
 
         ModuleDTO updatedDTO = ModuleDTO.builder()
                 .id(existingModule.getId())
@@ -527,8 +527,8 @@ public class ModuleServiceTest {
                                 .textFrench(o.getTextFrench())
                                 .textDutch(o.getTextDutch())
                                 .isCorrect(o.getIsCorrect())
-                                .build()).collect(Collectors.toList()))
-                        .build()).collect(Collectors.toList()))
+                                .build()).toList())
+                        .build()).toList())
                 .build();
 
         ModuleDTO result = moduleService.updateModule(updatedDTO, null, null, null);
@@ -577,7 +577,8 @@ public class ModuleServiceTest {
         assertEquals("Updated English Question Text",
                 updatedModule.getQuestions().get(0).getTextEnglish());
 
-        Module savedModule = moduleRepository.findById(updatedModule.getId()).orElseThrow();
+        Module savedModule = moduleRepository.findById(updatedModule.getId())
+                .orElseThrow(() -> new IllegalStateException("Module not found after update"));
         Question savedQuestion = savedModule.getQuestions().get(0);
         assertEquals("Updated English Question Text",
                 savedQuestion.getTextEnglish());

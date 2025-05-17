@@ -37,7 +37,7 @@ public class ProgressService {
         Component component = componentRepository.findById(componentId).orElseThrow();
 
         Progress progress = progressRepository.findByUserAndComponent(user, component)
-                .orElseGet(() -> new Progress());
+                .orElseGet(Progress::new);
 
         progress.setUser(user);
         progress.setComponent(component);

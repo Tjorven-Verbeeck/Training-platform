@@ -26,7 +26,7 @@ import java.util.ArrayList;
 import java.util.Base64;
 import java.util.List;
 import java.util.Map;
-import java.util.stream.Collectors;
+
 
 @Slf4j
 @Service
@@ -55,6 +55,7 @@ public class TrainingService {
         validateTrainingDTO(trainingDTO);
 
         if (trainingRepository.existsByNameEnglish(trainingDTO.getNameEnglish())) {
+            log.error("Duplicate training name: '{}' already exists", trainingDTO.getNameEnglish());
             throw new DuplicateTrainingException(
                     "Training with name '" + trainingDTO.getNameEnglish() + "' already exists");
         }
@@ -236,13 +237,17 @@ public class TrainingService {
         validateTrainingDTO(trainingDTO);
 
         Training existingTraining = trainingRepository.findById(id)
-                .orElseThrow(() -> new TrainingNotFoundException("Training not found with ID: " + id));
+                .orElseThrow(() -> {
+                    log.error("Training not found with ID: {}", id);
+                    return new TrainingNotFoundException("Training not found with ID: " + id);
+                });
 
         if (imageFile == null) {
             existingTraining.setBannerImage(null);
         }
         if (!existingTraining.getNameEnglish().equals(trainingDTO.getNameEnglish())
                 && trainingRepository.existsByNameEnglish(trainingDTO.getNameEnglish())) {
+            log.error("Duplicate training name on update: '{}' already exists", trainingDTO.getNameEnglish());
             throw new DuplicateTrainingException(
                     "Training with name '" + trainingDTO.getNameEnglish() + "' already exists");
         }
@@ -273,7 +278,7 @@ public class TrainingService {
         List<TrainingBannerAdminDTO> trainings = trainingRepository.findAll()
                 .stream()
                 .map(this::convertToAdminBannerDTO)
-                .collect(Collectors.toList());
+                .toList();
         if (trainings.isEmpty()) {
             String message = "No trainings found.";
             log.error(message);
@@ -296,7 +301,7 @@ public class TrainingService {
         List<TrainingBannerDTO> activeTrainings = trainingRepository.findByActiveTrue()
                 .stream()
                 .map(training -> convertToTrainingBannerDTO(training, lang, userId))
-                .collect(Collectors.toList());
+                .toList();
         if (activeTrainings.isEmpty()) {
             String message = "No active trainings found.";
             log.warn(message);
@@ -356,7 +361,7 @@ public class TrainingService {
                                                                 .mediaType(null)
                                                                 .moduleId(module.getId())
                                                                 .build())
-                                                        .collect(Collectors.toList()))
+                                                        .toList())
                                         .questions(module.getQuestions() == null ? List.of()
                                                 : module.getQuestions().stream()
                                                         .map(question -> QuestionDTO.builder()
@@ -373,27 +378,23 @@ public class TrainingService {
                                                                         : question.getOptions().stream()
                                                                                 .map(option -> OptionDTO.builder()
                                                                                         .id(option.getId())
-                                                                                        .textEnglish(
-                                                                                                option.getTextEnglish())
-                                                                                        .textGerman(
-                                                                                                option.getTextGerman())
-                                                                                        .textFrench(
-                                                                                                option.getTextFrench())
-                                                                                        .textDutch(
-                                                                                                option.getTextDutch())
-                                                                                        .isCorrect(
-                                                                                                option.getIsCorrect())
+                                                                                        .textEnglish(option.getTextEnglish())
+                                                                                        .textGerman(option.getTextGerman())
+                                                                                        .textFrench(option.getTextFrench())
+                                                                                        .textDutch(option.getTextDutch())
+                                                                                        .isCorrect(option.getIsCorrect())
                                                                                         .build())
-                                                                                .collect(Collectors.toList()))
+                                                                                .toList())
                                                                 .build())
-                                                        .collect(Collectors.toList()))
+                                                        .toList())
                                         .build())
-                                .collect(Collectors.toList()))
+                                .toList())
                 .build();
     }
 
     private TrainingBannerDTO convertToTrainingBannerDTO(Training training, String lang, String userID) {
-        String name, description;
+        String name;
+        String description;
         switch (lang) {
             case "nl":
                 if (training.getNameDutch() != null && !training.getNameDutch().isEmpty()) {
@@ -474,6 +475,7 @@ public class TrainingService {
         try {
             bytes = file.getBytes();
         } catch (java.io.IOException e) {
+            log.error("Failed to read image file: {}", e.getMessage());
             throw new FileReadException("Failed to read image file");
         }
         Byte[] byteObjects = new Byte[bytes.length];
@@ -486,28 +488,34 @@ public class TrainingService {
 
     private void validateTrainingDTO(TrainingDTO trainingDTO) {
         if (trainingDTO.getNameEnglish() == null || trainingDTO.getNameEnglish().trim().isEmpty()) {
+            log.error("Training name cannot be null or empty");
             throw new InvalidTrainingDataException("Training name cannot be null or empty");
         }
         if (trainingDTO.getDescriptionEnglish() == null || trainingDTO.getDescriptionEnglish().trim().isEmpty()) {
+            log.error("Training description cannot be null or empty");
             throw new InvalidTrainingDataException("Training description cannot be null or empty");
         }
 
         if (trainingDTO.getModules() != null) {
             for (ModuleDTO moduleDTO : trainingDTO.getModules()) {
                 if (moduleDTO.getNameEnglish() == null || moduleDTO.getNameEnglish().trim().isEmpty()) {
+                    log.error("Module name in English cannot be null or empty: {}", moduleDTO);
                     throw new InvalidTrainingDataException("Module name in English cannot be null or empty");
                 }
                 if (moduleDTO.getDescriptionEnglish() == null || moduleDTO.getDescriptionEnglish().trim().isEmpty()) {
+                    log.error("Module description in English cannot be null or empty: {}", moduleDTO);
                     throw new InvalidTrainingDataException("Module description in English cannot be null or empty");
                 }
                 if (moduleDTO.getQuestions() != null) {
                     for (QuestionDTO questionDTO : moduleDTO.getQuestions()) {
                         if (questionDTO.getTextEnglish() == null || questionDTO.getTextEnglish().trim().isEmpty()) {
+                            log.error("Question text in English cannot be null or empty: {}", questionDTO);
                             throw new InvalidTrainingDataException("Question text in English cannot be null or empty");
                         }
                         if (questionDTO.getOptions() != null) {
                             for (OptionDTO optionDTO : questionDTO.getOptions()) {
                                 if (optionDTO.getTextEnglish() == null || optionDTO.getTextEnglish().trim().isEmpty()) {
+                                    log.error("Option text in English cannot be null or empty: {} in question: {}", optionDTO, questionDTO);
                                     throw new InvalidTrainingDataException(
                                             "Option text in English cannot be null or empty");
                                 }

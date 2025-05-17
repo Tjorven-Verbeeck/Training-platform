@@ -28,14 +28,14 @@ import ap.periskal.backend.exception.validation.module.InvalidModuleDataExceptio
 import ap.periskal.backend.service.ModuleService;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
-public class ModuleControllerTest {
+class ModuleControllerTest {
 
     private MockMvc mockMvc;
     private ModuleService moduleService;
     private static final ObjectMapper objectMapper = new ObjectMapper();
 
     @BeforeEach
-    public void setUp() {
+    void setUp() {
         moduleService = mock(ModuleService.class);
         ModuleController moduleController = new ModuleController(moduleService);
         mockMvc = MockMvcBuilders.standaloneSetup(moduleController)

@@ -22,68 +22,74 @@ import lombok.extern.slf4j.Slf4j;
 @EnableWebSecurity
 public class WebSecurityConfig {
 
-        private final JwtService jwtService;
+    private static final String ROLE_ADMINISTRATOR = "Administrator";
+    private static final String ROLE_SUPPORT = "Support";
+    private static final String ROLE_USER = "USER";
+    private static final String ROLE_FLEETMANAGER = "Fleetmanager";
+    private static final String ROLE_SKIPPER = "Skipper";
 
-        public WebSecurityConfig(JwtService jwtService) {
-                this.jwtService = jwtService;
-        }
+    private final JwtService jwtService;
 
-        @Bean
-        public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
+    public WebSecurityConfig(JwtService jwtService) {
+        this.jwtService = jwtService;
+    }
 
-                JwtAuthenticationFilter jwtAuthenticationFilter = new JwtAuthenticationFilter(jwtService);
+    @Bean
+    public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
 
-                http
-                                .csrf(csrf -> csrf.disable())
-                                .cors(cors -> cors.configurationSource(corsConfigurationSource()))
-                                .authorizeHttpRequests(auth -> auth
-                                                .requestMatchers("/auth/**").permitAll()
-                                                .requestMatchers("/exam/generate").permitAll()
-                                                .requestMatchers("/training/create-training")
-                                                .hasAnyRole("Administrator", "Support")
-                                                .requestMatchers("/training/edit-training")
-                                                .hasAnyRole("Administrator", "Support")
-                                                .requestMatchers("/module/create-module")
-                                                .hasAnyRole("Administrator", "Support")
-                                                .requestMatchers("/module/edit-module")
-                                                .hasAnyRole("Administrator", "Support")
-                                                .requestMatchers("/component/create-component")
-                                                .hasAnyRole("Administrator", "Support")
-                                                .requestMatchers("/component/edit-component")
-                                                .hasAnyRole("Administrator", "Support")
-                                                .requestMatchers("/user/**").hasRole("USER")
-                                                .requestMatchers("/fleet/**")
-                                                .hasAnyRole("Fleetmanager", "Administrator", "Support", "Skipper")
-                                                .anyRequest().authenticated())
-                                .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class)
-                                .sessionManagement(session -> session
-                                                .sessionCreationPolicy(SessionCreationPolicy.STATELESS));
-                log.info("Security filter chain configured with endpoints: /auth/** public, restricted access for /training, /module, /component, /user, /fleet");
-                return http.build();
-        }
+        JwtAuthenticationFilter jwtAuthenticationFilter = new JwtAuthenticationFilter(jwtService);
 
-        @Bean
-        public org.springframework.web.cors.CorsConfigurationSource corsConfigurationSource() {
-                org.springframework.web.cors.CorsConfiguration config = new org.springframework.web.cors.CorsConfiguration();
-                config.setAllowedOrigins(List.of("http://localhost:4200", "https://periskal.groups.id"));
-                config.setAllowedMethods(List.of("GET", "POST", "PUT", "DELETE", "OPTIONS"));
-                config.setAllowedHeaders(List.of("Content-Type", "Accept-Language"));
-                config.setAllowCredentials(true);
-                log.info("CORS configured for allowed origins: {}", config.getAllowedOrigins());
+        http
+                .csrf(csrf -> csrf.disable())
+                .cors(cors -> cors.configurationSource(corsConfigurationSource()))
+                .authorizeHttpRequests(auth -> auth
+                        .requestMatchers("/auth/**").permitAll()
+                        .requestMatchers("/exam/generate").permitAll()
+                        .requestMatchers("/training/create-training")
+                        .hasAnyRole(ROLE_ADMINISTRATOR, ROLE_SUPPORT)
+                        .requestMatchers("/training/edit-training")
+                        .hasAnyRole(ROLE_ADMINISTRATOR, ROLE_SUPPORT)
+                        .requestMatchers("/module/create-module")
+                        .hasAnyRole(ROLE_ADMINISTRATOR, ROLE_SUPPORT)
+                        .requestMatchers("/module/edit-module")
+                        .hasAnyRole(ROLE_ADMINISTRATOR, ROLE_SUPPORT)
+                        .requestMatchers("/component/create-component")
+                        .hasAnyRole(ROLE_ADMINISTRATOR, ROLE_SUPPORT)
+                        .requestMatchers("/component/edit-component")
+                        .hasAnyRole(ROLE_ADMINISTRATOR, ROLE_SUPPORT)
+                        .requestMatchers("/user/**").hasRole(ROLE_USER)
+                        .requestMatchers("/fleet/**")
+                        .hasAnyRole(ROLE_FLEETMANAGER, ROLE_ADMINISTRATOR, ROLE_SUPPORT, ROLE_SKIPPER)
+                        .anyRequest().authenticated())
+                .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class)
+                .sessionManagement(session -> session
+                        .sessionCreationPolicy(SessionCreationPolicy.STATELESS));
+        log.info("Security filter chain configured with endpoints: /auth/** public, restricted access for /training, /module, /component, /user, /fleet");
+        return http.build();
+    }
 
-                org.springframework.web.cors.UrlBasedCorsConfigurationSource source = new org.springframework.web.cors.UrlBasedCorsConfigurationSource();
-                source.registerCorsConfiguration("/**", config);
-                return source;
-        }
+    @Bean
+    public org.springframework.web.cors.CorsConfigurationSource corsConfigurationSource() {
+        org.springframework.web.cors.CorsConfiguration config = new org.springframework.web.cors.CorsConfiguration();
+        config.setAllowedOrigins(List.of("http://localhost:4200", "https://periskal.groups.id"));
+        config.setAllowedMethods(List.of("GET", "POST", "PUT", "DELETE", "OPTIONS"));
+        config.setAllowedHeaders(List.of("Content-Type", "Accept-Language"));
+        config.setAllowCredentials(true);
+        log.info("CORS configured for allowed origins: {}", config.getAllowedOrigins());
 
-        @Bean
-        public HttpSessionEventPublisher httpSessionEventPublisher() {
-                return new HttpSessionEventPublisher();
-        }
+        org.springframework.web.cors.UrlBasedCorsConfigurationSource source = new org.springframework.web.cors.UrlBasedCorsConfigurationSource();
+        source.registerCorsConfiguration("/**", config);
+        return source;
+    }
 
-        @Bean
-        public AuthenticationManager authenticationManager(HttpSecurity http) throws Exception {
-                return http.getSharedObject(AuthenticationManagerBuilder.class)
-                                .build();
-        }
+    @Bean
+    public HttpSessionEventPublisher httpSessionEventPublisher() {
+        return new HttpSessionEventPublisher();
+    }
+
+    @Bean
+    public AuthenticationManager authenticationManager(HttpSecurity http) throws Exception {
+        return http.getSharedObject(AuthenticationManagerBuilder.class)
+                .build();
+    }
 }

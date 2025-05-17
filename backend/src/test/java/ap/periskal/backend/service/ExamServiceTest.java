@@ -5,7 +5,6 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
-import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -121,7 +120,7 @@ class ExamServiceTest {
                     q.setId((long) i);
                     q.setTextEnglish("Module1-Q" + i);
                     return q;
-                }).collect(Collectors.toList()));
+                }).toList());
 
         Module module2 = new Module();
         module2.setQuestionAmount(2L);
@@ -131,7 +130,7 @@ class ExamServiceTest {
                     q.setId((long) i);
                     q.setTextEnglish("Module2-Q" + i);
                     return q;
-                }).collect(Collectors.toList()));
+                }).toList());
 
         Training training = new Training();
         training.setId(trainingId);
