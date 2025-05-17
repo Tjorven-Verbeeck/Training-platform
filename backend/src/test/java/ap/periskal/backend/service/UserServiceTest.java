@@ -16,13 +16,13 @@ import static org.assertj.core.api.Assertions.assertThat;
 @ActiveProfiles("test")
 @TestConstructor(autowireMode = TestConstructor.AutowireMode.ALL)
 @Transactional
-public class UserServiceTest {
+class UserServiceTest {
 
     private UserService userService;
 
     private UserRepository userRepository;
 
-    public UserServiceTest(UserService userService, UserRepository userRepository) {
+    UserServiceTest(UserService userService, UserRepository userRepository) {
         this.userRepository = userRepository;
         this.userService = userService;
     }

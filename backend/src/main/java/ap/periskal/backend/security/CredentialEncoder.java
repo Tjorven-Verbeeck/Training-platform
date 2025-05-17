@@ -15,6 +15,8 @@ import java.nio.charset.StandardCharsets;
 import java.security.spec.KeySpec;
 import java.util.Base64;
 
+import ap.periskal.backend.exception.security.EncryptionException;
+
 @Slf4j
 @Component
 public class CredentialEncoder {
@@ -24,25 +26,27 @@ public class CredentialEncoder {
 
     private static final byte[] IV = new byte[16];
 
-    public String encode(String username, String password) throws Exception {
-
+    public String encode(String username, String password) {
         log.debug("Starting encryption for credentials");
         if (username == null || password == null || username.isEmpty() || password.isEmpty()) {
             log.error("Empty username or password provided for encryption");
             throw new IllegalArgumentException("Username and password cannot be empty.");
         }
-
         String combined = username + ":" + password;
         String encrypted = encryptString(combined);
-
         return Base64.getEncoder().encodeToString(encrypted.getBytes(StandardCharsets.UTF_8));
     }
 
-    private String encryptString(String input) throws Exception {
-        Cipher cipher = Cipher.getInstance("AES/CBC/PKCS5Padding");
-        cipher.init(Cipher.ENCRYPT_MODE, new SecretKeySpec(deriveKeyFromSalt(), "AES"), new IvParameterSpec(IV));
-        byte[] encrypted = cipher.doFinal(input.getBytes(StandardCharsets.UTF_8));
-        return Base64.getEncoder().encodeToString(encrypted);
+    private String encryptString(String input) {
+        try {
+            Cipher cipher = Cipher.getInstance("AES/CBC/PKCS5Padding");
+            cipher.init(Cipher.ENCRYPT_MODE, new SecretKeySpec(deriveKeyFromSalt(), "AES"), new IvParameterSpec(IV));
+            byte[] encrypted = cipher.doFinal(input.getBytes(StandardCharsets.UTF_8));
+            return Base64.getEncoder().encodeToString(encrypted);
+        } catch (Exception e) {
+            log.error("Encryption failed", e);
+            throw new EncryptionException("Failed to encrypt credentials", e);
+        }
     }
 
     private byte[] deriveKeyFromSalt() {
@@ -56,7 +60,7 @@ public class CredentialEncoder {
             return factory.generateSecret(spec).getEncoded();
         } catch (Exception e) {
             log.error("Error deriving key from salt", e);
-            return null;
+            return new byte[0];
         }
     }
 }

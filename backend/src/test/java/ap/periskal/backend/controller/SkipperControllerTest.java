@@ -34,7 +34,7 @@ import ap.periskal.backend.service.ExamService;
 import ap.periskal.backend.service.SkipperService;
 import jakarta.servlet.http.HttpServletRequest;
 
-public class SkipperControllerTest {
+class SkipperControllerTest {
 
         private MockMvc mockMvc;
         private AuthService authService;
@@ -42,7 +42,7 @@ public class SkipperControllerTest {
         private ExamService examService;
 
         @BeforeEach
-        public void setUp() {
+        void setUp() {
                 authService = mock(AuthService.class);
                 skipperService = mock(SkipperService.class);
                 examService = mock(ExamService.class);

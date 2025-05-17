@@ -34,7 +34,7 @@ class SoapClientTest {
     }
 
     @Test
-    void givenValidCredentials_whenAuthenticateUser_thenReturnAuthenticateResponse() throws Exception {
+    void givenValidCredentials_whenAuthenticateUser_thenReturnAuthenticateResponse() {
         String username = "testUser";
         String password = "testPassword";
         String encodedToken = "encodedToken";
@@ -59,7 +59,7 @@ class SoapClientTest {
     }
 
     @Test
-    void givenInvalidCredentials_whenAuthenticateUser_thenReturnNull() throws Exception {
+    void givenInvalidCredentials_whenAuthenticateUser_thenReturnNull() {
         String username = "testUser";
         String password = "wrongPassword";
         Credential credentials = new Credential(username, password);
@@ -73,7 +73,7 @@ class SoapClientTest {
     }
 
     @Test
-    void givenValidCredentialsButSoapRequestFails_whenAuthenticateUser_thenReturnNull() throws Exception {
+    void givenValidCredentialsButSoapRequestFails_whenAuthenticateUser_thenReturnNull() {
         String username = "testUser";
         String password = "testPassword";
         String encodedToken = "encodedToken";
@@ -90,7 +90,7 @@ class SoapClientTest {
     }
 
     @Test
-    void givenValidDongleToken_whenAuthenticateUserWithDongle_thenReturnAuthenticateDongleResponse() throws Exception {
+    void givenValidDongleToken_whenAuthenticateUserWithDongle_thenReturnAuthenticateDongleResponse() {
         String dongleToken = "validDongleToken";
         AuthenticateDongleResponse expectedResponse = new AuthenticateDongleResponse();
 
@@ -104,7 +104,7 @@ class SoapClientTest {
     }
 
     @Test
-    void givenExceptionDuringDongleAuthentication_whenAuthenticateUserWithDongle_thenReturnNull() throws Exception {
+    void givenExceptionDuringDongleAuthentication_whenAuthenticateUserWithDongle_thenReturnNull() {
         String dongleToken = "invalidDongleToken";
 
         when(webServiceTemplate.marshalSendAndReceive(any(), any(), any(SoapActionCallback.class)))

@@ -22,6 +22,9 @@ import lombok.extern.slf4j.Slf4j;
 @Service
 public class AuthService {
 
+    private static final String TOKEN_COOKIE_NAME = "token";
+    private static final String SET_COOKIE_HEADER = "Set-Cookie";
+
     private final SoapClient soapClient;
     private final JwtService jwtService;
     private final UserService userService;
@@ -33,7 +36,6 @@ public class AuthService {
         this.jwtService = jwtService;
         this.userService = userService;
         this.userSessionStore = userSessionStore;
-
     }
 
     public void authenticateAndSetCookie(Credential credentials, HttpServletResponse response) {
@@ -55,13 +57,13 @@ public class AuthService {
             List<String> products = authResponse.getAuthenticateResult().getProducts();
             String token = jwtService.generateToken(userId, name, role, products);
 
-            ResponseCookie jwtCookie = ResponseCookie.from("token", token)
+            ResponseCookie jwtCookie = ResponseCookie.from(TOKEN_COOKIE_NAME, token)
                     .httpOnly(true)
                     .path("/")
                     .maxAge(60 * 60)
                     .build();
 
-            response.setHeader("Set-Cookie", jwtCookie.toString());
+            response.setHeader(SET_COOKIE_HEADER, jwtCookie.toString());
             log.info("JWT cookie set for user '{}'", userId);
 
         } else {
@@ -91,13 +93,13 @@ public class AuthService {
 
             userService.getOrCreateUser(userId);
 
-            ResponseCookie jwtCookie = ResponseCookie.from("token", jwtToken)
+            ResponseCookie jwtCookie = ResponseCookie.from(TOKEN_COOKIE_NAME, jwtToken)
                     .httpOnly(true)
                     .path("/")
                     .maxAge(60 * 60)
                     .build();
 
-            response.setHeader("Set-Cookie", jwtCookie.toString());
+            response.setHeader(SET_COOKIE_HEADER, jwtCookie.toString());
             log.info("JWT cookie set for dongle login");
         } else {
             log.error("Dongle authentication failed for token '{}'", dongleToken);
@@ -109,13 +111,13 @@ public class AuthService {
     }
 
     public void clearJwtCookie(HttpServletResponse response) {
-        ResponseCookie clearCookie = ResponseCookie.from("token", "")
+        ResponseCookie clearCookie = ResponseCookie.from(TOKEN_COOKIE_NAME, "")
                 .httpOnly(true)
                 .path("/")
                 .maxAge(0)
                 .build();
 
-        response.addHeader("Set-Cookie", clearCookie.toString());
+        response.addHeader(SET_COOKIE_HEADER, clearCookie.toString());
         log.info("JWT cookie cleared");
 
     }

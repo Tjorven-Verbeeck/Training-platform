@@ -26,7 +26,7 @@ public class ProgressController {
     }
 
     @PostMapping("/update")
-    public ResponseEntity<?> updateProgress(@RequestBody ProgressDTO dto, Principal principal) {
+    public ResponseEntity<Map<String, Object>> updateProgress(@RequestBody ProgressDTO dto, Principal principal) {
         if (principal == null) {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
                 .body(Map.of("message", "Unauthorized", "statusCode", 401));
@@ -34,7 +34,7 @@ public class ProgressController {
         
         String userId = principal.getName();
         progressService.updateProgress(userId, dto.getComponentId(), dto.isCompleted());
-        return ResponseEntity.ok().build();
+        return ResponseEntity.ok(Map.of("status", "success"));
     }
 
 }

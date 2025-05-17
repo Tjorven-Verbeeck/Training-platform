@@ -22,13 +22,13 @@ import ap.periskal.backend.exception.GlobalExceptionHandler;
 import ap.periskal.backend.exception.notfound.ComponentNotFoundException;
 import ap.periskal.backend.service.ProgressService;
 
-public class ProgressControllerTest {
+class ProgressControllerTest {
     private MockMvc mockMvc;
     private ProgressService progressService;
     private static final ObjectMapper objectMapper = new ObjectMapper();
 
     @BeforeEach
-    public void setUp() {
+    void setUp() {
         progressService = mock(ProgressService.class);
         ProgressController progressController = new ProgressController(progressService);
         mockMvc = MockMvcBuilders.standaloneSetup(progressController)

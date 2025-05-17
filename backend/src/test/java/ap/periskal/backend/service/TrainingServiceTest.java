@@ -41,7 +41,7 @@ import jakarta.transaction.Transactional;
 @ActiveProfiles("test")
 @TestConstructor(autowireMode = TestConstructor.AutowireMode.ALL)
 @Transactional
-public class TrainingServiceTest {
+class TrainingServiceTest {
 
     private final TrainingRepository trainingRepository;
     private final ModuleRepository moduleRepository;
@@ -53,7 +53,7 @@ public class TrainingServiceTest {
     private static final String TRAINING_NAME_2 = "Training 2";
     private static final String TRAINING_DESC_2 = "Description of Training 2 in English";
 
-    public TrainingServiceTest(TrainingRepository trainingRepository, ModuleRepository moduleRepository,
+    TrainingServiceTest(TrainingRepository trainingRepository, ModuleRepository moduleRepository,
             TrainingService trainingService) {
         this.trainingRepository = trainingRepository;
         this.moduleRepository = moduleRepository;
@@ -240,7 +240,8 @@ public class TrainingServiceTest {
 
     @Test
     void givenExistingTrainingIdAndValidData_whenUpdateTraining_thenReturnUpdatedTraining() throws Exception {
-        Training existingTraining = trainingRepository.findAll().get(0);
+        Training existingTraining = trainingRepository.findAll().stream().findFirst()
+            .orElseThrow(() -> new TrainingNotFoundException("No training found"));
         Long id = existingTraining.getId();
         TrainingDTO updateDTO = TrainingDTO.builder()
                 .nameEnglish("Updated Training")
@@ -250,9 +251,7 @@ public class TrainingServiceTest {
                 .minimumExamScore(80L)
                 .examActive(true)
                 .build();
-
         TrainingDTO updatedTraining = trainingService.updateTraining(id, updateDTO, null);
-
         assertThat(updatedTraining)
                 .isNotNull()
                 .extracting(TrainingDTO::getId, TrainingDTO::getNameEnglish,
@@ -340,9 +339,7 @@ public class TrainingServiceTest {
 
     @Test
     void givenPopulatedDatabase_whenGetAllTraining_thenReturnCorrectSizeAndNames() {
-        List<TrainingBannerAdminDTO> trainings = trainingService.getAllTraining();
-
-        assertThat(trainings)
+        assertThat(trainingService.getAllTraining())
                 .hasSize(2)
                 .extracting(TrainingBannerAdminDTO::getNameEnglish)
                 .containsExactlyInAnyOrder(TRAINING_NAME_1, TRAINING_NAME_2);
@@ -380,7 +377,7 @@ public class TrainingServiceTest {
     }
 
     @Test
-    void givenTrainingWithValidImage_whenGetTraining_thenReturnsCorrectDTO() throws Exception {
+    void givenTrainingWithValidImage_whenGetTraining_thenReturnsCorrectDTO() {
         Training training = createTraining("Training Name", "Training Description", null, null, null, null,
                 null, null);
         byte[] dummyImageBytes = "dummy image content".getBytes();
