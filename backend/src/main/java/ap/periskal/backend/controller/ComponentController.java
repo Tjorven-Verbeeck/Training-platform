@@ -54,8 +54,8 @@ public class ComponentController {
 
     @PutMapping(consumes = "multipart/form-data")
     public ResponseEntity<ComponentDTO> updateComponent(
-            @RequestPart("component") ComponentDTO componentDTO, 
-            @RequestParam Map<String, MultipartFile> files) {
+            @RequestPart("component") ComponentDTO componentDTO,
+            @RequestParam Map<String, MultipartFile> files) throws Exception {
         Map<String, MultipartFile> images = new HashMap<>();
         Map<String, MultipartFile> videos = new HashMap<>();
 
