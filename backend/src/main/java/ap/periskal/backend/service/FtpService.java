@@ -31,7 +31,7 @@ public class FtpService {
     @Value("${ftp.pass}")
     private String ftpPass;
 
-    private FTPSClient setupClient() throws java.io.IOException {
+    FTPSClient setupClient() throws java.io.IOException {
         FTPSClient ftp = new FTPSClient("SSL", false);
         ftp.setAuthValue("SSL");
         ftp.addProtocolCommandListener(new PrintCommandListener(new PrintWriter(System.out)));
@@ -69,7 +69,9 @@ public class FtpService {
                     ftp.logout();
                     ftp.disconnect();
                 } catch (Exception ex) {
-                    /* ignored */ }
+                    log.warn("Something went wrong with logging out");
+                }
+
             }
         }
     }
@@ -84,7 +86,7 @@ public class FtpService {
                 ftp.changeWorkingDirectory(dir);
             }
             boolean ok = ftp.storeFile(remoteFilename, videoStream);
-            
+
             FTPFile[] updatedFiles = ftp.listFiles();
             List<String> updatedNames = Arrays.stream(updatedFiles)
                     .map(FTPFile::getName)
@@ -101,12 +103,12 @@ public class FtpService {
                     ftp.logout();
                     ftp.disconnect();
                 } catch (Exception ex) {
-                    /* ignored */ }
+                    log.warn("Something went wrong with logging out");}
             }
             try {
                 videoStream.close();
             } catch (Exception ex) {
-                /* ignored */ }
+                log.warn("Something went wrong with closing videostream"); }
         }
     }
 
@@ -130,7 +132,8 @@ public class FtpService {
                     ftp.logout();
                     ftp.disconnect();
                 } catch (Exception ex) {
-                    /* ignored */ }
+                    log.warn("Something went wrong with logging out");
+                }
             }
         }
     }
@@ -159,12 +162,19 @@ public class FtpService {
                     ftp.logout();
                     ftp.disconnect();
                 } catch (Exception ex) {
-                    /* ignored */ }
+                    log.warn("Something went wrong with logging out");
+                }
             }
             try {
                 out.close();
             } catch (Exception ex) {
-                /* ignored */ }
+                log.warn("Something went wrong with closing out");
+            }
         }
     }
+
+    protected FTPSClient createClient() throws java.io.IOException {
+        return setupClient();
+    }
+
 }

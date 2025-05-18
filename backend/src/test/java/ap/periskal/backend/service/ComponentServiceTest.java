@@ -131,37 +131,31 @@ class ComponentServiceTest {
                                 .hasMessageContaining("Module not found with ID: 999");
         }
 
-        // @Test
-        // void
-        // givenExistingComponentIdAndUpdatedData_whenUpdateComponent_thenReturnUpdatedComponent()
-        // {
-        // Component existingComponent =
-        // componentRepository.findAll().stream().findFirst()
-        // .orElseThrow(() -> new IllegalStateException("No component found"));
-        // ComponentDTO updateDTO = ComponentDTO.builder()
-        // .id(existingComponent.getId())
-        // .textEnglish("Updated Text")
-        // .active(false)
-        // .moduleId(module.getId())
-        // .build();
+        @Test
+        void givenExistingComponentIdAndUpdatedData_whenUpdateComponent_thenReturnUpdatedComponent() throws Exception {
+                Component existingComponent = componentRepository.findAll().stream().findFirst()
+                                .orElseThrow(() -> new IllegalStateException("No component found"));
+                ComponentDTO updateDTO = ComponentDTO.builder()
+                                .id(existingComponent.getId())
+                                .textEnglish("Updated Text")
+                                .active(false)
+                                .moduleId(module.getId())
+                                .build();
 
-        // ComponentDTO response = componentService.updateComponent(updateDTO, null,
-        // null);
+                ComponentDTO response = componentService.updateComponent(updateDTO, null, null);
 
-        // assertThat(response)
-        // .isNotNull()
-        // .extracting(ComponentDTO::getId, ComponentDTO::getTextEnglish,
-        // ComponentDTO::isActive, ComponentDTO::getModuleId)
-        // .containsExactly(existingComponent.getId(), "Updated Text", false,
-        // module.getId());
+                assertThat(response)
+                                .isNotNull()
+                                .extracting(ComponentDTO::getId, ComponentDTO::getTextEnglish,
+                                                ComponentDTO::isActive, ComponentDTO::getModuleId)
+                                .containsExactly(existingComponent.getId(), "Updated Text", false,
+                                                module.getId());
 
-        // Component updatedComponent =
-        // componentRepository.findById(existingComponent.getId())
-        // .orElseThrow(() -> new IllegalStateException("Component not found after
-        // update"));
-        // assertThat(updatedComponent.getTextEnglish()).isEqualTo("Updated Text");
-        // assertThat(updatedComponent.getActive()).isFalse();
-        // }
+                Component updatedComponent = componentRepository.findById(existingComponent.getId())
+                                .orElseThrow(() -> new IllegalStateException("Component not found afterupdate"));
+                assertThat(updatedComponent.getTextEnglish()).isEqualTo("Updated Text");
+                assertThat(updatedComponent.getActive()).isFalse();
+        }
 
         @Test
         void givenInvalidComponentId_whenUpdateComponent_thenThrowComponentNotFoundException() {
