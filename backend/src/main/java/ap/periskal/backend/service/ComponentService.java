@@ -2,8 +2,6 @@ package ap.periskal.backend.service;
 
 import java.io.InputStream;
 import java.lang.reflect.Method;
-import java.nio.file.Files;
-import java.nio.file.Paths;
 import java.util.Arrays;
 import java.util.Base64;
 import java.util.Collections;
@@ -62,7 +60,8 @@ public class ComponentService {
     }
 
     public ComponentDTO createComponent(ComponentDTO componentDTO,
-            Map<String, MultipartFile> images, Map<String, MultipartFile> videos) {
+            Map<String, MultipartFile> images,
+            Map<String, MultipartFile> videos) {
 
         Module module = moduleRepository.findById(componentDTO.getModuleId())
                 .orElseThrow(() -> {
@@ -105,27 +104,44 @@ public class ComponentService {
 
             MultipartFile video = videos != null ? videos.get(lang) : null;
             if (video != null && !video.isEmpty()) {
-                Map<String, String> mediaPaths = GlobalService.saveMedia(video, uploadDirVideo, lang);
-                switch (lang) {
-                    case "English":
-                        component.setVideoPathEnglish(mediaPaths.get("videoPath" + lang));
-                        break;
-                    case "Dutch":
-                        component.setVideoPathDutch(mediaPaths.get("videoPath" + lang));
-                        break;
-                    case "German":
-                        component.setVideoPathGerman(mediaPaths.get("videoPath" + lang));
-                        break;
-                    case "French":
-                        component.setVideoPathFrench(mediaPaths.get("videoPath" + lang));
-                        break;
+                try {
+
+                    String originalName = video.getOriginalFilename();
+                    String ext = originalName != null && originalName.contains(".")
+                            ? originalName.substring(originalName.lastIndexOf('.'))
+                            : "";
+
+                    String uniqueName = UUID.randomUUID().toString() + ext;
+                    if (uniqueName == null || uniqueName.isEmpty()) {
+                        throw new FileReadException("Invalid video filename for language: " + lang);
+                    }
+
+                    ftpService.uploadVideo(uniqueName, video.getInputStream());
+
+                    String storedPath = "groep9/" + uniqueName;
+
+                    switch (lang) {
+                        case "English":
+                            component.setVideoPathEnglish(storedPath);
+                            break;
+                        case "Dutch":
+                            component.setVideoPathDutch(storedPath);
+                            break;
+                        case "German":
+                            component.setVideoPathGerman(storedPath);
+                            break;
+                        case "French":
+                            component.setVideoPathFrench(storedPath);
+                            break;
+                    }
+                } catch (java.io.IOException e) {
+                    throw new FileReadException("Failed to upload video for language: " + lang);
                 }
             }
         }
 
         Component savedComponent = componentRepository.save(component);
         return convertToDTO(savedComponent);
-
     }
 
     public ComponentDTO updateComponent(
@@ -149,7 +165,6 @@ public class ComponentService {
 
         List<String> languages = List.of("English", "Dutch", "German", "French");
         for (String lang : languages) {
-            // --- IMAGE HANDLING (unchanged) ---
             MultipartFile imgFile = images != null ? images.get(lang) : null;
             if (imgFile != null && !imgFile.isEmpty()) {
                 try {
@@ -165,10 +180,8 @@ public class ComponentService {
                 }
             }
 
-            // --- VIDEO HANDLING (new) ---
             MultipartFile newVideo = videos != null ? videos.get(lang) : null;
             if (newVideo != null && !newVideo.isEmpty()) {
-                // 1. delete old FTP file if it exists
                 String oldPath = switch (lang) {
                     case "English" -> component.getVideoPathEnglish();
                     case "Dutch" -> component.getVideoPathDutch();
@@ -181,7 +194,6 @@ public class ComponentService {
                     log.info("Deleted old FTP video '{}': {}", oldPath, removed);
                 }
 
-                // 2. upload new video under groep9 with UUID name
                 String originalName = newVideo.getOriginalFilename();
                 String ext = (originalName != null && originalName.contains("."))
                         ? originalName.substring(originalName.lastIndexOf('.'))
@@ -197,7 +209,6 @@ public class ComponentService {
 
                 log.info("Now in groep9: {}", updatedFolder);
 
-                // 3. record new remote path
                 String remotePath = "groep9/" + uniqueName;
                 switch (lang) {
                     case "English" -> component.setVideoPathEnglish(remotePath);
@@ -206,7 +217,6 @@ public class ComponentService {
                     case "French" -> component.setVideoPathFrench(remotePath);
                 }
             }
-            // else: no new video → leave component.getVideoPathXxx() as is
         }
 
         Component updated = componentRepository.save(component);
@@ -265,12 +275,7 @@ public class ComponentService {
                     log.error(message);
                     return new ComponentNotFoundException(message);
                 });
-        // tijdelijk
-        List<String> files = ftpService.listFilesOnFtpServer();
-        log.info("files to show");
-        files.forEach(p -> {
-            log.info(p);
-        });
+
         return convertToAdminDTO(component);
     }
 

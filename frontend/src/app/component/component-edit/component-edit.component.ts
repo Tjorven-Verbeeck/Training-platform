@@ -119,15 +119,16 @@ export class ComponentEditComponent {
     formData.append('component', new Blob([JSON.stringify(updateDTO)], { type: 'application/json' }));
 
     Object.keys(this.componentImages).forEach((lang) => {
-      if (this.componentImages[lang]) {
-        formData.append(`componentImages${lang}`, this.componentImages[lang]!);
-      }
-    });
-    Object.keys(this.componentVideos).forEach((lang) => {
-      if (this.componentVideos[lang]) {
-        formData.append(`componentVideos${lang}`, this.componentVideos[lang]!);
-      }
-    });
+  if (this.componentImages[lang]) {
+    formData.append(`componentImages${lang}`, this.componentImages[lang]!);
+  }
+});
+Object.keys(this.componentVideos).forEach((lang) => {
+  if (this.componentVideos[lang]) {
+    formData.append(`videoFile${lang}`, this.componentVideos[lang]!);
+  }
+});
+
 
 
     formData.forEach((value, key) => {

@@ -84,7 +84,7 @@ public class FtpService {
                 ftp.changeWorkingDirectory(dir);
             }
             boolean ok = ftp.storeFile(remoteFilename, videoStream);
-            // fetch updated listing
+            
             FTPFile[] updatedFiles = ftp.listFiles();
             List<String> updatedNames = Arrays.stream(updatedFiles)
                     .map(FTPFile::getName)

@@ -134,9 +134,9 @@ export class ComponentcreationComponent {
       this.languageService.languages.forEach((lang) => {
         const imageField = `image${lang}` as keyof ComponentDTO;
         const videoField = `video${lang}` as keyof ComponentDTO;
-        formData.append(`images[${lang}]`, this.component[imageField] ? this.component[imageField] as File : new Blob([]));
-        formData.append(`videos[${lang}]`, this.component[videoField] ? this.component[videoField] as File : new Blob([]));
-      })
+        formData.append(`componentImages${lang}`, this.component[imageField] ? this.component[imageField] as File : new Blob([]));
+        formData.append(`videoFile${lang}`, this.component[videoField] ? this.component[videoField] as File : new Blob([]));
+})
 
       this.service.createComponent(formData)
         .then(() => {
