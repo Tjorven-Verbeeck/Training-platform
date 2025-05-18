@@ -9,6 +9,7 @@
     "SHOW_PROGRESS": "Show Progress",
     "HIDE_PROGRESS": "Hide Progress",
     "ASSIGN_TRAINING": "Assign training",
+    "ASSIGN_SKIPPERS": "Assign skippers",
     "TO":"To",
     "SELECT_TRAINING": "Select training",
     "CHOOSE_TRAINING": "Choose training",
@@ -17,5 +18,4 @@
     "ROLE": "Role",
     "NO_SELECTION": "Nothing selected",
     "SELECTED_TRAININGS": "Selected Training"
-  
 }

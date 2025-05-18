@@ -9,6 +9,7 @@ import java.util.Optional;
 
 import org.springframework.stereotype.Service;
 
+import ap.periskal.backend.dto.AssignSkipperRequestDTO;
 import ap.periskal.backend.dto.AssignTrainingRequestDTO;
 import ap.periskal.backend.dto.SkipperDTO;
 import ap.periskal.backend.dto.TrainingBannerDTO;
@@ -93,8 +94,22 @@ public class SkipperService {
         }).toList();
     }
 
-    public void AssignTraining(AssignTrainingRequestDTO request) {
+    public void AssignTrainingWithSkipperIds(AssignSkipperRequestDTO request) {
+        if (request.getTrainingId() == null) {
+            throw new UserNotFoundException("User is not found");
+        }
 
+        request.getUserIds().forEach(
+                p -> {
+                    TrainingAssignment trainingAssignment = new TrainingAssignment();
+                    trainingAssignment.setSkipperId(p);
+                    trainingAssignment.setTrainingId(request.getTrainingId());
+                    trainingAssignment.setDate(LocalDateTime.now());
+                    trainingAssignmentRepository.save(trainingAssignment);
+                });
+    }
+
+    public void AssignTrainingWithTrainingIds(AssignTrainingRequestDTO request) {
         if (request.getUserId() == null || request.getUserId() == "") {
             throw new UserNotFoundException("User is not found");
         }
@@ -107,11 +122,14 @@ public class SkipperService {
                     trainingAssignment.setDate(LocalDateTime.now());
                     trainingAssignmentRepository.save(trainingAssignment);
                 });
-
     }
 
     public List<TrainingAssignment> GetAllAssignmentsForUser(String userId) {
         return trainingAssignmentRepository.findBySkipperId(userId);
+    }
+
+    public List<TrainingAssignment> GetAllUsersForTraining(Long trainingId) {
+        return trainingAssignmentRepository.findByTrainingId(trainingId);
     }
 
 }

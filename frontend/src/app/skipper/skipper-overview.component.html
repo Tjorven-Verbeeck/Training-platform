@@ -1,3 +1,32 @@
+<div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6 p-6">
+  @for (training of trainings; track $index){
+  <div
+    class="rounded-2xl shadow-lg bg-white p-5 hover:shadow-xl transition-all flex flex-col gap-3 relative"
+  >
+    <div class="flex items-center justify-between">
+      <div class="flex flex-col items-start">
+        <h3 class="text-1.5xl font-semibold text-gray-800">
+          {{ training.name }}
+        </h3>
+      </div>
+    </div>
+
+    <!-- Yellow Assign Training button -->
+    <button
+      class="absolute top-3.5 right-5 bg-yellow-400 hover:bg-yellow-500 text-white font-semibold py-2 px-4 rounded-lg text-sm shadow-md transition-all"
+      [routerLink]="[
+        '/',
+        userData.role.toLowerCase(),
+        'bulk-assign',
+        training.id
+      ]"
+    >
+      {{ "ASSIGN_SKIPPERS" | translate }}
+    </button>
+  </div>
+  }
+</div>
+
 <div class="flex flex-col gap-6 p-6">
   @for (skipper of skippers; track $index) {
   <div
@@ -31,10 +60,10 @@
         '/',
         userData.role.toLowerCase(),
         'results',
-        skipper.userId,
+        skipper.userId
       ]"
     >
-    {{ "EXAM_SUMMARY" | translate }}
+      {{ "EXAM_SUMMARY" | translate }}
     </button>
 
     <div class="grid grid-cols-2 gap-6 text-lg text-gray-600 mt-4">

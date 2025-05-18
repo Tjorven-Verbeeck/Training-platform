@@ -16,6 +16,7 @@ import java.util.Optional;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
+import ap.periskal.backend.dto.AssignSkipperRequestDTO;
 import ap.periskal.backend.dto.AssignTrainingRequestDTO;
 import ap.periskal.backend.dto.SkipperDTO;
 import ap.periskal.backend.dto.TrainingBannerDTO;
@@ -153,11 +154,11 @@ class SkipperServiceTest {
     @Test
     void assignTraining_throwsException_whenUserIdIsEmpty() {
         AssignTrainingRequestDTO dto = new AssignTrainingRequestDTO();
-        dto.setUserId(""); // Or null
+        dto.setUserId(null);
         dto.setTrainingIds(List.of(1L, 2L));
 
         assertThrows(UserNotFoundException.class, () -> {
-            skipperService.AssignTraining(dto);
+            skipperService.AssignTrainingWithTrainingIds(dto);
         });
     }
 
@@ -167,7 +168,7 @@ class SkipperServiceTest {
         dto.setUserId("123");
         dto.setTrainingIds(List.of(10L, 20L));
 
-        skipperService.AssignTraining(dto);
+        skipperService.AssignTrainingWithTrainingIds(dto);
 
         verify(trainingAssignmentRepository, times(2)).save(any(TrainingAssignment.class));
     }

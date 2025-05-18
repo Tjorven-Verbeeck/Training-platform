@@ -19,6 +19,7 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
+import ap.periskal.backend.dto.AssignSkipperRequestDTO;
 import ap.periskal.backend.dto.AssignTrainingRequestDTO;
 import ap.periskal.backend.dto.ExamResultDetailsDTO;
 import ap.periskal.backend.dto.SkipperDTO;
@@ -349,7 +350,7 @@ class SkipperControllerTest {
                                 .andExpect(status().isOk())
                                 .andExpect(content().string("Trainings Assigned to user123"));
 
-                verify(skipperService).AssignTraining(any(AssignTrainingRequestDTO.class));
+                verify(skipperService).AssignTrainingWithSkipperIds(any(AssignSkipperRequestDTO.class));
         }
 
         @Test

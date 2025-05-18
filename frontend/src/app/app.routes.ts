@@ -23,6 +23,7 @@ import { UploadComponent } from './certificate/upload/upload.component';
 import { MycertificatesComponent } from './certificate/mycertificates/mycertificates.component';
 import { ExamFeedbackComponent } from './exam/examfeedback/examfeedback.component';
 import { SkipperResultsComponent } from './skipper/skipper-result/skipper-result.component';
+import { SkipperassignmentbulkComponent } from './skipper/skipperassignmentbulk/skipperassignmentbulk.component';
 
 export const routes: Routes = [
     {path: 'administrator', component: SharedDashboardComponent, canActivate:[AuthGuard], data: { expectedRoles: ["Administrator"] }, children: [
@@ -39,6 +40,7 @@ export const routes: Routes = [
         {path:"module-detail/:id", component: ModuledetailComponent},
         {path:"skipper-overview", component: SkipperComponent},
         {path:"assign/:userId", component: SkipperassignmentComponent},
+        {path:"bulk-assign/:trainingId", component: SkipperassignmentbulkComponent},
         {path:"template", component: UploadComponent},
         {path:"results/:userId", component: SkipperResultsComponent},
         {path:"", redirectTo: 'training-overview', pathMatch: "full"}
@@ -57,6 +59,7 @@ export const routes: Routes = [
         {path:"module-detail/:id", component: ModuledetailComponent},
         {path:"skipper-overview", component: SkipperComponent},
         {path:"assign/:userId", component: SkipperassignmentComponent},
+        {path:"bulk-assign/:trainingId", component: SkipperassignmentbulkComponent},
         {path:"results/:userId", component: SkipperResultsComponent},
         {path:"", redirectTo: 'training-overview', pathMatch: "full"}
     ]},
@@ -66,6 +69,7 @@ export const routes: Routes = [
         {path:"training/:id/modules/:moduleId", component: ModuleContentComponent },
         {path:"skipper-overview", component: SkipperComponent},
         {path:"assign/:userId", component: SkipperassignmentComponent},
+        {path:"bulk-assign/:trainingId", component: SkipperassignmentbulkComponent},
         {path:"results/:userId", component: SkipperResultsComponent},
         {path:"", redirectTo: 'training-overview', pathMatch: "full"}
     ]},

@@ -8,6 +8,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import ap.periskal.backend.dto.AssignSkipperRequestDTO;
 import ap.periskal.backend.dto.AssignTrainingRequestDTO;
 import ap.periskal.backend.dto.ExamResultDetailsDTO;
 import ap.periskal.backend.dto.SkipperDTO;
@@ -64,15 +65,27 @@ public class SkipperController {
     }
 
     @PostMapping("/assign")
-    public ResponseEntity<String> postMethodName(@RequestBody AssignTrainingRequestDTO request) {
-        skipperService.AssignTraining(request);
+    public ResponseEntity<String> assignWithTrainingIds(@RequestBody AssignTrainingRequestDTO request) {
+        skipperService.AssignTrainingWithTrainingIds(request);
 
         return ResponseEntity.ok("Trainings Assigned to " + request.getUserId());
     }
 
+    @PostMapping("/bulkassign")
+    public ResponseEntity<String> assignWithSkipperIds(@RequestBody AssignSkipperRequestDTO request) {
+        skipperService.AssignTrainingWithSkipperIds(request);
+
+        return ResponseEntity.ok("Skippers Assigned to " + request.getTrainingId());
+    }
+
     @GetMapping("/assign/{id}")
-    public ResponseEntity<List<TrainingAssignment>> getMethodName(@PathVariable String id) {
+    public ResponseEntity<List<TrainingAssignment>> getTrainingsAssigndedToSkipper(@PathVariable String id) {
         return ResponseEntity.ok(skipperService.GetAllAssignmentsForUser(id));
+    }
+
+    @GetMapping("/bulkassign/{id}")
+    public ResponseEntity<List<TrainingAssignment>> getSkippersAssignedToTraining(@PathVariable Long id) {
+        return ResponseEntity.ok(skipperService.GetAllUsersForTraining(id));
     }
 
     @GetMapping("/skipper/{userId}/results")
