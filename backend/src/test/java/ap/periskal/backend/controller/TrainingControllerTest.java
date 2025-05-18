@@ -31,14 +31,14 @@ import ap.periskal.backend.exception.notfound.TrainingNotFoundException;
 import ap.periskal.backend.service.TrainingService;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
-public class TrainingControllerTest {
+class TrainingControllerTest {
 
     private MockMvc mockMvc;
     private TrainingService trainingService;
     private static final ObjectMapper objectMapper = new ObjectMapper();
 
     @BeforeEach
-    public void setUp() {
+    void setUp() {
         trainingService = mock(TrainingService.class);
         TrainingController trainingController = new TrainingController(trainingService);
         mockMvc = MockMvcBuilders.standaloneSetup(trainingController)

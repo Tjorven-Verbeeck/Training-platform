@@ -124,18 +124,19 @@ public class ModuleService {
                         MultipartFile vidFile = componentVideos.get(videoKey);
                         if (vidFile != null && !vidFile.isEmpty()) {
                             Map<String, String> videoPaths = GlobalService.saveMedia(vidFile, uploadDirVideo, lang);
+                            String path = videoPaths.get("videoPath" + lang);
                             switch (lang) {
                                 case "English":
-                                    component.setVideoPathEnglish(videoPaths.get("videoPath" + lang));
+                                    component.setVideoPathEnglish(path);
                                     break;
                                 case "Dutch":
-                                    component.setVideoPathDutch(videoPaths.get("videoPath" + lang));
+                                    component.setVideoPathDutch(path);
                                     break;
                                 case "German":
-                                    component.setVideoPathGerman(videoPaths.get("videoPath" + lang));
+                                    component.setVideoPathGerman(path);
                                     break;
                                 case "French":
-                                    component.setVideoPathFrench(videoPaths.get("videoPath" + lang));
+                                    component.setVideoPathFrench(path);
                                     break;
                             }
                         }
@@ -290,7 +291,7 @@ public class ModuleService {
         }
         return modules.stream()
                 .map(this::convertToDTO)
-                .collect(Collectors.toList());
+                .toList();
     }
 
     public List<ActiveModuleDTO> getActiveModulesForTraining(Long id, String lang, String userID) {
@@ -300,7 +301,7 @@ public class ModuleService {
         }
         return modules.stream()
                 .map(module -> convertToActiveDTO(module, lang, userID))
-                .collect(Collectors.toList());
+                .toList();
     }
 
     public ModuleDTO getModuleDTO(Long id) {
@@ -342,7 +343,7 @@ public class ModuleService {
                                 .mediaType(null)
                                 .moduleId(module.getId())
                                 .build())
-                        .collect(Collectors.toList()))
+                        .toList())
                 .questions(module.getQuestions().stream()
                         .map(question -> QuestionDTO.builder()
                                 .id(question.getId())
@@ -363,9 +364,9 @@ public class ModuleService {
                                                 .textDutch(option.getTextDutch())
                                                 .isCorrect(option.getIsCorrect())
                                                 .build())
-                                        .collect(Collectors.toList()))
+                                        .toList())
                                 .build())
-                        .collect(Collectors.toList()))
+                        .toList())
                 .build();
     }
 
@@ -436,11 +437,13 @@ public class ModuleService {
         if (moduleDTO.getQuestions() != null) {
             for (QuestionDTO questionDTO : moduleDTO.getQuestions()) {
                 if (isBlank(questionDTO.getTextEnglish())) {
+                    log.error("English question text cannot be empty for question: {}", questionDTO);
                     throw new InvalidModuleDataException("English question text cannot be empty");
                 }
                 if (questionDTO.getOptions() != null) {
                     for (OptionDTO optionDTO : questionDTO.getOptions()) {
                         if (isBlank(optionDTO.getTextEnglish())) {
+                            log.error("English option text cannot be empty for option: {} in question: {}", optionDTO, questionDTO);
                             throw new InvalidModuleDataException("English option text cannot be empty");
                         }
                     }

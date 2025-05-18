@@ -5,7 +5,6 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
@@ -23,8 +22,7 @@ import lombok.extern.slf4j.Slf4j;
 public class ComponentController {
     private final ComponentService componentService;
 
-    @Value("${upload.dir}/component/video")
-    String uploadDirVideo;
+    String uploadDirVideo = System.getProperty("upload.dir") + "/component/video";
 
     public ComponentController(ComponentService componentService) {
         this.componentService = componentService;

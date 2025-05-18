@@ -24,13 +24,13 @@ import static org.mockito.Mockito.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
-public class ExamControllerTest {
+class ExamControllerTest {
 
         private MockMvc mockMvc;
         private ExamService examService;
 
         @BeforeEach
-        public void setUp() {
+        void setUp() {
                 examService = Mockito.mock(ExamService.class);
                 ExamController examController = new ExamController(examService);
                 mockMvc = MockMvcBuilders

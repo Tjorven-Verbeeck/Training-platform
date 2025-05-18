@@ -40,7 +40,7 @@ import jakarta.transaction.Transactional;
 @ActiveProfiles("test")
 @TestConstructor(autowireMode = TestConstructor.AutowireMode.ALL)
 @Transactional
-public class CertificateServiceTest {
+class CertificateServiceTest {
 
     private final CertificateTemplateRepository certificateTemplateRepository;
     private final ExamResultRepository examResultRepository;
@@ -58,7 +58,7 @@ public class CertificateServiceTest {
     private static final Long TEST_EXAM_ID = 1L;
     private static final Long TEST_TRAINING_ID = 1L;
 
-    public CertificateServiceTest(
+    CertificateServiceTest(
             CertificateService certificateService,
             CertificateTemplateRepository certificateTemplateRepository,
             ExamResultRepository examResultRepository,

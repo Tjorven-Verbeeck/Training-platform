@@ -16,7 +16,6 @@ import ap.periskal.backend.exception.authentication.InvalidTokenException;
 import java.security.Key;
 import java.util.*;
 import java.util.function.Function;
-import java.util.stream.Collectors;
 
 @Slf4j
 @Service
@@ -98,7 +97,7 @@ public class JwtService {
             if (products instanceof List<?>) {
                 return ((List<?>) products).stream()
                         .map(Object::toString)
-                        .collect(Collectors.toList());
+                        .toList();
             }
             return Collections.emptyList();
         });

@@ -32,7 +32,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 @ActiveProfiles("test")
 @TestConstructor(autowireMode = TestConstructor.AutowireMode.ALL)
 @Transactional
-public class ComponentServiceTest {
+class ComponentServiceTest {
 
     private final ComponentService componentService;
     private final ComponentRepository componentRepository;
@@ -43,7 +43,7 @@ public class ComponentServiceTest {
     private Training training;
     private Module module;
 
-    public ComponentServiceTest(ComponentService componentService, ComponentRepository componentRepository,
+    ComponentServiceTest(ComponentService componentService, ComponentRepository componentRepository,
             ModuleRepository moduleRepository, TrainingRepository trainingRepository,
             UserRepository userRepository) {
         this.componentService = componentService;
@@ -68,7 +68,7 @@ public class ComponentServiceTest {
 
         User user = new User();
         user.setUserId("testClient");
-        user = userRepository.save(user);
+        userRepository.save(user);
 
         componentRepository.saveAll(List.of(
                 createComponent("Component 1 EN", "Component 1 NL", "Component 1 DE", "Component 1 FR",
@@ -133,7 +133,8 @@ public class ComponentServiceTest {
 
     @Test
     void givenExistingComponentIdAndUpdatedData_whenUpdateComponent_thenReturnUpdatedComponent() {
-        Component existingComponent = componentRepository.findAll().get(0);
+        Component existingComponent = componentRepository.findAll().stream().findFirst()
+                .orElseThrow(() -> new IllegalStateException("No component found"));
         ComponentDTO updateDTO = ComponentDTO.builder()
                 .id(existingComponent.getId())
                 .textEnglish("Updated Text")
@@ -143,13 +144,13 @@ public class ComponentServiceTest {
 
         ComponentDTO response = componentService.updateComponent(updateDTO, null, null);
 
-        assertThat(response).isNotNull();
-        assertThat(response.getId()).isEqualTo(existingComponent.getId());
-        assertThat(response.getTextEnglish()).isEqualTo("Updated Text");
-        assertThat(response.isActive()).isFalse();
-        assertThat(response.getModuleId()).isEqualTo(module.getId());
+        assertThat(response)
+                .isNotNull()
+                .extracting(ComponentDTO::getId, ComponentDTO::getTextEnglish, ComponentDTO::isActive, ComponentDTO::getModuleId)
+                .containsExactly(existingComponent.getId(), "Updated Text", false, module.getId());
 
-        Component updatedComponent = componentRepository.findById(existingComponent.getId()).orElseThrow();
+        Component updatedComponent = componentRepository.findById(existingComponent.getId())
+                .orElseThrow(() -> new IllegalStateException("Component not found after update"));
         assertThat(updatedComponent.getTextEnglish()).isEqualTo("Updated Text");
         assertThat(updatedComponent.getActive()).isFalse();
     }

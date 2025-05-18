@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { asNativeElements, Component, OnInit } from '@angular/core';
 import { ComponentDTO, ModuleDTO, QuestionDTO } from '../../types';
 import { ModuleService } from '../module.service';
 import { NgClass } from '@angular/common';
@@ -9,11 +9,12 @@ import { AuthService } from '../../auth/auth.service';
 import { LanguageService } from '../../language.service';
 import { LanguageselectbuttonsComponent } from "../../sharedui/languageselectbuttons/languageselectbuttons.component";
 import { ComponentlistComponent } from "../../sharedui/componentlist/componentlist.component";
+import { QuestionlistComponent } from "../../questionlist/questionlist.component";
 
 @Component({
   selector: 'app-modulecreation',
   standalone: true,
-  imports: [NgClass, SharedModule, RouterModule, LanguageselectbuttonsComponent, ComponentlistComponent],
+  imports: [NgClass, SharedModule, RouterModule, LanguageselectbuttonsComponent, ComponentlistComponent, QuestionlistComponent],
   templateUrl: './modulecreation.component.html',
   styleUrl: './modulecreation.component.css'
 })
@@ -29,6 +30,8 @@ export class ModulecreationComponent implements OnInit {
   questionImages: { [key: string]: File | null } = {};
   showComponents?: ComponentDTO[] = [];
   moduleComponents: ComponentDTO[] = [];
+  imagePreviewUrls: { [key: string]: string } = {};
+  videoPreviewUrls: { [key: string]: string } = {};
 
   constructor(
       private moduleService: ModuleService,
@@ -119,6 +122,38 @@ export class ModulecreationComponent implements OnInit {
     this.saveMessage = "TITLE_DESC_REQUIRED";
     setTimeout(() => (this.saveMessage = undefined), 3000);
     return;
+  }
+  
+  this.module.questions?.forEach(question => {
+    let answer = false
+    console.log(!question.textEnglish)
+    if (!question.textEnglish || question.textEnglish.trim() == '') {
+      this.isSuccess = false;
+      this.saveMessage = "QUESTION_IN_ENGLISH_IS_REQUIRED";
+      setTimeout(() => (this.saveMessage = undefined), 3000);
+      return;
+    }
+    question.options.forEach(option => {
+      if (!option.textEnglish || option.textEnglish.trim() == ''){
+        this.isSuccess = false;
+        this.saveMessage = "QUESTION_OPTION_IN_ENGLISH_IS_REQUIRED";
+        setTimeout(() => (this.saveMessage = undefined), 3000);
+        return;
+      }
+      if (option.isCorrect){
+        answer = true
+      }
+    });
+    if (!answer){
+      this.isSuccess = false;
+      this.saveMessage = "ONE_OPTION_PER_QUESTION_MUST_BE_CORRECT";
+      setTimeout(() => (this.saveMessage = undefined), 3000);
+      return;
+    }
+  });
+
+  if (this.saveMessage == "QUESTION_IN_ENGLISH_IS_REQUIRED" || this.saveMessage == "QUESTION_OPTION_IN_ENGLISH_IS_REQUIRED" || this.saveMessage == "ONE_OPTION_PER_QUESTION_MUST_BE_CORRECT"){
+    return
   }
 
   this.loading = true;
@@ -222,49 +257,30 @@ export class ModulecreationComponent implements OnInit {
       textEnglish: '', textGerman: '', textFrench: '', textDutch: '',
       options: [{ textEnglish: '', textGerman: '', textFrench: '', textDutch: '', imageEnglish: undefined, imageGerman: undefined, imageFrench: undefined, imageDutch: undefined, previewUrls: {}, isCorrect: false }]
     });
-  }
-
-  removeQuestion(idx: number): void {
-    this.module.questions!.splice(idx, 1);
-  }
-
-  addOption(q: QuestionDTO): void {
-    q.options!.push({ textEnglish: '', textGerman: '', textFrench: '', textDutch: '', isCorrect: false });
-  }
-
-  removeOption(q: QuestionDTO, idx: number): void {
-    q.options!.splice(idx, 1);
-  }
-  onImageFileSelected(event: any, questionIndex: number): void {
-    const file = event.target.files[0];
-    if (!file) return;
-
-    const question = this.module.questions![questionIndex];
-
-    switch (this.currentLanguage) {
-      case 'English':
-        question.imageEnglish = file;
-        break;
-      case 'German':
-        question.imageGerman = file;
-        break;
-      case 'French':
-        question.imageFrench = file;
-        break;
-      case 'Dutch':
-        question.imageDutch = file;
-        break;
-    }
-    const reader = new FileReader();
-    reader.onload = () => {
-      if (!question.previewUrls) question.previewUrls = {};
-      question.previewUrls[this.currentLanguage] = reader.result as string;
-    };
-    reader.readAsDataURL(file);
-    event.target.value = '';
+    console.log(this.module.questions)
   }
 
   get currentLanguage(): string {
     return this.languageService.currentLanguage;
   }  
+
+  generatePreview(file: File | null, language: string, type: 'image' | 'video'): void {
+    if (file) {
+      const reader = new FileReader();
+      reader.readAsDataURL(file);
+      reader.onload = () => {
+        if (type === 'image') {
+          this.imagePreviewUrls[language] = reader.result as string;
+        } else if (type === 'video') {
+          this.videoPreviewUrls[language] = reader.result as string;
+        }
+      };
+    } else {
+      if (type === 'image') {
+        this.imagePreviewUrls[language] = '';
+      } else {
+        this.videoPreviewUrls[language] = '';
+      }
+    }
+  }
 }

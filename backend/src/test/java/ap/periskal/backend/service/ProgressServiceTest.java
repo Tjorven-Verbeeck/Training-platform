@@ -19,7 +19,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 @ActiveProfiles("test")
 @TestConstructor(autowireMode = TestConstructor.AutowireMode.ALL)
 @Transactional
-public class ProgressServiceTest {
+class ProgressServiceTest {
 
     private final ProgressService progressService;
     private final UserRepository userRepository;
@@ -28,7 +28,7 @@ public class ProgressServiceTest {
     private final ComponentRepository componentRepository;
     private final ProgressRepository progressRepository;
 
-    public ProgressServiceTest(
+    ProgressServiceTest(
             ProgressService progressService,
             UserRepository userRepository,
             ModuleRepository moduleRepository,
@@ -113,7 +113,7 @@ public class ProgressServiceTest {
 
         int progressPercent = progressService.calculateModuleProgress(0L, user.getUserId());
 
-        assertThat(progressPercent).isEqualTo(0);
+        assertThat(progressPercent).isZero();
     }
 
     @Test
@@ -131,7 +131,7 @@ public class ProgressServiceTest {
 
         int progressPercent = progressService.calculateModuleProgress(module.getId(), user.getUserId());
 
-        assertThat(progressPercent).isEqualTo(0);
+        assertThat(progressPercent).isZero();
     }
 
     @Test
@@ -139,7 +139,7 @@ public class ProgressServiceTest {
 
         int progressPercent = progressService.calculateTrainingProgress(training.getId(), user.getUserId());
 
-        assertThat(progressPercent).isEqualTo(0);
+        assertThat(progressPercent).isZero();
     }
 
     @Test

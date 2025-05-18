@@ -23,5 +23,6 @@
     "QUESTION_TEXT_PLACEHOLDER": "Platzhalter für Fragentext",
     "QUESTION_TYPE": "Fragentyp",
     "QUESTION_TEXT": "Fragentext",
-    "ADD_QUESTION": "Frage hinzufügen"
+    "ADD_QUESTION": "Frage hinzufügen",
+    "NO_QUESTIONS": "Es wurden noch keine Fragen hinzugefügt."
 }

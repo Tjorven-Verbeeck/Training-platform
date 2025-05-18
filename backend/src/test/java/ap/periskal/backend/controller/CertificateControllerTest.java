@@ -29,7 +29,7 @@ import ap.periskal.backend.exception.notfound.NotFoundException;
 import ap.periskal.backend.model.CertificateTemplate;
 import ap.periskal.backend.service.CertificateService;
 
-public class CertificateControllerTest {
+class CertificateControllerTest {
 
         private MockMvc mockMvc;
         private CertificateService certificateService;

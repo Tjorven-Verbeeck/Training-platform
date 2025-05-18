@@ -84,6 +84,7 @@ export class ComponentcreationComponent {
           this.component.videoFrench = undefined;
           break;
       }
+      this.component.mediaType = "image/jpeg"
       this.generatePreview(file, this.currentLanguage, 'image');
 
 
@@ -93,6 +94,9 @@ export class ComponentcreationComponent {
 
   onVideoFileSelected(event: any): void {
     const file = event.target.files[0];
+    this.component.mediaType = "video/mp4"
+    this.generatePreview(file, this.currentLanguage, 'video');
+    console.log(this.videoPreviewUrls[this.currentLanguage])
     if (file) {
       switch (this.currentLanguage) {
         case 'English':
@@ -112,8 +116,6 @@ export class ComponentcreationComponent {
           this.component.imageFrench = undefined;
           break;
       }
-      this.generatePreview(file, this.currentLanguage, 'video');
-
 
       event.target.value = '';
     }
@@ -174,11 +176,27 @@ export class ComponentcreationComponent {
       const reader = new FileReader();
       reader.readAsDataURL(file);
       reader.onload = () => {
+        const base64 = reader.result as string;
         if (type === 'image') {
           this.imagePreviewUrls[language] = reader.result as string;
         } else if (type === 'video') {
           this.videoPreviewUrls[language] = reader.result as string;
         }
+
+        switch (language) {
+        case 'English':
+          this.component[`base64MediaEnglish`] = base64;
+          break;
+        case 'Dutch':
+          this.component[`base64MediaDutch`] = base64;
+          break;
+        case 'German':
+          this.component[`base64MediaGerman`] = base64;
+          break;
+        case 'French':
+          this.component[`base64MediaFrench`] = base64;
+          break;
+      }
       };
     } else {
       if (type === 'image') {
@@ -186,6 +204,21 @@ export class ComponentcreationComponent {
       } else {
         this.videoPreviewUrls[language] = '';
       }
+
+      switch (language) {
+      case 'English':
+        this.component[`base64MediaEnglish`] = undefined;
+        break;
+      case 'Dutch':
+        this.component[`base64MediaDutch`] = undefined;
+        break;
+      case 'German':
+        this.component[`base64MediaGerman`] = undefined;
+        break;
+      case 'French':
+        this.component[`base64MediaFrench`] = undefined;
+        break;
+    }
     }
   }
 
@@ -209,15 +242,23 @@ export class ComponentcreationComponent {
     switch (this.currentLanguage) {
         case 'English':
           this.component.imageEnglish = undefined;
+          this.component.mediaType = undefined;
+          this.component.base64MediaEnglish = undefined;
           break;
         case 'Dutch':
           this.component.imageDutch = undefined;
+          this.component.mediaType = undefined;
+          this.component.base64MediaDutch = undefined;
           break;
         case 'German':
           this.component.imageGerman = undefined;
+          this.component.mediaType = undefined;
+          this.component.base64MediaGerman = undefined;
           break;
         case 'French':
           this.component.imageFrench = undefined;
+          this.component.mediaType = undefined;
+          this.component.base64MediaFrench = undefined;
           break;
       }
 
@@ -233,15 +274,23 @@ export class ComponentcreationComponent {
     switch (this.currentLanguage) {
         case 'English':
           this.component.videoEnglish = undefined;
+          this.component.mediaType = undefined;
+          this.component.base64MediaEnglish = undefined;
           break;
         case 'Dutch':
           this.component.videoDutch = undefined;
+          this.component.mediaType = undefined;
+          this.component.base64MediaDutch = undefined;
           break;
         case 'German':
           this.component.videoGerman = undefined;
+          this.component.mediaType = undefined;
+          this.component.base64MediaGerman = undefined;
           break;
         case 'French':
           this.component.videoFrench = undefined;
+          this.component.mediaType = undefined;
+          this.component.base64MediaFrench = undefined;
           break;
       }
 
