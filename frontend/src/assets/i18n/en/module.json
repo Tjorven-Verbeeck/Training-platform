@@ -24,5 +24,6 @@
     "QUESTION_TEXT_PLACEHOLDER": "Question text placeholder",
     "QUESTION_TYPE": "Question type",
     "QUESTION_TEXT": "Question text",
-    "ADD_QUESTION": "Add question"
+    "ADD_QUESTION": "Add question",
+    "NO_QUESTIONS": "No questions added yet."
 }

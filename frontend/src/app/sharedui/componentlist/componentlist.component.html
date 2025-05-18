@@ -1,5 +1,4 @@
-@if (loading) {
-
+@if ((showComponents?.length ?? 0) > 0){ @if (loading) {
 <div class="flex justify-center items-center h-32">
   <span class="flex items-center">
     <svg class="animate-spin h-5 w-5 mr-2 text-gray-500" viewBox="0 0 24 24">
@@ -66,9 +65,14 @@
         }
       </div>
     </div>
-
-    <app-mediaview [component]="component"></app-mediaview>
+    <div class="text-left">
+      <app-mediaview [component]="component"></app-mediaview>
+    </div>
   </div>
   }
 </div>
+} } @else {
+<p class="text-gray-500">
+  {{ "NO_COMPONENTS" | translate }}
+</p>
 }
