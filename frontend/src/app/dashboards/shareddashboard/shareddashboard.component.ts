@@ -85,6 +85,11 @@ export class SharedDashboardComponent implements OnInit {
     return url.includes('/training-creation') || url.includes('/module-creation') || url.includes('/component-creation');
   }
 
+  isShowSkipperRouteActive(){
+    const url = this.router.url;
+    return url.includes('/skipper-overview') || url.includes('/bulk-assign') || url.includes('/assign');
+  }
+
   logout() {
     this.authService.logout();
   }
