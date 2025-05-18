@@ -36,13 +36,13 @@ public class CertificateController {
         this.certificateService = certificateService;
     }
 
-    @PostMapping()
+    @PostMapping("/template")
     public ResponseEntity<CertificateTemplate> updateTemplate(@RequestPart("pdf") MultipartFile file)
             throws IOException {
         return ResponseEntity.ok(certificateService.updateTemplate(file));
     }
 
-    @GetMapping()
+    @GetMapping("/template")
     public ResponseEntity<byte[]> getTemplate() {
         return ResponseEntity.ok()
                 .header("Content-Type", "application/pdf")
@@ -50,7 +50,7 @@ public class CertificateController {
                 .body(certificateService.getTemplate());
     }
 
-    @PostMapping("/generate")
+    @PostMapping("")
     public ResponseEntity<byte[]> generateCertificate(
             @RequestBody Long examId,
             @RequestHeader("Accept-Language") String language,
@@ -65,7 +65,7 @@ public class CertificateController {
 
     }
 
-    @GetMapping("/all")
+    @GetMapping()
     public ResponseEntity<List<Map<String, Object>>> getAllCertificates(Principal principal) {
         String userId = principal.getName();
 
