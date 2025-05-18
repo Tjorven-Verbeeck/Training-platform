@@ -19,7 +19,6 @@ import ap.periskal.backend.model.Question;
 import ap.periskal.backend.model.Training;
 import ap.periskal.backend.repository.TrainingRepository;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 

@@ -168,6 +168,12 @@ Object.keys(this.componentVideos).forEach((lang) => {
         } else if (type === 'video') {
           this.videoPreviewUrls[language] = reader.result as string;
         }
+        const base64 = reader.result as string;
+        const field = `base64Media${language}`;
+    this.component = {
+      ...this.component,
+      [field]: base64
+    };
       };
     } else {
       if (type === 'image') {
@@ -176,6 +182,7 @@ Object.keys(this.componentVideos).forEach((lang) => {
         this.videoPreviewUrls[language] = '';
       }
     }
+    
   }
 
   getMediaByLanguage(language: string): string | null {
