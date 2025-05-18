@@ -13,6 +13,7 @@ import ap.periskal.backend.dto.AssignSkipperRequestDTO;
 import ap.periskal.backend.dto.AssignTrainingRequestDTO;
 import ap.periskal.backend.dto.SkipperDTO;
 import ap.periskal.backend.dto.TrainingBannerDTO;
+import ap.periskal.backend.exception.notfound.TrainingNotFoundException;
 import ap.periskal.backend.exception.notfound.UserNotFoundException;
 import ap.periskal.backend.model.Training;
 import ap.periskal.backend.model.TrainingAssignment;
@@ -96,7 +97,7 @@ public class SkipperService {
 
     public void AssignTrainingWithSkipperIds(AssignSkipperRequestDTO request) {
         if (request.getTrainingId() == null) {
-            throw new UserNotFoundException("User is not found");
+            throw new TrainingNotFoundException("Training is not found");
         }
 
         request.getUserIds().forEach(

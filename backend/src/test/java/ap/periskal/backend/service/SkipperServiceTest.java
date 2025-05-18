@@ -20,6 +20,7 @@ import ap.periskal.backend.dto.AssignSkipperRequestDTO;
 import ap.periskal.backend.dto.AssignTrainingRequestDTO;
 import ap.periskal.backend.dto.SkipperDTO;
 import ap.periskal.backend.dto.TrainingBannerDTO;
+import ap.periskal.backend.exception.notfound.TrainingNotFoundException;
 import ap.periskal.backend.exception.notfound.UserNotFoundException;
 import ap.periskal.backend.model.Training;
 import ap.periskal.backend.model.TrainingAssignment;
@@ -169,6 +170,28 @@ class SkipperServiceTest {
         dto.setTrainingIds(List.of(10L, 20L));
 
         skipperService.AssignTrainingWithTrainingIds(dto);
+
+        verify(trainingAssignmentRepository, times(2)).save(any(TrainingAssignment.class));
+    }
+
+    @Test
+    void assignTraining_throwsException_whenTrainingIdIsEmpty() {
+        AssignSkipperRequestDTO dto = new AssignSkipperRequestDTO();
+        dto.setTrainingId(null);
+        dto.setUserIds(List.of("1L", "2L"));
+
+        assertThrows(TrainingNotFoundException.class, () -> {
+            skipperService.AssignTrainingWithSkipperIds(dto);
+        });
+    }
+
+    @Test
+    void assignSkipper_savesAllAssignments() {
+        AssignSkipperRequestDTO dto = new AssignSkipperRequestDTO();
+        dto.setTrainingId(1L);
+        dto.setUserIds(List.of("user123", "user123456789"));
+
+        skipperService.AssignTrainingWithSkipperIds(dto);
 
         verify(trainingAssignmentRepository, times(2)).save(any(TrainingAssignment.class));
     }

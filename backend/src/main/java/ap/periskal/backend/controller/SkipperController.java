@@ -68,14 +68,14 @@ public class SkipperController {
     public ResponseEntity<String> assignWithTrainingIds(@RequestBody AssignTrainingRequestDTO request) {
         skipperService.AssignTrainingWithTrainingIds(request);
 
-        return ResponseEntity.ok("Trainings Assigned to " + request.getUserId());
+        return ResponseEntity.ok("Trainings assigned to " + request.getUserId());
     }
 
     @PostMapping("/bulkassign")
     public ResponseEntity<String> assignWithSkipperIds(@RequestBody AssignSkipperRequestDTO request) {
         skipperService.AssignTrainingWithSkipperIds(request);
 
-        return ResponseEntity.ok("Skippers Assigned to " + request.getTrainingId());
+        return ResponseEntity.ok("Training assigned to users: " + request.getUserIds());
     }
 
     @GetMapping("/assign/{id}")

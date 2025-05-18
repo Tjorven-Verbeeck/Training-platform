@@ -348,9 +348,9 @@ class SkipperControllerTest {
                                                 }
                                                 """))
                                 .andExpect(status().isOk())
-                                .andExpect(content().string("Trainings Assigned to user123"));
+                                .andExpect(content().string("Trainings assigned to user123"));
 
-                verify(skipperService).AssignTrainingWithSkipperIds(any(AssignSkipperRequestDTO.class));
+                verify(skipperService).AssignTrainingWithTrainingIds(any(AssignTrainingRequestDTO.class));
         }
 
         @Test
@@ -373,6 +373,51 @@ class SkipperControllerTest {
                                 .andExpect(jsonPath("$[1].trainingId").value(2));
 
                 verify(skipperService).GetAllAssignmentsForUser("user123");
+        }
+
+        @Test
+        void givenValidRequest_whenAssignTrainings_thenReturnsSuccessMessage() throws Exception {
+                AssignSkipperRequestDTO requestDTO = new AssignSkipperRequestDTO();
+                requestDTO.setTrainingId(2L);
+                requestDTO.setUserIds(List.of("1L", "2L"));
+
+                // No need to mock return for void method, just verify later
+
+                mockMvc.perform(post("/fleet/bulkassign")
+                                .contentType(MediaType.APPLICATION_JSON)
+                                .content("""
+                                                {
+                                                    "trainingId": 2,
+                                                    "userIds": ["1L", "2L"]
+                                                }
+                                                """))
+                                .andExpect(status().isOk())
+                                .andExpect(content().string("Training assigned to users: [1L, 2L]"));
+
+                verify(skipperService).AssignTrainingWithSkipperIds(any(AssignSkipperRequestDTO.class));
+        }
+
+        @Test
+        void givenTrainingId_whenGetUsers_thenReturnsTrainingAssignments() throws Exception {
+                TrainingAssignment assignment1 = new TrainingAssignment();
+                assignment1.setSkipperId("user123");
+                assignment1.setTrainingId(1L);
+
+                TrainingAssignment assignment2 = new TrainingAssignment();
+                assignment2.setSkipperId("user123456789");
+                assignment2.setTrainingId(1L);
+
+                when(skipperService.GetAllUsersForTraining(1L)).thenReturn(List.of(assignment1,
+                                assignment2));
+
+                mockMvc.perform(get("/fleet/bulkassign/1"))
+                                .andExpect(status().isOk())
+                                .andExpect(content().contentType(MediaType.APPLICATION_JSON))
+                                .andExpect(jsonPath("$[0].trainingId").value(1L))
+                                .andExpect(jsonPath("$[0].skipperId").value("user123"))
+                                .andExpect(jsonPath("$[1].skipperId").value("user123456789"));
+
+                verify(skipperService).GetAllUsersForTraining(1L);
         }
 
         @Test
