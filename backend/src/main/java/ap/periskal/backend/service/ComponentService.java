@@ -156,7 +156,6 @@ public class ComponentService {
                     return new ComponentNotFoundException(message);
                 });
 
-        // Update text + active
         component.setTextEnglish(componentDTO.getTextEnglish());
         component.setActive(componentDTO.isActive());
         component.setTextDutch(componentDTO.getTextDutch());
@@ -177,6 +176,13 @@ public class ComponentService {
                     }
                 } catch (java.io.IOException e) {
                     throw new FileReadException("Failed to read image for " + lang);
+                }
+            } else {
+                switch (lang) {
+                    case "English" -> component.setImageEnglish(null);
+                    case "Dutch" -> component.setImageDutch(null);
+                    case "German" -> component.setImageGerman(null);
+                    case "French" -> component.setImageFrench(null);
                 }
             }
 
@@ -215,6 +221,26 @@ public class ComponentService {
                     case "Dutch" -> component.setVideoPathDutch(remotePath);
                     case "German" -> component.setVideoPathGerman(remotePath);
                     case "French" -> component.setVideoPathFrench(remotePath);
+                }
+            } else {
+                String oldPath = switch (lang) {
+                    case "English" -> component.getVideoPathEnglish();
+                    case "Dutch" -> component.getVideoPathDutch();
+                    case "German" -> component.getVideoPathGerman();
+                    case "French" -> component.getVideoPathFrench();
+                    default -> null;
+                };
+                if (oldPath != null && !oldPath.isBlank()) {
+                    boolean removed = ftpService.deleteFile(oldPath);
+                    log.info("Deleted old FTP video '{}': {}", oldPath, removed);
+                }
+
+                // Clear path in the entity
+                switch (lang) {
+                    case "English" -> component.setVideoPathEnglish(null);
+                    case "Dutch" -> component.setVideoPathDutch(null);
+                    case "German" -> component.setVideoPathGerman(null);
+                    case "French" -> component.setVideoPathFrench(null);
                 }
             }
         }

@@ -209,4 +209,63 @@ Object.keys(this.componentVideos).forEach((lang) => {
   getCurrentLanguage() {
     return this.languageService.currentLanguage
   }
+
+  deleteImage(): void {
+    this.imagePreviewUrls[this.getCurrentLanguage()] = '';
+
+    switch (this.getCurrentLanguage()) {
+        case 'English':
+          this.component.imageEnglish = undefined;
+          this.component.mediaType = undefined;
+          this.component.base64MediaEnglish = undefined;
+          break;
+        case 'Dutch':
+          this.component.imageDutch = undefined;
+          this.component.base64MediaDutch = undefined;
+          break;
+        case 'German':
+          this.component.imageGerman = undefined;
+          this.component.base64MediaGerman = undefined;
+          break;
+        case 'French':
+          this.component.imageFrench = undefined;
+          this.component.base64MediaFrench = undefined;
+          break;
+      }
+
+    const fileInput = document.querySelector(`input[type="file"]#fileInput`) as HTMLInputElement;
+    if (fileInput) {
+      fileInput.value = '';
+    }
+  }
+
+  deleteVideo(): void {
+    this.videoPreviewUrls[this.getCurrentLanguage()] = '';
+
+    switch (this.getCurrentLanguage()) {
+        case 'English':
+          this.component.videoEnglish = undefined;
+          this.component.mediaType = undefined;
+          this.component.base64MediaEnglish = undefined;
+          break;
+        case 'Dutch':
+          this.component.videoDutch = undefined;
+
+          this.component.base64MediaDutch = undefined;
+          break;
+        case 'German':
+          this.component.videoGerman = undefined;
+          this.component.base64MediaGerman = undefined;
+          break;
+        case 'French':
+          this.component.videoFrench = undefined;
+          this.component.base64MediaFrench = undefined;
+          break;
+      }
+
+    const fileInput = document.querySelector(`input[type="file"]#fileInputVideo`) as HTMLInputElement;
+    if (fileInput) {
+      fileInput.value = '';
+    }
+  }
 }
