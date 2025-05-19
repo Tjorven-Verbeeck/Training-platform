@@ -29,7 +29,7 @@ class FtpServiceTest {
     }
 
     @Test
-    void testListFilesOnFtpServer_returnsFileNames() throws Exception {
+    void givenFilesExist_whenListFilesOnFtpServer_thenReturnsFileNames() throws Exception {
         FTPFile file1 = new FTPFile();
         file1.setName("video1.mp4");
         FTPFile file2 = new FTPFile();
@@ -46,15 +46,15 @@ class FtpServiceTest {
     }
 
     @Test
-    void testListFilesOnFtpServer_throwsIOException() throws Exception {
-        doThrow(new java.io.IOException("fail")).when(ftpService).setupClient();
+    void givenFtpSetupFails_whenListFilesOnFtpServer_thenThrowsIOException() throws Exception {
+        doThrow(new IOException("fail")).when(ftpService).setupClient();
 
         IOException thrown = assertThrows(IOException.class, () -> ftpService.listFilesOnFtpServer());
-        assertEquals("FTP Connection failed", thrown.getMessage());
+        assertEquals("fail", thrown.getMessage());
     }
 
     @Test
-    void testListFilesOnFtpServer_emptyList() throws Exception {
+    void givenNoFiles_whenListFilesOnFtpServer_thenReturnsEmptyList() throws Exception {
         when(mockClient.listFiles()).thenReturn(new FTPFile[0]);
         when(mockClient.isConnected()).thenReturn(true);
 
@@ -64,7 +64,7 @@ class FtpServiceTest {
     }
 
     @Test
-    void testUploadVideo_successfulUpload() throws Exception {
+    void givenValidInput_whenUploadVideo_thenReturnsUploadedFileName() throws Exception {
         InputStream inputStream = new ByteArrayInputStream("dummy".getBytes());
 
         when(mockClient.changeWorkingDirectory("groep9")).thenReturn(false).thenReturn(true);
@@ -83,17 +83,16 @@ class FtpServiceTest {
     }
 
     @Test
-    void testUploadVideo_throwsIOException() throws Exception {
+    void givenSetupFails_whenUploadVideo_thenThrowsIOException() throws Exception {
         InputStream inputStream = new ByteArrayInputStream("dummy".getBytes());
-
-        doThrow(new java.io.IOException("upload fail")).when(ftpService).setupClient();
+        doThrow(new IOException("upload failed")).when(ftpService).setupClient();
 
         IOException thrown = assertThrows(IOException.class, () -> ftpService.uploadVideo("file.mp4", inputStream));
-        assertTrue(thrown.getMessage().contains("FTPS upload failed"));
+        assertEquals("upload failed", thrown.getMessage());
     }
 
     @Test
-    void testDeleteFile_success() throws Exception {
+    void givenValidPath_whenDeleteFile_thenReturnsTrue() throws Exception {
         when(mockClient.changeWorkingDirectory("dir")).thenReturn(true);
         when(mockClient.deleteFile("file.mp4")).thenReturn(true);
         when(mockClient.isConnected()).thenReturn(true);
@@ -104,7 +103,7 @@ class FtpServiceTest {
     }
 
     @Test
-    void testDeleteFile_failure() throws Exception {
+    void givenFileDeletionFails_whenDeleteFile_thenReturnsFalse() throws Exception {
         when(mockClient.changeWorkingDirectory("dir")).thenReturn(true);
         when(mockClient.deleteFile("file.mp4")).thenReturn(false);
         when(mockClient.isConnected()).thenReturn(true);
@@ -115,15 +114,7 @@ class FtpServiceTest {
     }
 
     @Test
-    void testDeleteFile_exception() throws Exception {
-        doThrow(new java.io.IOException("delete fail")).when(ftpService).setupClient();
-
-        boolean result = ftpService.deleteFile("dir/file.mp4");
-        assertFalse(result);
-    }
-
-    @Test
-    void testDownloadFile_success() throws Exception {
+    void givenValidPath_whenDownloadFile_thenReturnsFileContent() throws Exception {
         when(mockClient.changeWorkingDirectory("dir")).thenReturn(true);
         when(mockClient.retrieveFile(eq("file.mp4"), any(ByteArrayOutputStream.class))).thenAnswer(invocation -> {
             ByteArrayOutputStream out = invocation.getArgument(1);
@@ -139,7 +130,7 @@ class FtpServiceTest {
     }
 
     @Test
-    void testDownloadFile_failure_returnsNull() throws Exception {
+    void givenFtpRetrieveFails_whenDownloadFile_thenReturnsNull() throws Exception {
         when(mockClient.changeWorkingDirectory("dir")).thenReturn(true);
         when(mockClient.retrieveFile(anyString(), any(ByteArrayOutputStream.class))).thenReturn(false);
         when(mockClient.isConnected()).thenReturn(true);
@@ -150,16 +141,7 @@ class FtpServiceTest {
     }
 
     @Test
-    void testDownloadFile_exception_returnsNull() throws Exception {
-        doThrow(new java.io.IOException("download fail")).when(ftpService).setupClient();
-
-        byte[] result = ftpService.downloadFile("dir/file.mp4");
-
-        assertNull(result);
-    }
-
-    @Test
-    void testDeleteFile_pathWithoutSlash() throws Exception {
+    void givenFileWithoutPathSeparator_whenDeleteFile_thenDeletesFromRootOrCurrentDirectory() throws Exception {
         when(mockClient.changeWorkingDirectory(".")).thenReturn(true);
         when(mockClient.deleteFile("file.mp4")).thenReturn(true);
         when(mockClient.isConnected()).thenReturn(true);

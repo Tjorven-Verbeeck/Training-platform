@@ -49,7 +49,7 @@ public class TrainingService {
             MultipartFile imageFile,
             Map<String, MultipartFile> componentImages,
             Map<String, MultipartFile> componentVideos,
-            Map<String, MultipartFile> questionImages) throws Exception {
+            Map<String, MultipartFile> questionImages) {
         validateTrainingDTO(trainingDTO);
 
         if (trainingRepository.existsByNameEnglish(trainingDTO.getNameEnglish())) {
@@ -76,7 +76,11 @@ public class TrainingService {
                 .build();
 
         if (imageFile != null && !imageFile.isEmpty()) {
-            training.setBannerImage(imageFile.getBytes());
+            try {
+                training.setBannerImage(imageFile.getBytes());
+            } catch (java.io.IOException e) {
+                throw new IOException("failed to set banner image");
+            }
         }
 
         if (trainingDTO.getModules() != null && !trainingDTO.getModules().isEmpty()) {
@@ -154,7 +158,7 @@ public class TrainingService {
                                 List<String> updatedFolder;
                                 try (InputStream in = vidFile.getInputStream()) {
                                     updatedFolder = ftpService.uploadVideo(uniqueName, in);
-                                } catch (IOException e) {
+                                } catch (java.io.IOException e) {
                                     log.error("Error streaming component video to FTP", e);
                                     throw new FileReadException("Could not upload component video to FTP");
                                 }

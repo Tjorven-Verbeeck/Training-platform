@@ -9,11 +9,13 @@ import org.apache.commons.net.PrintCommandListener;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
+import ap.periskal.backend.exception.io.FTPConnectionException;
 import ap.periskal.backend.exception.io.IOException;
 
 import java.io.ByteArrayOutputStream;
 import java.io.InputStream;
 import java.io.PrintWriter;
+import java.net.SocketException;
 import java.util.Arrays;
 import java.util.List;
 import java.util.stream.Collectors;
@@ -31,23 +33,46 @@ public class FtpService {
     @Value("${ftp.pass}")
     private String ftpPass;
 
-    FTPSClient setupClient() throws java.io.IOException {
+    FTPSClient setupClient() throws IOException {
         FTPSClient ftp = new FTPSClient("SSL", false);
         ftp.setAuthValue("SSL");
         ftp.addProtocolCommandListener(new PrintCommandListener(new PrintWriter(System.out)));
-        ftp.connect(ftpHost, 9910);
+        try {
+            ftp.connect(ftpHost, 9910);
+        } catch (SocketException e) {
+            // TODO Auto-generated catch block
+            e.printStackTrace();
+        } catch (java.io.IOException e) {
+            throw new FTPConnectionException("failed to connect to the ftp server");
+        }
         int reply = ftp.getReplyCode();
         if (!FTPReply.isPositiveCompletion(reply)) {
-            ftp.disconnect();
-            throw new java.io.IOException("Exception in connecting to FTP Server");
+            try {
+                ftp.disconnect();
+            } catch (java.io.IOException e) {
+
+                throw new FTPConnectionException("failed to disconnect to the ftp server");
+            }
+            throw new IOException("Exception in connecting to FTP Server");
         }
-        if (!ftp.login(ftpUser, ftpPass)) {
-            ftp.disconnect();
-            throw new java.io.IOException("Could not login to FTP server");
+        try {
+            if (!ftp.login(ftpUser, ftpPass)) {
+                ftp.disconnect();
+                throw new IOException("Could not login to FTP server");
+            }
+        } catch (java.io.IOException e) {
+
+            throw new FTPConnectionException("failed to connect to the ftp server");
         }
-        ftp.setFileType(FTP.BINARY_FILE_TYPE);
-        ftp.execPBSZ(0);
-        ftp.execPROT("P");
+        try {
+            ftp.setFileType(FTP.BINARY_FILE_TYPE);
+            ftp.execPBSZ(0);
+            ftp.execPROT("P");
+        } catch (java.io.IOException e) {
+
+            throw new IOException("failed to setting up file properties");
+        }
+
         ftp.enterLocalPassiveMode();
         return ftp;
     }
@@ -68,7 +93,7 @@ public class FtpService {
                 try {
                     ftp.logout();
                     ftp.disconnect();
-                } catch (Exception ex) {
+                } catch (java.io.IOException e) {
                     log.warn("Something went wrong with logging out");
                 }
 
@@ -102,13 +127,15 @@ public class FtpService {
                 try {
                     ftp.logout();
                     ftp.disconnect();
-                } catch (Exception ex) {
-                    log.warn("Something went wrong with logging out");}
+                } catch (java.io.IOException e) {
+                    log.warn("Something went wrong with logging out");
+                }
             }
             try {
                 videoStream.close();
-            } catch (Exception ex) {
-                log.warn("Something went wrong with closing videostream"); }
+            } catch (java.io.IOException e) {
+                log.warn("Something went wrong with closing videostream");
+            }
         }
     }
 
@@ -131,7 +158,7 @@ public class FtpService {
                 try {
                     ftp.logout();
                     ftp.disconnect();
-                } catch (Exception ex) {
+                } catch (java.io.IOException e) {
                     log.warn("Something went wrong with logging out");
                 }
             }
@@ -161,13 +188,13 @@ public class FtpService {
                 try {
                     ftp.logout();
                     ftp.disconnect();
-                } catch (Exception ex) {
+                } catch (java.io.IOException e) {
                     log.warn("Something went wrong with logging out");
                 }
             }
             try {
                 out.close();
-            } catch (Exception ex) {
+            } catch (java.io.IOException e) {
                 log.warn("Something went wrong with closing out");
             }
         }

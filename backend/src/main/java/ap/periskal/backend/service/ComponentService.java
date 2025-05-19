@@ -147,7 +147,7 @@ public class ComponentService {
     public ComponentDTO updateComponent(
             ComponentDTO componentDTO,
             Map<String, MultipartFile> images,
-            Map<String, MultipartFile> videos) throws Exception {
+            Map<String, MultipartFile> videos) {
 
         Component component = componentRepository.findById(componentDTO.getId())
                 .orElseThrow(() -> {
@@ -208,7 +208,7 @@ public class ComponentService {
                 List<String> updatedFolder;
                 try (InputStream in = newVideo.getInputStream()) {
                     updatedFolder = ftpService.uploadVideo(uniqueName, in);
-                } catch (IOException e) {
+                } catch (java.io.IOException e) {
                     log.error("Error streaming component video to FTP", e);
                     throw new FileReadException("Could not upload component video to FTP");
                 }
