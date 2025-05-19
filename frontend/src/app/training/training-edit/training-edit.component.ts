@@ -114,20 +114,16 @@ export class TrainingEditComponent {
     }
 
     this.trainingService.getAllTraining().subscribe((trainings: Training[]) => {
-      for (let training of trainings) {
-        if (
-          this.training.nameEnglish === training.nameEnglish ||
-          this.training.nameDutch === training.nameDutch ||
-          this.training.nameGerman === training.nameGerman ||
-          this.training.nameFrench === training.nameFrench
-        ) {
-          this.isSuccess = false;
-          this.saveMessage = this.messages[3];
-          setTimeout(() => (this.saveMessage = undefined), 3000);
-          return;
-        }
-      }
-    });
+    const isDuplicate = trainings.some((training) =>
+    this.training.nameEnglish === training.nameEnglish
+  );
+
+  if (isDuplicate) {
+    this.isSuccess = false;
+    this.saveMessage = this.messages[3];
+    setTimeout(() => (this.saveMessage = undefined), 3000);
+    return;
+  }
 
     this.loading = true;
     this.saveMessage = undefined;
@@ -160,6 +156,7 @@ export class TrainingEditComponent {
         this.moduleService.clearModules();
         this.trainingService.imagePreviewUrl = ''
       });
+    })
   }
 
   isLanguageFilled(lang: string): boolean {

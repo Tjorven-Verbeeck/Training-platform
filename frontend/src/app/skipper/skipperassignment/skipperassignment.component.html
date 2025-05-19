@@ -19,44 +19,48 @@
   <div class="flex gap-6">
     <!-- Left: Trainings -->
     <div class="grid grid-cols-2 gap-5 flex-grow">
-      @for (item of showTraining; track $index) {
+      @for (training of showTrainings; track $index) {
       <div
         class="relative rounded-lg shadow-md bg-white hover:shadow-lg transition-shadow h-52 flex flex-col justify-between border-2"
         [ngClass]="{
-          'border-green-500': isSelected(item),
-          'border-transparent': !isSelected(item),
-          'opacity-50 pointer-events-none': isAssigned(item)
+          'border-green-500': isSelected(training),
+          'border-transparent': !isSelected(training),
+          'opacity-50 pointer-events-none': isAssigned(training)
         }"
-        (click)="!isAssigned(item) && toggleTrainingSelection(item)"
+        (click)="!isAssigned(training) && toggleTrainingSelection(training)"
       >
         <!-- Top: Banner + Info -->
         <div class="flex p-4">
-          @if (item.bannerBase64) {
+          @if (training.bannerBase64) {
           <div
             class="w-16 h-16 bg-cover bg-center rounded-2xl mr-4"
-            [ngStyle]="{ 'background-image': 'url(' + item.bannerBase64 + ')' }"
+            [ngStyle]="{
+              'background-image': 'url(' + training.bannerBase64 + ')'
+            }"
           ></div>
           }
           <div class="flex-1">
-            <h3 class="font-semibold text-lg text-gray-700">{{ item.name }}</h3>
+            <h3 class="font-semibold text-lg text-gray-700">
+              {{ training.name }}
+            </h3>
             <p class="text-sm text-gray-600">
-              {{ "PRODUCT" | translate }} {{ item.product }}
+              {{ "PRODUCT" | translate }} {{ training.product }}
             </p>
           </div>
         </div>
 
         <!-- Bottom: Description + Progress -->
         <div class="px-4 pb-4 text-sm text-gray-600">
-          <p class="mb-2">{{ item.description }}</p>
+          <p class="mb-2">{{ training.description }}</p>
         </div>
 
         <!-- Show checkbox only if not assigned -->
-        @if (!isAssigned(item)) {
+        @if (!isAssigned(training)) {
         <input
           type="checkbox"
           class="absolute bottom-2 right-2 w-5 h-5 accent-green-500 cursor-pointer"
-          [checked]="isSelected(item)"
-          (click)="$event.stopPropagation(); toggleTrainingSelection(item)"
+          [checked]="isSelected(training)"
+          (click)="$event.stopPropagation(); toggleTrainingSelection(training)"
         />}
       </div>
       }
