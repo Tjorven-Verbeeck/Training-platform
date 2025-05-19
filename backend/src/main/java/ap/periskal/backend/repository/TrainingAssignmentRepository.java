@@ -11,4 +11,6 @@ import ap.periskal.backend.model.TrainingAssignment;
 public interface TrainingAssignmentRepository extends ListCrudRepository<TrainingAssignment, Long> {
 
     List<TrainingAssignment> findBySkipperId(String skipperId);
+
+    List<TrainingAssignment> findByTrainingId(Long trainingId);
 }

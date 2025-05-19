@@ -1,0 +1,117 @@
+<div class="bg-gray-100 min-h-screen px-8 pt-6">
+  <h1 class="font-bold text-2xl text-gray-700 mb-4">
+    {{ "ASSIGN_SKIPPER" | translate }}
+  </h1>
+
+  <!-- Search -->
+  <div class="flex justify-between items-start mb-4 mt-4">
+    <input
+      type="text"
+      placeholder="Search skippers..."
+      class="border border-gray-300 rounded px-3 py-1 w-1/3"
+      [(ngModel)]="searchText"
+      (input)="onSearchChange()"
+    />
+  </div>
+
+  <div class="flex gap-6">
+    <!-- Skipper Cards -->
+    <div class="grid grid-cols-2 gap-5 flex-grow">
+      @for (skipper of showSkippers; track $index) {
+      <div
+        class="relative rounded-lg shadow-md bg-white hover:shadow-lg transition-shadow p-4 border-2"
+        [ngClass]="{
+          'border-green-500': isSelected(skipper),
+          'border-transparent': !isSelected(skipper),
+          'opacity-50 pointer-events-none': isAssigned(skipper)
+        }"
+        (click)="!isAssigned(skipper) && toggleSkipperSelection(skipper)"
+      >
+        <p class="text-sm text-gray-500">{{ skipper.role }}</p>
+        <h3 class="text-2xl font-semibold text-gray-800">
+          {{ skipper.firstname }} {{ skipper.lastname }}
+        </h3>
+
+        <div class="grid grid-cols-2 gap-6 text-lg text-gray-600 mt-4">
+          <div>
+            <p>
+              <strong>{{ "FIRSTNAME" | translate }}:</strong>
+              {{ skipper.firstname }}
+            </p>
+            <p>
+              <strong>{{ "LASTNAME" | translate }}:</strong>
+              {{ skipper.lastname }}
+            </p>
+            <p>
+              <strong>{{ "USERNAME" | translate }}:</strong>
+              {{ skipper.username }}
+            </p>
+          </div>
+          <div>
+            <p>
+              <strong>{{ "ROLE" | translate }}:</strong> {{ skipper.role }}
+            </p>
+            <p>
+              <strong>{{ "SHIP" | translate }}:</strong> {{ skipper.shipname }}
+            </p>
+            <p>
+              <strong>{{ "PRODUCTS" | translate }}:</strong>
+              {{ skipper.products.join(", ") }}
+            </p>
+          </div>
+        </div>
+        @if (!isAssigned(skipper)) {
+        <input
+          type="checkbox"
+          class="absolute bottom-2 right-2 w-5 h-5 accent-green-500 cursor-pointer"
+          [checked]="isSelected(skipper)"
+          (click)="$event.stopPropagation(); toggleSkipperSelection(skipper)"
+        />}
+      </div>
+      }
+    </div>
+
+    <!-- Selected -->
+    <div
+      class="w-1/3 max-h-[calc(100vh-100px)] overflow-y-auto bg-white p-4 shadow-md rounded-xl sticky self-start flex flex-col justify-between"
+    >
+      <div>
+        <h2 class="text-lg font-bold mb-4 text-gray-700">
+          {{ "SELECTED_SKIPPERS" | translate }}
+        </h2>
+
+        <ul class="space-y-2">
+          @for (skipper of selectedSkippers; track $index) {
+          <li
+            class="flex justify-between items-center text-sm text-gray-700 border-b pb-1"
+          >
+            <span class="truncate max-w-[80%]">
+              {{ skipper.firstname }} {{ skipper.lastname }}
+            </span>
+            <button
+              class="text-red-500 hover:underline text-xs"
+              (click)="toggleSkipperSelection(skipper)"
+            >
+              {{ "REMOVE" | translate }}
+            </button>
+          </li>
+          }
+        </ul>
+
+        @if (selectedSkippers.length === 0) {
+        <p class="text-gray-400 italic text-sm mt-2">
+          {{ "NO_SELECTION" | translate }}
+        </p>
+        }
+      </div>
+
+      <button
+        class="mt-6 bg-yellow-500 hover:bg-yellow-600 text-white font-semibold py-2 px-4 rounded-lg shadow-md disabled:opacity-50 transition-all w-full"
+        [disabled]="selectedSkippers.length === 0"
+        (click)="assignSelectedSkippers()"
+      >
+        {{ "ASSIGN_SKIPPER" | translate }}
+      </button>
+    </div>
+  </div>
+</div>
