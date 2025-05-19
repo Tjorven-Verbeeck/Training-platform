@@ -8,6 +8,7 @@ import ap.periskal.backend.dto.TrainingBannerAdminDTO;
 import ap.periskal.backend.dto.TrainingBannerDTO;
 import ap.periskal.backend.dto.TrainingDTO;
 import ap.periskal.backend.exception.io.FileReadException;
+import ap.periskal.backend.exception.io.IOException;
 import ap.periskal.backend.exception.notfound.TrainingNotFoundException;
 import ap.periskal.backend.exception.validation.training.DuplicateTrainingException;
 import ap.periskal.backend.exception.validation.training.InvalidTrainingDataException;
@@ -18,15 +19,15 @@ import ap.periskal.backend.model.Question;
 import ap.periskal.backend.model.Training;
 import ap.periskal.backend.repository.TrainingRepository;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
+import java.io.InputStream;
 import java.util.ArrayList;
 import java.util.Base64;
 import java.util.List;
 import java.util.Map;
-
+import java.util.UUID;
 
 @Slf4j
 @Service
@@ -34,16 +35,13 @@ public class TrainingService {
 
     private final TrainingRepository trainingRepository;
     private final ProgressService progressService;
+    private final FtpService ftpService;
 
-    @Value("${upload.dir}/training/banner")
-    private String uploadDirBanner;
-
-    @Value("${upload.dir}/component/video")
-    private String uploadDirVideo;
-
-    public TrainingService(TrainingRepository trainingRepository, ProgressService progressService) {
+    public TrainingService(TrainingRepository trainingRepository, ProgressService progressService,
+            FtpService ftpService) {
         this.trainingRepository = trainingRepository;
         this.progressService = progressService;
+        this.ftpService = ftpService;
     }
 
     public TrainingDTO createTraining(
@@ -51,7 +49,7 @@ public class TrainingService {
             MultipartFile imageFile,
             Map<String, MultipartFile> componentImages,
             Map<String, MultipartFile> componentVideos,
-            Map<String, MultipartFile> questionImages) throws Exception {
+            Map<String, MultipartFile> questionImages) {
         validateTrainingDTO(trainingDTO);
 
         if (trainingRepository.existsByNameEnglish(trainingDTO.getNameEnglish())) {
@@ -78,7 +76,11 @@ public class TrainingService {
                 .build();
 
         if (imageFile != null && !imageFile.isEmpty()) {
-            training.setBannerImage(imageFile.getBytes());
+            try {
+                training.setBannerImage(imageFile.getBytes());
+            } catch (java.io.IOException e) {
+                throw new IOException("failed to set banner image");
+            }
         }
 
         if (trainingDTO.getModules() != null && !trainingDTO.getModules().isEmpty()) {
@@ -143,23 +145,43 @@ public class TrainingService {
                             String videoKey = String.format("componentVideos[%d][%d][%s]", moduleIndex, compIndex,
                                     lang);
                             MultipartFile vidFile = componentVideos != null ? componentVideos.get(videoKey) : null;
+
                             if (vidFile != null && !vidFile.isEmpty()) {
-                                Map<String, String> videoPaths = GlobalService.saveMedia(vidFile, uploadDirVideo, lang);
+
+                                String originalName = vidFile.getOriginalFilename();
+                                String ext = originalName != null && originalName.contains(".")
+                                        ? originalName.substring(originalName.lastIndexOf('.'))
+                                        : "";
+
+                                String uniqueName = UUID.randomUUID().toString() + ext;
+
+                                List<String> updatedFolder;
+                                try (InputStream in = vidFile.getInputStream()) {
+                                    updatedFolder = ftpService.uploadVideo(uniqueName, in);
+                                } catch (java.io.IOException e) {
+                                    log.error("Error streaming component video to FTP", e);
+                                    throw new FileReadException("Could not upload component video to FTP");
+                                }
+
+                                log.info("Now in groep9: {}", updatedFolder);
+
+                                String remotePath = "groep9/" + uniqueName;
                                 switch (lang) {
                                     case "English":
-                                        component.setVideoPathEnglish(videoPaths.get("videoPath" + lang));
+                                        component.setVideoPathEnglish(remotePath);
                                         break;
                                     case "Dutch":
-                                        component.setVideoPathDutch(videoPaths.get("videoPath" + lang));
+                                        component.setVideoPathDutch(remotePath);
                                         break;
                                     case "German":
-                                        component.setVideoPathGerman(videoPaths.get("videoPath" + lang));
+                                        component.setVideoPathGerman(remotePath);
                                         break;
                                     case "French":
-                                        component.setVideoPathFrench(videoPaths.get("videoPath" + lang));
+                                        component.setVideoPathFrench(remotePath);
                                         break;
                                 }
                             }
+
                         }
                         components.add(component);
                     }
@@ -378,11 +400,16 @@ public class TrainingService {
                                                                         : question.getOptions().stream()
                                                                                 .map(option -> OptionDTO.builder()
                                                                                         .id(option.getId())
-                                                                                        .textEnglish(option.getTextEnglish())
-                                                                                        .textGerman(option.getTextGerman())
-                                                                                        .textFrench(option.getTextFrench())
-                                                                                        .textDutch(option.getTextDutch())
-                                                                                        .isCorrect(option.getIsCorrect())
+                                                                                        .textEnglish(
+                                                                                                option.getTextEnglish())
+                                                                                        .textGerman(
+                                                                                                option.getTextGerman())
+                                                                                        .textFrench(
+                                                                                                option.getTextFrench())
+                                                                                        .textDutch(
+                                                                                                option.getTextDutch())
+                                                                                        .isCorrect(
+                                                                                                option.getIsCorrect())
                                                                                         .build())
                                                                                 .toList())
                                                                 .build())
@@ -515,7 +542,8 @@ public class TrainingService {
                         if (questionDTO.getOptions() != null) {
                             for (OptionDTO optionDTO : questionDTO.getOptions()) {
                                 if (optionDTO.getTextEnglish() == null || optionDTO.getTextEnglish().trim().isEmpty()) {
-                                    log.error("Option text in English cannot be null or empty: {} in question: {}", optionDTO, questionDTO);
+                                    log.error("Option text in English cannot be null or empty: {} in question: {}",
+                                            optionDTO, questionDTO);
                                     throw new InvalidTrainingDataException(
                                             "Option text in English cannot be null or empty");
                                 }

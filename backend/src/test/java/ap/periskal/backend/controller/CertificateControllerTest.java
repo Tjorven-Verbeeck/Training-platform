@@ -59,7 +59,7 @@ class CertificateControllerTest {
 
                 when(certificateService.getTemplate()).thenReturn(fakePdf);
 
-                mockMvc.perform(get("/certificate"))
+                mockMvc.perform(get("/certificate/template"))
                                 .andExpect(status().isOk())
                                 .andExpect(header().string("Content-Type", "application/pdf"))
                                 .andExpect(header().string("Content-Disposition", "inline; filename=certificate.pdf"))
@@ -73,7 +73,7 @@ class CertificateControllerTest {
                 when(certificateService.getTemplate())
                                 .thenThrow(new NotFoundException("There is no template yet in the database."));
 
-                mockMvc.perform(get("/certificate"))
+                mockMvc.perform(get("/certificate/template"))
                                 .andExpect(status().isNotFound())
                                 .andExpect(jsonPath("$.message").value("There is no template yet in the database."))
                                 .andExpect(jsonPath("$.statusCode").value(404));
@@ -90,7 +90,7 @@ class CertificateControllerTest {
                 CertificateTemplate fakeTemplate = new CertificateTemplate();
                 when(certificateService.updateTemplate(any())).thenReturn(fakeTemplate);
 
-                mockMvc.perform(multipart("/certificate")
+                mockMvc.perform(multipart("/certificate/template")
                                 .file(mockFile)
                                 .contentType(MediaType.MULTIPART_FORM_DATA))
                                 .andExpect(status().isOk());
@@ -107,7 +107,7 @@ class CertificateControllerTest {
                 when(certificateService.generateCertificate(eq(examId), eq(language), eq("testUser")))
                                 .thenReturn(fakeCertificatePdf);
 
-                mockMvc.perform(post("/certificate/generate")
+                mockMvc.perform(post("/certificate")
                                 .contentType(MediaType.APPLICATION_JSON)
                                 .content(objectMapper.writeValueAsString(examId))
                                 .header("Accept-Language", language)
@@ -129,7 +129,7 @@ class CertificateControllerTest {
                 when(certificateService.generateCertificate(anyLong(), anyString(), anyString()))
                                 .thenThrow(new NotFoundException("Exam not found"));
 
-                mockMvc.perform(post("/certificate/generate")
+                mockMvc.perform(post("/certificate")
                                 .contentType(MediaType.APPLICATION_JSON)
                                 .content(objectMapper.writeValueAsString(examId))
                                 .header("Accept-Language", language)
@@ -159,7 +159,7 @@ class CertificateControllerTest {
                 when(certificateService.getAllCertificatesWithMetadataForUser("testUser"))
                                 .thenReturn(certificatesData);
 
-                mockMvc.perform(get("/certificate/all")
+                mockMvc.perform(get("/certificate")
                                 .principal(mockPrincipal))
                                 .andExpect(status().isOk())
                                 .andExpect(jsonPath("$").isArray())
@@ -179,7 +179,7 @@ class CertificateControllerTest {
                 when(certificateService.getAllCertificatesWithMetadataForUser("testUser"))
                                 .thenReturn(List.of());
 
-                mockMvc.perform(get("/certificate/all")
+                mockMvc.perform(get("/certificate")
                                 .principal(mockPrincipal))
                                 .andExpect(status().isOk())
                                 .andExpect(jsonPath("$").isArray())

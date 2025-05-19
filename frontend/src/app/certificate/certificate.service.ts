@@ -18,10 +18,10 @@ export class CertificateService {
   }
 
   getCertificateTemplate(): Observable<Blob>{
-    return this.http.get(this.apiUrl  , { responseType: 'blob' })
+    return this.http.get(this.apiUrl + "/template"  , { responseType: 'blob' })
   }
   UploadCertificateTemplate(certificate: FormData): Observable<Blob>{
-    return this.http.post(this.apiUrl , certificate, {
+    return this.http.post(this.apiUrl+ "/template" , certificate, {
       responseType: 'blob'
     })
   }
@@ -29,13 +29,13 @@ export class CertificateService {
   
   createCertificate(examId: number): Observable<Blob>{
   
-    return this.http.post(this.apiUrl + "/generate", examId, {
+    return this.http.post(this.apiUrl , examId, {
       responseType: 'blob',
       headers: this.getHeaders()
     })
   }
   getAllCertificates(): Observable<{ trainingId: number, lang: string, pdf: string }[]> {
-  return this.http.get<{ trainingId: number, lang: string, pdf: string }[]>(this.apiUrl + "/all");
+  return this.http.get<{ trainingId: number, lang: string, pdf: string }[]>(this.apiUrl);
 }
 
 }
