@@ -12,11 +12,13 @@ import ap.periskal.backend.model.soap.AuthenticateRequest;
 import ap.periskal.backend.model.soap.AuthenticateResponse;
 import ap.periskal.backend.security.CredentialEncoder;
 import lombok.Getter;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 
 @Getter
 @Slf4j
 @Service
+@RequiredArgsConstructor
 public class SoapClient extends WebServiceGatewaySupport {
 
     @Value("${soap.api.url}")
@@ -26,10 +28,6 @@ public class SoapClient extends WebServiceGatewaySupport {
     private String soapAction;
 
     private final CredentialEncoder credentialEncoder;
-
-    public SoapClient(CredentialEncoder credentialEncoder) {
-        this.credentialEncoder = credentialEncoder;
-    }
 
     public AuthenticateResponse authenticateUser(Credential credentials) {
         log.info("Initiating SOAP call to {}", soapApiUrl);

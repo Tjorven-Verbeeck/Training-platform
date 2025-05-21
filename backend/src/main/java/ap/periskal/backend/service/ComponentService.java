@@ -20,7 +20,6 @@ import ap.periskal.backend.dto.ComponentDTO;
 import ap.periskal.backend.dto.ComponentShowAdminDTO;
 import ap.periskal.backend.dto.ComponentShowDTO;
 import ap.periskal.backend.exception.io.FileReadException;
-import ap.periskal.backend.exception.io.IOException;
 import ap.periskal.backend.exception.notfound.ComponentNotFoundException;
 import ap.periskal.backend.exception.notfound.ModuleNotFoundException;
 import ap.periskal.backend.exception.validation.UnsupportedLanguageException;
@@ -32,10 +31,12 @@ import ap.periskal.backend.repository.ComponentRepository;
 import ap.periskal.backend.repository.ModuleRepository;
 import ap.periskal.backend.repository.ProgressRepository;
 import ap.periskal.backend.repository.UserRepository;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 
 @Slf4j
 @Service
+@RequiredArgsConstructor
 public class ComponentService {
 
     private final ComponentRepository componentRepository;
@@ -50,14 +51,6 @@ public class ComponentService {
     private static final String VIDEO_BASE64_PREFIX = "data:video/mp4;base64,";
     private static final String IMAGE_BASE64_PREFIX = "data:image/jpeg;base64,";
 
-    public ComponentService(ComponentRepository componentRepository, ModuleRepository moduleRepository,
-            ProgressRepository progressRepository, UserRepository userRepository, FtpService ftpService) {
-        this.componentRepository = componentRepository;
-        this.moduleRepository = moduleRepository;
-        this.progressRepository = progressRepository;
-        this.userRepository = userRepository;
-        this.ftpService = ftpService;
-    }
 
     public ComponentDTO createComponent(ComponentDTO componentDTO,
             Map<String, MultipartFile> images,

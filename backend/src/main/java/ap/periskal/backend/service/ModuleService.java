@@ -26,10 +26,12 @@ import ap.periskal.backend.model.Question;
 import ap.periskal.backend.model.Training;
 import ap.periskal.backend.repository.ModuleRepository;
 import ap.periskal.backend.repository.TrainingRepository;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 
 @Slf4j
 @Service
+@RequiredArgsConstructor
 public class ModuleService {
 
     private final ModuleRepository moduleRepository;
@@ -38,13 +40,6 @@ public class ModuleService {
 
     @Value("${upload.dir}/component/video")
     private String uploadDirVideo;
-
-    public ModuleService(ModuleRepository moduleRepository, TrainingRepository trainingRepository,
-            ProgressService progressService) {
-        this.moduleRepository = moduleRepository;
-        this.trainingRepository = trainingRepository;
-        this.progressService = progressService;
-    }
 
     public ModuleDTO createModule(
             ModuleDTO moduleDTO,
