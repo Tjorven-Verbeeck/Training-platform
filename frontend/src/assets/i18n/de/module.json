@@ -16,6 +16,7 @@
     "MODULE_UPDATE_SUCCESS": "Modul Erfolgreich Aktualisiert",
     "MODULE_UPDATE_FAILURE": "Fehler Beim Aktualisieren Des Moduls",
     "DONE": "Erledigt",
+    "NOT_DONE": "Nicht erledigt",
     "QUESTIONPOOL": "Fragenpool",
     "ADD_OPTION": "Option hinzufügen",
     "ANSWER_OPTIONS": "Antwortoptionen",

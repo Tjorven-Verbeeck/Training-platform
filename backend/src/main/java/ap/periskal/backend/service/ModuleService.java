@@ -406,7 +406,7 @@ public class ModuleService {
                 .name(name)
                 .description(description)
                 .trainingID(module.getTraining().getId())
-                .progressPercentage(progressService.calculateModuleProgress(module.getId(), userId))
+                .progress(progressService.checkModuleProgress(module, userId))
                 .time(progressService.getLatestProgressTimeForModule(module.getId(), userId))
                 .build();
     }
@@ -443,7 +443,8 @@ public class ModuleService {
                 if (questionDTO.getOptions() != null) {
                     for (OptionDTO optionDTO : questionDTO.getOptions()) {
                         if (isBlank(optionDTO.getTextEnglish())) {
-                            log.error("English option text cannot be empty for option: {} in question: {}", optionDTO, questionDTO);
+                            log.error("English option text cannot be empty for option: {} in question: {}", optionDTO,
+                                    questionDTO);
                             throw new InvalidModuleDataException("English option text cannot be empty");
                         }
                     }

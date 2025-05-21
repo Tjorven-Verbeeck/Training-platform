@@ -99,6 +99,10 @@ export class ModuleContentComponent implements OnInit, OnDestroy {
     this.moduleService.getSpecificModule(this.moduleId).subscribe({
       next: (module: ModuleDTO) => {
         this.module = module;
+        this.module.progress = true;
+        this.progressService.update(module.id, module.progress).subscribe(() => {
+          console.log('Progress updated');
+        });
       },
       error: (err: any) => {
         this.error = 'Error fetching module.';
@@ -125,15 +129,6 @@ export class ModuleContentComponent implements OnInit, OnDestroy {
     } else {
       this.router.navigate([`${this.userData.role.toLowerCase()}/training-detail/${this.trainingId}`]);
     }
-  }
-
-  toggleComponent(event: Event, component: ComponentDTO): void {
-    const input = event.target as HTMLInputElement;
-    component.progress = input.checked;
-
-    this.progressService.update(component.id, component.progress).subscribe(() => {
-      console.log('Progress updated');
-    });
   }
   
   get moduleName() {

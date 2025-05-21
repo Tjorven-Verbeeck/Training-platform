@@ -4,11 +4,9 @@ import java.io.InputStream;
 import java.lang.reflect.Method;
 import java.util.Arrays;
 import java.util.Base64;
-import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Optional;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
@@ -20,14 +18,11 @@ import ap.periskal.backend.dto.ComponentDTO;
 import ap.periskal.backend.dto.ComponentShowAdminDTO;
 import ap.periskal.backend.dto.ComponentShowDTO;
 import ap.periskal.backend.exception.io.FileReadException;
-import ap.periskal.backend.exception.io.IOException;
 import ap.periskal.backend.exception.notfound.ComponentNotFoundException;
 import ap.periskal.backend.exception.notfound.ModuleNotFoundException;
 import ap.periskal.backend.exception.validation.UnsupportedLanguageException;
 import ap.periskal.backend.model.Component;
 import ap.periskal.backend.model.Module;
-import ap.periskal.backend.model.Progress;
-import ap.periskal.backend.model.User;
 import ap.periskal.backend.repository.ComponentRepository;
 import ap.periskal.backend.repository.ModuleRepository;
 import ap.periskal.backend.repository.ProgressRepository;
@@ -40,8 +35,6 @@ public class ComponentService {
 
     private final ComponentRepository componentRepository;
     private final ModuleRepository moduleRepository;
-    private final ProgressRepository progressRepository;
-    private final UserRepository userRepository;
     private final FtpService ftpService;
 
     @Value("${upload.dir}/component/video")
@@ -54,8 +47,6 @@ public class ComponentService {
             ProgressRepository progressRepository, UserRepository userRepository, FtpService ftpService) {
         this.componentRepository = componentRepository;
         this.moduleRepository = moduleRepository;
-        this.progressRepository = progressRepository;
-        this.userRepository = userRepository;
         this.ftpService = ftpService;
     }
 
@@ -263,9 +254,7 @@ public class ComponentService {
         return components;
     }
 
-    public List<ComponentShowDTO> getActiveComponentsByModule(Long moduleId, String userId, String language) {
-        Optional<User> optionalUser = userRepository.findByUserId(userId);
-
+    public List<ComponentShowDTO> getActiveComponentsByModule(Long moduleId, String language) {
         List<Component> components = componentRepository.findByModuleIdAndActiveTrue(moduleId);
 
         if (components.isEmpty()) {
@@ -274,21 +263,9 @@ public class ComponentService {
             throw new ComponentNotFoundException(message);
         }
 
-        Map<Long, Boolean> progressMap;
-        if (optionalUser.isPresent()) {
-            User user = optionalUser.get();
-            List<Progress> progresses = progressRepository.findByUserAndComponentIn(user, components);
-            progressMap = progresses.stream()
-                    .collect(Collectors.toMap(p -> p.getComponent().getId(), Progress::isCompleted));
-        } else {
-            progressMap = Collections.emptyMap();
-        }
-
         return components.stream()
                 .map(component -> {
                     ComponentShowDTO dto = convertToShowDTO(component, language);
-                    dto.setProgress(progressMap.getOrDefault(component.getId(), false));
-                    log.info("Component ID: {}, Progress: {}", component.getId(), dto.getProgress());
                     return dto;
                 })
                 .collect(Collectors.toList());

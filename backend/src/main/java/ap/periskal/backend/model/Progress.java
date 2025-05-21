@@ -30,7 +30,7 @@ public class Progress {
     private User user;
 
     @ManyToOne(optional = false)
-    private Component component;
+    private Module module;
 
     @Column
     private boolean completed = false;
