@@ -21,7 +21,7 @@ import { Subscription } from 'rxjs';
 export class TrainingdetailComponent implements OnInit {
   @Input("id") id: number = 0;
   training?: Training;
-  showTraining: Partial<Training> = {};;
+  showTraining: Partial<Training> = {};
   userData: any = [];
 
   private languageSub?: Subscription;

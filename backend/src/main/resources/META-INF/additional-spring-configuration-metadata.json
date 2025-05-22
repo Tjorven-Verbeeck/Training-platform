@@ -1,32 +1,49 @@
-{"properties": [
-  {
-    "name": "upload.dir",
-    "type": "java.lang.String",
-    "description": "The directory path where uploaded files will be stored."
-  },
-  {
-    "name": "soap.api.url",
-    "type": "java.lang.String",
-    "description": "The URL of the SOAP API endpoint for authentication."
-  },
-  {
-    "name": "soap.api.action",
-    "type": "java.lang.String",
-    "description": "The SOAP action header value for the authentication request."
-  },
-  {
-    "name": "security.salt",
-    "type": "java.lang.String",
-    "description": "The salt value used for hashing passwords in the security module."
-  },
-  {
-    "name": "security.jwt.secret-key",
-    "type": "java.lang.String",
-    "description": "The secret key used for signing and verifying JWT tokens."
-  },
-  {
-    "name": "security.jwt.expiration-time",
-    "type": "java.lang.String",
-    "description": "The expiration time (in milliseconds) for JWT tokens."
-  }
-]}
+{
+  "properties": [
+    {
+      "name": "upload.dir",
+      "type": "java.lang.String",
+      "description": "The directory path where uploaded files will be stored."
+    },
+    {
+      "name": "soap.api.url",
+      "type": "java.lang.String",
+      "description": "The URL of the SOAP API endpoint for authentication."
+    },
+    {
+      "name": "soap.api.action",
+      "type": "java.lang.String",
+      "description": "The SOAP action header value for the authentication request."
+    },
+    {
+      "name": "security.salt",
+      "type": "java.lang.String",
+      "description": "The salt value used for hashing passwords in the security module."
+    },
+    {
+      "name": "security.jwt.secret-key",
+      "type": "java.lang.String",
+      "description": "The secret key used for signing and verifying JWT tokens."
+    },
+    {
+      "name": "security.jwt.expiration-time",
+      "type": "java.lang.String",
+      "description": "The expiration time (in milliseconds) for JWT tokens."
+    },
+    {
+      "name": "ftp.connect",
+      "type": "java.lang.String",
+      "description": "The hostname or IP address of the FTP server used for file uploads or downloads."
+    },
+    {
+      "name": "ftp.user",
+      "type": "java.lang.String",
+      "description": "The username used to authenticate with the FTP server."
+    },
+    {
+      "name": "ftp.pass",
+      "type": "java.lang.String",
+      "description": "The password used to authenticate with the FTP server."
+    }
+  ]
+}

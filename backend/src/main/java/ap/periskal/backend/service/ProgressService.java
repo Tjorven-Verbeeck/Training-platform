@@ -13,24 +13,18 @@ import ap.periskal.backend.repository.ComponentRepository;
 import ap.periskal.backend.repository.ModuleRepository;
 import ap.periskal.backend.repository.ProgressRepository;
 import ap.periskal.backend.repository.UserRepository;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 
 @Slf4j
 @Service
+@RequiredArgsConstructor
 public class ProgressService {
 
     private final UserRepository userRepository;
     private final ProgressRepository progressRepository;
     private final ComponentRepository componentRepository;
     private final ModuleRepository moduleRepository;
-
-    public ProgressService(UserRepository userRepository, ProgressRepository progressRepository,
-            ComponentRepository componentRepository, ModuleRepository moduleRepository) {
-        this.userRepository = userRepository;
-        this.progressRepository = progressRepository;
-        this.componentRepository = componentRepository;
-        this.moduleRepository = moduleRepository;
-    }
 
     public Progress updateProgress(String userId, Long moduleId, boolean completed) {
         User user = userRepository.findByUserId(userId).orElseThrow();

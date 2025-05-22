@@ -18,6 +18,11 @@
     "ADD_COMPONENT": "Ajouter un composant",
     "DONE": "Fait",
     "NOT_DONE": "Pas fait",
+    "TITLE_DESC_REQUIRED": "Le titre et la description sont requis.",
+    "QUESTION_IN_ENGLISH_IS_REQUIRED": "Le texte de la question en anglais est requis.",
+    "MINIMUM_TWO_OPTIONS_REQUIRED": "Au moins deux options de réponse sont requises.",
+    "QUESTION_OPTION_IN_ENGLISH_IS_REQUIRED": "Chaque option de réponse doit avoir un texte en anglais.",
+    "ONE_OPTION_PER_QUESTION_MUST_BE_CORRECT": "Au moins une option de réponse doit être marquée comme correcte.",
     "QUESTIONPOOL": "Pool de questions",
     "ADD_OPTION": "Ajouter une option",
     "ANSWER_OPTIONS": "Options de réponse",
@@ -26,5 +31,7 @@
     "QUESTION_TYPE": "Type de question",
     "QUESTION_TEXT": "Texte de la question",
     "ADD_QUESTION": "Ajouter une question",
+    "QUESTION_IMAGE": "Image de la question",
+    "CHOOSE_IMAGE": "Choisir un fichier image...",
     "NO_QUESTIONS": "Aucune question n'a encore été ajoutée."
 }

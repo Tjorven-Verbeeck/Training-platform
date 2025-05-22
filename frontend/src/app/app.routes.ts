@@ -24,6 +24,7 @@ import { MycertificatesComponent } from './certificate/mycertificates/mycertific
 import { ExamFeedbackComponent } from './exam/examfeedback/examfeedback.component';
 import { SkipperResultsComponent } from './skipper/skipper-result/skipper-result.component';
 import { SkipperassignmentbulkComponent } from './skipper/skipperassignmentbulk/skipperassignmentbulk.component';
+import { ExamRequestFormComponent } from './exam/examrequestform/examrequestform.component';
 
 export const routes: Routes = [
     {path: 'administrator', component: SharedDashboardComponent, canActivate:[AuthGuard], data: { expectedRoles: ["Administrator"] }, children: [
@@ -81,6 +82,7 @@ export const routes: Routes = [
         {path:"exampreview", component: ExampreviewComponent },
         {path:"mycertificates", component: MycertificatesComponent },
         {path:"examfeedback", component: ExamFeedbackComponent},
+        { path: "examrequestform", component: ExamRequestFormComponent },
         {path:"", redirectTo: 'training-overview', pathMatch: "full"}
     ]},
     {path:"not-found", component: NotfoundComponent},

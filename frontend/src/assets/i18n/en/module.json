@@ -18,13 +18,20 @@
     "ADD_COMPONENT": "Add Component",
     "DONE": "Done",
     "NOT_DONE": "Not done",
+    "TITLE_DESC_REQUIRED": "Title and description are required.",
+    "QUESTION_IN_ENGLISH_IS_REQUIRED": "Question text in English is required.",
+    "MINIMUM_TWO_OPTIONS_REQUIRED": "At least two answer options are required.",
+    "QUESTION_OPTION_IN_ENGLISH_IS_REQUIRED": "Each answer option must have text in English.",
+    "ONE_OPTION_PER_QUESTION_MUST_BE_CORRECT": "At least one answer option must be marked as correct.",
     "QUESTIONPOOL": "Questionpool",
     "ADD_OPTION": "Add option",
     "ANSWER_OPTIONS": "Answer options",
     "ANSWER_OPTION": "Answer option",
-    "QUESTION_TEXT_PLACEHOLDER": "Question text placeholder",
+    "QUESTION_TEXT_PLACEHOLDER": "Question text",
     "QUESTION_TYPE": "Question type",
     "QUESTION_TEXT": "Question text",
-    "ADD_QUESTION": "Add question",
-    "NO_QUESTIONS": "No questions added yet."
+    "ADD_QUESTION": "Add Question",
+    "NO_QUESTIONS": "No Questions added yet.",
+    "CHOOSE_IMAGE": "Choose image file...",
+    "QUESTION_IMAGE": "Question Image"
 }

@@ -1,5 +1,7 @@
 package ap.periskal.backend.controller;
 
+import java.util.Map;
+
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -8,6 +10,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import ap.periskal.backend.dto.ExamDTO;
 import ap.periskal.backend.dto.ExamGenerationRequestDTO;
+import ap.periskal.backend.dto.ExamRequestDTO;
 import ap.periskal.backend.dto.ExamResultDTO;
 import ap.periskal.backend.dto.SubmittedExamDTO;
 import ap.periskal.backend.service.ExamService;
@@ -29,5 +32,10 @@ public class ExamController {
     @PostMapping("/grade")
     public ResponseEntity<ExamResultDTO> submitExam(@RequestBody SubmittedExamDTO dto) {
         return ResponseEntity.ok(examService.evaluateAndSaveResult(dto));
+    }
+
+    @PostMapping("/request")
+    public ResponseEntity<Map<String, String>> requestExam(@RequestBody ExamRequestDTO dto) {
+        return ResponseEntity.ok(examService.saveAndSendEmail(dto));
     }
 }

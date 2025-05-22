@@ -169,8 +169,17 @@ export interface ExamResultDTO {
     score: number;
     maxScore: number;
     passed: boolean;
-    //totalQuestions: number;
-    //correctAnswers: number;
+}
+
+export interface ExamRequest {
+  skipperId: number;
+  trainingId: number;
+  firstName: string;
+  lastName: string;
+  company?: string;
+  vatNumber?: string;
+  email: string;
+  address: string;
 }
 
 export interface ExamResultDetailsDTO {
