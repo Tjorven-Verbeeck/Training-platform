@@ -17,6 +17,7 @@
     "NO_COMPONENTS": "No components added yet.",
     "ADD_COMPONENT": "Add Component",
     "DONE": "Done",
+    "NOT_DONE": "Not done",
     "TITLE_DESC_REQUIRED": "Title and description are required.",
     "QUESTION_IN_ENGLISH_IS_REQUIRED": "Question text in English is required.",
     "MINIMUM_TWO_OPTIONS_REQUIRED": "At least two answer options are required.",

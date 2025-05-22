@@ -65,7 +65,11 @@
       </p>
       } @else if (userData.role == "Skipper") {
       <div>
-        <p>{{ module.progressPercentage }}% {{ "DONE" | translate }}</p>
+        @if (module.progress) {
+        <p>{{ "DONE" | translate }}</p>
+        } @else if (!module.progress) {
+        <p>{{ "NOT_DONE" | translate }}</p>
+        }
         <p>{{ getTimeAgo(module.time) }}</p>
       </div>
       }

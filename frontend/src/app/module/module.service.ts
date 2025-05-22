@@ -24,7 +24,7 @@ export class ModuleService {
     components: [],
     questions: [],
     time: "",
-    progressPercentage: 0
+    progress: false
   };
 
   constructor(private http: HttpClient) { }

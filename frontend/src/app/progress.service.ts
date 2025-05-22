@@ -12,8 +12,8 @@ export class ProgressService {
 
   constructor(private http: HttpClient) { }
 
-  update(componentId: number, completed: boolean): Observable<Progress>{
-    return this.http.post<Progress>(this.apiUrl + "/update",{componentId,completed} )
+  update(moduleId: number, completed: boolean): Observable<Progress>{
+    return this.http.post<Progress>(this.apiUrl + "/update",{moduleId, completed} )
   }
 
   getUserProgressForComponent(componentId:number):Observable<Progress>{

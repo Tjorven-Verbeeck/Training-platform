@@ -16,6 +16,7 @@
     "MODULE_UPDATE_SUCCESS": "Modul Erfolgreich Aktualisiert",
     "MODULE_UPDATE_FAILURE": "Fehler Beim Aktualisieren Des Moduls",
     "DONE": "Erledigt",
+    "NOT_DONE": "Nicht erledigt",
     "TITLE_DESC_REQUIRED": "Titel und Beschreibung sind erforderlich.",
     "QUESTION_IN_ENGLISH_IS_REQUIRED": "Fragetext auf Englisch ist erforderlich.",
     "MINIMUM_TWO_OPTIONS_REQUIRED": "Mindestens zwei Antwortoptionen sind erforderlich.",
