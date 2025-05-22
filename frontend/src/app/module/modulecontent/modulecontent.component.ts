@@ -24,7 +24,7 @@ export class ModuleContentComponent implements OnInit, OnDestroy {
   module?: ModuleDTO;
   trainingId!: number;
   modules: ModuleDTO[] = [];
-  currentIndex!: number;
+  currentIndex: number = 0;
   userData: any = [];
   selectedLang: string = 'en';
   private languageSubscription: any;
@@ -64,7 +64,6 @@ export class ModuleContentComponent implements OnInit, OnDestroy {
       this.fetchModule();       
       this.fetchModuleData();   
       this.fetchModuleComponents(); 
-      this.currentIndex = 0;
     });
   }
 
@@ -122,7 +121,8 @@ export class ModuleContentComponent implements OnInit, OnDestroy {
 
   goToNextModule() {
     this.currentIndex = this.modules!.findIndex(m => m.id === this.moduleId);
-    const nextModule = this.modules![this.currentIndex + 1];
+    this.currentIndex++;
+    const nextModule = this.modules![this.currentIndex];
   
     if (nextModule) {
       this.router.navigate([`${this.userData.role.toLowerCase()}/training/${this.trainingId}/modules/${nextModule.id}`]);
