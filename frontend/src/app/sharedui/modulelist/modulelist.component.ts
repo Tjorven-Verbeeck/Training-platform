@@ -69,6 +69,7 @@ export class ModulelistComponent implements OnChanges {
         p =>{ this.modules = p
           this.modules.forEach(element => {
         console.log(element.progress)
+        console.log(element.time)
       });
         }
       );
@@ -122,7 +123,7 @@ export class ModulelistComponent implements OnChanges {
   }
   
   getTimeAgo(dateString: string): string {
-    if (!dateString) return "";
+    if (!dateString) return "wrong";
   
     const time = new Date(dateString).getTime();
     const now = Date.now();

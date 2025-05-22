@@ -64,20 +64,19 @@
   >
     ← {{ "BACK" | translate }}
   </button>
-
-  @if (modules!.length > 1 && currentIndex < modules!.length - 1) {
-  <button
-    (click)="goToNextModule()"
-    class="px-4 py-2 bg-yellow-500 text-white rounded-lg hover:bg-yellow-600"
-  >
-    Next Module →
-  </button>
-  } @else if (currentIndex == modules!.length - 1) {
+  @if (currentIndex == modules!.length - 1) {
   <button
     (click)="goBack()"
     class="px-4 py-2 bg-yellow-500 text-white rounded-lg hover:bg-yellow-600"
   >
     Finish
+  </button>
+  }@else if (modules!.length > 1 && currentIndex < modules!.length - 1) {
+  <button
+    (click)="goToNextModule()"
+    class="px-4 py-2 bg-yellow-500 text-white rounded-lg hover:bg-yellow-600"
+  >
+    Next Module →
   </button>
   }
 </div>
