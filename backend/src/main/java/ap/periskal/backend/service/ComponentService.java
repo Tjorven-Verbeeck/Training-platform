@@ -25,8 +25,6 @@ import ap.periskal.backend.model.Component;
 import ap.periskal.backend.model.Module;
 import ap.periskal.backend.repository.ComponentRepository;
 import ap.periskal.backend.repository.ModuleRepository;
-import ap.periskal.backend.repository.ProgressRepository;
-import ap.periskal.backend.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 
@@ -44,13 +42,6 @@ public class ComponentService {
 
     private static final String VIDEO_BASE64_PREFIX = "data:video/mp4;base64,";
     private static final String IMAGE_BASE64_PREFIX = "data:image/jpeg;base64,";
-
-    public ComponentService(ComponentRepository componentRepository, ModuleRepository moduleRepository,
-            ProgressRepository progressRepository, UserRepository userRepository, FtpService ftpService) {
-        this.componentRepository = componentRepository;
-        this.moduleRepository = moduleRepository;
-        this.ftpService = ftpService;
-    }
 
     public ComponentDTO createComponent(ComponentDTO componentDTO,
             Map<String, MultipartFile> images,
