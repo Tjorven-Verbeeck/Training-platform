@@ -31,26 +31,20 @@ import ap.periskal.backend.pdf.PositionTextStripper;
 import ap.periskal.backend.repository.CertificateRepository;
 import ap.periskal.backend.repository.CertificateTemplateRepository;
 import ap.periskal.backend.repository.ExamResultRepository;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 
 @Slf4j
 @Service
+@RequiredArgsConstructor
+
 public class CertificateService {
+
     private final CertificateTemplateRepository certificateTemplateRepository;
     private final CertificateTextProvider textProvider;
     private final UserSessionStore userSessionStore;
     private final ExamResultRepository examResultRepository;
     private final CertificateRepository certificateRepository;
-
-    public CertificateService(CertificateTemplateRepository certificateTemplateRepository,
-            CertificateTextProvider certificateTextProvider, UserSessionStore userSessionStore,
-            ExamResultRepository examResultRepository, CertificateRepository certificateRepository) {
-        this.certificateTemplateRepository = certificateTemplateRepository;
-        this.textProvider = certificateTextProvider;
-        this.userSessionStore = userSessionStore;
-        this.examResultRepository = examResultRepository;
-        this.certificateRepository = certificateRepository;
-    }
 
     public CertificateTemplate updateTemplate(MultipartFile file) {
         try {

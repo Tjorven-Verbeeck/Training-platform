@@ -5,25 +5,31 @@ import java.util.ArrayList;
 import java.util.Base64;
 import java.util.Collections;
 import java.util.List;
+import java.util.Map;
 import java.util.stream.Collectors;
 
+import org.springframework.mail.SimpleMailMessage;
+import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.stereotype.Service;
-
 import ap.periskal.backend.dto.ExamDTO;
+import ap.periskal.backend.dto.ExamRequestDTO;
 import ap.periskal.backend.dto.ExamResultDTO;
 import ap.periskal.backend.dto.ExamResultDetailsDTO;
 import ap.periskal.backend.dto.OptionDTO;
 import ap.periskal.backend.dto.QuestionDTO;
 import ap.periskal.backend.dto.SubmittedExamDTO;
+import ap.periskal.backend.exception.notfound.ExamNotFoundException;
 import ap.periskal.backend.exception.notfound.TrainingNotFoundException;
 import ap.periskal.backend.exception.notfound.UserNotFoundException;
 import ap.periskal.backend.model.Exam;
+import ap.periskal.backend.model.ExamRequest;
 import ap.periskal.backend.model.ExamResult;
 import ap.periskal.backend.model.Module;
 import ap.periskal.backend.model.Question;
 import ap.periskal.backend.model.Training;
 import ap.periskal.backend.model.User;
 import ap.periskal.backend.repository.ExamRepository;
+import ap.periskal.backend.repository.ExamRequestRepository;
 import ap.periskal.backend.repository.ExamResultRepository;
 import ap.periskal.backend.repository.TrainingRepository;
 import ap.periskal.backend.repository.UserRepository;
@@ -36,8 +42,9 @@ public class ExamService {
         private final ExamRepository examRepository;
         private final TrainingRepository trainingRepository;
         private final UserRepository userRepository;
-
         private final ExamResultRepository examResultRepository;
+        private final ExamRequestRepository examRequestRepository;
+        private final JavaMailSender mailSender;
 
         public ExamDTO generateExam(Long trainingId, String userId) {
                 Training training = trainingRepository.findById(trainingId)
@@ -125,7 +132,7 @@ public class ExamService {
 
         public ExamResultDTO evaluateAndSaveResult(SubmittedExamDTO submitted) {
                 Exam exam = examRepository.findById(submitted.getExamId())
-                                .orElseThrow(() -> new RuntimeException("Exam not found"));
+                                .orElseThrow(() -> new ExamNotFoundException("Exam not found"));
 
                 int score = 0;
                 int maxScore = exam.getQuestions().size();
@@ -174,21 +181,59 @@ public class ExamService {
                 return Base64.getEncoder().encodeToString(primitiveBytes);
         }
 
-    public List<ExamResultDetailsDTO> getResultsForUser(String userId) {
+        public List<ExamResultDetailsDTO> getResultsForUser(String userId) {
                 List<ExamResult> results = examResultRepository.findByUser_UserId(userId);
 
                 return results.stream().map(result -> ExamResultDetailsDTO.builder()
-                        .submittedAt(result.getSubmittedAt())
-                        .score(result.getScore())
-                        .maxScore(result.getMaxScore())
-                        .passed(result.isPassed())
-                        .examId(result.getExam().getId())
-                        .trainingNameEnglish(result.getExam().getTraining().getNameEnglish())
-                        .trainingNameDutch(result.getExam().getTraining().getNameDutch())
-                        .trainingNameFrench(result.getExam().getTraining().getNameFrench())
-                        .trainingNameGerman(result.getExam().getTraining().getNameGerman())
-                        .build()
-                ).collect(Collectors.toList());
-    }
+                                .submittedAt(result.getSubmittedAt())
+                                .score(result.getScore())
+                                .maxScore(result.getMaxScore())
+                                .passed(result.isPassed())
+                                .examId(result.getExam().getId())
+                                .trainingNameEnglish(result.getExam().getTraining().getNameEnglish())
+                                .trainingNameDutch(result.getExam().getTraining().getNameDutch())
+                                .trainingNameFrench(result.getExam().getTraining().getNameFrench())
+                                .trainingNameGerman(result.getExam().getTraining().getNameGerman())
+                                .build()).collect(Collectors.toList());
+        }
+
+        public Map<String, String> saveAndSendEmail(ExamRequestDTO dto) {
+                Training training = trainingRepository.findById(dto.getTrainingId())
+                                .orElseThrow(() -> new TrainingNotFoundException(
+                                                "Training not found with ID: " + dto.getTrainingId()));
+
+                ExamRequest request = new ExamRequest();
+                request.setSkipperId(dto.getSkipperId());
+                request.setTrainingId(dto.getTrainingId());
+                request.setFirstName(dto.getFirstName());
+                request.setLastName(dto.getLastName());
+                request.setCompany(dto.getCompany());
+                request.setVatNumber(dto.getVatNumber());
+                request.setAddress(dto.getAddress());
+                request.setEmail(dto.getEmail());
+                request.setRequestDate(LocalDateTime.now());
+
+                examRequestRepository.save(request);
+
+                String to = "someone@periskal.be"; 
+                String subject = "Exam Request from " + dto.getFirstName() + " " + dto.getLastName();
+                String body = "A new exam request has been submitted:\n" +
+                                "Skipper: " + dto.getFirstName() + " " + dto.getLastName() + "\n" +
+                                "Training: " + training.getNameEnglish() + "\n" +
+                                "Company: " + (dto.getCompany() != null ? dto.getCompany() : "N/A") + "\n" +
+                                "VAT Number: " + (dto.getVatNumber() != null ? dto.getVatNumber() : "N/A") + "\n" +
+                                "Product: " + (training.getProduct() != null ? training.getProduct() : "N/A") + "\n" +
+                                "Email: " + (dto.getEmail() != null ? dto.getEmail() : "N/A") + "\n" +
+                                "Address: " + dto.getAddress();
+
+                SimpleMailMessage message = new SimpleMailMessage();
+                message.setFrom("periskal@academy.com");
+                message.setTo(to);
+                message.setSubject(subject);
+                message.setText(body);
+                mailSender.send(message);
+
+                return Map.of("message", "Exam request submitted successfully");
+        }
 
 }

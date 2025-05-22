@@ -115,7 +115,8 @@ export class TrainingEditComponent {
 
     this.trainingService.getAllTraining().subscribe((trainings: Training[]) => {
     const isDuplicate = trainings.some((training) =>
-    this.training.nameEnglish === training.nameEnglish
+    this.training.nameEnglish === training.nameEnglish &&
+    this.training.id != training.id
   );
 
   if (isDuplicate) {

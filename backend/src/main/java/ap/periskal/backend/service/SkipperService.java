@@ -22,25 +22,18 @@ import ap.periskal.backend.model.soap.Client;
 import ap.periskal.backend.repository.TrainingAssignmentRepository;
 import ap.periskal.backend.repository.TrainingRepository;
 import ap.periskal.backend.repository.UserRepository;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 
 @Slf4j
 @Service
+@RequiredArgsConstructor
 public class SkipperService {
 
     private final UserRepository userRepository;
     private final TrainingRepository trainingRepository;
     private final ProgressService progressService;
     private final TrainingAssignmentRepository trainingAssignmentRepository;
-
-    public SkipperService(UserRepository userRepository, TrainingRepository trainingRepository,
-            ProgressService progressService, TrainingAssignmentRepository trainingAssignmentRepository) {
-        this.userRepository = userRepository;
-        this.trainingRepository = trainingRepository;
-        this.progressService = progressService;
-        this.trainingAssignmentRepository = trainingAssignmentRepository;
-
-    }
 
     public List<String> getDistinctProducts(List<Client> skippers) {
         return skippers.stream()

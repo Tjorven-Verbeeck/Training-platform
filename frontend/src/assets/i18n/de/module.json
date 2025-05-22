@@ -16,6 +16,11 @@
     "MODULE_UPDATE_SUCCESS": "Modul Erfolgreich Aktualisiert",
     "MODULE_UPDATE_FAILURE": "Fehler Beim Aktualisieren Des Moduls",
     "DONE": "Erledigt",
+    "TITLE_DESC_REQUIRED": "Titel und Beschreibung sind erforderlich.",
+    "QUESTION_IN_ENGLISH_IS_REQUIRED": "Fragetext auf Englisch ist erforderlich.",
+    "MINIMUM_TWO_OPTIONS_REQUIRED": "Mindestens zwei Antwortoptionen sind erforderlich.",
+    "QUESTION_OPTION_IN_ENGLISH_IS_REQUIRED": "Jede Antwortoption muss einen Text auf Englisch enthalten.",
+    "ONE_OPTION_PER_QUESTION_MUST_BE_CORRECT": "Mindestens eine Antwortoption muss als korrekt markiert sein.",
     "QUESTIONPOOL": "Fragenpool",
     "ADD_OPTION": "Option hinzufügen",
     "ANSWER_OPTIONS": "Antwortoptionen",
@@ -24,5 +29,7 @@
     "QUESTION_TYPE": "Fragentyp",
     "QUESTION_TEXT": "Fragentext",
     "ADD_QUESTION": "Frage hinzufügen",
+    "QUESTION_IMAGE": "Fragenbild",
+    "CHOOSE_IMAGE": "Bilddatei auswählen...",
     "NO_QUESTIONS": "Es wurden noch keine Fragen hinzugefügt."
 }

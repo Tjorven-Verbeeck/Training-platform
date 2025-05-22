@@ -18,6 +18,7 @@ import ap.periskal.backend.model.Option;
 import ap.periskal.backend.model.Question;
 import ap.periskal.backend.model.Training;
 import ap.periskal.backend.repository.TrainingRepository;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
@@ -31,18 +32,12 @@ import java.util.UUID;
 
 @Slf4j
 @Service
+@RequiredArgsConstructor
 public class TrainingService {
 
     private final TrainingRepository trainingRepository;
     private final ProgressService progressService;
     private final FtpService ftpService;
-
-    public TrainingService(TrainingRepository trainingRepository, ProgressService progressService,
-            FtpService ftpService) {
-        this.trainingRepository = trainingRepository;
-        this.progressService = progressService;
-        this.ftpService = ftpService;
-    }
 
     public TrainingDTO createTraining(
             TrainingDTO trainingDTO,

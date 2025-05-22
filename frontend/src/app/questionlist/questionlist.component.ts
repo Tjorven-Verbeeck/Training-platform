@@ -14,7 +14,7 @@ export class QuestionlistComponent {
   @Input() module!: ModuleDTO;
   @Input() questionImages: { [key: string]: File | null } = {};
 
-  constructor(private languageService: LanguageService){}
+  constructor(private languageService: LanguageService) {}
 
   getLanguageField(fieldName: string, language?: string): string {
     const key = (language || this.currentLanguage).toLowerCase();
@@ -54,15 +54,46 @@ export class QuestionlistComponent {
     event.target.value = '';
   }
 
+  deleteImage(questionIndex: number): void {
+    const question = this.module.questions![questionIndex];
+    switch (this.currentLanguage) {
+      case 'English':
+        question.imageEnglish = undefined;
+        break;
+      case 'German':
+        question.imageGerman = undefined;
+        break;
+      case 'French':
+        question.imageFrench = undefined;
+        break;
+      case 'Dutch':
+        question.imageDutch = undefined;
+        break;
+    }
+    if (question.previewUrls) {
+      delete question.previewUrls[this.currentLanguage];
+    }
+  }
+
   addOption(q: QuestionDTO): void {
-    q.options!.push({ textEnglish: '', textGerman: '', textFrench: '', textDutch: '', isCorrect: false });
+    if (q.options!.length < 4) {
+      q.options!.push({
+        textEnglish: '',
+        textGerman: '',
+        textFrench: '',
+        textDutch: '',
+        isCorrect: false
+      });
+    }
   }
 
   removeOption(q: QuestionDTO, idx: number): void {
-    q.options!.splice(idx, 1);
+    if (q.options!.length > 2) {
+      q.options!.splice(idx, 1);
+    }
   }
 
   get currentLanguage(): string {
     return this.languageService.currentLanguage;
-  }  
+  }
 }
