@@ -123,7 +123,7 @@ export class ModulelistComponent implements OnChanges {
   }
   
   getTimeAgo(dateString: string): string {
-    if (!dateString) return "wrong";
+    if (!dateString) return "";
   
     const time = new Date(dateString).getTime();
     const now = Date.now();
