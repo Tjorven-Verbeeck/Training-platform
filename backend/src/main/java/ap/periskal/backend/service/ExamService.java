@@ -227,6 +227,7 @@ public class ExamService {
                                 "Address: " + dto.getAddress();
 
                 SimpleMailMessage message = new SimpleMailMessage();
+                message.setFrom("periskal@academy.com");
                 message.setTo(to);
                 message.setSubject(subject);
                 message.setText(body);

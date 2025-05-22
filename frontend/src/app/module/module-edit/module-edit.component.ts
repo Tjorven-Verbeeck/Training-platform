@@ -4,7 +4,6 @@ import { SharedModule } from '../../../shared/shared.module';
 import { ModuleService } from '../module.service';
 import { Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../auth/auth.service';
-import { MediaviewComponent } from "../../sharedui/mediaview/mediaview.component";
 import { LanguageselectbuttonsComponent } from "../../sharedui/languageselectbuttons/languageselectbuttons.component";
 import { LanguageService } from '../../language.service';
 import { ComponentlistComponent } from "../../sharedui/componentlist/componentlist.component";
