@@ -47,4 +47,8 @@ export class MediaviewComponent {
         return this.component.base64Media || null;
     }
   }
+  disableRightClick(event: MouseEvent) {
+  event.preventDefault();
+}
+
 }

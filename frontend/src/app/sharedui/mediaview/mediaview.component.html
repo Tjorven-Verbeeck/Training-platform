@@ -6,8 +6,9 @@
   class="overflow-hidden rounded-lg shadow-sm border max-w-[400px] cursor-pointer"
 >
   <video
-    controls
-    preload="auto"
+    [attr.controls]="true"
+    controlsList="nodownload"
+    (contextmenu)="disableRightClick($event)"
     preload="metadata"
     class="w-full rounded-lg"
     [src]="videoUrl"
