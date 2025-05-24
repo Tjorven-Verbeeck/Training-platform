@@ -1,6 +1,7 @@
 import { Component, Input } from '@angular/core';
 import { ImagewithpopupComponent } from "../imagewithpopup/imagewithpopup.component";
 import { ComponentDTO } from '../../types';
+import { ComponentService } from '../../component/component.service';
 
 @Component({
   selector: 'app-mediaview',
@@ -12,10 +13,24 @@ import { ComponentDTO } from '../../types';
 export class MediaviewComponent {
   @Input() component?: ComponentDTO | null
   @Input() language?: string
+  videoUrl: string | null = null;
+  constructor(private componentService: ComponentService){}
 
   ngOnInit(){
     console.log(this.component)
+      this.videoUrl = this.componentService.getVideo(this.component!.id);
+      
+    //  this.componentService.getVideo(this.component!.id).subscribe({
+    //     next: (url) => {
+    //       this.videoUrl = url;
+    //     },
+    //     error: (err) => {
+    //       console.error('Error fetching video URL:', err);
+          
+    //     }
+    //   });
   }
+
   get media(): string | null {
     if (!this.component) return null;
 

@@ -4,6 +4,8 @@ import java.util.List;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpMethod;
+import org.springframework.http.HttpStatus;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.config.annotation.authentication.builders.AuthenticationManagerBuilder;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
@@ -57,6 +59,7 @@ public class WebSecurityConfig {
                         .hasAnyRole(ROLE_ADMINISTRATOR, ROLE_SUPPORT)
                         .requestMatchers("/component/edit-component")
                         .hasAnyRole(ROLE_ADMINISTRATOR, ROLE_SUPPORT)
+                        .requestMatchers("/component/*/video").permitAll()
                         .requestMatchers("/user/**").hasRole(ROLE_USER)
                         .requestMatchers("/fleet/**")
                         .hasAnyRole(ROLE_FLEETMANAGER, ROLE_ADMINISTRATOR, ROLE_SUPPORT, ROLE_SKIPPER)
@@ -64,7 +67,8 @@ public class WebSecurityConfig {
                 .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class)
                 .sessionManagement(session -> session
                         .sessionCreationPolicy(SessionCreationPolicy.STATELESS));
-        log.info("Security filter chain configured with endpoints: /auth/** public, restricted access for /training, /module, /component, /user, /fleet");
+        log.info(
+                "Security filter chain configured with endpoints: /auth/** public, restricted access for /training, /module, /component, /user, /fleet");
         return http.build();
     }
 
@@ -74,6 +78,8 @@ public class WebSecurityConfig {
         config.setAllowedOrigins(List.of("http://localhost:4200", "https://periskal.groups.id"));
         config.setAllowedMethods(List.of("GET", "POST", "PUT", "DELETE", "OPTIONS"));
         config.setAllowedHeaders(List.of("Content-Type", "Accept-Language"));
+        config.setAllowedHeaders(List.of("Content-Type", "Accept-Language", "Authorization", "Range", "If-Range"));
+        config.setExposedHeaders(List.of("Content-Range", "Content-Length", "Accept-Ranges"));
         config.setAllowCredentials(true);
         log.info("CORS configured for allowed origins: {}", config.getAllowedOrigins());
 
@@ -92,4 +98,5 @@ public class WebSecurityConfig {
         return http.getSharedObject(AuthenticationManagerBuilder.class)
                 .build();
     }
+
 }

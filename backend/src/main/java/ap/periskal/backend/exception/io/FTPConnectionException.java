@@ -1,8 +1,8 @@
 package ap.periskal.backend.exception.io;
 
-public class FTPConnectionException extends IOException {
+public class FtpConnectionException extends IOException {
 
-    public FTPConnectionException(String message) {
+    public FtpConnectionException(String message) {
         super(message);
     }
 }

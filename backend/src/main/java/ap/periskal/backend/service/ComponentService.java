@@ -1,7 +1,13 @@
 package ap.periskal.backend.service;
 
+import java.io.File;
+import java.io.FileInputStream;
+import java.io.FileNotFoundException;
 import java.io.InputStream;
+import java.io.PrintWriter;
 import java.lang.reflect.Method;
+import java.net.SocketException;
+import java.nio.file.Paths;
 import java.util.Arrays;
 import java.util.Base64;
 import java.util.Collections;
@@ -10,11 +16,30 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
+import javax.net.ssl.SSLException;
+
+import org.apache.commons.net.PrintCommandListener;
+import org.apache.commons.net.ftp.FTP;
+import org.apache.commons.net.ftp.FTPReply;
+import org.apache.commons.net.ftp.FTPSClient;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.core.io.ByteArrayResource;
+import org.springframework.core.io.FileSystemResource;
+import org.springframework.core.io.InputStreamResource;
+import org.springframework.core.io.Resource;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
+import org.springframework.http.MediaTypeFactory;
+import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
+import org.springframework.util.StreamUtils;
 import org.springframework.web.multipart.MultipartFile;
+import org.springframework.web.servlet.mvc.method.annotation.StreamingResponseBody;
 
 import ap.periskal.backend.dto.ComponentDTO;
 import ap.periskal.backend.dto.ComponentShowAdminDTO;
@@ -23,11 +48,13 @@ import ap.periskal.backend.exception.io.FileReadException;
 import ap.periskal.backend.exception.io.IOException;
 import ap.periskal.backend.exception.notfound.ComponentNotFoundException;
 import ap.periskal.backend.exception.notfound.ModuleNotFoundException;
+import ap.periskal.backend.exception.notfound.NotFoundException;
 import ap.periskal.backend.exception.validation.UnsupportedLanguageException;
 import ap.periskal.backend.model.Component;
 import ap.periskal.backend.model.Module;
 import ap.periskal.backend.model.Progress;
 import ap.periskal.backend.model.User;
+import ap.periskal.backend.model.VideoStream;
 import ap.periskal.backend.repository.ComponentRepository;
 import ap.periskal.backend.repository.ModuleRepository;
 import ap.periskal.backend.repository.ProgressRepository;
@@ -43,6 +70,7 @@ public class ComponentService {
     private final ProgressRepository progressRepository;
     private final UserRepository userRepository;
     private final FtpService ftpService;
+    private static final int BUFFER_SIZE = 1024 * 1024;
 
     @Value("${upload.dir}/component/video")
     private String uploadDirVideo;
@@ -305,6 +333,142 @@ public class ComponentService {
         return convertToAdminDTO(component);
     }
 
+    public VideoStream streamVideo(Long componentId, String lang, String rangeHeader) throws IOException {
+        log.debug("Request to stream video for component ID {} in language {}", componentId, lang);
+
+        Component component = componentRepository.findById(componentId)
+                .orElseThrow(() -> {
+                    log.error("Component not found with ID: {}", componentId);
+                    return new NotFoundException("Component not found with ID: " + componentId);
+                });
+
+        String remotePath = getVideoPathByLanguage(component, lang);
+        log.debug("Video path: {}", remotePath);
+
+        long fileLength;
+        try {
+            fileLength = ftpService.getFileSize(remotePath);
+            log.debug("File length for {}: {} bytes", remotePath, fileLength);
+        } catch (IOException e) {
+            log.error("Failed to get file size for {}: {}", remotePath, e.getMessage());
+            throw new NotFoundException("Video file not found or inaccessible: " + remotePath);
+        }
+
+        long start = 0;
+        long end = fileLength - 1;
+
+        if (rangeHeader != null && !rangeHeader.isEmpty()) {
+            try {
+                log.debug("Processing range header: {}", rangeHeader);
+                String[] ranges = rangeHeader.substring("bytes=".length()).split("-");
+                start = Long.parseLong(ranges[0]);
+
+                if (ranges.length > 1 && !ranges[1].isEmpty()) {
+                    end = Long.parseLong(ranges[1]);
+                }
+
+                if (start >= fileLength) {
+                    log.warn("Invalid start range ({}) >= file length ({}), resetting to 0", start, fileLength);
+                    start = 0;
+                }
+
+                if (end >= fileLength) {
+                    end = fileLength - 1;
+                }
+
+                log.debug("Using range: {}-{} of {} bytes", start, end, fileLength);
+            } catch (Exception e) {
+                log.warn("Invalid range header: {}, using defaults", rangeHeader, e);
+                start = 0;
+                end = fileLength - 1;
+            }
+        }
+
+        long contentLength = end - start + 1;
+        log.debug("Content length to stream: {} bytes", contentLength);
+
+        final long finalStart = start;
+        final String finalRemotePath = remotePath;
+
+        FtpStream ftpStream = ftpService.getFileStream(finalRemotePath, finalStart);
+        InputStream in = ftpStream.inputStream;
+        FTPSClient client = ftpStream.client;
+
+        StreamingResponseBody body = out -> {
+            byte[] buffer = new byte[BUFFER_SIZE];
+            long bytesRemaining = contentLength;
+            int bytesRead;
+            int totalBytesStreamed = 0;
+
+            try {
+                log.debug("Starting streaming for {} from offset {}", finalRemotePath, finalStart);
+
+                while (bytesRemaining > 0 &&
+                        (bytesRead = in.read(buffer, 0, (int) Math.min(buffer.length, bytesRemaining))) != -1) {
+                    try {
+                        out.write(buffer, 0, bytesRead);
+                        bytesRemaining -= bytesRead;
+                        totalBytesStreamed += bytesRead;
+
+                        if (totalBytesStreamed % (1024 * 1024) == 0) {
+                            log.debug("Streamed {} MB of data", totalBytesStreamed / (1024 * 1024));
+                        }
+                    } catch (Exception e) {
+                        log.error("Client connection error while streaming: {}", e.getMessage());
+                        break;
+                    }
+                }
+
+                try {
+                    out.flush();
+                    log.debug("Completed streaming {} bytes of data", totalBytesStreamed);
+                } catch (Exception e) {
+                    log.warn("Error flushing output stream: {}", e.getMessage());
+                }
+            } catch (Exception e) {
+                log.error("Error streaming video file: {}: {}", finalRemotePath, e.getMessage());
+            } finally {
+                try {
+                    if (in != null)
+                        in.close();
+                } catch (Exception e) {
+                    log.warn("Error closing input stream: {}", e.getMessage());
+                }
+                try {
+                    if (client != null && client.isConnected()) {
+                        client.logout();
+                        client.disconnect();
+                        log.debug("Disconnected FTP client after stream");
+                    }
+                } catch (Exception e) {
+                    log.warn("Error disconnecting FTP client: {}", e.getMessage());
+                }
+            }
+        };
+
+        MediaType mediaType = MediaTypeFactory.getMediaType(remotePath)
+                .orElse(MediaType.APPLICATION_OCTET_STREAM);
+        log.debug("Using media type: {}", mediaType);
+
+        return new VideoStream(body, contentLength, start, end, fileLength, mediaType);
+    }
+
+    private String getVideoPathByLanguage(Component component, String lang) {
+        String remotePath = switch (lang.toLowerCase()) {
+            case "en" -> component.getVideoPathEnglish();
+            case "nl" -> component.getVideoPathDutch();
+            case "de" -> component.getVideoPathGerman();
+            case "fr" -> component.getVideoPathFrench();
+            default -> throw new UnsupportedLanguageException("Unsupported language: " + lang);
+        };
+
+        if (remotePath == null || remotePath.isBlank()) {
+            throw new NotFoundException("No video found for language: " + lang);
+        }
+
+        return remotePath;
+    }
+
     private ComponentDTO convertToDTO(Component component) {
         return ComponentDTO.builder()
                 .id(component.getId())
@@ -432,22 +596,22 @@ public class ComponentService {
                     .moduleId(component.getModule().getId())
                     .build();
         } else if (videoPath != null && !videoPath.trim().isEmpty()) {
-            byte[] vidBytes = ftpService.downloadFile(videoPath);
+            // byte[] vidBytes = ftpService.downloadFile(videoPath);
             mediaType = "video/mp4";
-            if (vidBytes != null && vidBytes.length > 0) {
-                String b64 = Base64.getEncoder().encodeToString(vidBytes);
-                return ComponentShowDTO.builder()
-                        .id(component.getId())
-                        .text(text)
-                        .mediaType(mediaType)
-                        .base64Media(VIDEO_BASE64_PREFIX + b64)
-                        .active(component.getActive())
-                        .moduleId(component.getModule().getId())
-                        .build();
+            // if (vidBytes != null && vidBytes.length > 0) {
+            // String b64 = Base64.getEncoder().encodeToString(vidBytes);
+            return ComponentShowDTO.builder()
+                    .id(component.getId())
+                    .text(text)
+                    .mediaType(mediaType)
+                    .base64Media(VIDEO_BASE64_PREFIX)
+                    .active(component.getActive())
+                    .moduleId(component.getModule().getId())
+                    .build();
 
-            } else {
-                throw new FileReadException("Could not download media file: " + videoPath);
-            }
+            // } else {
+            // throw new FileReadException("Could not download media file: " + videoPath);
+            // }
         }
 
         return ComponentShowDTO.builder()
