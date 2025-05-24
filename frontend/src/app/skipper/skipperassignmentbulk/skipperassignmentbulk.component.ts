@@ -71,6 +71,35 @@ export class SkipperassignmentbulkComponent implements OnInit {
     }) || [];
   }
 
+  selectAllSkippers() {
+    for (const showSkipper of this.showSkippers!) {
+      if (!this.isAssigned(showSkipper)) {
+        let selectedCheck = false;
+        for (const selectedSkipper of this.selectedSkippers) {
+          if (showSkipper === selectedSkipper) {
+            selectedCheck = true;
+            break;
+          }
+        }
+        if (!selectedCheck) {
+          this.toggleSkipperSelection(showSkipper);
+        }
+      }
+    }
+  }
+
+
+  deselectAllSkippers(){
+    [...this.selectedSkippers].forEach(selectedSkipper => {
+      for (const showSkipper of this.showSkippers!) {
+        if (selectedSkipper == showSkipper){
+          this.toggleSkipperSelection(selectedSkipper);
+          break;
+        }
+      };
+    });
+  }
+
   onSearchChange() {
     this.applyCombinedFilter();
   }
