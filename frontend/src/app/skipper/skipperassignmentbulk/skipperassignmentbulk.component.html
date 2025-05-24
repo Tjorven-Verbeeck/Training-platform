@@ -3,8 +3,8 @@
     {{ "ASSIGN_SKIPPER" | translate }}
   </h1>
 
-  <!-- Search -->
   <div class="flex justify-between items-start mb-4 mt-4">
+    <!-- Search input -->
     <input
       type="text"
       placeholder="Search skippers..."
@@ -12,6 +12,22 @@
       [(ngModel)]="searchText"
       (input)="onSearchChange()"
     />
+
+    <!-- Buttons wrapper with fixed width matching sidebar's content area -->
+    <div class="flex gap-4 w-1/4">
+      <button
+        class="w-1/2 bg-yellow-500 hover:bg-yellow-600 text-white font-semibold py-2 px-4 rounded-lg shadow-md disabled:opacity-50 transition-all"
+        (click)="selectAllSkippers()"
+      >
+        Select all
+      </button>
+      <button
+        class="w-1/2 bg-yellow-500 hover:bg-yellow-600 text-white font-semibold py-2 px-4 rounded-lg shadow-md disabled:opacity-50 transition-all"
+        (click)="deselectAllSkippers()"
+      >
+        Deselect all
+      </button>
+    </div>
   </div>
 
   <div class="flex gap-6">
