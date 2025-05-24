@@ -13,10 +13,12 @@ import ap.periskal.backend.repository.ComponentRepository;
 import ap.periskal.backend.repository.ModuleRepository;
 import ap.periskal.backend.repository.ProgressRepository;
 import ap.periskal.backend.repository.UserRepository;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 
 @Slf4j
 @Service
+@RequiredArgsConstructor
 public class ProgressService {
 
     private final UserRepository userRepository;
@@ -24,48 +26,34 @@ public class ProgressService {
     private final ComponentRepository componentRepository;
     private final ModuleRepository moduleRepository;
 
-    public ProgressService(UserRepository userRepository, ProgressRepository progressRepository,
-            ComponentRepository componentRepository, ModuleRepository moduleRepository) {
-        this.userRepository = userRepository;
-        this.progressRepository = progressRepository;
-        this.componentRepository = componentRepository;
-        this.moduleRepository = moduleRepository;
-    }
-
-    public Progress updateProgress(String userId, Long componentId, boolean completed) {
+    public Progress updateProgress(String userId, Long moduleId, boolean completed) {
         User user = userRepository.findByUserId(userId).orElseThrow();
-        Component component = componentRepository.findById(componentId).orElseThrow();
+        Module module = moduleRepository.findById(moduleId).orElseThrow();
 
-        Progress progress = progressRepository.findByUserAndComponent(user, component)
+        Progress progress = progressRepository.findByUserAndModule(user, module)
                 .orElseGet(Progress::new);
 
         progress.setUser(user);
-        progress.setComponent(component);
+        progress.setModule(module);
         progress.setCompleted(completed);
         progress.setCompletedAt(completed ? LocalDateTime.now() : null);
 
         return progressRepository.save(progress);
     }
 
-    public int calculateModuleProgress(Long moduleId, String userId) {
+    public boolean checkModuleProgress(Module module, String userId) {
         Optional<User> optionalUser = userRepository.findByUserId(userId);
         if (optionalUser.isEmpty()) {
-            return 0;
+            return false;
         }
 
         User user = optionalUser.get();
 
-        List<Component> components = componentRepository.findByModuleIdAndActiveTrue(moduleId);
-        if (components.isEmpty())
-            return 0;
+        Progress progress = progressRepository.findByUserAndModule(user, module)
+                .orElseGet(Progress::new);
+        ;
 
-        long completedCount = progressRepository
-                .findByUserAndComponentIn(user, components)
-                .stream()
-                .filter(Progress::isCompleted)
-                .count();
-
-        return (int) Math.round((completedCount * 100.0) / components.size());
+        return progress.isCompleted();
     }
 
     public int calculateTrainingProgress(Long trainingId, String userId) {
@@ -81,18 +69,13 @@ public class ProgressService {
         if (modules.isEmpty())
             return 0;
 
-        List<Component> components = componentRepository.findByModuleInAndActiveTrue(modules);
-
-        if (components.isEmpty())
-            return 0;
-
-        List<Progress> progresses = progressRepository.findByUserAndComponentIn(user, components);
+        List<Progress> progresses = progressRepository.findByUserAndModuleIn(user, modules);
 
         long completedCount = progresses.stream()
                 .filter(Progress::isCompleted)
                 .count();
 
-        return (int) Math.round((completedCount * 100.0) / components.size());
+        return (int) Math.round((completedCount * 100.0) / modules.size());
     }
 
     public LocalDateTime getLatestProgressTimeForModule(Long moduleId, String userId) {
@@ -100,11 +83,11 @@ public class ProgressService {
         if (user == null)
             return null;
 
-        List<Component> components = componentRepository.findByModuleIdAndActiveTrue(moduleId);
-        if (components.isEmpty())
+        Module module = moduleRepository.findById(moduleId).orElse(null);
+        if (module == null)
             return null;
 
-        return progressRepository.findByUserAndComponentIn(user, components).stream()
+        return progressRepository.findByUserAndModule(user, module).stream()
                 .map(Progress::getCompletedAt)
                 .filter(time -> time != null)
                 .max(LocalDateTime::compareTo)
@@ -124,7 +107,7 @@ public class ProgressService {
         if (components.isEmpty())
             return null;
 
-        return progressRepository.findByUserAndComponentIn(user, components).stream()
+        return progressRepository.findByUserAndModuleIn(user, modules).stream()
                 .map(Progress::getCompletedAt)
                 .filter(time -> time != null)
                 .max(LocalDateTime::compareTo)

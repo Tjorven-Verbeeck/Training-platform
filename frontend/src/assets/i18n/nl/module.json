@@ -17,6 +17,12 @@
     "NO_COMPONENTS": "Nog geen componenten toegevoegd.",
     "ADD_COMPONENT": "Component toevoegen",
     "DONE": "Gedaan",
+    "NOT_DONE": "Niet gedaan",
+    "TITLE_DESC_REQUIRED": "Titel en beschrijving zijn verplicht.",
+    "QUESTION_IN_ENGLISH_IS_REQUIRED": "Vraagtekst in het Engels is verplicht.",
+    "MINIMUM_TWO_OPTIONS_REQUIRED": "Minimaal twee antwoordopties zijn vereist.",
+    "QUESTION_OPTION_IN_ENGLISH_IS_REQUIRED": "Elke antwoordoptie moet een tekst in het Engels bevatten.",
+    "ONE_OPTION_PER_QUESTION_MUST_BE_CORRECT": "Ten minste één antwoordoptie moet als correct zijn gemarkeerd.",
     "QUESTIONPOOL": "Vragenpool",
     "ADD_OPTION": "Antwoord toevoegen",
     "ANSWER_OPTIONS": "Antwoordmogelijkheden",
@@ -25,5 +31,7 @@
     "QUESTION_TYPE": "Vraagtype",
     "QUESTION_TEXT": "Vraagstelling",
     "ADD_QUESTION": "Vraag toevoegen",
+    "QUESTION_IMAGE": "Vraagafbeelding",
+    "CHOOSE_IMAGE": "Kies een afbeeldingsbestand...",
     "NO_QUESTIONS": "Er zijn nog geen vragen toegevoegd."
 }

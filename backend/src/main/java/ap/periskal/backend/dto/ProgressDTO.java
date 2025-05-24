@@ -10,6 +10,6 @@ import lombok.Setter;
 @NoArgsConstructor
 @AllArgsConstructor
 public class ProgressDTO {
-    private Long componentId;
+    private Long moduleId;
     private boolean completed;
 }

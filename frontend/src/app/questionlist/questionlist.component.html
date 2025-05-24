@@ -1,24 +1,49 @@
-@if ((module.questions?.length ?? 0) > 0) {
-<!-- 2) Question Cards -->
+@if ((module.questions?.length ?? 0) === 0) {
+<div class="bg-gray-50 p-6 rounded-lg shadow-sm">
+  <p class="text-gray-500 mb-4">{{ "NO_QUESTIONS" | translate }}</p>
+</div>
+} @else {
+<!-- Question Cards -->
 @for (q of module.questions; track $index) {
-<div class="border border-gray-300 rounded p-4 mb-6">
-  <div class="flex justify-between items-center mb-3">
-    <h4 class="font-semibold">{{ "QUESTION" | translate }} {{ $index + 1 }}</h4>
+<div class="border border-gray-200 bg-white rounded p-6 mb-6 shadow-md">
+  <div class="flex justify-between items-center mb-4">
+    <h4 class="text-lg font-semibold text-gray-700">
+      {{ "QUESTION" | translate }} {{ $index + 1 }}
+    </h4>
     <button
       (click)="removeQuestion($index)"
       class="text-red-500 hover:text-red-700 text-xl leading-none"
     >
-      &times;
+      ×
     </button>
   </div>
-  <label class="block text-gray-700 font-semibold mb-4">
-    {{ "COMPONENT_IMAGE" | translate }} ({{ "OPTIONAL" | translate }})
+
+  <!-- Question Text -->
+  <label class="block text-gray-700 font-semibold mb-2">
+    {{ "QUESTION_TEXT" | translate }}
+  </label>
+  <textarea
+    [(ngModel)]="q[getLanguageField('text')]"
+    maxlength="500"
+    class="w-full border border-gray-300 p-2 rounded mb-4"
+    rows="3"
+    [placeholder]="'QUESTION_TEXT_PLACEHOLDER' | translate"
+  ></textarea>
+  <div class="flex justify-end">
+    <span class="text-gray-500 text-sm">
+      {{ q[getLanguageField('text')]?.length || 0 }}/500
+    </span>
+  </div>
+
+  <!-- Image Upload -->
+  <label class="block text-gray-700 font-semibold mb-2">
+    {{ "QUESTION_IMAGE" | translate }} ({{ "OPTIONAL" | translate }})
   </label>
   <label
     for="fileInput_{{ $index }}"
     class="cursor-pointer border border-gray-300 p-2 w-full rounded"
   >
-    Choose an image file...
+    {{ "CHOOSE_IMAGE" | translate }}
   </label>
   <input
     id="fileInput_{{ $index }}"
@@ -27,67 +52,54 @@
     accept="image/*"
     class="hidden"
   />
-
-  <!-- Show Image Preview -->
   @if (q.previewUrls?.[currentLanguage]) {
-  <img
-    [src]="q.previewUrls![currentLanguage]"
-    class="w-20 h-20 mt-2 border rounded"
-    alt="Selected Image Preview"
-  />}
-
-  <!-- Multilingual Question Text -->
-  <label class="block font-medium mb-1 mt-4">{{
-    "QUESTION_TEXT" | translate
-  }}</label>
-  <textarea
-    [(ngModel)]="q[getLanguageField('text')]"
-    class="w-full border p-2 rounded mb-4"
-    rows="3"
-    [placeholder]="'QUESTION_TEXT_PLACEHOLDER' | translate"
-  >
-  </textarea>
-
-  <label class="block font-medium mb-2">{{
-    "ANSWER_OPTIONS" | translate
-  }}</label>
-
-  @for (opt of q.options; track opt; let oi = $index) {
-  <div class="flex items-center mb-2">
-    <!-- Multilingual Option Text -->
-    <input
-      type="text"
-      [(ngModel)]="opt[getLanguageField('text')]"
-      class="flex-1 border p-2 rounded mr-2"
-      [placeholder]="'ANSWER_OPTION' | translate"
+  <div class="flex items-center mt-2">
+    <img
+      [src]="q.previewUrls![currentLanguage]"
+      class="w-20 h-20 border rounded"
+      alt="Selected Image Preview"
     />
-
-    <!-- Correct Checkbox -->
-    <label class="flex items-center space-x-1 mr-2">
-      <input type="checkbox" [(ngModel)]="opt.isCorrect" />
-      <span>{{ "CORRECT" | translate }}</span>
-    </label>
-
-    <!-- Remove Option -->
     <button
-      (click)="removeOption(q, oi)"
-      class="text-red-500 hover:text-red-700"
+      (click)="deleteImage($index)"
+      class="ml-2 text-red-500 hover:text-red-700"
     >
-      &times;
+      {{ "REMOVE" | translate }}
     </button>
   </div>
   }
 
-  <!-- Add Option -->
+  <!-- Answer Options -->
+  <label class="block text-gray-700 font-semibold mt-4 mb-2">
+    {{ "ANSWER_OPTIONS" | translate }}
+  </label>
+  @for (opt of q.options; track opt; let oi = $index) {
+  <div class="flex items-center mb-2">
+    <input
+      type="text"
+      [(ngModel)]="opt[getLanguageField('text')]"
+      class="flex-1 border border-gray-300 p-2 rounded mr-2"
+      [placeholder]="'ANSWER_OPTION' | translate"
+    />
+    <label class="flex items-center space-x-1 mr-2">
+      <input type="checkbox" [(ngModel)]="opt.isCorrect" />
+      <span>{{ "CORRECT" | translate }}</span>
+    </label>
+    <button
+      (click)="removeOption(q, oi)"
+      class="text-red-500 hover:text-red-700"
+      [disabled]="q.options.length <= 2"
+    >
+      ×
+    </button>
+  </div>
+  }
   <button
     (click)="addOption(q)"
-    class="mt-2 px-3 py-1 bg-green-500 text-white rounded hover:bg-green-600"
+    class="mt-2 px-4 py-2 bg-periskal-primary text-white rounded hover:bg-periskal-hover"
+    [disabled]="q.options.length >= 4"
   >
     {{ "ADD_OPTION" | translate }}
   </button>
 </div>
-} } @else {
-<p class="text-gray-500">
-  {{ "NO_QUESTIONS" | translate }}
-</p>
+}
 }

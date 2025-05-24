@@ -123,15 +123,12 @@
 </div>
 } @if (currentStep == 3) {
 <div class="step-content">
-  <div class="border border-gray-200 bg-white rounded p-6 mb-6">
-    <!-- 1) Add Question -->
-    <div class="text-right mb-4">
-      <app-questionlist
-        [module]="module"
-        [questionImages]="questionImages"
-      ></app-questionlist>
-    </div>
-    <div class="text-right mb-4">
+  <div class="border border-gray-200 bg-white rounded p-6 mb-6 shadow-md">
+    <app-questionlist
+      [module]="module"
+      [questionImages]="questionImages"
+    ></app-questionlist>
+    <div class="text-center mt-4">
       <button
         (click)="addQuestion()"
         class="px-4 py-2 bg-periskal-primary text-white rounded hover:bg-periskal-hover"
@@ -141,7 +138,6 @@
     </div>
   </div>
 </div>
-
 } @if (currentStep == 4) {
 <div class="step-content">
   <div class="border border-gray-200 bg-white rounded p-6 mb-6">

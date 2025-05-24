@@ -16,10 +16,12 @@ import ap.periskal.backend.model.soap.AuthenticateResponse;
 import ap.periskal.backend.model.soap.AuthenticateResult;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 
 @Slf4j
 @Service
+@RequiredArgsConstructor
 public class AuthService {
 
     private static final String TOKEN_COOKIE_NAME = "token";
@@ -29,14 +31,6 @@ public class AuthService {
     private final JwtService jwtService;
     private final UserService userService;
     private final UserSessionStore userSessionStore;
-
-    public AuthService(SoapClient soapClient, JwtService jwtService, UserSessionStore userSessionStore,
-            UserService userService) {
-        this.soapClient = soapClient;
-        this.jwtService = jwtService;
-        this.userService = userService;
-        this.userSessionStore = userSessionStore;
-    }
 
     public void authenticateAndSetCookie(Credential credentials, HttpServletResponse response) {
         AuthenticateResponse authResponse = soapClient.authenticateUser(credentials);

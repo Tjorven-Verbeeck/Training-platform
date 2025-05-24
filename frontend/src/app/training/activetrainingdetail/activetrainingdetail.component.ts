@@ -15,40 +15,37 @@ import { SkipperService } from '../../skipper/skipper.service';
   templateUrl: './activetrainingdetail.component.html',
   styleUrl: './activetrainingdetail.component.css'
 })
-export class ActivetrainingdetailComponent implements OnInit{
-    @Input("id") id: number = 0;
-    training?: Training;
-    userData: any = [];
-    completed: number = 0;
-    assigned: boolean = false;
-    assignments?: Assignment[];
+export class ActivetrainingdetailComponent implements OnInit {
+  @Input("id") id: number = 0;
+  training?: Training;
+  userData: any = [];
+  completed: number = 0;
+  assigned: boolean = false;
+  assignments?: Assignment[];
 
-    constructor(private service: TrainingService, private authService: AuthService, private router: Router, private skipperService: SkipperService){}
-      async ngOnInit(): Promise<void> {
-        try{
-        this.userData = await this.authService.getUserData();
-        this.service.getActiveTrainingById(this.id).subscribe(p=>{
-          this.training = p;
-          console.log(this.training)
-          this.skipperService.getAllAssignmentForUser(this.userData.userId).subscribe(
-            p =>{
-              this.assignments = p
-              this.assignments.forEach(p=>{
-              if(p.trainingId == this.training?.id){
+  constructor(private service: TrainingService, private authService: AuthService, private router: Router, private skipperService: SkipperService) { }
+  async ngOnInit(): Promise<void> {
+    try {
+      this.userData = await this.authService.getUserData();
+      this.service.getActiveTrainingById(this.id).subscribe(p => {
+        this.training = p;
+        console.log(this.training)
+        this.skipperService.getAllAssignmentForUser(this.userData.userId).subscribe(
+          p => {
+            this.assignments = p
+            this.assignments.forEach(p => {
+              if (p.trainingId == this.training?.id) {
                 this.assigned = true;
               }
-              })   
-            } 
-          )
-        }
-      
+            })
+          }
+        )
+      }
       )
-      
-        
-      } catch (error) {
-        console.error('Error fetching user data:', error);
-        this.userData = null;
-      }
-      }
+    } catch (error) {
+      console.error('Error fetching user data:', error);
+      this.userData = null;
+    }
+  }
 
 }

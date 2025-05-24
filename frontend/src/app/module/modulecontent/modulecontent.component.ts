@@ -25,7 +25,7 @@ export class ModuleContentComponent implements OnInit, OnDestroy {
   module?: ModuleDTO;
   trainingId!: number;
   modules: ModuleDTO[] = [];
-  currentIndex!: number;
+  currentIndex: number = 0;
   userData: any = [];
   selectedLang: string = 'en';
   private languageSubscription: any;
@@ -65,7 +65,6 @@ export class ModuleContentComponent implements OnInit, OnDestroy {
       this.fetchModule();       
       this.fetchModuleData();   
       this.fetchModuleComponents(); 
-      this.currentIndex = 0;
     });
   }
 
@@ -100,6 +99,10 @@ export class ModuleContentComponent implements OnInit, OnDestroy {
     this.moduleService.getSpecificModule(this.moduleId).subscribe({
       next: (module: ModuleDTO) => {
         this.module = module;
+        this.module.progress = true;
+        this.progressService.update(module.id, module.progress).subscribe(() => {
+          console.log('Progress updated');
+        });
       },
       error: (err: any) => {
         this.error = 'Error fetching module.';
@@ -119,22 +122,14 @@ export class ModuleContentComponent implements OnInit, OnDestroy {
 
   goToNextModule() {
     this.currentIndex = this.modules!.findIndex(m => m.id === this.moduleId);
-    const nextModule = this.modules![this.currentIndex + 1];
+    this.currentIndex++;
+    const nextModule = this.modules![this.currentIndex];
   
     if (nextModule) {
       this.router.navigate([`${this.userData.role.toLowerCase()}/training/${this.trainingId}/modules/${nextModule.id}`]);
     } else {
       this.router.navigate([`${this.userData.role.toLowerCase()}/training-detail/${this.trainingId}`]);
     }
-  }
-
-  toggleComponent(event: Event, component: ComponentDTO): void {
-    const input = event.target as HTMLInputElement;
-    component.progress = input.checked;
-
-    this.progressService.update(component.id, component.progress).subscribe(() => {
-      console.log('Progress updated');
-    });
   }
   
   get moduleName() {

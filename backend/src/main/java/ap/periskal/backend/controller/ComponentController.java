@@ -94,8 +94,7 @@ public class ComponentController {
     @GetMapping("/active/{id}")
     public ResponseEntity<List<ComponentShowDTO>> getActiveComponentsByModule(@PathVariable Long id,
             @RequestHeader("Accept-Language") String lang, Principal principal) {
-        String userId = principal.getName();
-        List<ComponentShowDTO> components = componentService.getActiveComponentsByModule(id, userId, lang);
+        List<ComponentShowDTO> components = componentService.getActiveComponentsByModule(id, lang);
         return ResponseEntity.ok(components);
     }
 

@@ -18,7 +18,6 @@ import { QuestionlistComponent } from "../../questionlist/questionlist.component
   templateUrl: './modulecreation.component.html',
   styleUrl: './modulecreation.component.css'
 })
-
 export class ModulecreationComponent implements OnInit {
   steps: string[] = ['BASIC_SETUP', 'COMPONENTS', 'QUESTIONPOOL', 'PREVIEW'];
   currentStep = 1;
@@ -34,12 +33,12 @@ export class ModulecreationComponent implements OnInit {
   videoPreviewUrls: { [key: string]: string } = {};
 
   constructor(
-      private moduleService: ModuleService,
-      private componentService: ComponentService,
-      private router: Router,
-      private route: ActivatedRoute,
-      private authService: AuthService,
-      private languageService: LanguageService
+    private moduleService: ModuleService,
+    private componentService: ComponentService,
+    private router: Router,
+    private route: ActivatedRoute,
+    private authService: AuthService,
+    private languageService: LanguageService
   ) {
     this.route.paramMap.subscribe(params => {
       const id = params.get('id');
@@ -54,46 +53,42 @@ export class ModulecreationComponent implements OnInit {
   }
 
   async ngOnInit(): Promise<void> {
-
-    this.languageService.setLanguage("English"); 
-      if (!this.moduleService.getCurrentModule()) {
-          this.moduleService.setCurrentModule({} as ModuleDTO);
-      }
+    this.languageService.setLanguage("English");
+    if (!this.moduleService.getCurrentModule()) {
+      this.moduleService.setCurrentModule({} as ModuleDTO);
+    }
 
     const mod = this.module;
     if (!mod.questions) {
       mod.questions = [];
     }
 
-      this.loading = true
-      this.moduleComponents = this.componentService.getComponents();
-      this.languageService.setFullComponentList(this.moduleComponents);
-      
-      console.log('Components to attach:', this.moduleComponents);
+    this.loading = true;
+    this.moduleComponents = this.componentService.getComponents();
+    this.languageService.setFullComponentList(this.moduleComponents);
 
-      this.languageService.showComponents$.subscribe(components => {
-        this.showComponents = components;
-        console.log("Received updated components:", components);
-      });
+    this.languageService.showComponents$.subscribe(components => {
+      this.showComponents = components;
+    });
 
-      this.loading = false
+    this.loading = false;
 
-      mod.nameEnglish = this.moduleService.getModuleName('English');
-      mod.descriptionEnglish = this.moduleService.getModuleDescription('English');
-      mod.nameGerman = this.moduleService.getModuleName('German');
-      mod.descriptionGerman = this.moduleService.getModuleDescription('German');
-      mod.nameFrench = this.moduleService.getModuleName('French');
-      mod.descriptionFrench = this.moduleService.getModuleDescription('French');
-      mod.nameDutch = this.moduleService.getModuleName('Dutch');
-      mod.descriptionDutch = this.moduleService.getModuleDescription('Dutch');
-      mod.active = this.moduleService.isModuleActive();
-        
-      try {
-          this.userData = await this.authService.getUserData();
-        } catch (error) {
-          console.error('Error fetching user data:', error);
-          this.userData = null;
-      }
+    mod.nameEnglish = this.moduleService.getModuleName('English');
+    mod.descriptionEnglish = this.moduleService.getModuleDescription('English');
+    mod.nameGerman = this.moduleService.getModuleName('German');
+    mod.descriptionGerman = this.moduleService.getModuleDescription('German');
+    mod.nameFrench = this.moduleService.getModuleName('French');
+    mod.descriptionFrench = this.moduleService.getModuleDescription('French');
+    mod.nameDutch = this.moduleService.getModuleName('Dutch');
+    mod.descriptionDutch = this.moduleService.getModuleDescription('Dutch');
+    mod.active = this.moduleService.isModuleActive();
+
+    try {
+      this.userData = await this.authService.getUserData();
+    } catch (error) {
+      console.error('Error fetching user data:', error);
+      this.userData = null;
+    }
   }
 
   get module(): ModuleDTO {
@@ -117,117 +112,115 @@ export class ModulecreationComponent implements OnInit {
   }
 
   saveModule(): void {
-  if (!this.module.nameEnglish || !this.module.descriptionEnglish) {
-    this.isSuccess = false;
-    this.saveMessage = "TITLE_DESC_REQUIRED";
-    setTimeout(() => (this.saveMessage = undefined), 3000);
-    return;
-  }
-  
-  this.module.questions?.forEach(question => {
-    let answer = false
-    console.log(!question.textEnglish)
-    if (!question.textEnglish || question.textEnglish.trim() == '') {
+    if (!this.module.nameEnglish || !this.module.descriptionEnglish) {
       this.isSuccess = false;
-      this.saveMessage = "QUESTION_IN_ENGLISH_IS_REQUIRED";
+      this.saveMessage = "TITLE_DESC_REQUIRED";
       setTimeout(() => (this.saveMessage = undefined), 3000);
       return;
     }
-    question.options.forEach(option => {
-      if (!option.textEnglish || option.textEnglish.trim() == ''){
+
+    this.module.questions?.forEach(question => {
+      let answer = false;
+      if (!question.textEnglish || question.textEnglish.trim() == '') {
         this.isSuccess = false;
-        this.saveMessage = "QUESTION_OPTION_IN_ENGLISH_IS_REQUIRED";
+        this.saveMessage = "QUESTION_IN_ENGLISH_IS_REQUIRED";
         setTimeout(() => (this.saveMessage = undefined), 3000);
         return;
       }
-      if (option.isCorrect){
-        answer = true
+      if (question.options.length < 2) {
+        this.isSuccess = false;
+        this.saveMessage = "MINIMUM_TWO_OPTIONS_REQUIRED";
+        setTimeout(() => (this.saveMessage = undefined), 3000);
+        return;
+      }
+      question.options.forEach(option => {
+        if (!option.textEnglish || option.textEnglish.trim() == '') {
+          this.isSuccess = false;
+          this.saveMessage = "QUESTION_OPTION_IN_ENGLISH_IS_REQUIRED";
+          setTimeout(() => (this.saveMessage = undefined), 3000);
+          return;
+        }
+        if (option.isCorrect) {
+          answer = true;
+        }
+      });
+      if (!answer) {
+        this.isSuccess = false;
+        this.saveMessage = "ONE_OPTION_PER_QUESTION_MUST_BE_CORRECT";
+        setTimeout(() => (this.saveMessage = undefined), 3000);
+        return;
       }
     });
-    if (!answer){
-      this.isSuccess = false;
-      this.saveMessage = "ONE_OPTION_PER_QUESTION_MUST_BE_CORRECT";
-      setTimeout(() => (this.saveMessage = undefined), 3000);
+
+    if (
+      this.saveMessage === "QUESTION_IN_ENGLISH_IS_REQUIRED" ||
+      this.saveMessage === "QUESTION_OPTION_IN_ENGLISH_IS_REQUIRED" ||
+      this.saveMessage === "ONE_OPTION_PER_QUESTION_MUST_BE_CORRECT" ||
+      this.saveMessage === "MINIMUM_TWO_OPTIONS_REQUIRED"
+    ) {
       return;
     }
-  });
 
-  if (this.saveMessage == "QUESTION_IN_ENGLISH_IS_REQUIRED" || this.saveMessage == "QUESTION_OPTION_IN_ENGLISH_IS_REQUIRED" || this.saveMessage == "ONE_OPTION_PER_QUESTION_MUST_BE_CORRECT"){
-    return
+    this.loading = true;
+    this.saveMessage = undefined;
+
+    this.module.components = this.moduleComponents;
+
+    if (this.trainingId) {
+      const formData = new FormData();
+      this.module.trainingID = this.trainingId;
+      formData.append('module', new Blob([JSON.stringify(this.module)], { type: 'application/json' }));
+      this.module.components?.forEach((component, componentIndex) => {
+        this.languageService.languages.forEach((lang) => {
+          const imageField = `image${lang}` as keyof ComponentDTO;
+          const videoField = `video${lang}` as keyof ComponentDTO;
+          if (component[imageField]) {
+            formData.append(
+              `componentImages[${componentIndex}][${lang}]`,
+              component[imageField] as File
+            );
+          }
+          if (component[videoField]) {
+            formData.append(
+              `componentVideos[${componentIndex}][${lang}]`,
+              component[videoField] as File
+            );
+          }
+        });
+      });
+      this.module.questions?.forEach((question, questionIndex) => {
+        this.languageService.languages.forEach((lang) => {
+          const imageField = `image${lang}` as keyof QuestionDTO;
+          if (question[imageField]) {
+            formData.append(
+              `questionImages[0][${questionIndex}][${lang.toLowerCase().substring(0, 2)}]`,
+              question[imageField] as File
+            );
+          }
+        });
+      });
+
+      this.moduleService.createModule(formData)
+        .then(() => {
+          this.isSuccess = true;
+          this.saveMessage = "MODULE_CREATE_SUCCESS";
+          this.moduleService.resetModule();
+          setTimeout(() => this.router.navigate([`/${this.userData.role?.toLowerCase()}/edit-training/${this.trainingId}`]), 1000);
+        })
+        .catch(() => {
+          this.isSuccess = false;
+          this.saveMessage = "MODULE_CREATE_FAILURE";
+        })
+        .finally(() => {
+          this.componentService.clearComponents();
+          this.loading = false;
+          setTimeout(() => (this.saveMessage = undefined), 3000);
+        });
+    } else {
+      this.moduleService.addModule(this.module);
+      setTimeout(() => this.router.navigate(['/' + this.userData.role?.toLowerCase() + '/training-creation']), 1000);
+    }
   }
-
-  this.loading = true;
-  this.saveMessage = undefined;
-
-  console.log(this.moduleComponents);
-
-  this.module.components = this.moduleComponents;
-
-  if (this.trainingId) {
-    const formData = new FormData();
-    this.module.trainingID = this.trainingId;
-    formData.append('module', new Blob([JSON.stringify(this.module)], { type: 'application/json' }));
-    // Append component media
-    this.module.components?.forEach((component, componentIndex) => {
-      this.languageService.languages.forEach((lang) => {
-        const imageField = `image${lang}` as keyof ComponentDTO;
-        const videoField = `video${lang}` as keyof ComponentDTO;
-        if (component[imageField]) {
-          formData.append(
-            `componentImages[${componentIndex}][${lang}]`,
-            component[imageField] as File
-          );
-        }
-        if (component[videoField]) {
-          formData.append(
-            `componentVideos[${componentIndex}][${lang}]`,
-            component[videoField] as File
-          );
-        }
-      });
-    });
-    // Append question images
-    this.module.questions?.forEach((question, questionIndex) => {
-      this.languageService.languages.forEach((lang) => {
-        const imageField = `image${lang}` as keyof QuestionDTO;
-        if (question[imageField]) {
-          formData.append(
-            `questionImages[0][${questionIndex}][${lang.toLowerCase().substring(0, 2)}]`,
-            question[imageField] as File
-          );
-        }
-      });
-    });
-
-    formData.forEach((value, key) => {
-      if (value instanceof File) {
-        console.log(`${key}: ${value.name}`);
-      } else {
-        console.log(`${key}: ${value}`);
-      }
-    });
-
-    this.moduleService.createModule(formData)
-      .then(() => {
-        this.isSuccess = true;
-        this.saveMessage = "MODULE_CREATE_SUCCESS";
-        this.moduleService.resetModule();
-        setTimeout(() => this.router.navigate([`/${this.userData.role?.toLowerCase()}/edit-training/${this.trainingId}`]), 1000);
-      })
-      .catch(() => {
-        this.isSuccess = false;
-        this.saveMessage = "MODULE_CREATE_FAILURE";
-      })
-      .finally(() => {
-        this.componentService.clearComponents();
-        this.loading = false;
-        setTimeout(() => (this.saveMessage = undefined), 3000);
-      });
-  } else {
-    this.moduleService.addModule(this.module);
-    setTimeout(() => this.router.navigate(['/' + this.userData.role?.toLowerCase() + '/training-creation']), 1000);
-  }
-}
 
   navigateToComponentCreation(): void {
     const path = [
@@ -253,16 +246,23 @@ export class ModulecreationComponent implements OnInit {
   }
 
   addQuestion(): void {
-    this.module.questions!.push({
-      textEnglish: '', textGerman: '', textFrench: '', textDutch: '',
-      options: [{ textEnglish: '', textGerman: '', textFrench: '', textDutch: '', imageEnglish: undefined, imageGerman: undefined, imageFrench: undefined, imageDutch: undefined, previewUrls: {}, isCorrect: false }]
+    if (!this.module.questions) this.module.questions = [];
+    this.module.questions.push({
+      textEnglish: '',
+      textGerman: '',
+      textFrench: '',
+      textDutch: '',
+      options: [
+        { textEnglish: '', textGerman: '', textFrench: '', textDutch: '', isCorrect: false },
+        { textEnglish: '', textGerman: '', textFrench: '', textDutch: '', isCorrect: false }
+      ],
+      previewUrls: {}
     });
-    console.log(this.module.questions)
   }
 
   get currentLanguage(): string {
     return this.languageService.currentLanguage;
-  }  
+  }
 
   generatePreview(file: File | null, language: string, type: 'image' | 'video'): void {
     if (file) {

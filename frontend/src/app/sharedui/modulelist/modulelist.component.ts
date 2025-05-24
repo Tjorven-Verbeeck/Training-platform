@@ -26,6 +26,10 @@ export class ModulelistComponent implements OnChanges {
 
   constructor(private service: ModuleService, private authService: AuthService, private translate: TranslateService) {  }
 
+  ngOnInit(){
+    this.fetchModules();
+  }
+
   async ngOnChanges(changes: SimpleChanges): Promise<void> {
     try {
       this.userData = await this.authService.getUserData();
@@ -62,7 +66,12 @@ export class ModulelistComponent implements OnChanges {
       )
     }else if (this.training?.id){
       this.service.getActiveTrainingModules(this.training.id).subscribe(
-        p =>{ this.modules = p}
+        p =>{ this.modules = p
+          this.modules.forEach(element => {
+        console.log(element.progress)
+        console.log(element.time)
+      });
+        }
       );
     }
   }

@@ -29,11 +29,11 @@ public class ProgressController {
     public ResponseEntity<Map<String, Object>> updateProgress(@RequestBody ProgressDTO dto, Principal principal) {
         if (principal == null) {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
-                .body(Map.of("message", "Unauthorized", "statusCode", 401));
+                    .body(Map.of("message", "Unauthorized", "statusCode", 401));
         }
-        
+
         String userId = principal.getName();
-        progressService.updateProgress(userId, dto.getComponentId(), dto.isCompleted());
+        progressService.updateProgress(userId, dto.getModuleId(), dto.isCompleted());
         return ResponseEntity.ok(Map.of("status", "success"));
     }
 

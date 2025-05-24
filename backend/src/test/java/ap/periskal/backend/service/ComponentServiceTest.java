@@ -184,7 +184,7 @@ class ComponentServiceTest {
                 };
 
                 List<ComponentShowDTO> components = componentService.getActiveComponentsByModule(module.getId(),
-                                "testClient", langCode);
+                                langCode);
 
                 assertThat(components).hasSize(1);
                 assertThat(components).extracting(ComponentShowDTO::getText)
@@ -194,7 +194,7 @@ class ComponentServiceTest {
         @Test
         void givenUnsupportedLanguage_whenGetComponentsByModule_thenThrowUnsupportedLanguageException() {
                 assertThatThrownBy(
-                                () -> componentService.getActiveComponentsByModule(module.getId(), "testClient", "es"))
+                                () -> componentService.getActiveComponentsByModule(module.getId(), "es"))
                                 .isInstanceOf(UnsupportedLanguageException.class)
                                 .hasMessageContaining("Unsupported language: es");
         }
@@ -204,8 +204,7 @@ class ComponentServiceTest {
                 Module newModule = createModule("Empty Module", "No components", training);
                 Module savedModule = moduleRepository.save(newModule);
 
-                assertThatThrownBy(() -> componentService.getActiveComponentsByModule(savedModule.getId(), "testClient",
-                                "en"))
+                assertThatThrownBy(() -> componentService.getActiveComponentsByModule(savedModule.getId(), "en"))
                                 .isInstanceOf(ComponentNotFoundException.class)
                                 .hasMessageContaining("No components found for module ID: " + savedModule.getId());
         }
@@ -234,8 +233,7 @@ class ComponentServiceTest {
 
         @Test
         void givenModuleWithInactiveComponents_whenGetActiveComponentsByModule_thenFilterOutInactiveComponents() {
-                List<ComponentShowDTO> components = componentService.getActiveComponentsByModule(module.getId(),
-                                "testClient", "en");
+                List<ComponentShowDTO> components = componentService.getActiveComponentsByModule(module.getId(), "en");
                 assertThat(components).hasSize(1);
                 assertThat(components).extracting(ComponentShowDTO::getText)
                                 .containsExactlyInAnyOrder("Component 1 EN");
@@ -261,13 +259,11 @@ class ComponentServiceTest {
 
         @Test
         void givenActiveComponentsByModule_userNotFound_progressMapIsEmpty() {
-                List<ComponentShowDTO> result = componentService.getActiveComponentsByModule(
-                                module.getId(), "unknownUser", "en");
+                List<ComponentShowDTO> result = componentService.getActiveComponentsByModule(module.getId(), "en");
 
                 assertThat(result).isNotEmpty();
                 assertThat(result).allSatisfy(dto -> {
                         assertThat(dto.getActive()).isTrue();
-                        assertThat(dto.getProgress()).isFalse();
                 });
         }
 

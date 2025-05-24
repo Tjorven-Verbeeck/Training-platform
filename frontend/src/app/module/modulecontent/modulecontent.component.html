@@ -41,30 +41,6 @@
       {{ component.text }}
     </p>
     <app-mediaview [component]="component"></app-mediaview>
-    <label class="inline-flex items-center cursor-pointer mt-4">
-      <input
-        type="checkbox"
-        hidden
-        [checked]="component.progress"
-        (change)="toggleComponent($event, component)"
-      />
-      <div
-        class="w-5 h-5 rounded border-2 border-yellow-500 flex items-center justify-center transition-colors duration-200"
-        [ngClass]="{ 'bg-yellow-500': component.progress }"
-      >
-        <svg
-          *ngIf="component.progress"
-          class="w-4 h-4 text-white"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="2"
-          viewBox="0 0 24 24"
-        >
-          <path d="M5 13l4 4L19 7" />
-        </svg>
-      </div>
-      <span class="ml-2 text-sm text-gray-700">Completed</span>
-    </label>
   </div>
   } }}
 </div>
@@ -75,8 +51,14 @@
   >
     ← {{ "BACK" | translate }}
   </button>
-
-  @if (modules!.length > 1 && currentIndex < modules!.length - 1) {
+  @if (currentIndex == (modules!.length - 1)) {
+  <button
+    (click)="goBack()"
+    class="px-4 py-2 bg-yellow-500 text-white rounded-lg hover:bg-yellow-600"
+  >
+    Finish
+  </button>
+  }@else if (modules!.length > 1 && currentIndex < modules!.length - 1) {
   <button
     (click)="goToNextModule()"
     class="px-4 py-2 bg-yellow-500 text-white rounded-lg hover:bg-yellow-600"

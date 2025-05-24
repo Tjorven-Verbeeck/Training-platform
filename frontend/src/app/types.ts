@@ -45,8 +45,9 @@ export interface ModuleDTO {
     components?: ComponentDTO[]
     questions?: QuestionDTO[];
     questionAmount?: number;
-    progressPercentage: number;
     [key: string]: any;
+
+    progress: boolean; 
 }
 
 export interface ComponentDTO {
@@ -79,8 +80,6 @@ export interface ComponentDTO {
     base64MediaDutch?: string|null;
     base64MediaGerman?: string|null;
     base64MediaFrench?: string|null;
-
-    progress: boolean; 
     
     [key: string]: any;
 }
@@ -170,8 +169,17 @@ export interface ExamResultDTO {
     score: number;
     maxScore: number;
     passed: boolean;
-    //totalQuestions: number;
-    //correctAnswers: number;
+}
+
+export interface ExamRequest {
+  skipperId: number;
+  trainingId: number;
+  firstName: string;
+  lastName: string;
+  company?: string;
+  vatNumber?: string;
+  email: string;
+  address: string;
 }
 
 export interface ExamResultDetailsDTO {

@@ -40,7 +40,7 @@ class AuthServiceTest {
         jwtServiceMock = mock(JwtService.class);
         userServiceMock = mock(UserService.class);
         userSessionStoreMock = mock(UserSessionStore.class);
-        authService = new AuthService(soapClientMock, jwtServiceMock, userSessionStoreMock, userServiceMock);
+        authService = new AuthService(soapClientMock, jwtServiceMock, userServiceMock, userSessionStoreMock);
     }
 
     @Test
