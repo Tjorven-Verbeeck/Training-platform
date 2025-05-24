@@ -17,5 +17,8 @@
     "CONFIRM_ASSIGN": "Bestätigen",
     "ROLE": "Rolle",
     "NO_SELECTION": "Nichts ausgewählt",
-    "SELECTED_TRAININGS": "Ausgewählte Ausbildung"
+    "SELECTED_TRAININGS": "Ausgewählte Ausbildung",
+    "SELECT_ALL": "Alle auswählen",
+    "DESELECT_ALL": "Alle abwählen",
+    "SELECTED_SKIPPERS": "Ausgewählte Skipper"
 }

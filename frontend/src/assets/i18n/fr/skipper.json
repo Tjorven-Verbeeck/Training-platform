@@ -17,5 +17,8 @@
     "CONFIRM_ASSIGN": "Confirmer",
     "ROLE": "Role",
     "NO_SELECTION": "Rien de sélectionné",
-    "SELECTED_TRAININGS": "Formation sélectionnée"
+    "SELECTED_TRAININGS": "Formation sélectionnée",
+    "SELECT_ALL": "Tout sélectionner",
+    "DESELECT_ALL": "Désélectionner tout",
+    "SELECTED_SKIPPERS": "Skippers sélectionnés"
 }

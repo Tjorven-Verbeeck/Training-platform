@@ -17,5 +17,8 @@
     "CONFIRM_ASSIGN": "Bevestig",
     "ROLE": "Rol",
     "NO_SELECTION": "Niets geselecteerd",
-    "SELECTED_TRAININGS": "Geslecteerde trainingen"
+    "SELECTED_TRAININGS": "Geslecteerde trainingen",
+    "SELECT_ALL": "Alles selecteren",
+    "DESELECT_ALL": "Alles deselecteren",
+    "SELECTED_SKIPPERS": "Geselecteerde schippers"
 }
