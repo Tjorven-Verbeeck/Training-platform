@@ -63,8 +63,11 @@ export class SkipperassignmentbulkComponent implements OnInit {
     const keyword = this.searchText?.toLowerCase() || '';
 
     this.showSkippers = this.skippers?.filter(skipper => {
-      const fullName = `${skipper.username}`.toLowerCase();
-      return fullName.includes(keyword);
+      const fullName = `${skipper.firstname} + ${skipper.lastname}`.toLowerCase();
+      const userName = `${skipper.username}`.toLowerCase();
+      const shipName = `${skipper.shipname}`.toLowerCase();
+      const products = `${skipper.products}`.toLowerCase();
+      return fullName.includes(keyword) || userName.includes(keyword) || shipName.includes(keyword) || products.includes(keyword);
     }) || [];
   }
 
