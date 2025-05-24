@@ -66,7 +66,8 @@ export class SkipperassignmentbulkComponent implements OnInit {
       const fullName = `${skipper.firstname} + ${skipper.lastname}`.toLowerCase();
       const userName = `${skipper.username}`.toLowerCase();
       const shipName = `${skipper.shipname}`.toLowerCase();
-      return fullName.includes(keyword) || userName.includes(keyword) || shipName.includes(keyword);
+      const products = `${skipper.products}`.toLowerCase();
+      return fullName.includes(keyword) || userName.includes(keyword) || shipName.includes(keyword) || products.includes(keyword);
     }) || [];
   }
 
