@@ -24,7 +24,7 @@ public class ExamRequest {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    private Long skipperId;
+    private String skipperId;
     private Long trainingId;
     private String firstName;
     private String lastName;

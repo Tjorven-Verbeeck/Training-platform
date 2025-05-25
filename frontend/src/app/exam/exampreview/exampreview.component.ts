@@ -2,9 +2,9 @@ import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
 import { certificateTemplate, ExamDTO, ExamResultDTO, SubmittedExamDTO } from '../../types';
-import {  QuestionDTO, Training } from '../../types';
+import { QuestionDTO, Training } from '../../types';
 import { ExamService } from '../exam.service';
-import { ActivatedRoute, Router } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../auth/auth.service';
 import { CertificateService } from '../../certificate/certificate.service';
 import { SafeResourceUrl } from '@angular/platform-browser';
@@ -14,11 +14,13 @@ import { SharedModule } from '../../../shared/shared.module';
 @Component({
   standalone: true,
   selector: 'app-exampreview',
-  imports: [CommonModule, SharedModule],
+  imports: [CommonModule, SharedModule, RouterLink],
   templateUrl: './exampreview.component.html',
 })
 
 export class ExampreviewComponent implements OnInit {
+  userData: any;
+  trainingId!: number;
   exam: ExamDTO | null = null;
   loading: boolean = false;
   error: string | null = null;
@@ -33,8 +35,8 @@ export class ExampreviewComponent implements OnInit {
   examresult: ExamResultDTO | undefined;
   isGenerating: boolean = false;
 
-  
-  createCertificate:  certificateTemplate = { pdfFile: null };
+
+  createCertificate: certificateTemplate = { pdfFile: null };
   createdPdfUrl: SafeResourceUrl | null = null;
   langsDict: Map<string, string> = new Map([
     ['en', 'English'],
@@ -49,52 +51,47 @@ export class ExampreviewComponent implements OnInit {
     private route: ActivatedRoute,
     private examService: ExamService,
     private authService: AuthService, private certificateService: CertificateService,
-    private router: Router,
-    private trainingService: TrainingService
-  ) {}
+    private router: Router
+  ) { }
 
   async ngOnInit(): Promise<void> {
-    this.selectedLang = localStorage.getItem('selectedLang') || 'en';
+        this.userData = await this.authService.getUserData();
+        const trainingId = this.route.snapshot.queryParamMap.get('trainingId');
 
-    const trainingId = this.route.snapshot.queryParamMap.get('trainingId');
+        if (!trainingId) {
+            this.error = 'Missing training id';
+            return;
+        }
 
-    if (!trainingId) {
-      this.error = 'Missing training id';
-      return;
+        this.trainingId = Number(trainingId);
+
+        const userId = this.userData?.userId;
+        if (!userId) {
+            this.error = 'Missing user id';
+            return;
+        }
+
+        this.loading = true;
+
+        this.examService.generateExam(this.trainingId, userId).subscribe({
+            next: (exam) => {
+                this.exam = exam;
+                this.loading = false;
+                this.initializeCurrentSelections();
+                this.startCountdownTimer(exam.examDuration);
+            },
+            error: (err) => {
+                if (err.status === 400) {
+                    this.error = err.error;
+                } else {
+                    this.error = 'Failed to load exam data: ' + err.message;
+                }
+                this.loading = false;
+            }
+        });
+
+        window.addEventListener('beforeunload', this.onBeforeUnload);
     }
-
-    const userData = await this.authService.getUserData();
-    const userId = userData?.userId;
-    if (!userId) {
-      this.error = 'Missing user id';
-      return;
-    }
-
-    this.loading = true;
-
-    await this.examService.generateExam(Number(trainingId), userId).subscribe({
-      next: (exam) => {
-        this.exam = exam;
-        this.loading = false;
-        this.initializeCurrentSelections();
-        this.startCountdownTimer(exam.examDuration);
-      },
-      error: (err) => {
-        this.error = 'Failed to load exam data: ' + err;
-        this.loading = false;
-      }
-    });
-    
-    this.trainingService.getActiveTrainingById(Number(trainingId)).subscribe(
-      (training) => {
-        this.training = training;
-      },
-      (error) => {
-        console.error('Error loading training:', error);
-        this.training = null;
-      }
-    );
-  }
 
   private initializeCurrentSelections(): void {
     if (this.exam && this.exam.questions.length > 0) {
@@ -132,43 +129,50 @@ export class ExampreviewComponent implements OnInit {
     }
   }
 
-startCountdownTimer(durationMinutes: number): void {
-  const endTime = new Date().getTime() + durationMinutes * 60 * 1000;
+  startCountdownTimer(durationMinutes: number): void {
+    const endTime = new Date().getTime() + durationMinutes * 60 * 1000;
 
-  this.timerInterval = setInterval(() => {
-    const now = new Date().getTime();
-    const distance = endTime - now;
+    this.timerInterval = setInterval(() => {
+      const now = new Date().getTime();
+      const distance = endTime - now;
 
-    if (distance <= 0) {
-      this.timeRemaining = '00:00';
-      clearInterval(this.timerInterval);
+      if (distance <= 0) {
+        this.timeRemaining = '00:00';
+        clearInterval(this.timerInterval);
 
-      this.submitExam(); 
-      return;
+        this.submitExam();
+        return;
+      }
+
+      const minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
+      const seconds = Math.floor((distance % (1000 * 60)) / 1000);
+
+      this.timeRemaining = `${this.pad(minutes)}:${this.pad(seconds)}`;
+    }, 1000);
+  }
+
+  pad(num: number): string {
+    return num < 10 ? '0' + num : '' + num;
+  }
+
+  ngOnDestroy(): void {
+    clearInterval(this.timerInterval);
+    window.removeEventListener('beforeunload', this.onBeforeUnload);
+  }
+
+  private onBeforeUnload = (event: BeforeUnloadEvent): void => {
+    if (this.exam && !this.submission && !this.examresult) {
+      event.preventDefault();
+      event.returnValue = 'Are you sure you want to leave? Your exam will be submitted as is.';
     }
-
-    const minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
-    const seconds = Math.floor((distance % (1000 * 60)) / 1000);
-
-    this.timeRemaining = `${this.pad(minutes)}:${this.pad(seconds)}`;
-  }, 1000);
-}
-
-pad(num: number): string {
-  return num < 10 ? '0' + num : '' + num;
-}
-
-ngOnDestroy(): void {
-  clearInterval(this.timerInterval);
-}
+  };
 
   submitExam(): void {
     console.log('User submitted answers:', this.userAnswers);
     this.submission = {
       examId: this.exam!.id,
       userId: this.exam!.userId,
-      answers: this.userAnswers,
-      submittedAt: new Date().toISOString()
+      answers: this.userAnswers
     };
 
     clearInterval(this.timerInterval);
@@ -184,24 +188,23 @@ ngOnDestroy(): void {
     });
   }
 
+  create() {
+    this.certificateService.createCertificate(this.exam!.id).subscribe((pdfBlob) => {
+      this.createCertificate.pdfFile = pdfBlob;
 
-create() {
-  this.certificateService.createCertificate(this.exam!.id).subscribe((pdfBlob) => {
-    this.createCertificate.pdfFile = pdfBlob;
+      const blobUrl = URL.createObjectURL(pdfBlob);
 
-    const blobUrl = URL.createObjectURL(pdfBlob);
+      const a = document.createElement('a');
+      a.href = blobUrl;
+      a.download = 'certificate.pdf';
+      document.body.appendChild(a);
+      a.click();
 
-    const a = document.createElement('a');
-    a.href = blobUrl;
-    a.download = 'certificate.pdf';  
-    document.body.appendChild(a);    
-    a.click();
-
-    document.body.removeChild(a);
-    URL.revokeObjectURL(blobUrl);
-    this.isGenerating = true;
-  });
-}
+      document.body.removeChild(a);
+      URL.revokeObjectURL(blobUrl);
+      this.isGenerating = true;
+    });
+  }
 
   goToFeedback() {
     if (!this.exam || !this.submission || !this.examresult) {
@@ -219,16 +222,16 @@ create() {
   }
 
   getQuestionImage(question: QuestionDTO): string | null {
-  
-  switch(this.selectedLang) {
-    case 'de':
-      return question['pictureGermanBase64'] ? 'data:image/png;base64,' + question['pictureGermanBase64'] : null;
-    case 'fr':
-      return question['pictureFrenchBase64'] ? 'data:image/png;base64,' + question['pictureFrenchBase64'] : null;
-    case 'nl':
-      return question['pictureDutchBase64'] ? 'data:image/png;base64,' + question['pictureDutchBase64'] : null;
-    default:
-      return question['pictureEnglishBase64'] ? 'data:image/png;base64,' + question['pictureEnglishBase64'] : null;
+
+    switch (this.selectedLang) {
+      case 'de':
+        return question['pictureGermanBase64'] ? 'data:image/png;base64,' + question['pictureGermanBase64'] : null;
+      case 'fr':
+        return question['pictureFrenchBase64'] ? 'data:image/png;base64,' + question['pictureFrenchBase64'] : null;
+      case 'nl':
+        return question['pictureDutchBase64'] ? 'data:image/png;base64,' + question['pictureDutchBase64'] : null;
+      default:
+        return question['pictureEnglishBase64'] ? 'data:image/png;base64,' + question['pictureEnglishBase64'] : null;
     }
   }
 

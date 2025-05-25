@@ -34,5 +34,19 @@
     "UNAUTHORIZED_REQUEST": "Demande non autorisée",
     "TRAINING_NOT_FOUND": "Formation non trouvée",
     "INVALID_REQUEST_DATA": "Données de la demande invalides",
-    "REQUEST_EXAM": "Demander l'examen"
+    "REQUEST_EXAM": "Demander l'examen",
+    "EXAM_OVERTIME_FAILED": "Échec de l'examen : vous avez dépassé la limite de temps autorisée.",
+    "REMAINING_ATTEMPTS": "Tentatives restantes",
+    "BACK_TO_TRAINING": "Retour à la formation",
+    "ARE_YOU_SURE_LEAVE_EXAM": "Êtes-vous sûr de vouloir quitter ? Votre examen sera soumis tel quel.",
+    "YES_SUBMIT_EXAM": "Oui, soumettre l'examen",
+    "NO_STAY": "Non, rester",
+    "ANSWER_AND_SUBMIT_WARNING": "Répondez aux questions et soumettez avant de quitter l'examen. Vous ne pouvez pas revenir aux questions précédentes !",
+    "LOADING_EXAM": "Chargement de l'examen...",
+    "GRADING_EXAM": "Correction et notation de l'examen...",
+    "EXAM_PASSED_MESSAGE": "Vous avez réussi l'examen.",
+    "VALID_FOR_DURATION": "1 an",
+    "DOWNLOAD_CERTIFICATE": "Télécharger le certificat",
+    "CERTIFICATE_GENERATED": "Généré",
+    "EXAM_FAILED_MESSAGE": "Vous n'avez pas obtenu le score minimum requis pour réussir l'examen."
 }

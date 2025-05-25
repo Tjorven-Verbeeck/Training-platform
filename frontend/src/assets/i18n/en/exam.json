@@ -34,5 +34,19 @@
     "UNAUTHORIZED_REQUEST": "Unauthorized request",
     "TRAINING_NOT_FOUND": "Training not found",
     "INVALID_REQUEST_DATA": "Invalid request data",
-     "REQUEST_EXAM": "Request Exam"
+    "REQUEST_EXAM": "Request Exam",
+    "EXAM_OVERTIME_FAILED": "Exam failed: You exceeded the allowed time limit.",
+    "REMAINING_ATTEMPTS": "Remaining Attempts",
+    "BACK_TO_TRAINING": "Back to Training",
+    "ARE_YOU_SURE_LEAVE_EXAM": "Are you sure you want to leave? Your exam will be submitted as is.",
+    "YES_SUBMIT_EXAM": "Yes, Submit Exam",
+    "NO_STAY": "No, Stay",
+    "ANSWER_AND_SUBMIT_WARNING": "Answer the questions and submit before exiting exam. You cannot go to previous questions!",
+    "LOADING_EXAM": "Loading exam...",
+    "GRADING_EXAM": "Grading and scoring exam...",
+    "EXAM_PASSED_MESSAGE": "You have successfully passed the exam.",
+    "VALID_FOR_DURATION": "1 year",
+    "DOWNLOAD_CERTIFICATE": "Download Certificate",
+    "CERTIFICATE_GENERATED": "Generated",
+    "EXAM_FAILED_MESSAGE": "You did not receive the required minimum score to pass the exam."
 }

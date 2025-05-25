@@ -25,6 +25,7 @@ import { ExamFeedbackComponent } from './exam/examfeedback/examfeedback.componen
 import { SkipperResultsComponent } from './skipper/skipper-result/skipper-result.component';
 import { SkipperassignmentbulkComponent } from './skipper/skipperassignmentbulk/skipperassignmentbulk.component';
 import { ExamRequestFormComponent } from './exam/examrequestform/examrequestform.component';
+import { ExamGuard } from './exam/exam-guard';
 
 export const routes: Routes = [
     {path: 'administrator', component: SharedDashboardComponent, canActivate:[AuthGuard], data: { expectedRoles: ["Administrator"] }, children: [
@@ -79,7 +80,7 @@ export const routes: Routes = [
         {path:"training-detail/:id", component: ActivetrainingdetailComponent},
         {path:"training/:id/modules/:moduleId", component: ModuleContentComponent },
         {path:"progress", component: ProgresstrainingComponent },
-        {path:"exampreview", component: ExampreviewComponent },
+        {path:"exampreview", component: ExampreviewComponent, canDeactivate: [ExamGuard]},
         {path:"mycertificates", component: MycertificatesComponent },
         {path:"examfeedback", component: ExamFeedbackComponent},
         { path: "examrequestform", component: ExamRequestFormComponent },

@@ -18,4 +18,5 @@ public class ExamResultDTO {
     private int maxScore;
     private boolean passed;
     private LocalDateTime submittedAt;
+    boolean isOvertime;
 }

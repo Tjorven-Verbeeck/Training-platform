@@ -41,6 +41,10 @@ public class Exam {
     @JoinColumn(name = "user_id", nullable = false)
     private User user;
 
+    @ManyToOne
+    @JoinColumn(name = "assignment_id", nullable = false)
+    private TrainingAssignment assignment;
+
     @Column
     private Long examDuration;
 
