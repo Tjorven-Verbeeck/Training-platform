@@ -1,8 +1,8 @@
 {
     "SELECT_LANGUAGE": "Langue",
-    "TRAINING_OVERVIEW": "Aperçu De L'Entraînement",
-    "CREATE_TRAINING": "Créer Un Entraînement",
-    "SHOW_SKIPPER": "Montrer les skippers",
+    "TRAINING_OVERVIEW": "Formations",
+    "CREATE_TRAINING": "Créer Un Formation",
+    "SHOW_SKIPPER": "Skippers",
     "LOGOUT": "Déconnexion",
-    "TEMPLATE": "Modèle de certificat"
+    "TEMPLATE": "Certificat"
 }

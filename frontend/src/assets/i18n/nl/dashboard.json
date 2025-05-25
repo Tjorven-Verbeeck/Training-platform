@@ -1,8 +1,8 @@
 {
     "SELECT_LANGUAGE": "Taal",
-    "TRAINING_OVERVIEW": "Trainingsoverzicht",
+    "TRAINING_OVERVIEW": "Trainings",
     "CREATE_TRAINING": "Training Maken",
-    "SHOW_SKIPPER": "Toon schippers",
+    "SHOW_SKIPPER": "Schippers",
     "LOGOUT": "Uitloggen",
-    "TEMPLATE": "Certificaat sjabloon"
+    "TEMPLATE": "Certificaat"
 }
