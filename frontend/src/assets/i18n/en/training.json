@@ -42,7 +42,7 @@
     "EXAM_MINIMUM_SCORE": "Minimum exam score in percent",
     "EXAM_SETTINGS": "Exam settings",
     "EXAM_STATUS": "Exam status",
-    "MY_PROGRESS": "My progress",
+    "MY_PROGRESS": "Progress",
     "TIME_AGO": {
         "JUST_NOW": "Just now",
         "MINUTE": "{{count}} minute ago",
