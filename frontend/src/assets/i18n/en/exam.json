@@ -37,5 +37,8 @@
     "REQUEST_EXAM": "Request Exam",
     "EXAM_OVERTIME_FAILED": "Exam failed: You exceeded the allowed time limit.",
     "REMAINING_ATTEMPTS": "Remaining Attempts",
-    "BACK_TO_TRAINING": "Back to Training"
+    "BACK_TO_TRAINING": "Back to Training",
+    "ARE_YOU_SURE_LEAVE_EXAM": "Are you sure you want to leave? Your exam will be submitted as is.",
+    "YES_SUBMIT_EXAM": "Yes, Submit Exam",
+    "NO_STAY": "No, Stay"
 }

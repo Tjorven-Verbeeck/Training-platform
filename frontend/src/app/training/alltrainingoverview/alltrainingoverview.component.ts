@@ -4,7 +4,6 @@ import { Training } from '../../types';
 import { SharedModule } from '../../../shared/shared.module';
 import { Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { AuthService } from '../../auth/auth.service';
-import { ConfirmdialogComponent } from '../../confirmdialog/confirmdialog.component';
 import { CommonModule } from '@angular/common';
 
 @Component({

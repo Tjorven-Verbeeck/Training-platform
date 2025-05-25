@@ -37,5 +37,8 @@
     "REQUEST_EXAM": "Prüfung anfordern",
     "EXAM_OVERTIME_FAILED": "Prüfung fehlgeschlagen: Sie haben das Zeitlimit überschritten.",
     "REMAINING_ATTEMPTS": "Verbleibende Versuche",
-    "BACK_TO_TRAINING": "Zurück zur Schulung"
+    "BACK_TO_TRAINING": "Zurück zur Schulung",
+    "ARE_YOU_SURE_LEAVE_EXAM": "Sind Sie sicher, dass Sie den Test verlassen möchten? Ihre Prüfung wird so eingereicht, wie sie ist.",
+    "YES_SUBMIT_EXAM": "Ja, Prüfung einreichen",
+    "NO_STAY": "Nein, bleiben"
 }

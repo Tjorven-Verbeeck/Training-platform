@@ -37,5 +37,8 @@
     "REQUEST_EXAM": "Demander l'examen",
     "EXAM_OVERTIME_FAILED": "Échec de l'examen : vous avez dépassé la limite de temps autorisée.",
     "REMAINING_ATTEMPTS": "Tentatives restantes",
-    "BACK_TO_TRAINING": "Retour à la formation"
+    "BACK_TO_TRAINING": "Retour à la formation",
+    "ARE_YOU_SURE_LEAVE_EXAM": "Êtes-vous sûr de vouloir quitter ? Votre examen sera soumis tel quel.",
+    "YES_SUBMIT_EXAM": "Oui, soumettre l'examen",
+    "NO_STAY": "Non, rester"
 }
