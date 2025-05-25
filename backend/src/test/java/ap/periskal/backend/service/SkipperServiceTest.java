@@ -49,7 +49,6 @@ class SkipperServiceTest {
                 progressService, trainingAssignmentRepository);
     }
 
-    // Test for getDistinctProducts
     @Test
     void getDistinctProducts_returnsUniqueProductsFromAllSkippers() {
         Client skipper1 = new Client();
@@ -78,7 +77,6 @@ class SkipperServiceTest {
         assertTrue(result.containsAll(List.of("A", "B", "C")));
     }
 
-    // Test for getSkippersWithProgress with progress
     @Test
     void getSkippersWithProgress_returnsSkipperWithTrainingProgress() {
         Client skipper = new Client();
@@ -102,7 +100,7 @@ class SkipperServiceTest {
         training.setDescriptionEnglish("Intro to Nav");
         training.setProduct("X");
         training.setActive(true);
-        training.setBannerImage(null); // No banner image for simplicity
+        training.setBannerImage(null);
 
         when(userRepository.findByUserId("1")).thenReturn(Optional.of(user));
         when(trainingRepository.findByActiveTrue()).thenReturn(List.of(training));
@@ -119,10 +117,9 @@ class SkipperServiceTest {
         TrainingBannerDTO t = dto.getTrainings().get(0);
         assertEquals(50, t.getProgressPercentage());
         assertEquals("Nav Basics", t.getName());
-        assertEquals(null, t.getBannerBase64()); // No banner image
+        assertEquals(null, t.getBannerBase64());
     }
 
-    // Test for getSkippersWithProgress when user not in DB
     @Test
     void getSkippersWithProgress_skipsTrainingIfNoUserInDB() {
         Client skipper = new Client();
@@ -145,21 +142,18 @@ class SkipperServiceTest {
         assertTrue(result.get(0).getTrainings().isEmpty());
     }
 
-    // Test for getDistinctProducts with empty list
     @Test
     void getDistinctProducts_emptySkippersList_returnsEmptyList() {
         List<String> result = skipperService.getDistinctProducts(Collections.emptyList());
         assertTrue(result.isEmpty());
     }
 
-    // Test for getSkippersWithProgress with empty list
     @Test
     void getSkippersWithProgress_emptySkippersList_returnsEmptyList() {
         List<SkipperDTO> result = skipperService.getSkippersWithProgress(Collections.emptyList());
         assertTrue(result.isEmpty());
     }
 
-    // Test for AssignTrainingWithTrainingIds with null userId
     @Test
     void assignTraining_throwsException_whenUserIdIsEmpty() {
         AssignTrainingRequestDTO dto = new AssignTrainingRequestDTO();
@@ -170,14 +164,12 @@ class SkipperServiceTest {
             skipperService.AssignTrainingWithTrainingIds(dto);
         });
 
-        // Test with empty string as well, since service checks for both null and empty
         dto.setUserId("");
         assertThrows(UserNotFoundException.class, () -> {
             skipperService.AssignTrainingWithTrainingIds(dto);
         });
     }
 
-    // Test for AssignTrainingWithTrainingIds success case
     @Test
     void assignTraining_savesAllAssignments_withDefaultAttemptsRemaining() {
         AssignTrainingRequestDTO dto = new AssignTrainingRequestDTO();
@@ -193,22 +185,19 @@ class SkipperServiceTest {
         List<TrainingAssignment> capturedAssignments = assignmentCaptor.getAllValues();
         assertEquals(2, capturedAssignments.size());
 
-        // Verify the first assignment
         TrainingAssignment assignment1 = capturedAssignments.get(0);
         assertEquals("123", assignment1.getSkipperId());
         assertEquals(10L, assignment1.getTrainingId());
-        assertEquals(2, assignment1.getAttemptsRemaining()); // Default value
+        assertEquals(2, assignment1.getAttemptsRemaining());
         assertTrue(assignment1.getDate() != null);
 
-        // Verify the second assignment
         TrainingAssignment assignment2 = capturedAssignments.get(1);
         assertEquals("123", assignment2.getSkipperId());
         assertEquals(20L, assignment2.getTrainingId());
-        assertEquals(2, assignment2.getAttemptsRemaining()); // Default value
+        assertEquals(2, assignment2.getAttemptsRemaining());
         assertTrue(assignment2.getDate() != null);
     }
 
-    // Test for AssignTrainingWithSkipperIds with null trainingId
     @Test
     void assignTraining_throwsException_whenTrainingIdIsEmpty() {
         AssignSkipperRequestDTO dto = new AssignSkipperRequestDTO();
@@ -220,7 +209,6 @@ class SkipperServiceTest {
         });
     }
 
-    // Test for AssignTrainingWithSkipperIds success case
     @Test
     void assignSkipper_savesAllAssignments_withDefaultAttemptsRemaining() {
         AssignSkipperRequestDTO dto = new AssignSkipperRequestDTO();
@@ -236,22 +224,19 @@ class SkipperServiceTest {
         List<TrainingAssignment> capturedAssignments = assignmentCaptor.getAllValues();
         assertEquals(2, capturedAssignments.size());
 
-        // Verify the first assignment
         TrainingAssignment assignment1 = capturedAssignments.get(0);
         assertEquals("user123", assignment1.getSkipperId());
         assertEquals(1L, assignment1.getTrainingId());
-        assertEquals(2, assignment1.getAttemptsRemaining()); // Default value
+        assertEquals(2, assignment1.getAttemptsRemaining());
         assertTrue(assignment1.getDate() != null);
 
-        // Verify the second assignment
         TrainingAssignment assignment2 = capturedAssignments.get(1);
         assertEquals("user456", assignment2.getSkipperId());
         assertEquals(1L, assignment2.getTrainingId());
-        assertEquals(2, assignment2.getAttemptsRemaining()); // Default value
+        assertEquals(2, assignment2.getAttemptsRemaining());
         assertTrue(assignment2.getDate() != null);
     }
 
-    // Test for GetAllAssignmentsForUser
     @Test
     void getAllAssignmentsForUser_returnsAssignmentsFromRepo_withAttemptsRemaining() {
         String userId = "123";
@@ -271,7 +256,6 @@ class SkipperServiceTest {
         verify(trainingAssignmentRepository).findBySkipperId(userId);
     }
 
-    // Test for GetAllUsersForTraining
     @Test
     void getAllUsersForTraining_returnsAssignmentsFromRepo_withAttemptsRemaining() {
         Long trainingId = 10L;
