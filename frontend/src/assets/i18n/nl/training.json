@@ -43,7 +43,7 @@
     "EXAM_MINIMUM_SCORE": "Minimale examenscore in procenten",
     "EXAM_SETTINGS": "Examen instellingen",
     "EXAM_STATUS": "Examen status",
-    "MY_PROGRESS": "Mijn progressie",
+    "MY_PROGRESS": "Progressie",
     "TIME_AGO": {
         "JUST_NOW": "Zojuist",
         "MINUTE": "{{count}} minuut geleden",

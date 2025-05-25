@@ -1,8 +1,8 @@
 {
     "SELECT_LANGUAGE": "Language",
-    "TRAINING_OVERVIEW": "Training Overview",
+    "TRAINING_OVERVIEW": "Trainings",
     "CREATE_TRAINING": "Create Training",
-    "SHOW_SKIPPER": "Show skippers",
+    "SHOW_SKIPPER": "Skippers",
     "LOGOUT": "Logout",
-    "TEMPLATE": "Certificate template"
+    "TEMPLATE": "Certificate"
 }
