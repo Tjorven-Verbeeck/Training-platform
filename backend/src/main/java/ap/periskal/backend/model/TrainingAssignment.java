@@ -32,6 +32,9 @@ public class TrainingAssignment {
     private String skipperId;
 
     @Column
+    private int attemptsRemaining = 2;
+
+    @Column
     private LocalDateTime date;
 
 }

@@ -34,5 +34,8 @@
     "UNAUTHORIZED_REQUEST": "Demande non autorisée",
     "TRAINING_NOT_FOUND": "Formation non trouvée",
     "INVALID_REQUEST_DATA": "Données de la demande invalides",
-    "REQUEST_EXAM": "Demander l'examen"
+    "REQUEST_EXAM": "Demander l'examen",
+    "EXAM_OVERTIME_FAILED": "Échec de l'examen : vous avez dépassé la limite de temps autorisée.",
+    "REMAINING_ATTEMPTS": "Tentatives restantes",
+    "BACK_TO_TRAINING": "Retour à la formation"
 }

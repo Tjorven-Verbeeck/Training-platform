@@ -34,5 +34,8 @@
     "UNAUTHORIZED_REQUEST": "Ongeautoriseerde aanvraag",
     "TRAINING_NOT_FOUND": "Training niet gevonden",
     "INVALID_REQUEST_DATA": "Ongeldige aanvraaggegevens",
-    "REQUEST_EXAM": "Examen aanvragen"
+    "REQUEST_EXAM": "Examen aanvragen",
+    "EXAM_OVERTIME_FAILED": "Examen mislukt: je hebt de toegestane tijd overschreden.",
+    "REMAINING_ATTEMPTS": "Resterende pogingen",
+    "BACK_TO_TRAINING": "Terug naar training"
 }

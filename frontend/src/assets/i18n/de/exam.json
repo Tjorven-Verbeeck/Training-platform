@@ -34,5 +34,8 @@
     "UNAUTHORIZED_REQUEST": "Unbefugte Anforderung",
     "TRAINING_NOT_FOUND": "Schulung nicht gefunden",
     "INVALID_REQUEST_DATA": "Ungültige Anforderungsdaten",
-    "REQUEST_EXAM": "Prüfung anfordern"
+    "REQUEST_EXAM": "Prüfung anfordern",
+    "EXAM_OVERTIME_FAILED": "Prüfung fehlgeschlagen: Sie haben das Zeitlimit überschritten.",
+    "REMAINING_ATTEMPTS": "Verbleibende Versuche",
+    "BACK_TO_TRAINING": "Zurück zur Schulung"
 }

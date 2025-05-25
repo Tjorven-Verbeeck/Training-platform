@@ -34,5 +34,8 @@
     "UNAUTHORIZED_REQUEST": "Unauthorized request",
     "TRAINING_NOT_FOUND": "Training not found",
     "INVALID_REQUEST_DATA": "Invalid request data",
-     "REQUEST_EXAM": "Request Exam"
+    "REQUEST_EXAM": "Request Exam",
+    "EXAM_OVERTIME_FAILED": "Exam failed: You exceeded the allowed time limit.",
+    "REMAINING_ATTEMPTS": "Remaining Attempts",
+    "BACK_TO_TRAINING": "Back to Training"
 }
