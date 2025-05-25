@@ -63,9 +63,41 @@ export class SkipperassignmentbulkComponent implements OnInit {
     const keyword = this.searchText?.toLowerCase() || '';
 
     this.showSkippers = this.skippers?.filter(skipper => {
-      const fullName = `${skipper.username}`.toLowerCase();
-      return fullName.includes(keyword);
+      const fullName = `${skipper.firstname} + ${skipper.lastname}`.toLowerCase();
+      const userName = `${skipper.username}`.toLowerCase();
+      const shipName = `${skipper.shipname}`.toLowerCase();
+      const products = `${skipper.products}`.toLowerCase();
+      return fullName.includes(keyword) || userName.includes(keyword) || shipName.includes(keyword) || products.includes(keyword);
     }) || [];
+  }
+
+  selectAllSkippers() {
+    for (const showSkipper of this.showSkippers!) {
+      if (!this.isAssigned(showSkipper)) {
+        let selectedCheck = false;
+        for (const selectedSkipper of this.selectedSkippers) {
+          if (showSkipper === selectedSkipper) {
+            selectedCheck = true;
+            break;
+          }
+        }
+        if (!selectedCheck) {
+          this.toggleSkipperSelection(showSkipper);
+        }
+      }
+    }
+  }
+
+
+  deselectAllSkippers(){
+    [...this.selectedSkippers].forEach(selectedSkipper => {
+      for (const showSkipper of this.showSkippers!) {
+        if (selectedSkipper == showSkipper){
+          this.toggleSkipperSelection(selectedSkipper);
+          break;
+        }
+      };
+    });
   }
 
   onSearchChange() {

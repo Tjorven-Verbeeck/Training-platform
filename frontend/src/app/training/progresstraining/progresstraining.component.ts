@@ -12,7 +12,7 @@ import { TranslateService } from '@ngx-translate/core';
 @Component({
   selector: 'app-progresstraining',
   standalone: true,
-  imports: [ConfirmdialogComponent, RouterLink, RouterLinkActive, SharedModule, CommonModule],
+  imports: [RouterLink, RouterLinkActive, SharedModule, CommonModule],
   templateUrl: './progresstraining.component.html',
   styleUrl: './progresstraining.component.css'
 })

@@ -45,7 +45,8 @@ class ProgressServiceTest {
 
     private User user;
     private Training training;
-    private Module module;
+    private Module module1;
+    private Module module2;
     private Component component1;
     private Component component2;
 
@@ -67,22 +68,29 @@ class ProgressServiceTest {
                 .build();
         training = trainingRepository.save(training);
 
-        module = Module.builder()
+        module1 = Module.builder()
                 .nameEnglish("Module 1")
                 .descriptionEnglish("Description 1")
                 .training(training)
                 .active(true)
                 .build();
-        module = moduleRepository.save(module);
+        module1 = moduleRepository.save(module1);
+        module2 = Module.builder()
+                .nameEnglish("Module 2")
+                .descriptionEnglish("Description 2")
+                .training(training)
+                .active(true)
+                .build();
+        module2 = moduleRepository.save(module2);
 
         component1 = Component.builder()
                 .textEnglish("Component 1")
-                .module(module)
+                .module(module1)
                 .active(true)
                 .build();
         component2 = Component.builder()
                 .textEnglish("Component 2")
-                .module(module)
+                .module(module1)
                 .active(true)
                 .build();
         componentRepository.saveAll(List.of(component1, component2));
@@ -90,36 +98,36 @@ class ProgressServiceTest {
 
     @Test
     void updateProgress_shouldSaveCompletionStatus() {
-        Progress progress = progressService.updateProgress(user.getUserId(), component1.getId(), true);
+        Progress progress = progressService.updateProgress(user.getUserId(), module1.getId(), true);
 
         assertThat(progress).isNotNull();
         assertThat(progress.isCompleted()).isTrue();
-        assertThat(progress.getComponent().getId()).isEqualTo(component1.getId());
+        assertThat(progress.getModule().getId()).isEqualTo(module1.getId());
         assertThat(progress.getUser().getUserId()).isEqualTo(user.getUserId());
     }
 
     @Test
     void calculateModuleProgress_shouldReturnCorrectPercentage() {
-        progressService.updateProgress(user.getUserId(), component1.getId(), true);
+        progressService.updateProgress(user.getUserId(), module1.getId(), true);
 
-        int progressPercent = progressService.calculateModuleProgress(module.getId(), user.getUserId());
+        boolean progress = progressService.checkModuleProgress(module1, user.getUserId());
 
-        assertThat(progressPercent).isEqualTo(50);
+        assertThat(progress).isTrue();
     }
 
     @Test
     void calculateModuleProgress_shouldReturn0() {
-        progressService.updateProgress(user.getUserId(), component1.getId(), true);
+        progressService.updateProgress(user.getUserId(), module1.getId(), false);
 
-        int progressPercent = progressService.calculateModuleProgress(0L, user.getUserId());
+        boolean progress = progressService.checkModuleProgress(module1, user.getUserId());
 
-        assertThat(progressPercent).isZero();
+        assertThat(progress).isFalse();
     }
 
     @Test
     void calculateTrainingProgress_shouldReturnCorrectPercentage() {
-        progressService.updateProgress(user.getUserId(), component1.getId(), true);
-        progressService.updateProgress(user.getUserId(), component2.getId(), true);
+        progressService.updateProgress(user.getUserId(), module1.getId(), true);
+        progressService.updateProgress(user.getUserId(), module2.getId(), true);
 
         int progressPercent = progressService.calculateTrainingProgress(training.getId(), user.getUserId());
 
@@ -129,9 +137,9 @@ class ProgressServiceTest {
     @Test
     void calculateModuleProgress_shouldReturnZeroIfUserHasNoProgress() {
 
-        int progressPercent = progressService.calculateModuleProgress(module.getId(), user.getUserId());
+        boolean progressPercent = progressService.checkModuleProgress(module1, user.getUserId());
 
-        assertThat(progressPercent).isZero();
+        assertThat(progressPercent).isFalse();
     }
 
     @Test
@@ -145,7 +153,7 @@ class ProgressServiceTest {
     @Test
     void getLatestProgressTimeForModule_shouldReturnLatestTimestamp() {
 
-        progressService.updateProgress(user.getUserId(), component1.getId(), true);
+        progressService.updateProgress(user.getUserId(), module1.getId(), true);
 
         try {
             Thread.sleep(10);
@@ -153,13 +161,13 @@ class ProgressServiceTest {
             Thread.currentThread().interrupt();
         }
 
-        progressService.updateProgress(user.getUserId(), component2.getId(), true);
+        progressService.updateProgress(user.getUserId(), module2.getId(), true);
 
-        var latest = progressService.getLatestProgressTimeForModule(module.getId(), user.getUserId());
+        var latest = progressService.getLatestProgressTimeForModule(module1.getId(), user.getUserId());
 
         assertThat(latest).isNotNull();
         assertThat(latest).isEqualTo(
-                progressRepository.findByUserAndComponentIn(user, List.of(component1, component2))
+                progressRepository.findByUserAndModule(user, module1)
                         .stream()
                         .map(Progress::getCompletedAt)
                         .filter(t -> t != null)
@@ -170,19 +178,19 @@ class ProgressServiceTest {
     @Test
     void getLatestProgressTimeForTraining_shouldReturnLatestTimestamp() {
 
-        progressService.updateProgress(user.getUserId(), component1.getId(), true);
+        progressService.updateProgress(user.getUserId(), module1.getId(), true);
         try {
             Thread.sleep(10);
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
         }
-        progressService.updateProgress(user.getUserId(), component2.getId(), true);
+        progressService.updateProgress(user.getUserId(), module2.getId(), true);
 
         var latest = progressService.getLatestProgressTimeForTraining(training.getId(), user.getUserId());
 
         assertThat(latest).isNotNull();
         assertThat(latest).isEqualTo(
-                progressRepository.findByUserAndComponentIn(user, List.of(component1, component2))
+                progressRepository.findByUserAndModuleIn(user, List.of(module1, module2))
                         .stream()
                         .map(Progress::getCompletedAt)
                         .filter(t -> t != null)

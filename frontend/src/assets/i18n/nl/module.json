@@ -17,6 +17,7 @@
     "NO_COMPONENTS": "Nog geen componenten toegevoegd.",
     "ADD_COMPONENT": "Component toevoegen",
     "DONE": "Gedaan",
+    "NOT_DONE": "Niet gedaan",
     "TITLE_DESC_REQUIRED": "Titel en beschrijving zijn verplicht.",
     "QUESTION_IN_ENGLISH_IS_REQUIRED": "Vraagtekst in het Engels is verplicht.",
     "MINIMUM_TWO_OPTIONS_REQUIRED": "Minimaal twee antwoordopties zijn vereist.",
