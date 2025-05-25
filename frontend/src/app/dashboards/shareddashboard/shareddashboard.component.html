@@ -86,7 +86,9 @@
         <button class="w-full text-left flex items-center px-2 py-2 rounded hover:bg-gray-100 text-gray-700"
           (click)="logout()">
           <img src="/logout.ico" alt="Logout Icon" class="w-[17px] h-[17px] mr-2" />
-          {{ "LOGOUT" | translate }}
+          <div class="text-gray-700 font-semibold">
+            {{ "LOGOUT" | translate }}
+          </div>
         </button>
       </div>
     </aside>
