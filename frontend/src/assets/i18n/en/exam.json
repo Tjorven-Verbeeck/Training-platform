@@ -40,5 +40,13 @@
     "BACK_TO_TRAINING": "Back to Training",
     "ARE_YOU_SURE_LEAVE_EXAM": "Are you sure you want to leave? Your exam will be submitted as is.",
     "YES_SUBMIT_EXAM": "Yes, Submit Exam",
-    "NO_STAY": "No, Stay"
+    "NO_STAY": "No, Stay",
+    "ANSWER_AND_SUBMIT_WARNING": "Answer the questions and submit before exiting exam. You cannot go to previous questions!",
+    "LOADING_EXAM": "Loading exam...",
+    "GRADING_EXAM": "Grading and scoring exam...",
+    "EXAM_PASSED_MESSAGE": "You have successfully passed the exam.",
+    "VALID_FOR_DURATION": "1 year",
+    "DOWNLOAD_CERTIFICATE": "Download Certificate",
+    "CERTIFICATE_GENERATED": "Generated",
+    "EXAM_FAILED_MESSAGE": "You did not receive the required minimum score to pass the exam."
 }
