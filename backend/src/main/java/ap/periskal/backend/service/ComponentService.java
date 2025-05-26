@@ -1,41 +1,20 @@
 package ap.periskal.backend.service;
 
-import java.io.File;
-import java.io.FileInputStream;
-import java.io.FileNotFoundException;
 import java.io.InputStream;
-import java.io.PrintWriter;
 import java.lang.reflect.Method;
-import java.net.SocketException;
-import java.nio.file.Paths;
 import java.util.Arrays;
 import java.util.Base64;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
-import javax.net.ssl.SSLException;
-
-import org.apache.commons.net.PrintCommandListener;
-import org.apache.commons.net.ftp.FTP;
-import org.apache.commons.net.ftp.FTPReply;
 import org.apache.commons.net.ftp.FTPSClient;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.core.io.ByteArrayResource;
-import org.springframework.core.io.FileSystemResource;
-import org.springframework.core.io.InputStreamResource;
-import org.springframework.core.io.Resource;
-import org.springframework.http.HttpHeaders;
-import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.MediaTypeFactory;
-import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
-import org.springframework.util.StreamUtils;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.servlet.mvc.method.annotation.StreamingResponseBody;
 
@@ -50,8 +29,6 @@ import ap.periskal.backend.exception.notfound.NotFoundException;
 import ap.periskal.backend.exception.validation.UnsupportedLanguageException;
 import ap.periskal.backend.model.Component;
 import ap.periskal.backend.model.Module;
-import ap.periskal.backend.model.Progress;
-import ap.periskal.backend.model.User;
 import ap.periskal.backend.model.VideoStream;
 import ap.periskal.backend.repository.ComponentRepository;
 import ap.periskal.backend.repository.ModuleRepository;
@@ -250,7 +227,6 @@ public class ComponentService {
                     log.info("Deleted old FTP video '{}': {}", oldPath, removed);
                 }
 
-                // Clear path in the entity
                 switch (lang) {
                     case "English" -> component.setVideoPathEnglish(null);
                     case "Dutch" -> component.setVideoPathDutch(null);
@@ -371,39 +347,52 @@ public class ComponentService {
             byte[] buffer = new byte[BUFFER_SIZE];
             long bytesRemaining = contentLength;
             int bytesRead;
-            int totalBytesStreamed = 0;
+            long totalBytesStreamed = 0;
+            long lastLogTime = System.currentTimeMillis();
 
             try {
-                log.debug("Starting streaming for {} from offset {}", finalRemotePath, finalStart);
+                log.info("Starting streaming for {} from offset {}, total bytes to stream: {}",
+                        finalRemotePath, finalStart, contentLength);
 
                 while (bytesRemaining > 0 &&
                         (bytesRead = in.read(buffer, 0, (int) Math.min(buffer.length, bytesRemaining))) != -1) {
                     try {
                         out.write(buffer, 0, bytesRead);
-                        bytesRemaining -= bytesRead;
                         totalBytesStreamed += bytesRead;
+                        bytesRemaining -= bytesRead;
 
-                        if (totalBytesStreamed % (1024 * 1024) == 0) {
-                            log.debug("Streamed {} MB of data", totalBytesStreamed / (1024 * 1024));
+                        // Log progress every 1 MB or 5 seconds
+                        long currentTime = System.currentTimeMillis();
+                        if (totalBytesStreamed % (1024 * 1024) == 0 || (currentTime - lastLogTime) >= 5000) {
+                            log.info(
+                                    "Streamed {} bytes ({} MB) for component ID {}, remaining: {} bytes, elapsed: {} ms",
+                                    totalBytesStreamed, totalBytesStreamed / (1024 * 1024), componentId,
+                                    bytesRemaining, (currentTime - lastLogTime));
+                            lastLogTime = currentTime;
                         }
                     } catch (Exception e) {
-                        log.error("Client connection error while streaming: {}", e.getMessage());
-                        break;
+                        log.error("Client connection error while streaming: ServletOutputStream failed to write: {}",
+                                e.getMessage());
+                        throw new IOException("Streaming interrupted: " + e.getMessage());
                     }
                 }
 
                 try {
                     out.flush();
-                    log.debug("Completed streaming {} bytes of data", totalBytesStreamed);
+                    log.info("Completed streaming {} bytes for component ID {}, took {} ms",
+                            totalBytesStreamed, componentId, System.currentTimeMillis() - lastLogTime);
                 } catch (Exception e) {
                     log.warn("Error flushing output stream: {}", e.getMessage());
                 }
             } catch (Exception e) {
                 log.error("Error streaming video file: {}: {}", finalRemotePath, e.getMessage());
+                throw e;
             } finally {
                 try {
-                    if (in != null)
+                    if (in != null) {
                         in.close();
+                        log.debug("Closed input stream for {}", finalRemotePath);
+                    }
                 } catch (Exception e) {
                     log.warn("Error closing input stream: {}", e.getMessage());
                 }

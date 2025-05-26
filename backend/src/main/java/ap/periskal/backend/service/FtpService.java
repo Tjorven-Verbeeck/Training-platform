@@ -3,13 +3,18 @@ package ap.periskal.backend.service;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.net.PrintCommandListener;
 import org.apache.commons.net.ftp.*;
+import org.mp4parser.Box;
+import org.mp4parser.IsoFile;
+import org.mp4parser.boxes.iso14496.part12.MovieBox;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import ap.periskal.backend.exception.io.FtpConnectionException;
 import ap.periskal.backend.exception.io.FtpStreamException;
 import ap.periskal.backend.exception.io.IOException;
+import java.util.concurrent.*;
 
 import java.io.*;
+import java.nio.channels.FileChannel;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.Arrays;
@@ -33,9 +38,9 @@ public class FtpService {
 
     private static final int FTP_PORT = 9910;
 
-    private static final int CONNECT_TIMEOUT = 60000;
-    private static final int DATA_TIMEOUT = 300000;
-    private static final int SOCKET_TIMEOUT = 600000;
+    private static final int CONNECT_TIMEOUT = 120000;
+    private static final int DATA_TIMEOUT = 600000;
+    private static final int SOCKET_TIMEOUT = 1200000;
 
     public FTPSClient setupClient() throws IOException {
         FTPSClient ftp = new FTPSClient("SSL", false);
@@ -44,7 +49,7 @@ public class FtpService {
         ftp.setConnectTimeout(CONNECT_TIMEOUT);
         ftp.setDataTimeout(DATA_TIMEOUT);
         ftp.setDefaultTimeout(SOCKET_TIMEOUT);
-        ftp.setControlKeepAliveTimeout(600);
+        ftp.setControlKeepAliveTimeout(1200);
 
         ftp.addProtocolCommandListener(new PrintCommandListener(new PrintWriter(System.out), true));
 
@@ -102,7 +107,64 @@ public class FtpService {
 
     public List<String> uploadVideo(String remoteFilename, InputStream videoStream) {
         FTPSClient ftp = null;
+        File tempFile = null;
+        File processedFile = null;
         try {
+            tempFile = File.createTempFile("video-upload-", ".mp4");
+            try (FileOutputStream fos = new FileOutputStream(tempFile)) {
+                byte[] buffer = new byte[8192];
+                int bytesRead;
+                while ((bytesRead = videoStream.read(buffer)) != -1) {
+                    fos.write(buffer, 0, bytesRead);
+                }
+            }
+
+            processedFile = File.createTempFile("video-processed-", ".mp4");
+            try (FileOutputStream fos = new FileOutputStream(processedFile);
+                    FileChannel channel = fos.getChannel()) {
+                IsoFile isoFile = new IsoFile(tempFile.getAbsolutePath());
+                List<MovieBox> moovBoxes = isoFile.getBoxes(MovieBox.class);
+                if (moovBoxes.isEmpty()) {
+                    throw new IOException("No moov box found in the MP4 file");
+                }
+
+                log.info("Original MP4 box structure for '{}': {}", remoteFilename, isoFile.getBoxes().stream()
+                        .map(box -> box.getType()).collect(Collectors.toList()));
+
+                // Write ftyp first
+                isoFile.getBoxes().stream()
+                        .filter(box -> box.getType().equals("ftyp"))
+                        .forEach(box -> {
+                            try {
+                                box.getBox(channel);
+                            } catch (java.io.IOException e) {
+                                log.error("Failed to write ftyp box", e);
+                            }
+                        });
+
+                // Write moov box
+                moovBoxes.get(0).getBox(channel);
+
+                // Write remaining boxes (e.g., mdat)
+                isoFile.getBoxes().stream()
+                        .filter(box -> !box.getType().equals("ftyp") && !(box instanceof MovieBox))
+                        .forEach(box -> {
+                            try {
+                                box.getBox(channel);
+                            } catch (java.io.IOException e) {
+                                log.error("Failed to write remaining boxes", e);
+                            }
+                        });
+
+                isoFile.close();
+
+                IsoFile processedIsoFile = new IsoFile(processedFile.getAbsolutePath());
+                log.info("Processed MP4 box structure for '{}': {}", remoteFilename,
+                        processedIsoFile.getBoxes().stream()
+                                .map(box -> box.getType()).collect(Collectors.toList()));
+                processedIsoFile.close();
+            }
+
             ftp = setupClient();
             String dir = "groep9";
 
@@ -111,22 +173,28 @@ public class FtpService {
                 ftp.changeWorkingDirectory(dir);
             }
 
-            boolean ok = ftp.storeFile(remoteFilename, videoStream);
+            try (FileInputStream fis = new FileInputStream(processedFile)) {
+                boolean ok = ftp.storeFile(remoteFilename, fis);
+                FTPFile[] updated = ftp.listFiles();
+                List<String> names = Arrays.stream(updated)
+                        .map(FTPFile::getName)
+                        .collect(Collectors.toList());
 
-            FTPFile[] updated = ftp.listFiles();
-            List<String> names = Arrays.stream(updated)
-                    .map(FTPFile::getName)
-                    .collect(Collectors.toList());
-
-            log.info("Upload of '{}' to '/{}/' {}", remoteFilename, dir, ok ? "succeeded" : "failed");
-            return names;
+                log.info("Upload of '{}' to '/{}/' with moov relocation {}", remoteFilename, dir,
+                        ok ? "succeeded" : "failed");
+                return names;
+            }
         } catch (java.io.IOException e) {
-            throw new IOException("FTPS upload failed ");
+            throw new IOException("MP4 processing or FTPS upload failed: " + e.getMessage());
         } finally {
             try {
                 videoStream.close();
             } catch (java.io.IOException ignored) {
             }
+            if (tempFile != null && tempFile.exists())
+                tempFile.delete();
+            if (processedFile != null && processedFile.exists())
+                processedFile.delete();
             safeDisconnect(ftp);
         }
     }
@@ -207,11 +275,8 @@ public class FtpService {
         }
     }
 
-    public FtpStream getFileStream(String remotePath, long offset) {
-        return getFileStreamWithRetry(remotePath, offset, 1);
-    }
-
     private FtpStream getFileStreamWithRetry(String remotePath, long offset, int retries) {
+        long start = System.currentTimeMillis();
         for (int attempt = 0; attempt <= retries; attempt++) {
             FTPSClient ftp = new FTPSClient();
             try {
@@ -224,7 +289,7 @@ public class FtpService {
                 ftp.execPROT("P");
                 ftp.enterLocalPassiveMode();
                 ftp.setFileType(FTP.BINARY_FILE_TYPE);
-                ftp.setControlKeepAliveTimeout(600);
+                ftp.setControlKeepAliveTimeout(1200);
                 ftp.setControlKeepAliveReplyTimeout(10000);
 
                 Path path = Paths.get(remotePath);
@@ -234,6 +299,7 @@ public class FtpService {
                 ftp.changeWorkingDirectory(folder);
                 ftp.setRestartOffset(offset);
                 InputStream inputStream = ftp.retrieveFileStream(fileName);
+                log.info("FTP stream setup took {} ms", System.currentTimeMillis() - start);
                 if (inputStream == null) {
                     throw new FtpStreamException("Failed to retrieve file stream. Reply: " + ftp.getReplyString());
                 }
@@ -245,12 +311,16 @@ public class FtpService {
                     throw new FtpStreamException("Exhausted retries for FTP file stream");
                 }
                 try {
-                    Thread.sleep(500);
+                    Thread.sleep(1000 * (attempt + 1)); // Exponential backoff
                 } catch (InterruptedException ignored) {
                 }
             }
         }
         throw new FtpStreamException("Unexpected FTP stream failure after retries");
+    }
+
+    public FtpStream getFileStream(String remotePath, long offset) {
+        return getFileStreamWithRetry(remotePath, offset, 3); // 3 retries
     }
 
     private void safeDisconnect(FTPClient ftpClient) {
