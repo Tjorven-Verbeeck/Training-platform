@@ -57,7 +57,8 @@
       "ASSIGNED_BY_FLEET_MANAGER":"Toutes les formations disponibles",
       "ASSIGNED_ON":"Attribué le ",
       "START_NOW":"Commencez maintenant",
-      "ALL_AVAILABLE_TRAININGS":"Toutes les formations disponibles"
+      "ALL_AVAILABLE_TRAININGS":"Toutes les formations disponibles",
+      "SEARCH_TRAININGS": "Recherche de formations..."
       
 }
 

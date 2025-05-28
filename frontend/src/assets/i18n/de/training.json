@@ -57,5 +57,6 @@
       "ASSIGNED_BY_FLEET_MANAGER":"Zugewiesen vom Flottenmanager",
       "ASSIGNED_ON":"Zugewiesen am ",
       "START_NOW":"Beginnen Sie jetzt",
-      "ALL_AVAILABLE_TRAININGS":"Alle verfügbaren Schulungen"
+      "ALL_AVAILABLE_TRAININGS":"Alle verfügbaren Schulungen",
+      "SEARCH_TRAININGS": "Schulungen suchen..."
 }
