@@ -45,7 +45,6 @@ class ExamServiceTest {
                 examResultRepository, examRequestRepository, trainingAssignmentRepository, mailSender);
     }
 
-    // Unchanged tests for generateExam
     @Test
     void givenTrainingWithNoModules_whenGenerateExam_thenReturnExamWithEmptyQuestions() {
         Long trainingId = 1L;
@@ -212,7 +211,6 @@ class ExamServiceTest {
         verify(trainingAssignmentRepository).save(argThat(a -> a.getAttemptsRemaining() == 1));
     }
 
-    // Unchanged tests for evaluateAndSaveResult
     @Test
     void givenPartiallyCorrectAnswers_whenEvaluateExam_thenReturnPartialScore() {
         Exam exam = new Exam();
@@ -312,7 +310,6 @@ class ExamServiceTest {
         assertFalse(result.isPassed());
     }
 
-    // Unchanged tests for getResultsForUser
     @Test
     void givenValidUserId_whenGetResultsForUser_thenReturnExamResultDetails() {
         String userId = "user123";
@@ -420,7 +417,6 @@ class ExamServiceTest {
         assertEquals(training2.getNameEnglish(), dto2.getTrainingNameEnglish());
     }
 
-    // Updated test for saveAnd forgivingEmail with examPrice
     @Test
     void givenValidExamRequestDTO_whenSaveAndSendEmail_thenSaveRequestAndSendEmail() {
         ExamRequestDTO dto = new ExamRequestDTO();
@@ -436,7 +432,7 @@ class ExamServiceTest {
         Training training = new Training();
         training.setId(1L);
         training.setNameEnglish("Training 1");
-        training.setExamPrice(50L); // Set examPrice to a non-null value
+        training.setExamPrice(50L);
 
         User user = new User();
         user.setUserId("user1");
