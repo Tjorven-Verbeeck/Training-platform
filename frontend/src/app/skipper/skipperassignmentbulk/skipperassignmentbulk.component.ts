@@ -34,13 +34,13 @@ export class SkipperassignmentbulkComponent implements OnInit {
     private skipperService: SkipperService,
     private route: ActivatedRoute,
     private router: Router
-  ) {}
+  ) { }
 
   async ngOnInit() {
     try {
       this.trainingId = this.route.snapshot.paramMap.get('trainingId') || '';
       this.fetchSkippers();
-      this.skipperService.getAllUserForTraining(this.trainingId).subscribe(p=>{
+      this.skipperService.getAllUserForTraining(this.trainingId).subscribe(p => {
         this.assigned = p
       })
       this.userData = await this.authService.getUserData();
@@ -88,10 +88,10 @@ export class SkipperassignmentbulkComponent implements OnInit {
   }
 
 
-  deselectAllSkippers(){
+  deselectAllSkippers() {
     [...this.selectedSkippers].forEach(selectedSkipper => {
       for (const showSkipper of this.showSkippers!) {
-        if (selectedSkipper == showSkipper){
+        if (selectedSkipper == showSkipper) {
           this.toggleSkipperSelection(selectedSkipper);
           break;
         }
@@ -121,11 +121,12 @@ export class SkipperassignmentbulkComponent implements OnInit {
   }
 
   assignSelectedSkippers() {
-    const userIds = this.selectedSkippers.map(s => s.userId);
-    this.skipperService.assignSkippers(this.trainingId, userIds).subscribe(() => {
-      console.log('Assigned');
-      this.router.navigate(['/' + this.userData.role?.toLowerCase() + '/training-overview']);
-    });
+    if (this.selectedSkippers.length > 0) {
+      this.router.navigate(['/fleet-manager/exam-request-form'], {
+        queryParams: { trainingId: this.trainingId },
+        state: { selectedSkippers: this.selectedSkippers }
+      });
+    }
   }
 
   isAssigned(skipper: SkipperDTO): boolean {

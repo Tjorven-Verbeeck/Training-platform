@@ -38,4 +38,9 @@ public class ExamController {
     public ResponseEntity<Map<String, String>> requestExam(@RequestBody ExamRequestDTO dto) {
         return ResponseEntity.ok(examService.saveAndSendEmail(dto));
     }
+
+    @PostMapping("/multi-request")
+    public ResponseEntity<Map<String, String>> requestMultiExams(@RequestBody ExamRequestDTO dto) {
+        return ResponseEntity.ok(examService.saveAndSendEmailForMulti(dto));
+    }
 }

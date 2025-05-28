@@ -267,4 +267,75 @@ public class ExamService {
                 return Map.of("message", "Exam request submitted successfully");
         }
 
+        public Map<String, String> saveAndSendEmailForMulti(ExamRequestDTO dto) {
+                User skipper = userRepository.findByUserId(dto.getSkipperId())
+                                .orElseThrow(() -> new UserNotFoundException(
+                                                "Skipper not found with ID: " + dto.getSkipperId()));
+
+                List<Long> trainingIds = dto.getTrainingIds();
+                List<Training> trainings = new ArrayList<>();
+                long totalExamPrice = 0;
+
+                for (Long trainingId : trainingIds) {
+                        Training training = trainingRepository.findById(trainingId)
+                                        .orElseThrow(() -> new TrainingNotFoundException(
+                                                        "Training not found with ID: " + trainingId));
+
+                        ExamRequest request = new ExamRequest();
+                        request.setSkipperId(dto.getSkipperId());
+                        request.setTrainingId(trainingId);
+                        request.setFirstName(dto.getFirstName());
+                        request.setLastName(dto.getLastName());
+                        request.setCompany(dto.getCompany());
+                        request.setVatNumber(dto.getVatNumber());
+                        request.setAddress(dto.getAddress());
+                        request.setEmail(dto.getEmail());
+                        request.setRequestDate(LocalDateTime.now());
+                        request.setExamPrice(training.getExamPrice() != null ? training.getExamPrice() : 0L);
+                        examRequestRepository.save(request);
+
+                        TrainingAssignment assignment = new TrainingAssignment();
+                        assignment.setTrainingId(training.getId());
+                        assignment.setSkipperId(skipper.getUserId());
+                        assignment.setDate(LocalDateTime.now());
+                        assignment.setAttemptsRemaining(2);
+                        trainingAssignmentRepository.save(assignment);
+
+                        trainings.add(training);
+                        totalExamPrice += training.getExamPrice() != null ? training.getExamPrice() : 0;
+                }
+
+                String to = "someone@periskal.be";
+                String subject = "Exam Request by Fleet Manager " + dto.getFirstName() + " " + dto.getLastName();
+                StringBuilder body = new StringBuilder();
+                body.append("A new exam request has been submitted:\n\n");
+                body.append("Fleet Manager: ").append(dto.getFirstName()).append(" ").append(dto.getLastName())
+                                .append("\n");
+                body.append("SkipperID: ").append(skipper.getUserId()).append(")\n");
+                body.append("Company: ").append(dto.getCompany() != null ? dto.getCompany() : "N/A").append("\n");
+                body.append("VAT Number: ").append(dto.getVatNumber() != null ? dto.getVatNumber() : "N/A")
+                                .append("\n");
+                body.append("Email: ").append(dto.getEmail() != null ? dto.getEmail() : "N/A").append("\n");
+                body.append("Address: ").append(dto.getAddress() != null ? dto.getAddress() : "N/A").append("\n\n");
+                body.append("Trainings Requested:\n");
+                for (Training training : trainings) {
+                        body.append("- ").append(training.getNameEnglish())
+                                        .append(" (Product: ")
+                                        .append(training.getProduct())
+                                        .append(", Exam Price: €")
+                                        .append(training.getExamPrice())
+                                        .append(")\n");
+                }
+                body.append("\nTotal Exam Price: €").append(totalExamPrice);
+
+                SimpleMailMessage message = new SimpleMailMessage();
+                message.setFrom("periskal@academy.com");
+                message.setTo(to);
+                message.setSubject(subject);
+                message.setText(body.toString());
+                mailSender.send(message);
+
+                return Map.of("message", "Exam requests submitted successfully");
+        }
+
 }

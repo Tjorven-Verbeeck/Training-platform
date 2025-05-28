@@ -50,5 +50,11 @@
     "CERTIFICATE_GENERATED": "Gegenereerd",
     "EXAM_FAILED_MESSAGE": "Je hebt niet de vereiste minimumscore behaald om te slagen voor het examen.",
     "EXAM_PRICE": "Examenprijs",
-    "PRICE": "Prijs"
+    "PRICE": "Prijs",
+    "TOTAL_PRICE": "Totale prijs",
+    "EXAM_PRICES": "Examenprijzen",
+    "SELECTED_SKIPPER": "Geselecteerde schipper",
+    "SUBMIT_EXAM_REQUESTS": "Examenaanvragen indienen",
+    "REQUEST_EXAMS": "Examens aanvragen",
+    "EXAM_REQUESTS_SUCCESS": "Examens succesvol aangevraagd"
 }

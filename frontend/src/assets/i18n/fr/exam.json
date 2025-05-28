@@ -50,5 +50,11 @@
     "CERTIFICATE_GENERATED": "Généré",
     "EXAM_FAILED_MESSAGE": "Vous n'avez pas obtenu le score minimum requis pour réussir l'examen.",
     "EXAM_PRICE": "Prix de l'examen",
-    "PRICE": "Prix"
+    "PRICE": "Prix",
+    "TOTAL_PRICE": "Prix total",
+    "EXAM_PRICES": "Prix des examens",
+    "SELECTED_SKIPPER": "Skipper sélectionné",
+    "SUBMIT_EXAM_REQUESTS": "Soumettre les demandes d'examen",
+    "REQUEST_EXAMS": "Demander des examens",
+    "EXAM_REQUESTS_SUCCESS": "Examens demandés avec succès"
 }

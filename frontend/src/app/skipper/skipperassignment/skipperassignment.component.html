@@ -101,9 +101,9 @@
       <button
         class="mt-6 bg-yellow-500 hover:bg-yellow-600 text-white font-semibold py-2 px-4 rounded-lg shadow-md disabled:opacity-50 transition-all w-full"
         [disabled]="selectedTrainings.length === 0"
-        (click)="assignSelectedTraining()"
+        (click)="requestExamsForSelectedTrainings()"
       >
-        {{ "ASSIGN_TRAINING" | translate }}
+        {{ "REQUEST_EXAMS" | translate }}
       </button>
     </div>
   </div>

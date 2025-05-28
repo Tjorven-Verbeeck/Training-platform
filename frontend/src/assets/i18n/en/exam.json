@@ -50,5 +50,11 @@
     "CERTIFICATE_GENERATED": "Generated",
     "EXAM_FAILED_MESSAGE": "You did not receive the required minimum score to pass the exam.",
     "EXAM_PRICE": "Exam Price",
-    "PRICE": "Price"
+    "PRICE": "Price",
+    "TOTAL_PRICE": "Total Price",
+    "EXAM_PRICES": "Exam Prices",
+    "SELECTED_SKIPPER": "Selected Skipper",
+    "SUBMIT_EXAM_REQUESTS": "Submit Exam Requests",
+    "REQUEST_EXAMS": "Request Exams",
+    "EXAM_REQUESTS_SUCCESS": "Exams requested successfully"
 }

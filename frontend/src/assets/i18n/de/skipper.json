@@ -21,5 +21,6 @@
     "SELECT_ALL": "Alle auswählen",
     "DESELECT_ALL": "Alle abwählen",
     "SELECTED_SKIPPERS": "Ausgewählte Skipper",
-    "SEARCH_SKIPPERS": "Suche Skipper..."
+    "SEARCH_SKIPPERS": "Suche Skipper...",
+    "SKIPPER_NOT_FOUND": "Skipper nicht gefunden"
 }

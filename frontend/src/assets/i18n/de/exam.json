@@ -50,5 +50,11 @@
     "CERTIFICATE_GENERATED": "Generiert",
     "EXAM_FAILED_MESSAGE": "Du hast nicht die erforderliche Mindestpunktzahl erreicht, um die Prüfung zu bestehen.",
     "EXAM_PRICE": "Prüfungsgebühr",
-    "PRICE": "Preis"
+    "PRICE": "Preis",
+    "TOTAL_PRICE": "Gesamtpreis",
+    "EXAM_PRICES": "Prüfungsgebühren",
+    "SELECTED_SKIPPER": "Ausgewählter Skipper",
+    "SUBMIT_EXAM_REQUESTS": "Prüfungsanfragen einreichen",
+    "REQUEST_EXAMS": "Prüfungen anfordern",
+    "EXAM_REQUESTS_SUCCESS": "Prüfungen erfolgreich angefordert"
 }
