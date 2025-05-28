@@ -30,7 +30,6 @@ export class SkipperassignmentbulkComponent implements OnInit {
   trainingName: string = '';
 
   constructor(
-    private trainingService: TrainingService,
     private authService: AuthService,
     private skipperService: SkipperService,
     private route: ActivatedRoute,

@@ -7,7 +7,7 @@
     <!-- Search input -->
     <input
       type="text"
-      placeholder="Search skippers..."
+      [placeholder]="'SEARCH_SKIPPERS' | translate"
       class="border border-gray-300 rounded px-3 py-1 w-1/3"
       [(ngModel)]="searchText"
       (input)="onSearchChange()"

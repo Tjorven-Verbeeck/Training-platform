@@ -46,13 +46,9 @@ export class SkipperComponent implements OnInit {
   }
 
   fetchTrainings(): void {
-  // this.skipperService.getFleetProducts().subscribe(
-  //   (data) => this.products = data,
-  //   (error) => console.error('Error fetching products:', error)
-  // );
   this.trainingService.getActiveTrainingForUser().subscribe(
     p=>{
       this.trainings = p
     }) 
-}
+  }
 }
