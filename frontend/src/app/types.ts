@@ -18,10 +18,12 @@ export interface Training {
     progressPercentage: number;
     examDuration?: number;
     minimumExamScore?: number;
+    examPrice?: number;
     examActive: boolean;
+    moduleCount?: number;
     time: string;
 
-    modules?: ModuleDTO[]; 
+    modules?: ModuleDTO[];
     [key: string]: any;
 }
 

@@ -67,6 +67,7 @@ public class TrainingService {
                 .product(trainingDTO.getProduct())
                 .examDuration(trainingDTO.getExamDuration())
                 .minimumExamScore(trainingDTO.getMinimumExamScore())
+                .examPrice(trainingDTO.getExamPrice())
                 .examActive(trainingDTO.isExamActive())
                 .build();
 
@@ -281,6 +282,7 @@ public class TrainingService {
         existingTraining.setProduct(trainingDTO.getProduct());
         existingTraining.setExamDuration(trainingDTO.getExamDuration());
         existingTraining.setMinimumExamScore(trainingDTO.getMinimumExamScore());
+        existingTraining.setExamPrice(trainingDTO.getExamPrice());
         existingTraining.setExamActive(trainingDTO.isExamActive());
 
         if (imageFile != null && !imageFile.isEmpty()) {
@@ -348,6 +350,7 @@ public class TrainingService {
                 .product(training.getProduct())
                 .examDuration(training.getExamDuration())
                 .minimumExamScore(training.getMinimumExamScore())
+                .examPrice(training.getExamPrice())
                 .examActive(training.isExamActive())
                 .modules(training.getModules() == null ? List.of()
                         : training.getModules().stream()
@@ -451,7 +454,7 @@ public class TrainingService {
                 description = training.getDescriptionEnglish();
                 break;
         }
-
+        int moduleCount = training.getModules() != null ? training.getModules().size() : 0;
         return new TrainingBannerDTO(
                 training.getId(),
                 training.getActive(),
@@ -462,11 +465,14 @@ public class TrainingService {
                 progressService.calculateTrainingProgress(training.getId(), userID),
                 training.getExamDuration(),
                 training.getMinimumExamScore(),
+                training.getExamPrice(),
                 training.isExamActive(),
-                progressService.getLatestProgressTimeForTraining(training.getId(), userID));
+                progressService.getLatestProgressTimeForTraining(training.getId(), userID),
+                moduleCount);
     }
 
     private TrainingBannerAdminDTO convertToAdminBannerDTO(Training training) {
+        int moduleCount = training.getModules() != null ? training.getModules().size() : 0;
         return new TrainingBannerAdminDTO(
                 training.getId(),
                 training.getActive(),
@@ -482,7 +488,9 @@ public class TrainingService {
                 training.getProduct(),
                 training.getExamDuration(),
                 training.getMinimumExamScore(),
-                training.isExamActive());
+                training.getExamPrice(),
+                training.isExamActive(),
+                moduleCount);
     }
 
     private String encodeBannerImage(byte[] imageBytes) {

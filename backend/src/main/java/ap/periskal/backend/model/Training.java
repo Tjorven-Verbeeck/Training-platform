@@ -77,6 +77,9 @@ public class Training {
     private Long minimumExamScore;
 
     @Column
+    private Long examPrice;
+
+    @Column
     @Builder.Default
     private boolean examActive = false;
 

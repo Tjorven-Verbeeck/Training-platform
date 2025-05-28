@@ -24,5 +24,7 @@ public class TrainingBannerAdminDTO {
     private String product;
     private Long examDuration;
     private Long minimumExamScore;
+    private Long examPrice;
     private boolean examActive;
+    private int moduleCount;
 }

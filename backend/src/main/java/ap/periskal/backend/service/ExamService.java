@@ -235,6 +235,7 @@ public class ExamService {
                 request.setAddress(dto.getAddress());
                 request.setEmail(dto.getEmail());
                 request.setRequestDate(LocalDateTime.now());
+                request.setExamPrice(training.getExamPrice() != null ? training.getExamPrice() : 0L);
                 examRequestRepository.save(request);
 
                 TrainingAssignment assignment = new TrainingAssignment();
@@ -253,7 +254,8 @@ public class ExamService {
                                 "VAT Number: " + (dto.getVatNumber() != null ? dto.getVatNumber() : "N/A") + "\n" +
                                 "Product: " + (training.getProduct() != null ? training.getProduct() : "N/A") + "\n" +
                                 "Email: " + (dto.getEmail() != null ? dto.getEmail() : "N/A") + "\n" +
-                                "Address: " + dto.getAddress();
+                                "Address: " + dto.getAddress() + "\n" +
+                                "Exam Price: €" + (request.getExamPrice() != null ? request.getExamPrice() : "N/A");
 
                 SimpleMailMessage message = new SimpleMailMessage();
                 message.setFrom("periskal@academy.com");
