@@ -60,7 +60,7 @@ export class TrainingService {
     }
   }
 
-  async getTraining(id: number): Promise<Training> {
+  async getTraining(id: number, Number: NumberConstructor): Promise<Training> {
     return await lastValueFrom(this.http.get<Training>(`${this.apiUrl}/${id}`, { headers: this.getHeaders() }));
   }
   

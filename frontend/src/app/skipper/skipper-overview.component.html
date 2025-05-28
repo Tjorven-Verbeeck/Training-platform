@@ -1,3 +1,12 @@
+<div class="flex justify-end">
+  <button
+    class="bg-yellow-400 hover:bg-yellow-500 text-white font-semibold py-2 px-4 rounded-lg text-sm shadow-md transition-all"
+    [routerLink]="['/', userData.role.toLowerCase(), 'progress']"
+  >
+    View progress
+  </button>
+</div>
+
 <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6 p-6">
   @for (training of trainings; track $index){
   <div
