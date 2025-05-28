@@ -28,9 +28,11 @@ export class ExamRequestFormComponent implements OnInit {
   };
   userData: any;
   trainingId!: number;
+  examPrice: number = 0;
   loading: boolean = false;
   saveMessage?: string;
   isSuccess?: boolean;
+
 
   constructor(
     private route: ActivatedRoute,
@@ -46,6 +48,7 @@ export class ExamRequestFormComponent implements OnInit {
       this.route.queryParams.subscribe(params => {
         this.trainingId = +params['trainingId'];
         this.formData.trainingId = this.trainingId;
+        this.examPrice = +params['examPrice'];
       });
     } catch (error) {
       console.error('Error fetching user data:', error);

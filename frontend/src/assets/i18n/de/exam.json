@@ -48,5 +48,7 @@
     "VALID_FOR_DURATION": "1 Jahr",
     "DOWNLOAD_CERTIFICATE": "Zertifikat herunterladen",
     "CERTIFICATE_GENERATED": "Generiert",
-    "EXAM_FAILED_MESSAGE": "Du hast nicht die erforderliche Mindestpunktzahl erreicht, um die Prüfung zu bestehen."
+    "EXAM_FAILED_MESSAGE": "Du hast nicht die erforderliche Mindestpunktzahl erreicht, um die Prüfung zu bestehen.",
+    "EXAM_PRICE": "Prüfungsgebühr",
+    "PRICE": "Preis"
 }

@@ -46,5 +46,4 @@ export class ActivetrainingdetailComponent implements OnInit {
       this.userData = null;
     }
   }
-
 }

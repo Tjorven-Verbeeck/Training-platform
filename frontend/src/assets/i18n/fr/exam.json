@@ -48,5 +48,7 @@
     "VALID_FOR_DURATION": "1 an",
     "DOWNLOAD_CERTIFICATE": "Télécharger le certificat",
     "CERTIFICATE_GENERATED": "Généré",
-    "EXAM_FAILED_MESSAGE": "Vous n'avez pas obtenu le score minimum requis pour réussir l'examen."
+    "EXAM_FAILED_MESSAGE": "Vous n'avez pas obtenu le score minimum requis pour réussir l'examen.",
+    "EXAM_PRICE": "Prix de l'examen",
+    "PRICE": "Prix"
 }

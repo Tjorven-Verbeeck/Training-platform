@@ -48,5 +48,7 @@
     "VALID_FOR_DURATION": "1 jaar",
     "DOWNLOAD_CERTIFICATE": "Certificaat downloaden",
     "CERTIFICATE_GENERATED": "Gegenereerd",
-    "EXAM_FAILED_MESSAGE": "Je hebt niet de vereiste minimumscore behaald om te slagen voor het examen."
+    "EXAM_FAILED_MESSAGE": "Je hebt niet de vereiste minimumscore behaald om te slagen voor het examen.",
+    "EXAM_PRICE": "Examenprijs",
+    "PRICE": "Prijs"
 }

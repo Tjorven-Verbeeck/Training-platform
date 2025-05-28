@@ -432,6 +432,7 @@ class ExamServiceTest {
         Training training = new Training();
         training.setId(1L);
         training.setNameEnglish("Training 1");
+        training.setExamPrice(50L);
 
         User user = new User();
         user.setUserId("user1");
@@ -456,7 +457,8 @@ class ExamServiceTest {
                         "VAT123".equals(request.getVatNumber()) &&
                         "JohnDoe@gmail.com".equals(request.getEmail()) &&
                         "123 Street".equals(request.getAddress()) &&
-                        request.getRequestDate() != null
+                        request.getRequestDate() != null &&
+                        request.getExamPrice().equals(50L)
         ));
 
         verify(trainingAssignmentRepository).save(argThat(assignment ->
@@ -469,7 +471,8 @@ class ExamServiceTest {
         verify(mailSender).send(argThat((SimpleMailMessage message) ->
                 "someone@periskal.be".equals(message.getTo()[0]) &&
                         "Exam Request from John Doe".equals(message.getSubject()) &&
-                        message.getText().contains("Training: Training 1")
+                        message.getText().contains("Training: Training 1") &&
+                        message.getText().contains("Exam Price: €50")
         ));
     }
 
@@ -497,13 +500,11 @@ class ExamServiceTest {
     }
 
     // region Helper Methods
-
     private Option createOption(Long id, boolean isCorrect) {
         Option option = new Option();
         option.setId(id);
         option.setIsCorrect(isCorrect);
         return option;
     }
-
     // endregion
 }

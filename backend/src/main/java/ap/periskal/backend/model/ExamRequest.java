@@ -33,4 +33,5 @@ public class ExamRequest {
     private String email;
     private String address;
     private LocalDateTime requestDate;
+    private Long examPrice;
 }
