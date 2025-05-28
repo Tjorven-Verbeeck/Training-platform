@@ -3,7 +3,6 @@ package ap.periskal.backend.service;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.net.PrintCommandListener;
 import org.apache.commons.net.ftp.*;
-import org.mp4parser.Box;
 import org.mp4parser.IsoFile;
 import org.mp4parser.boxes.iso14496.part12.MovieBox;
 import org.springframework.beans.factory.annotation.Value;
@@ -11,17 +10,15 @@ import org.springframework.stereotype.Service;
 import ap.periskal.backend.exception.io.FtpConnectionException;
 import ap.periskal.backend.exception.io.FtpStreamException;
 import ap.periskal.backend.exception.io.IOException;
-import java.util.concurrent.*;
 
 import java.io.*;
 import java.nio.channels.FileChannel;
 import java.nio.file.Path;
 import java.nio.file.Paths;
+import java.time.Duration;
 import java.util.Arrays;
 import java.util.List;
 import java.util.stream.Collectors;
-
-import javax.net.ssl.SSLException;
 
 @Slf4j
 @Service
@@ -47,9 +44,9 @@ public class FtpService {
         ftp.setAuthValue("SSL");
 
         ftp.setConnectTimeout(CONNECT_TIMEOUT);
-        ftp.setDataTimeout(DATA_TIMEOUT);
+        ftp.setDataTimeout(Duration.ofMillis(DATA_TIMEOUT));
         ftp.setDefaultTimeout(SOCKET_TIMEOUT);
-        ftp.setControlKeepAliveTimeout(1200);
+        ftp.setControlKeepAliveTimeout(Duration.ofSeconds(1200));
 
         ftp.addProtocolCommandListener(new PrintCommandListener(new PrintWriter(System.out), true));
 
@@ -81,7 +78,7 @@ public class FtpService {
             ftp.execPBSZ(0);
             ftp.execPROT("P");
             ftp.enterLocalPassiveMode();
-            ftp.setControlKeepAliveTimeout(60);
+            ftp.setControlKeepAliveTimeout(Duration.ofSeconds(60));
         } catch (java.io.IOException e) {
             safeDisconnect(ftp);
             throw new IOException("Failed to set FTP file properties: " + e.getMessage());
@@ -125,13 +122,12 @@ public class FtpService {
                 IsoFile isoFile = new IsoFile(tempFile.getAbsolutePath());
                 List<MovieBox> moovBoxes = isoFile.getBoxes(MovieBox.class);
                 if (moovBoxes.isEmpty()) {
-                    throw new IOException("No moov box found in the MP4 file");
+                    log.info("no file in box");
                 }
 
                 log.info("Original MP4 box structure for '{}': {}", remoteFilename, isoFile.getBoxes().stream()
                         .map(box -> box.getType()).collect(Collectors.toList()));
 
-                // Write ftyp first
                 isoFile.getBoxes().stream()
                         .filter(box -> box.getType().equals("ftyp"))
                         .forEach(box -> {
@@ -142,10 +138,8 @@ public class FtpService {
                             }
                         });
 
-                // Write moov box
                 moovBoxes.get(0).getBox(channel);
 
-                // Write remaining boxes (e.g., mdat)
                 isoFile.getBoxes().stream()
                         .filter(box -> !box.getType().equals("ftyp") && !(box instanceof MovieBox))
                         .forEach(box -> {
@@ -282,15 +276,14 @@ public class FtpService {
             try {
                 ftp.setConnectTimeout(CONNECT_TIMEOUT);
                 ftp.setDefaultTimeout(SOCKET_TIMEOUT);
-                ftp.setDataTimeout(DATA_TIMEOUT);
+                ftp.setDataTimeout(Duration.ofMillis(DATA_TIMEOUT));
                 ftp.connect(ftpHost, FTP_PORT);
                 ftp.login(ftpUser, ftpPass);
                 ftp.execPBSZ(0);
                 ftp.execPROT("P");
                 ftp.enterLocalPassiveMode();
                 ftp.setFileType(FTP.BINARY_FILE_TYPE);
-                ftp.setControlKeepAliveTimeout(1200);
-                ftp.setControlKeepAliveReplyTimeout(10000);
+                ftp.setControlKeepAliveTimeout(Duration.ofSeconds(1200));
 
                 Path path = Paths.get(remotePath);
                 String folder = path.getParent().toString().replace("\\", "/");
@@ -311,7 +304,7 @@ public class FtpService {
                     throw new FtpStreamException("Exhausted retries for FTP file stream");
                 }
                 try {
-                    Thread.sleep(1000 * (attempt + 1)); // Exponential backoff
+                    Thread.sleep(1000 * (attempt + 1));
                 } catch (InterruptedException ignored) {
                 }
             }
@@ -320,7 +313,7 @@ public class FtpService {
     }
 
     public FtpStream getFileStream(String remotePath, long offset) {
-        return getFileStreamWithRetry(remotePath, offset, 3); // 3 retries
+        return getFileStreamWithRetry(remotePath, offset, 3);
     }
 
     private void safeDisconnect(FTPClient ftpClient) {

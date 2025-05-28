@@ -361,7 +361,6 @@ public class ComponentService {
                         totalBytesStreamed += bytesRead;
                         bytesRemaining -= bytesRead;
 
-                        // Log progress every 1 MB or 5 seconds
                         long currentTime = System.currentTimeMillis();
                         if (totalBytesStreamed % (1024 * 1024) == 0 || (currentTime - lastLogTime) >= 5000) {
                             log.info(
@@ -370,10 +369,8 @@ public class ComponentService {
                                     bytesRemaining, (currentTime - lastLogTime));
                             lastLogTime = currentTime;
                         }
-                    } catch (Exception e) {
-                        log.error("Client connection error while streaming: ServletOutputStream failed to write: {}",
-                                e.getMessage());
-                        throw new IOException("Streaming interrupted: " + e.getMessage());
+                    } catch (java.io.IOException e) {
+
                     }
                 }
 
@@ -381,11 +378,11 @@ public class ComponentService {
                     out.flush();
                     log.info("Completed streaming {} bytes for component ID {}, took {} ms",
                             totalBytesStreamed, componentId, System.currentTimeMillis() - lastLogTime);
-                } catch (Exception e) {
-                    log.warn("Error flushing output stream: {}", e.getMessage());
+                } catch (IOException e) {
+                    log.warn("Error flushing output stream: {}");
                 }
-            } catch (Exception e) {
-                log.error("Error streaming video file: {}: {}", finalRemotePath, e.getMessage());
+            } catch (IOException e) {
+                log.error("Error streaming video file: {}: {}", finalRemotePath);
                 throw e;
             } finally {
                 try {
@@ -393,8 +390,8 @@ public class ComponentService {
                         in.close();
                         log.debug("Closed input stream for {}", finalRemotePath);
                     }
-                } catch (Exception e) {
-                    log.warn("Error closing input stream: {}", e.getMessage());
+                } catch (IOException e) {
+                    log.warn("Error closing input stream: {}");
                 }
                 try {
                     if (client != null && client.isConnected()) {
@@ -403,7 +400,7 @@ public class ComponentService {
                         log.debug("Disconnected FTP client after stream");
                     }
                 } catch (Exception e) {
-                    log.warn("Error disconnecting FTP client: {}", e.getMessage());
+                    log.warn("Error disconnecting FTP client: {}");
                 }
             }
         };
