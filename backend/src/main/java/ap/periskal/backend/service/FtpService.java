@@ -3,8 +3,6 @@ package ap.periskal.backend.service;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.net.PrintCommandListener;
 import org.apache.commons.net.ftp.*;
-import org.mp4parser.IsoFile;
-import org.mp4parser.boxes.iso14496.part12.MovieBox;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import ap.periskal.backend.exception.io.FtpConnectionException;
@@ -12,7 +10,6 @@ import ap.periskal.backend.exception.io.FtpStreamException;
 import ap.periskal.backend.exception.io.IOException;
 
 import java.io.*;
-import java.nio.channels.FileChannel;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.time.Duration;
@@ -105,7 +102,6 @@ public class FtpService {
     public List<String> uploadVideo(String remoteFilename, InputStream videoStream) {
         FTPSClient ftp = null;
         File tempFile = null;
-        File processedFile = null;
         try {
             tempFile = File.createTempFile("video-upload-", ".mp4");
             try (FileOutputStream fos = new FileOutputStream(tempFile)) {
@@ -116,49 +112,6 @@ public class FtpService {
                 }
             }
 
-            processedFile = File.createTempFile("video-processed-", ".mp4");
-            try (FileOutputStream fos = new FileOutputStream(processedFile);
-                    FileChannel channel = fos.getChannel()) {
-                IsoFile isoFile = new IsoFile(tempFile.getAbsolutePath());
-                List<MovieBox> moovBoxes = isoFile.getBoxes(MovieBox.class);
-                if (moovBoxes.isEmpty()) {
-                    log.info("no file in box");
-                }
-
-                log.info("Original MP4 box structure for '{}': {}", remoteFilename, isoFile.getBoxes().stream()
-                        .map(box -> box.getType()).collect(Collectors.toList()));
-
-                isoFile.getBoxes().stream()
-                        .filter(box -> box.getType().equals("ftyp"))
-                        .forEach(box -> {
-                            try {
-                                box.getBox(channel);
-                            } catch (java.io.IOException e) {
-                                log.error("Failed to write ftyp box", e);
-                            }
-                        });
-
-                moovBoxes.get(0).getBox(channel);
-
-                isoFile.getBoxes().stream()
-                        .filter(box -> !box.getType().equals("ftyp") && !(box instanceof MovieBox))
-                        .forEach(box -> {
-                            try {
-                                box.getBox(channel);
-                            } catch (java.io.IOException e) {
-                                log.error("Failed to write remaining boxes", e);
-                            }
-                        });
-
-                isoFile.close();
-
-                IsoFile processedIsoFile = new IsoFile(processedFile.getAbsolutePath());
-                log.info("Processed MP4 box structure for '{}': {}", remoteFilename,
-                        processedIsoFile.getBoxes().stream()
-                                .map(box -> box.getType()).collect(Collectors.toList()));
-                processedIsoFile.close();
-            }
-
             ftp = setupClient();
             String dir = "groep9";
 
@@ -167,19 +120,19 @@ public class FtpService {
                 ftp.changeWorkingDirectory(dir);
             }
 
-            try (FileInputStream fis = new FileInputStream(processedFile)) {
+            try (FileInputStream fis = new FileInputStream(tempFile)) {
                 boolean ok = ftp.storeFile(remoteFilename, fis);
                 FTPFile[] updated = ftp.listFiles();
                 List<String> names = Arrays.stream(updated)
                         .map(FTPFile::getName)
                         .collect(Collectors.toList());
 
-                log.info("Upload of '{}' to '/{}/' with moov relocation {}", remoteFilename, dir,
+                log.info("Upload of '{}' to '/{}/' {}", remoteFilename, dir,
                         ok ? "succeeded" : "failed");
                 return names;
             }
         } catch (java.io.IOException e) {
-            throw new IOException("MP4 processing or FTPS upload failed: " + e.getMessage());
+            throw new IOException("FTPS upload failed: " + e.getMessage());
         } finally {
             try {
                 videoStream.close();
@@ -187,8 +140,6 @@ public class FtpService {
             }
             if (tempFile != null && tempFile.exists())
                 tempFile.delete();
-            if (processedFile != null && processedFile.exists())
-                processedFile.delete();
             safeDisconnect(ftp);
         }
     }

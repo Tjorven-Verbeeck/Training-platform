@@ -7,6 +7,7 @@ import java.util.Base64;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
@@ -44,9 +45,6 @@ public class ComponentService {
     private final ModuleRepository moduleRepository;
     private final FtpService ftpService;
     private static final int BUFFER_SIZE = 1024 * 1024;
-
-    @Value("${upload.dir}/component/video")
-    private String uploadDirVideo;
 
     private static final String VIDEO_BASE64_PREFIX = "data:video/mp4;base64,";
     private static final String IMAGE_BASE64_PREFIX = "data:image/jpeg;base64,";
@@ -446,7 +444,7 @@ public class ComponentService {
 
     ComponentShowAdminDTO convertToAdminDTO(Component component) {
         Map<String, String> texts = new HashMap<>();
-        Map<String, byte[]> images = new HashMap<>();
+        Map<String, String> images = new HashMap<>();
         Map<String, String> videos = new HashMap<>();
 
         texts.put("English", component.getTextEnglish());
@@ -454,55 +452,39 @@ public class ComponentService {
         texts.put("German", component.getTextGerman());
         texts.put("French", component.getTextFrench());
 
-        images.put("English", component.getImageEnglish());
-        images.put("Dutch", component.getImageDutch());
-        images.put("German", component.getImageGerman());
-        images.put("French", component.getImageFrench());
+        images.put("English", component.getImageEnglish() != null && component.getImageEnglish().length > 0
+                ? "data:image/jpeg;base64," + Base64.getEncoder().encodeToString(component.getImageEnglish())
+                : null);
+        images.put("Dutch", component.getImageDutch() != null && component.getImageDutch().length > 0
+                ? "data:image/jpeg;base64," + Base64.getEncoder().encodeToString(component.getImageDutch())
+                : null);
+        images.put("German", component.getImageGerman() != null && component.getImageGerman().length > 0
+                ? "data:image/jpeg;base64," + Base64.getEncoder().encodeToString(component.getImageGerman())
+                : null);
+        images.put("French", component.getImageFrench() != null && component.getImageFrench().length > 0
+                ? "data:image/jpeg;base64," + Base64.getEncoder().encodeToString(component.getImageFrench())
+                : null);
 
         videos.put("English", component.getVideoPathEnglish());
         videos.put("Dutch", component.getVideoPathDutch());
         videos.put("German", component.getVideoPathGerman());
         videos.put("French", component.getVideoPathFrench());
 
-        Map<String, String> base64Media = new HashMap<>();
-        String chosenMediaType = null;
-
-        for (String lang : texts.keySet()) {
-            byte[] img = images.get(lang);
-            if (img != null && img.length > 0) {
-                String b64 = Base64.getEncoder().encodeToString(img);
-                base64Media.put(lang, IMAGE_BASE64_PREFIX + b64);
-                chosenMediaType = "image/jpeg";
-                continue;
-            }
-
-            String path = videos.get(lang);
-            if (path != null && !path.trim().isEmpty()) {
-                byte[] vidBytes = ftpService.downloadFile(path);
-                if (vidBytes != null && vidBytes.length > 0) {
-                    String b64 = Base64.getEncoder().encodeToString(vidBytes);
-                    base64Media.put(lang, VIDEO_BASE64_PREFIX + b64);
-                    chosenMediaType = "video/mp4";
-                    continue;
-                } else {
-                    log.warn("FTP download returned no data for {} at {}", lang, path);
-                }
-            }
-
-            base64Media.put(lang, null);
-        }
-
         return ComponentShowAdminDTO.builder()
                 .id(component.getId())
                 .textEnglish(texts.get("English"))
-                .base64MediaEnglish(base64Media.get("English"))
+                .base64MediaEnglish(images.get("English"))
+                .videoPathEnglish(videos.get("English"))
                 .textDutch(texts.get("Dutch"))
-                .base64MediaDutch(base64Media.get("Dutch"))
+                .base64MediaDutch(images.get("Dutch"))
+                .videoPathDutch(videos.get("Dutch"))
                 .textGerman(texts.get("German"))
-                .base64MediaGerman(base64Media.get("German"))
+                .base64MediaGerman(images.get("German"))
+                .videoPathGerman(videos.get("German"))
                 .textFrench(texts.get("French"))
-                .base64MediaFrench(base64Media.get("French"))
-                .mediaType(chosenMediaType)
+                .base64MediaFrench(images.get("French"))
+                .videoPathFrench(videos.get("French"))
+                .mediaType(images.values().stream().anyMatch(Objects::nonNull) ? "image/jpeg" : "video/mp4")
                 .active(component.getActive())
                 .moduleId(component.getModule().getId())
                 .build();
@@ -607,25 +589,6 @@ public class ComponentService {
         } catch (Exception e) {
             return defaultValue;
         }
-    }
-
-    public Map<String, String> saveComponentMedia(
-            MultipartFile videoFileEnglish,
-            MultipartFile videoFileDutch,
-            MultipartFile videoFileGerman,
-            MultipartFile videoFileFrench) {
-
-        Map<String, String> mediaPaths = new HashMap<>();
-        mediaPaths.putAll(
-                GlobalService.saveMedia(videoFileEnglish, uploadDirVideo, "English"));
-        mediaPaths.putAll(
-                GlobalService.saveMedia(videoFileDutch, uploadDirVideo, "Dutch"));
-        mediaPaths.putAll(
-                GlobalService.saveMedia(videoFileGerman, uploadDirVideo, "German"));
-        mediaPaths.putAll(
-                GlobalService.saveMedia(videoFileFrench, uploadDirVideo, "French"));
-
-        return mediaPaths;
     }
 
     public String getMediaType(String base64Media) {

@@ -211,6 +211,7 @@ export class ModuleEditComponent {
   }
 
   getCurrentLanguage() {
+    console.log("aj" + this.languageService.currentLanguage)
     return this.languageService.currentLanguage
   }
 

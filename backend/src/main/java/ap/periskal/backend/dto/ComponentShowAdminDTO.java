@@ -16,6 +16,10 @@ public class ComponentShowAdminDTO {
     private String base64MediaEnglish;
     private String base64MediaDutch;
     private String base64MediaGerman;
+    private String videoPathEnglish;
+    private String videoPathFrench;
+    private String videoPathDutch;
+    private String videoPathGerman;
     private String textEnglish;
     private String textDutch;
     private String textGerman;

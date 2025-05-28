@@ -80,6 +80,10 @@ export interface ComponentDTO {
     base64MediaDutch?: string|null;
     base64MediaGerman?: string|null;
     base64MediaFrench?: string|null;
+    videoPathEnglish?: string;
+    videoPathDutch?: string;
+    videoPathGerman?: string;
+    videoPathFrench?: string;
     
     [key: string]: any;
 }

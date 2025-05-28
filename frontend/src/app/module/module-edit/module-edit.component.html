@@ -111,6 +111,7 @@
         [loading]="loading"
         [showComponents]="showComponents"
         [edit]="true"
+        [language]="getCurrentLanguage()"
       ></app-componentlist>
       <button
         [routerLink]="[
@@ -240,6 +241,7 @@
     <app-componentlist
       [loading]="loading"
       [showComponents]="showComponents"
+      [language]="getCurrentLanguage()"
     ></app-componentlist>
   </div>
 </div>

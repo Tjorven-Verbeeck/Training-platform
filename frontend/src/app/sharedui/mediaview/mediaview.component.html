@@ -1,7 +1,6 @@
-@if (component != null && media != null) { @if(component.mediaType
-==='image/jpeg') {
+@if (component != null ) { @if(component.mediaType ==='image/jpeg' && media) {
 <app-imagewithpopup [image]="media"> </app-imagewithpopup>
-} @if (component.mediaType === 'video/mp4') {
+} @if (component.mediaType === 'video/mp4' && showVideo ) {
 <div
   class="overflow-hidden rounded-lg shadow-sm border max-w-[400px] cursor-pointer"
 >
@@ -9,12 +8,12 @@
     [attr.controls]="true"
     controlsList="nodownload"
     (contextmenu)="disableRightClick($event)"
+    (error)="onVideoError()"
     preload="metadata"
     class="w-full rounded-lg"
     [src]="videoUrl"
   ></video>
 </div>
-} } @else if (component != null && media == null &&
-component.base64MediaEnglish) {
+} } @else if (component != null && media == null ) {
 <p>No media available for this language</p>
 }

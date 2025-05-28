@@ -1,4 +1,4 @@
-import { Component, Input } from '@angular/core';
+import { Component, input, Input } from '@angular/core';
 import { MediaviewComponent } from "../mediaview/mediaview.component";
 import { ComponentDTO } from '../../types';
 import { SharedModule } from '../../../shared/shared.module';
@@ -16,6 +16,7 @@ export class ComponentlistComponent {
   @Input() loading?: boolean
   @Input() showComponents?: ComponentDTO[]
   @Input() edit?: boolean
+  @Input() language?: string
 
   userData: any = [];
 

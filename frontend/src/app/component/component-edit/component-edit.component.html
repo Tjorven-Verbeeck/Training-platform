@@ -49,8 +49,6 @@
       [placeholder]="'COMPONENT_TEXT_PLACEHOLDER' | translate"
     />
 
-    @if (!videoPreviewUrls["English"]) {
-
     <!-- Image Upload Section -->
     <label class="block text-gray-700 font-semibold mb-4">
       {{ "COMPONENT_IMAGE" | translate }} ({{ "OPTIONAL" | translate }})
@@ -85,7 +83,7 @@
         X
       </button>
     </div>
-    } } @if (!imagePreviewUrls["English"]) {
+    }
 
     <!-- Video Upload Section -->
     <label class="block text-gray-700 font-semibold mt-4 mb-4">
@@ -110,6 +108,23 @@
     <div class="flex items-center mt-2">
       <video
         [src]="videoPreviewUrls[getCurrentLanguage()]"
+        class="w-20 h-20 mt-2 border rounded"
+        controls
+      ></video>
+      <button
+        type="button"
+        (click)="deleteVideo()"
+        class="ml-2 text-red-500 hover:text-red-700"
+      >
+        X
+      </button>
+    </div>
+    } @else {
+    <!-- Stream existing video if available -->
+    @if (getVideoStreamUrl(getCurrentLanguage())) {
+    <div class="flex items-center mt-2">
+      <video
+        [src]="getVideoStreamUrl(getCurrentLanguage())"
         class="w-20 h-20 mt-2 border rounded"
         controls
       ></video>
@@ -177,6 +192,7 @@
         <app-mediaview
           [component]="component"
           [language]="getCurrentLanguage()"
+          [base64]="!!videoPreviewUrls[getCurrentLanguage()]"
         ></app-mediaview>
       </div>
     </div>
