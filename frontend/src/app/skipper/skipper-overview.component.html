@@ -121,48 +121,6 @@
         </p>
       </div>
     </div>
-
-    <!-- Toggle Button -->
-    <button
-      class="text-yellow-400 text-lg mt-3 self-start hover:underline hover:text-yellow-800 focus:outline-none"
-      (click)="toggleSection.hidden = !toggleSection.hidden"
-    >
-      {{
-        toggleSection.hidden
-          ? ("SHOW_PROGRESS" | translate)
-          : ("HIDE_PROGRESS" | translate)
-      }}
-    </button>
-
-    <div #toggleSection hidden class="mt-2">
-      <p class="text-lg font-medium text-gray-700 mb-1">
-        {{ "TRAINING_PROGRESS" | translate }}
-      </p>
-
-      <div class="space-y-2">
-        @if (skipper.trainings.length === 0) {
-        <p class="text-gray-500 italic">
-          {{ "NO_TRAINING_STARTED" | translate }}
-        </p>
-        } @for (training of skipper.trainings; track $index) { @if
-        (training.progressPercentage > 0) {
-        <div>
-          <div class="flex justify-between text-xs text-gray-600 mb-1">
-            <span class="text-lg font-semibold">{{
-              training.name || "No name"
-            }}</span>
-            <span class="text-sm">{{ training.progressPercentage }}%</span>
-          </div>
-          <div class="w-full bg-gray-200 rounded-full h-2">
-            <div
-              class="bg-yellow-500 h-2.5 rounded-full"
-              [style.width.%]="training.progressPercentage"
-            ></div>
-          </div>
-        </div>
-        } }
-      </div>
-    </div>
   </div>
   }
 </div>
