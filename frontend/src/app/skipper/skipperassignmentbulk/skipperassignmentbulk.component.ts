@@ -32,7 +32,7 @@ export class SkipperassignmentbulkComponent implements OnInit {
     private skipperService: SkipperService,
     private route: ActivatedRoute,
     private router: Router
-  ) {}
+  ) { }
 
   async ngOnInit() {
     try {
@@ -112,17 +112,19 @@ export class SkipperassignmentbulkComponent implements OnInit {
   }
 
   assignSelectedSkippers() {
-    if (this.selectedSkippers.length > 0) {
-      console.debug('Navigating with:', {
-        trainingId: this.trainingId,
-        selectedSkippers: this.selectedSkippers.map(s => ({ userId: s.userId, name: `${s.firstname} ${s.lastname}` }))
-      });
-      this.router.navigate(['/' + this.userData.role?.toLowerCase() + '/fleet-exam-request-form'], {
-        queryParams: { trainingId: this.trainingId },
-        state: { selectedSkippers: this.selectedSkippers }
-      });
-    }
+    const userIds = this.selectedSkippers.map(s => s.userId);
+    this.skipperService.assignSkippers(this.trainingId, userIds).subscribe(() => {
+      console.log('Assigned');
+      this.router.navigate(['/' + this.userData.role?.toLowerCase() + '/training-overview']);
+    });
   }
+
+  requestExamsForSelectedSkippers() {
+  this.router.navigate(['/' + this.userData.role?.toLowerCase() + '/fleet-exam-request-form'], {
+    queryParams: { trainingId: this.trainingId },
+    state: { selectedSkippers: this.selectedSkippers }
+  });
+}
 
   isAssigned(skipper: SkipperDTO): boolean {
     return this.assigned?.some(a => a.skipperId === skipper.userId && a.attemptsRemaining > 0) ?? false;

@@ -96,6 +96,14 @@ export class SkipperassignmentComponent implements OnInit {
     return this.selectedTrainings.some(t => t.id === training.id);
   }
 
+  assignSelectedTraining() {
+    const trainingIds = this.selectedTrainings.map(t => t.id);
+    this.skipperService.assignTrainings(this.userId, trainingIds).subscribe(() => {
+      console.log("assigned");
+      this.router.navigate(['/' + this.userData.role?.toLowerCase() + '/skipper-overview']);
+    });
+  }
+
   requestExamsForSelectedTrainings() {
     const trainingIds = this.selectedTrainings.map(t => t.id);
     this.router.navigate(['/' + this.userData.role?.toLowerCase() + '/skipper-multi-exam-request-form'], {
