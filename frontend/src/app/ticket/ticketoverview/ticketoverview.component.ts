@@ -12,8 +12,10 @@ import { SharedModule } from '../../../shared/shared.module';
   styleUrl: './ticketoverview.component.css'
 })
 export class TicketoverviewComponent {
-  categories: any = ["All", "Training", "Certificate", "Finance", "Other"];
+  categories: string[] = ["All", "Training", "Certificate", "Finance", "Other"];
+  priorities: string[] = ["All", "High", "Medium", "Low"]
   selectedCategory: string = "All";
+  selectedPriority: string = "All"
   tickets: TicketDTO[] = [];
   searchText: string = '';
   showTickets: TicketDTO[] = [];
@@ -23,7 +25,8 @@ export class TicketoverviewComponent {
   async ngOnInit(){
     this.ticketService.getAllTickets().subscribe(p => {
       this.tickets = p;
-      this.applyFilter(this.selectedCategory);
+      this.applyCategoryFilter(this.selectedCategory);
+      this.applyCategoryFilter(this.selectedPriority);
     });
   }
 
@@ -32,9 +35,11 @@ export class TicketoverviewComponent {
     this.showTickets = this.tickets?.filter(item => {
       const matchesCategory =
         this.selectedCategory === 'All' || item.category === this.selectedCategory.toLowerCase();
+      const matchesPriority =
+        this.selectedPriority === 'All' || item.priority === this.selectedPriority.toLowerCase();
       const matchesSearch =
         item.title?.toLowerCase().includes(keyword);
-      return matchesCategory && matchesSearch;
+      return matchesCategory && matchesPriority && matchesSearch;
     }) || [];
   }
 
@@ -42,8 +47,14 @@ export class TicketoverviewComponent {
     this.applyCombinedFilter();
   }
 
-  applyFilter(category: string) {
-    this.selectedCategory = category;
-    this.applyCombinedFilter();
-  }
+  applyCategoryFilter(category: string) {
+  this.selectedCategory = category;
+  this.applyCombinedFilter();
+}
+
+applyPriorityFilter(priority: string) {
+  this.selectedPriority = priority;
+  this.applyCombinedFilter();
+}
+
 }
