@@ -78,10 +78,19 @@
     <!-- Submit -->
     <button
       type="submit"
-      [disabled]="ticketForm.invalid"
       class="bg-yellow-400 hover:bg-yellow-500 text-white font-semibold py-2 px-4 rounded-lg text-sm shadow-md transition-all"
     >
       Submit Ticket
     </button>
   </form>
+  <div class="relative w-full mt-4">
+    @if (saveMessage) {
+    <div
+      [ngClass]="{ 'bg-green-500': isSuccess, 'bg-red-500': !isSuccess }"
+      class="absolute left-0 mt-2 px-4 py-2 rounded text-white shadow-lg"
+    >
+      {{ saveMessage | translate }}
+    </div>
+    }
+  </div>
 </div>

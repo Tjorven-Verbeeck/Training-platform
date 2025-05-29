@@ -1,0 +1,108 @@
+package ap.periskal.backend.service;
+
+import ap.periskal.backend.dto.TicketDTO;
+import ap.periskal.backend.exception.notfound.UserNotFoundException;
+import ap.periskal.backend.exception.validation.ticket.InvalidTicketDataException;
+import ap.periskal.backend.model.Ticket;
+import ap.periskal.backend.model.User;
+import ap.periskal.backend.repository.TicketRepository;
+import ap.periskal.backend.repository.UserRepository;
+
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.mockito.ArgumentCaptor;
+
+import java.time.LocalDateTime;
+import java.util.Optional;
+
+import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.*;
+
+public class TicketServiceTest {
+
+    private TicketRepository ticketRepository;
+    private UserRepository userRepository;
+    private TicketService ticketService;
+
+    @BeforeEach
+    void setUp() {
+        ticketRepository = mock(TicketRepository.class);
+        userRepository = mock(UserRepository.class);
+        ticketService = new TicketService(ticketRepository, userRepository);
+    }
+
+    @Test
+    void givenValidTicket_whenCreateTicket_thenSaveAndReturnTicket() {
+        TicketDTO dto = TicketDTO.builder()
+                .title("Issue A")
+                .description("Details")
+                .category("Bug")
+                .priority("High")
+                .userId("PER00181")
+                .build();
+
+        User mockUser = new User();
+        mockUser.setUserId("PER00181");
+
+        when(userRepository.findByUserId("PER00181")).thenReturn(Optional.of(mockUser));
+
+        LocalDateTime now = LocalDateTime.now();
+
+        Ticket savedTicket = Ticket.builder()
+                .id(1L)
+                .title("Issue A")
+                .description("Details")
+                .category("Bug")
+                .priority("High")
+                .creationDate(now)
+                .user(mockUser)
+                .build();
+
+        when(ticketRepository.save(any(Ticket.class))).thenReturn(savedTicket);
+
+        Ticket result = ticketService.createTicket(dto, now);
+
+        assertEquals("Issue A", result.getTitle());
+        assertEquals("High", result.getPriority());
+        assertEquals("Bug", result.getCategory());
+        assertEquals("Details", result.getDescription());
+        assertEquals(mockUser, result.getUser());
+
+        ArgumentCaptor<Ticket> ticketCaptor = ArgumentCaptor.forClass(Ticket.class);
+        verify(ticketRepository).save(ticketCaptor.capture());
+        Ticket captured = ticketCaptor.getValue();
+
+        assertEquals("Issue A", captured.getTitle());
+    }
+
+    @Test
+    void givenInvalidTitle_whenCreateTicket_thenThrowInvalidTicketDataException() {
+        TicketDTO dto = TicketDTO.builder()
+                .title(" ") // Blank title (invalid)
+                .description("Missing title")
+                .category("Bug")
+                .priority("High")
+                .userId("PER00181")
+                .build();
+
+        User mockUser = new User();
+        mockUser.setUserId("PER00181");
+
+        when(userRepository.findByUserId("PER00181")).thenReturn(Optional.of(mockUser));
+
+        assertThrows(InvalidTicketDataException.class, () -> {
+            ticketService.createTicket(dto, LocalDateTime.now());
+        });
+    }
+
+    @Test
+    void givenInvalidUser_whenCreateTicket_thenThrowIfUserNotFound() {
+        TicketDTO dto = TicketDTO.builder().userId("missingUser").build();
+        when(userRepository.findByUserId("missingUser")).thenReturn(Optional.empty());
+
+        assertThrows(UserNotFoundException.class, () -> {
+            ticketService.createTicket(dto, LocalDateTime.now());
+        });
+    }
+}
