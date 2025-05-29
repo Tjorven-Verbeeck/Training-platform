@@ -25,7 +25,7 @@ export class SkipperMultiExamRequestFormComponent implements OnInit {
     vatNumber: '',
     email: '',
     address: '',
-    skipperId: '', // Changed to single skipperId
+    skipperId: '',
     trainingIds: []
   };
   userData: any;
@@ -53,7 +53,7 @@ export class SkipperMultiExamRequestFormComponent implements OnInit {
       this.userData = await this.authService.getUserData();
       this.route.queryParams.subscribe(params => {
         this.userId = params['userId'];
-        this.formData.skipperId = this.userId || ''; // Set single skipperId
+        this.formData.skipperId = this.userId || '';
         this.trainingIds = params['trainingIds']?.split(',').map((id: string) => +id) || [];
         this.formData.trainingIds = this.trainingIds;
         console.debug('SkipperMultiExamRequestFormComponent: skipperId=', this.formData.skipperId, 'trainingIds=', this.formData.trainingIds);
