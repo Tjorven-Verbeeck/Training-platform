@@ -9,7 +9,7 @@ import { TrainingService } from '../training/training.service';
 @Component({
   selector: 'app-skipper-overview',
   standalone: true,
-  imports: [RouterLink, RouterLinkActive, SharedModule],
+  imports: [RouterLink, SharedModule],
   templateUrl: './skipper-overview.component.html',
   styleUrl: './skipper-overview.component.css',
 })
@@ -19,10 +19,10 @@ export class SkipperComponent implements OnInit {
   trainings: Training[] | undefined;
   activeExamTrainings: Training[] = [];
   userData: any = [];
-  showTrainingsBool: boolean = true; // Default to expanded
+  showTrainingsBool: boolean = true;
   currentPage: number = 0;
   pageSize: number = 10;
-  totalPages: number = 1; // Default to 1 to avoid division issues
+  totalPages: number = 1;
   totalElements: number = 0;
 
   constructor(
@@ -47,7 +47,7 @@ export class SkipperComponent implements OnInit {
       (data) => {
         this.skippers = data;
         this.totalElements = data.length;
-        this.totalPages = Math.ceil(this.totalElements / this.pageSize) || 1; // Ensure at least 1 page
+        this.totalPages = Math.ceil(this.totalElements / this.pageSize) || 1;
         this.updateDisplayedSkippers();
         console.log(this.skippers);
       },
