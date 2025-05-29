@@ -1,6 +1,6 @@
 package ap.periskal.backend.service;
 
-import ap.periskal.backend.exception.io.FtpConnectionExceptions;
+import ap.periskal.backend.exception.io.FtpConnectionException;
 import ap.periskal.backend.exception.io.FtpStreamException;
 import ap.periskal.backend.exception.io.IOException;
 import org.apache.commons.net.ftp.FTPFile;
@@ -132,7 +132,7 @@ class FtpServiceTest {
                     doThrow(new java.io.IOException("Connection refused"))
                             .when(mockClient).connect(anyString(), anyInt());
                 })) {
-            assertThrows(FtpConnectionExceptions.class, () -> ftpService.listFilesOnFtpServer());
+            assertThrows(FtpConnectionException.class, () -> ftpService.listFilesOnFtpServer());
         }
     }
 
