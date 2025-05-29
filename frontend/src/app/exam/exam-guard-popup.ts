@@ -30,6 +30,7 @@ import { CommonModule } from '@angular/common';
     </div>
   `
 })
+
 export class ExamGuardPopupComponent {
   @Output() decision = new EventEmitter<boolean>();
 

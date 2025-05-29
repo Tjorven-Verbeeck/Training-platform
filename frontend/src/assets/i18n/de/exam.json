@@ -56,5 +56,11 @@
     "SELECTED_SKIPPER": "Ausgewählter Skipper",
     "SUBMIT_EXAM_REQUESTS": "Prüfungsanfragen einreichen",
     "REQUEST_EXAMS": "Prüfungen anfordern",
-    "EXAM_REQUESTS_SUCCESS": "Prüfungen erfolgreich angefordert"
+    "EXAM_REQUESTS_SUCCESS": "Prüfungen erfolgreich angefordert",
+    "ARE_YOU_SURE_SUBMIT_EXAM": "Sind Sie sicher, dass Sie die Prüfung abschicken möchten?",
+    "YES_SUBMIT": "Ja, abschicken",
+    "NO_CANCEL": "Nein, abbrechen",
+    "QUESTION_NOT_ANSWERED_PROCEED": "Sie haben die Frage nicht beantwortet. Möchten Sie trotzdem fortfahren?",
+    "YES_PROCEED": "Ja, fortfahren",
+    "NO_GO_BACK": "Nein, zurück"
 }
