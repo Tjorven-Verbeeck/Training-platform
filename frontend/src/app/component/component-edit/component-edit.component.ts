@@ -24,7 +24,7 @@ export class ComponentEditComponent {
   isSuccess?: boolean;
   loading: boolean = false;
   imagePreviewUrls: { [key: string]: string } = {};
-  videoPreviewUrls: { [key: string]: string } = {}; // For local previews of newly uploaded videos
+  videoPreviewUrls: { [key: string]: string } = {}; 
   userData: any = [];
   componentImages: { [key: string]: File | null } = {};
   componentVideos: { [key: string]: File | null } = {};
@@ -48,8 +48,7 @@ export class ComponentEditComponent {
           if (media && component.mediaType === "image/jpeg") {
             this.imagePreviewUrls[lang] = media;
           }
-          // Video previews will use streaming URLs, so no need to set videoPreviewUrls here
-        });
+          });
       } else {
         console.error("Component is null or undefined.");
       }
@@ -160,7 +159,7 @@ export class ComponentEditComponent {
         if (type === 'image') {
           this.imagePreviewUrls[language] = reader.result as string;
         } else if (type === 'video') {
-          this.videoPreviewUrls[language] = reader.result as string; // Local preview for new videos
+          this.videoPreviewUrls[language] = reader.result as string; 
         }
       };
     } else {
@@ -218,18 +217,18 @@ export class ComponentEditComponent {
   }
 
   deleteImage(): void {
-    this.imagePreviewUrls[this.getCurrentLanguage()] = '';
-    this.componentImages[this.getCurrentLanguage()] = null;
-    const field = `base64Media${this.getCurrentLanguage()}`;
-    this.component = { ...this.component, [field]: undefined };
-    const fileInput = document.querySelector(`input[type="file"]#fileInput`) as HTMLInputElement;
-    if (fileInput) fileInput.value = '';
-  }
+  this.imagePreviewUrls[this.getCurrentLanguage()] = '';
+  this.componentImages[this.getCurrentLanguage()] = new File([], '');
+  const field = `base64Media${this.getCurrentLanguage()}`;
+  this.component = { ...this.component, [field]: undefined };
+  const fileInput = document.querySelector(`input[type="file"]#fileInput`) as HTMLInputElement;
+  if (fileInput) fileInput.value = '';
+}
 
-  deleteVideo(): void {
-    this.videoPreviewUrls[this.getCurrentLanguage()] = '';
-    this.componentVideos[this.getCurrentLanguage()] = null;
-    const fileInput = document.querySelector(`input[type="file"]#fileInputVideo`) as HTMLInputElement;
-    if (fileInput) fileInput.value = '';
-  }
+deleteVideo(): void {
+  this.videoPreviewUrls[this.getCurrentLanguage()] = '';
+  this.componentVideos[this.getCurrentLanguage()] = new File([], '');
+  const fileInput = document.querySelector(`input[type="file"]#fileInputVideo`) as HTMLInputElement;
+  if (fileInput) fileInput.value = '';
+}
 }

@@ -153,82 +153,85 @@ public class ComponentService {
 
         List<String> languages = List.of("English", "Dutch", "German", "French");
         for (String lang : languages) {
+
             MultipartFile imgFile = images != null ? images.get(lang) : null;
-            if (imgFile != null && !imgFile.isEmpty()) {
-                try {
-                    byte[] bytes = imgFile.getBytes();
-                    switch (lang) {
-                        case "English" -> component.setImageEnglish(bytes);
-                        case "Dutch" -> component.setImageDutch(bytes);
-                        case "German" -> component.setImageGerman(bytes);
-                        case "French" -> component.setImageFrench(bytes);
+            if (imgFile != null) {
+                if (!imgFile.isEmpty()) {
+                    try {
+                        byte[] bytes = imgFile.getBytes();
+                        switch (lang) {
+                            case "English" -> component.setImageEnglish(bytes);
+                            case "Dutch" -> component.setImageDutch(bytes);
+                            case "German" -> component.setImageGerman(bytes);
+                            case "French" -> component.setImageFrench(bytes);
+                        }
+                    } catch (java.io.IOException e) {
+                        throw new FileReadException("Failed to read image for " + lang);
                     }
-                } catch (java.io.IOException e) {
-                    throw new FileReadException("Failed to read image for " + lang);
-                }
-            } else {
-                switch (lang) {
-                    case "English" -> component.setImageEnglish(null);
-                    case "Dutch" -> component.setImageDutch(null);
-                    case "German" -> component.setImageGerman(null);
-                    case "French" -> component.setImageFrench(null);
+                } else {
+                    switch (lang) {
+                        case "English" -> component.setImageEnglish(null);
+                        case "Dutch" -> component.setImageDutch(null);
+                        case "German" -> component.setImageGerman(null);
+                        case "French" -> component.setImageFrench(null);
+                    }
                 }
             }
-
             MultipartFile newVideo = videos != null ? videos.get(lang) : null;
-            if (newVideo != null && !newVideo.isEmpty()) {
-                String oldPath = switch (lang) {
-                    case "English" -> component.getVideoPathEnglish();
-                    case "Dutch" -> component.getVideoPathDutch();
-                    case "German" -> component.getVideoPathGerman();
-                    case "French" -> component.getVideoPathFrench();
-                    default -> null;
-                };
-                if (oldPath != null && !oldPath.isBlank()) {
-                    boolean removed = ftpService.deleteFile(oldPath);
-                    log.info("Deleted old FTP video '{}': {}", oldPath, removed);
-                }
+            if (newVideo != null) {
+                if (!newVideo.isEmpty()) {
+                    String oldPath = switch (lang) {
+                        case "English" -> component.getVideoPathEnglish();
+                        case "Dutch" -> component.getVideoPathDutch();
+                        case "German" -> component.getVideoPathGerman();
+                        case "French" -> component.getVideoPathFrench();
+                        default -> null;
+                    };
+                    if (oldPath != null && !oldPath.isBlank()) {
+                        boolean removed = ftpService.deleteFile(oldPath);
+                        log.info("Deleted old FTP video '{}': {}", oldPath, removed);
+                    }
 
-                String originalName = newVideo.getOriginalFilename();
-                String ext = (originalName != null && originalName.contains("."))
-                        ? originalName.substring(originalName.lastIndexOf('.'))
-                        : "";
-                String uniqueName = UUID.randomUUID().toString() + ext;
-                List<String> updatedFolder;
-                try (InputStream in = newVideo.getInputStream()) {
-                    updatedFolder = ftpService.uploadVideo(uniqueName, in);
-                } catch (java.io.IOException e) {
-                    log.error("Error streaming component video to FTP", e);
-                    throw new FileReadException("Could not upload component video to FTP");
-                }
+                    String originalName = newVideo.getOriginalFilename();
+                    String ext = (originalName != null && originalName.contains("."))
+                            ? originalName.substring(originalName.lastIndexOf('.'))
+                            : "";
+                    String uniqueName = UUID.randomUUID().toString() + ext;
+                    List<String> updatedFolder;
+                    try (InputStream in = newVideo.getInputStream()) {
+                        updatedFolder = ftpService.uploadVideo(uniqueName, in);
+                    } catch (java.io.IOException e) {
+                        log.error("Error streaming component video to FTP", e);
+                        throw new FileReadException("Could not upload component video to FTP");
+                    }
 
-                log.info("Now in groep9: {}", updatedFolder);
+                    log.info("Now in groep9: {}", updatedFolder);
 
-                String remotePath = "groep9/" + uniqueName;
-                switch (lang) {
-                    case "English" -> component.setVideoPathEnglish(remotePath);
-                    case "Dutch" -> component.setVideoPathDutch(remotePath);
-                    case "German" -> component.setVideoPathGerman(remotePath);
-                    case "French" -> component.setVideoPathFrench(remotePath);
-                }
-            } else {
-                String oldPath = switch (lang) {
-                    case "English" -> component.getVideoPathEnglish();
-                    case "Dutch" -> component.getVideoPathDutch();
-                    case "German" -> component.getVideoPathGerman();
-                    case "French" -> component.getVideoPathFrench();
-                    default -> null;
-                };
-                if (oldPath != null && !oldPath.isBlank()) {
-                    boolean removed = ftpService.deleteFile(oldPath);
-                    log.info("Deleted old FTP video '{}': {}", oldPath, removed);
-                }
-
-                switch (lang) {
-                    case "English" -> component.setVideoPathEnglish(null);
-                    case "Dutch" -> component.setVideoPathDutch(null);
-                    case "German" -> component.setVideoPathGerman(null);
-                    case "French" -> component.setVideoPathFrench(null);
+                    String remotePath = "groep9/" + uniqueName;
+                    switch (lang) {
+                        case "English" -> component.setVideoPathEnglish(remotePath);
+                        case "Dutch" -> component.setVideoPathDutch(remotePath);
+                        case "German" -> component.setVideoPathGerman(remotePath);
+                        case "French" -> component.setVideoPathFrench(remotePath);
+                    }
+                } else {
+                    String oldPath = switch (lang) {
+                        case "English" -> component.getVideoPathEnglish();
+                        case "Dutch" -> component.getVideoPathDutch();
+                        case "German" -> component.getVideoPathGerman();
+                        case "France" -> component.getVideoPathFrench();
+                        default -> null;
+                    };
+                    if (oldPath != null && !oldPath.isBlank()) {
+                        boolean removed = ftpService.deleteFile(oldPath);
+                        log.info("Deleted old FTP video '{}': {}", oldPath, removed);
+                    }
+                    switch (lang) {
+                        case "English" -> component.setVideoPathEnglish(null);
+                        case "Dutch" -> component.setVideoPathDutch(null);
+                        case "German" -> component.setVideoPathGerman(null);
+                        case "French" -> component.setVideoPathFrench(null);
+                    }
                 }
             }
         }
