@@ -1,0 +1,21 @@
+{
+    "CREATE_TICKET": "Ticket aanmaken",
+    "VIEW_TICKETS": "Bekijk tickets",
+    "TITLE": "Titel",
+    "TITLE_PLACEHOLDER": "Training wil niet laden",
+    "DESCRIPTION": "Beschrijving",
+    "DESCRIPTION_PLACEHOLDER": "Als ik op een training druk, wordt de training niet geladen.",
+    "CATEGORY": "Categorie",
+    "SELECT_CATEGORY": "Selecteer categorie",
+    "TRAINING": "Training",
+    "FINANCE": "Financiën",
+    "OTHER": "Andere",
+    "PRIORITY": "Prioriteit",
+    "LOW": "Laag",
+    "MEDIUM": "Medium",
+    "HIGH": "Hoog",
+    "SUBMIT_TICKET": "Ticket indienen",
+    "TITLE_REQUIRED": "Titel vereist",
+    "CATEGORY_REQUIRED": "Categorie vereist",
+    "TICKET_CREATED_SUCCESFULLY": "Ticket succesvol aangemaakt"
+}
