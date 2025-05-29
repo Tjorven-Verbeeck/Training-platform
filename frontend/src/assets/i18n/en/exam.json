@@ -11,6 +11,7 @@
     "EXAM_PROGRESS": "Exam progress",
     "TIME_REMAINING": "Time remaining",
     "EXAM": "Exam",
+    "NO_EXAMS": "Currently no active trainings with an exam",
     "VALID_FOR": "Valid for",
     "ISSUE_DATE": "Issue date",
     "CERTIFICATE_DETAILS": "Certificate details",
@@ -56,5 +57,11 @@
     "SELECTED_SKIPPER": "Selected Skipper",
     "SUBMIT_EXAM_REQUESTS": "Submit Exam Requests",
     "REQUEST_EXAMS": "Request Exams",
-    "EXAM_REQUESTS_SUCCESS": "Exams requested successfully"
+    "EXAM_REQUESTS_SUCCESS": "Exams requested successfully",
+    "ARE_YOU_SURE_SUBMIT_EXAM": "Are you sure you want to submit the exam?",
+    "YES_SUBMIT": "Yes, submit",
+    "NO_CANCEL": "No, cancel",
+    "QUESTION_NOT_ANSWERED_PROCEED": "You have not answered the question. Do you still want to proceed?",
+    "YES_PROCEED": "Yes, proceed",
+    "NO_GO_BACK": "No, go back"
 }

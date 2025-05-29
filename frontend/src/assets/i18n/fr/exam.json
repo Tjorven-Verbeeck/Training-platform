@@ -56,5 +56,12 @@
     "SELECTED_SKIPPER": "Skipper sélectionné",
     "SUBMIT_EXAM_REQUESTS": "Soumettre les demandes d'examen",
     "REQUEST_EXAMS": "Demander des examens",
-    "EXAM_REQUESTS_SUCCESS": "Examens demandés avec succès"
+    "EXAM_REQUESTS_SUCCESS": "Examens demandés avec succès",
+    "ARE_YOU_SURE_SUBMIT_EXAM": "Êtes-vous sûr de vouloir soumettre l'examen ?",
+    "YES_SUBMIT": "Oui, soumettre",
+    "NO_CANCEL": "Non, annuler",
+    "QUESTION_NOT_ANSWERED_PROCEED": "Vous n’avez pas répondu à la question. Voulez-vous quand même continuer ?",
+    "YES_PROCEED": "Oui, continuer",
+    "NO_GO_BACK": "Non, revenir",
+    "NO_EXAMS": "Actuellement aucune formation active avec un examen"
 }

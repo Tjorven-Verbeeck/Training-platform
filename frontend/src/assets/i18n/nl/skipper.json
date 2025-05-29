@@ -22,5 +22,7 @@
     "DESELECT_ALL": "Alles deselecteren",
     "SELECTED_SKIPPERS": "Geselecteerde schippers",
     "SEARCH_SKIPPERS": "Schippers zoeken...",
-    "SKIPPER_NOT_FOUND": "Schipper niet gevonden"
+    "SKIPPER_NOT_FOUND": "Schipper niet gevonden",
+    "SKIPPER_ID": "Schipper ID",
+    "VIEW_PROGRESS": "Bekijk voortgang"
 }

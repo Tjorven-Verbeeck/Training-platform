@@ -22,5 +22,7 @@
     "DESELECT_ALL": "Désélectionner tout",
     "SELECTED_SKIPPERS": "Skippers sélectionnés",
     "SEARCH_SKIPPERS": "Recherche de skippers...",
-    "SKIPPER_NOT_FOUND": "Skipper introuvable"
+    "SKIPPER_NOT_FOUND": "Skipper introuvable",
+    "SKIPPER_ID": "ID du Skipper",
+    "VIEW_PROGRESS": "Voir la progression"
 }
