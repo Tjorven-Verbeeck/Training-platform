@@ -19,6 +19,8 @@ export class SkipperComponent implements OnInit {
   trainings: Training[] | undefined;
   showTrainings: Training[] | undefined;
   userData: any = []
+    showTrainingsBool: boolean = true;
+
   
   constructor(private trainingService: TrainingService, private skipperService: SkipperService, private authService: AuthService) {}
   
@@ -50,5 +52,8 @@ export class SkipperComponent implements OnInit {
     p=>{
       this.trainings = p
     }) 
+  }
+  toggleTrainings() {
+    this.showTrainingsBool = !this.showTrainings;
   }
 }
