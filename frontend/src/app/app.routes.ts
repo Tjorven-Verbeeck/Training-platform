@@ -33,6 +33,7 @@ import { FleetExamRequestFormComponent } from './exam/fleetexamrequestform/fleet
 import { TicketcreationComponent } from './ticket/ticketcreation/ticketcreation.component';
 import { PersonalticketoverviewComponent } from './ticket/personalticketoverview/personalticketoverview.component';
 import { FaqComponent } from './faq/faq.component';
+import { TicketoverviewComponent } from './ticket/ticketoverview/ticketoverview.component';
 
 export const routes: Routes = [
     {path: 'administrator', component: SharedDashboardComponent, canActivate:[AuthGuard], data: { expectedRoles: ["Administrator"] }, children: [
@@ -73,6 +74,7 @@ export const routes: Routes = [
         {path:"results/:userId", component: SkipperResultsComponent},
         {path:"progress", component: SkipperprogressComponent},
         {path:"faq", component: FaqComponent},
+        {path:"help", component: TicketoverviewComponent},
         {path:"", redirectTo: 'training-overview', pathMatch: "full"}
     ]},
     {path: 'fleetmanager', component: SharedDashboardComponent, canActivate:[AuthGuard], data: { expectedRoles: ["Administrator", "Support", "Fleetmanager"] }, children: [

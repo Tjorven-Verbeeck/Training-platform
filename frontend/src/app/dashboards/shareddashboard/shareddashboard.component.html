@@ -81,6 +81,21 @@
               {{ "TEMPLATE" | translate }}
             </a>
           </li>
+          } @if (userData.role == "Support") {
+          <li>
+            <a
+              routerLink="/{{ userData.role?.toLowerCase() }}/help"
+              routerLinkActive="active-link"
+              class="flex items-center px-2 py-2 rounded hover:bg-gray-100 text-gray-700 font-bold"
+            >
+              <img
+                src="/help.ico"
+                alt="Help Icon"
+                class="w-[25px] h-[25px] mr-2"
+              />
+              {{ "TICKETS" | translate }}
+            </a>
+          </li>
           } @if (userData.role == "Skipper") {
           <li>
             <a

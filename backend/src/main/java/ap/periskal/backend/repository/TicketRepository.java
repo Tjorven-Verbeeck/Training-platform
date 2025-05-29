@@ -1,11 +1,11 @@
 package ap.periskal.backend.repository;
 
-import org.springframework.data.repository.ListCrudRepository;
+import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 
 import ap.periskal.backend.model.Ticket;
 
 @Repository
-public interface TicketRepository extends ListCrudRepository<Ticket, Long> {
+public interface TicketRepository extends JpaRepository<Ticket, Long> {
 
 }

@@ -17,5 +17,9 @@
     "SUBMIT_TICKET": "Ticket indienen",
     "TITLE_REQUIRED": "Titel vereist",
     "CATEGORY_REQUIRED": "Categorie vereist",
-    "TICKET_CREATED_SUCCESFULLY": "Ticket succesvol aangemaakt"
+    "TICKET_CREATED_SUCCESFULLY": "Ticket succesvol aangemaakt",
+    "TICKETS": "Ticketten",
+    "TICKET_OVERVIEW": "Overzicht tickets",
+    "SEARCH_TICKETS": "Zoek tickets",
+    "ANSWER_TICKET": "Antwoord ticket"
 }

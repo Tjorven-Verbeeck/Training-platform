@@ -1,14 +1,14 @@
 import { Injectable } from '@angular/core';
 import { TicketDTO} from '../types';
-import { lastValueFrom } from 'rxjs';
+import { lastValueFrom, Observable} from 'rxjs';
 import { environment } from '../../environments/environment';
-import { HttpClient, HttpHeaders } from '@angular/common/http';
+import { HttpClient} from '@angular/common/http';
 
 @Injectable({
   providedIn: 'root'
 })
 export class TicketService {
-  private apiUrl = `${environment.apiUrl}/help/new`;
+  private apiUrl = `${environment.apiUrl}/help`;
 
   constructor(private http: HttpClient) {}
 
@@ -19,7 +19,7 @@ export class TicketService {
           userId
         };
         return await lastValueFrom(this.http.post<TicketDTO>(
-          this.apiUrl,
+          this.apiUrl + "/new",
           payload,
           { headers: { 'Content-Type': 'application/json' } }
         ));
@@ -27,5 +27,9 @@ export class TicketService {
         console.error("Error saving ticket:", error);
         throw new Error("Failed to save ticket");
       }
+    }
+  
+  getAllTickets(): Observable<TicketDTO[]> {
+      return this.http.get<TicketDTO[]>(this.apiUrl);
     }
 }

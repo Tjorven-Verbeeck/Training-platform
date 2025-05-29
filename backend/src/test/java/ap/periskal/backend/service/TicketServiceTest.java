@@ -13,6 +13,7 @@ import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 
 import java.time.LocalDateTime;
+import java.util.List;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -104,5 +105,36 @@ public class TicketServiceTest {
         assertThrows(UserNotFoundException.class, () -> {
             ticketService.createTicket(dto, LocalDateTime.now());
         });
+    }
+
+    @Test
+    void givenValidTickets_whenGetAllTickets_thenReturnTicketDTOList() {
+        User mockUser = new User();
+        mockUser.setUserId("PER00181");
+
+        Ticket ticket = Ticket.builder()
+                .id(1L)
+                .title("Issue B")
+                .description("Details about Issue B")
+                .category("Bug")
+                .priority("Medium")
+                .creationDate(LocalDateTime.now())
+                .user(mockUser)
+                .build();
+
+        List<Ticket> ticketList = List.of(ticket);
+        when(ticketRepository.findAll()).thenReturn(ticketList);
+
+        List<TicketDTO> result = ticketService.getAllTickets();
+
+        assertEquals(1, result.size());
+        TicketDTO dto = result.get(0);
+        assertEquals("Issue B", dto.getTitle());
+        assertEquals("Details about Issue B", dto.getDescription());
+        assertEquals("Bug", dto.getCategory());
+        assertEquals("Medium", dto.getPriority());
+        assertEquals("PER00181", dto.getUserId());
+
+        verify(ticketRepository).findAll();
     }
 }

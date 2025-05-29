@@ -1,6 +1,8 @@
 package ap.periskal.backend.service;
 
 import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
 
 import org.springframework.stereotype.Service;
 
@@ -40,5 +42,29 @@ public class TicketService {
                 .build();
 
         return ticketRepository.save(ticket);
+    }
+
+    public List<TicketDTO> getAllTickets() {
+        List<TicketDTO> tickets = ticketRepository.findAll()
+                .stream()
+                .map(this::convertToTicketDTO)
+                .toList();
+        if (tickets.isEmpty()) {
+            String message = "No tickets found.";
+            log.error(message);
+            return new ArrayList<>();
+        }
+        return tickets;
+    }
+
+    private TicketDTO convertToTicketDTO(Ticket ticket) {
+        return new TicketDTO(
+                ticket.getId(),
+                ticket.getTitle(),
+                ticket.getDescription(),
+                ticket.getCategory(),
+                ticket.getPriority(),
+                ticket.getCreationDate(),
+                ticket.getUser().getUserId());
     }
 }
