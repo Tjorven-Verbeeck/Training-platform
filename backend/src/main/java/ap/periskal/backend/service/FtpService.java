@@ -165,33 +165,6 @@ public class FtpService {
         }
     }
 
-    public byte[] downloadFile(String remotePath) {
-        FTPSClient ftp = null;
-        ByteArrayOutputStream out = new ByteArrayOutputStream();
-        try {
-            ftp = setupClient();
-            String[] parts = remotePath.split("/", 2);
-            String dir = parts.length > 1 ? parts[0] : ".";
-            String file = parts.length > 1 ? parts[1] : parts[0];
-
-            ftp.changeWorkingDirectory(dir);
-            if (!ftp.retrieveFile(file, out)) {
-                log.warn("FTP download returned no data for {} at {}", file, remotePath);
-                return null;
-            }
-            return out.toByteArray();
-        } catch (java.io.IOException e) {
-            log.error("Failed to download '{}'", remotePath, e);
-            return null;
-        } finally {
-            try {
-                out.close();
-            } catch (java.io.IOException ignored) {
-            }
-            safeDisconnect(ftp);
-        }
-    }
-
     public long getFileSize(String remotePath) {
         FTPSClient ftp = null;
         try {
