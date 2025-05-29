@@ -1,0 +1,135 @@
+<div class="p-4">
+  <div class="flex justify-between items-center mb-4">
+    <h1 class="text-xl font-bold">FAQ</h1>
+    <button (click)="showModal = true"
+      class="bg-yellow-400 hover:bg-yellow-500 text-white px-4 py-2 rounded shadow">
+      + {{ 'ADD_FAQ' | translate }}
+    </button>
+  </div>
+
+  <div class="mb-8">
+    <h2 class="text-xl font-semibold mb-4"></h2>
+    <p class="text-gray-600 mb-6">{{ 'ALL_FAQS' | translate }}:</p>
+
+    <!-- FAQ List -->
+    @if (!loading && faqs.length > 0) {
+      <div class="space-y-6">
+        @for (faq of faqs; track faq.id) {
+          <div class="bg-white rounded-lg shadow p-5">
+            <div class="flex items-start">
+              <div class="mr-3 mt-1">
+                <img src="/smallfaqicon.ico" alt="FAQ icon" class="w-5 h-5">
+              </div>
+              <div class="flex-1">
+                <h3 class="font-semibold text-lg">{{ faq.faqEnglish }}</h3>
+                <p class="text-gray-700 mt-1">{{ faq.answerEnglish }}</p>
+                
+                <div class="flex gap-3 mt-3">
+
+                  <span class="text-sm text-white bg-green-600 px-2 py-1 rounded">EN</span>
+                  
+                  <!-- Dutch -->
+                  <span class="text-sm text-white px-2 py-1 rounded" 
+                        [ngClass]="{'bg-green-600': faq.faqDutch, 'bg-red-600': !faq.faqDutch}">
+                    NL
+                  </span>
+                  
+                  <!-- French -->
+                  <span class="text-sm text-white px-2 py-1 rounded" 
+                        [ngClass]="{'bg-green-600': faq.faqFrench, 'bg-red-600': !faq.faqFrench}">
+                    FR
+                  </span>
+                  
+                  <!-- German -->
+                  <span class="text-sm text-white px-2 py-1 rounded" 
+                        [ngClass]="{'bg-green-600': faq.faqGerman, 'bg-red-600': !faq.faqGerman}">
+                    DE
+                  </span>
+                </div>
+              </div>
+              <button (click)="deleteFaq(faq.id!)" class="text-red-500 hover:text-red-700 ml-4">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                </svg>
+              </button>
+            </div>
+          </div>
+        }
+      </div>
+    }
+    @else {
+        <p> No FAQs </p>
+    }
+
+  <!-- FAQ Modal -->
+  @if (showModal) {
+    <div class="fixed inset-0 backdrop-blur-sm flex justify-center items-start pt-20 z-50">
+      <div class="bg-white rounded-lg shadow-lg w-full max-w-3xl p-6">
+        <div class="flex justify-center gap-2 mb-4">
+          <button *ngFor="let lang of languages"
+                  (click)="selectedLang = lang"
+                  [ngClass]="{
+                    'bg-yellow-400 text-white': selectedLang === lang,
+                    'bg-gray-200': selectedLang !== lang
+                  }"
+                  class="px-4 py-2 rounded transition-colors">
+            {{ getLangLabel(lang) }}
+          </button>
+        </div>
+
+        <form [formGroup]="faqForm" (ngSubmit)="onSubmit()" class="space-y-4">
+          @if (selectedLang === 'en') {
+            <div>
+              <label class="block font-semibold">Question (EN)</label>
+              <input formControlName="faqEnglish" class="w-full border rounded px-3 py-2" />
+            </div>
+            <div>
+              <label class="block font-semibold">Answer (EN)</label>
+              <textarea formControlName="answerEnglish" class="w-full border rounded px-3 py-2"></textarea>
+            </div>
+          }
+          @if (selectedLang === 'nl') {
+            <div>
+              <label class="block font-semibold">Question (NL)</label>
+              <input formControlName="faqDutch" class="w-full border rounded px-3 py-2" />
+            </div>
+            <div>
+              <label class="block font-semibold">Answer (NL)</label>
+              <textarea formControlName="answerDutch" class="w-full border rounded px-3 py-2"></textarea>
+            </div>
+          }
+          @if (selectedLang === 'fr') {
+            <div>
+              <label class="block font-semibold">Question (FR)</label>
+              <input formControlName="faqFrench" class="w-full border rounded px-3 py-2" />
+            </div>
+            <div>
+              <label class="block font-semibold">Answer (FR)</label>
+              <textarea formControlName="answerFrench" class="w-full border rounded px-3 py-2"></textarea>
+            </div>
+          }
+          @if (selectedLang === 'de') {
+            <div>
+              <label class="block font-semibold">Question (DE)</label>
+              <input formControlName="faqGerman" class="w-full border rounded px-3 py-2" />
+            </div>
+            <div>
+              <label class="block font-semibold">Answer (DE)</label>
+              <textarea formControlName="answerGerman" class="w-full border rounded px-3 py-2"></textarea>
+            </div>
+          }
+
+          <div class="flex justify-end gap-2 mt-4">
+            <button type="button" (click)="showModal = false"
+              class="px-4 py-2 bg-gray-300 hover:bg-gray-400 rounded">Cancel</button>
+            <button type="submit" [disabled]="faqForm.invalid"
+              class="px-4 py-2 bg-blue-500 text-white rounded hover:bg-blue-600">
+              Save FAQ
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  }
+</div>
+</div>

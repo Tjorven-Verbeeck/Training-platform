@@ -204,6 +204,24 @@ export interface ExamResultDetailsDTO {
     trainingNameDutch: string;
 }
 
+export interface Faq {
+    id: number;
+    question: string;
+    answer: string;
+
+    faqEnglish: string;
+    answerEnglish: string;
+
+    faqDutch: string;
+    answerDutch: string;
+
+    faqFrench: string;
+    answerFrench: string;
+
+    faqGerman: string;
+    answerGerman: string;
+}
+
 export interface TicketDTO {
     id: Number;
     title: string;
