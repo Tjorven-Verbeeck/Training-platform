@@ -38,6 +38,7 @@ import java.util.Optional;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyList;
 import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.doThrow;
@@ -83,7 +84,7 @@ class ComponentServiceTest {
                 when(moduleRepository.findById(module.getId())).thenReturn(Optional.of(module));
                 when(moduleRepository.findById(999L)).thenReturn(Optional.empty());
                 when(userRepository.save(any(User.class))).thenReturn(user);
-                when(componentRepository.saveAll(any(List.class)))
+                when(componentRepository.saveAll(anyList()))
                                 .thenReturn(List.of(activeComponent, inactiveComponent));
                 when(componentRepository.save(any(Component.class))).thenAnswer(invocation -> {
                         Component component = invocation.getArgument(0);
