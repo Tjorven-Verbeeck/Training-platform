@@ -96,6 +96,20 @@
               {{ "TICKETS" | translate }}
             </a>
           </li>
+          <li>
+            <a
+              routerLink="/{{ userData.role?.toLowerCase() }}/faq"
+              routerLinkActive="active-link"
+              class="flex items-center px-2 py-2 rounded hover:bg-gray-100 text-gray-700 font-bold"
+            >
+              <img
+                src="/smallfaqicon.ico"
+                alt="Faq Icon"
+                class="w-[25px] h-[25px] mr-2"
+              />
+              FAQ
+            </a>
+          </li>
           } @if (userData.role == "Skipper") {
           <li>
             <a
