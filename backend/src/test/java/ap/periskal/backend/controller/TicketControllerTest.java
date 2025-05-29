@@ -1,6 +1,7 @@
 package ap.periskal.backend.controller;
 
 import static org.mockito.Mockito.mock;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -8,6 +9,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import org.springframework.http.MediaType;
 
 import java.time.LocalDateTime;
+import java.util.List;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -25,51 +27,81 @@ import ap.periskal.backend.service.TicketService;
 
 public class TicketControllerTest {
 
-    private MockMvc mockMvc;
-    private TicketService ticketService;
-    private static final ObjectMapper objectMapper = new ObjectMapper();
+        private MockMvc mockMvc;
+        private TicketService ticketService;
+        private static final ObjectMapper objectMapper = new ObjectMapper();
 
-    @BeforeEach
-    void setUp() {
-        ticketService = mock(TicketService.class);
-        TicketController ticketController = new TicketController(ticketService);
-        mockMvc = MockMvcBuilders.standaloneSetup(ticketController)
-                .setControllerAdvice(new GlobalExceptionHandler())
-                .build();
-    }
+        @BeforeEach
+        void setUp() {
+                ticketService = mock(TicketService.class);
+                TicketController ticketController = new TicketController(ticketService);
+                mockMvc = MockMvcBuilders.standaloneSetup(ticketController)
+                                .setControllerAdvice(new GlobalExceptionHandler())
+                                .build();
+        }
 
-    @Test
-    void givenValidTicket_whenCreateTicket_thenReturnsCreated() throws Exception {
-        // Given
-        TicketDTO dto = TicketDTO.builder()
-                .title("Issue B")
-                .description("Info")
-                .category("Question")
-                .priority("Low")
-                .userId("PER00181")
-                .build();
+        @Test
+        void givenValidTicket_whenCreateTicket_thenReturnsCreated() throws Exception {
+                TicketDTO dto = TicketDTO.builder()
+                                .title("Issue B")
+                                .description("Info")
+                                .category("Question")
+                                .priority("Low")
+                                .userId("PER00181")
+                                .build();
 
-        User user = new User();
-        user.setUserId("PER00181");
+                User user = new User();
+                user.setUserId("PER00181");
 
-        Ticket ticket = Ticket.builder()
-                .id(2L)
-                .title(dto.getTitle())
-                .description(dto.getDescription())
-                .category(dto.getCategory())
-                .priority(dto.getPriority())
-                .creationDate(LocalDateTime.now())
-                .user(user)
-                .build();
+                Ticket ticket = Ticket.builder()
+                                .id(2L)
+                                .title(dto.getTitle())
+                                .description(dto.getDescription())
+                                .category(dto.getCategory())
+                                .priority(dto.getPriority())
+                                .creationDate(LocalDateTime.now())
+                                .user(user)
+                                .build();
 
-        Mockito.when(ticketService.createTicket(Mockito.any(), Mockito.any())).thenReturn(ticket);
+                Mockito.when(ticketService.createTicket(Mockito.any(), Mockito.any())).thenReturn(ticket);
 
-        // When/Then
-        mockMvc.perform(post("/help/new")
-                .contentType(MediaType.APPLICATION_JSON)
-                .content(objectMapper.writeValueAsString(dto)))
-                .andExpect(status().isCreated())
-                .andExpect(jsonPath("$.title").value("Issue B"))
-                .andExpect(jsonPath("$.priority").value("Low"));
-    }
+                mockMvc.perform(post("/help/new")
+                                .contentType(MediaType.APPLICATION_JSON)
+                                .content(objectMapper.writeValueAsString(dto)))
+                                .andExpect(status().isCreated())
+                                .andExpect(jsonPath("$.title").value("Issue B"))
+                                .andExpect(jsonPath("$.priority").value("Low"));
+        }
+
+        @Test
+        void givenValidTickets_whenGetAllTickets_thenReturnsTicketList() throws Exception {
+                TicketDTO ticket1 = TicketDTO.builder()
+                                .id(1L)
+                                .title("Test Ticket 1")
+                                .description("Test Description 1")
+                                .category("Finance")
+                                .priority("High")
+                                .creationDate(LocalDateTime.now())
+                                .userId("PER00001")
+                                .build();
+
+                TicketDTO ticket2 = TicketDTO.builder()
+                                .id(2L)
+                                .title("Test Ticket 2")
+                                .description("Test Description 2")
+                                .category("Training")
+                                .priority("Low")
+                                .creationDate(LocalDateTime.now())
+                                .userId("PER00002")
+                                .build();
+
+                Mockito.when(ticketService.getAllTickets()).thenReturn(List.of(ticket1, ticket2));
+
+                mockMvc.perform(get("/help")
+                                .contentType(MediaType.APPLICATION_JSON))
+                                .andExpect(status().isOk())
+                                .andExpect(jsonPath("$[0].title").value("Test Ticket 1"))
+                                .andExpect(jsonPath("$[1].title").value("Test Ticket 2"))
+                                .andExpect(jsonPath("$.length()").value(2));
+        }
 }

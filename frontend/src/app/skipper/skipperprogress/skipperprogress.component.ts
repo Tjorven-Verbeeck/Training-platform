@@ -42,7 +42,7 @@ export class SkipperprogressComponent {
     const keyword = this.searchText?.toLowerCase() || '';
 
     this.showSkippers = this.skippers?.filter(skipper => {
-      const fullName = `${skipper.firstname} + ${skipper.lastname}`.toLowerCase();
+      const fullName = `${skipper.firstname} ${skipper.lastname}`.toLowerCase();
       return fullName.includes(keyword);
     }) || [];
   }
