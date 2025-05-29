@@ -65,6 +65,20 @@ export class ComponentService {
     return await lastValueFrom(this.http.get<ComponentDTO>(this.apiUrl + "/" + id))
   }
 
+
+  getVideo(componentId: number): string {
+  const lang = localStorage.getItem('selectedLang') || 'en';
+  console.log("ser "+lang)
+  return `${this.apiUrl}/${componentId}/video?lang=${encodeURIComponent(lang)}`;
+  }
+  getVideoAdmin(componentId: number, lang: string): string{
+    console.log("seradmin " + lang)
+    return `${this.apiUrl}/${componentId}/video?lang=${lang}`;
+  }
+
+
+
+
   getMediaByLanguage(component: ComponentDTO, language: string): string | null {
     switch (language) {
       case 'English': return component.base64MediaEnglish ?? null;
@@ -83,4 +97,5 @@ export class ComponentService {
     const lang = localStorage.getItem('selectedLang') || 'en';
     return new HttpHeaders({ 'Accept-Language': lang });
   }
+
 }

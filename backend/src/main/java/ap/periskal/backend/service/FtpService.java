@@ -1,21 +1,18 @@
 package ap.periskal.backend.service;
 
 import lombok.extern.slf4j.Slf4j;
-import org.apache.commons.net.ftp.FTP;
-import org.apache.commons.net.ftp.FTPFile;
-import org.apache.commons.net.ftp.FTPReply;
-import org.apache.commons.net.ftp.FTPSClient;
 import org.apache.commons.net.PrintCommandListener;
+import org.apache.commons.net.ftp.*;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
-
-import ap.periskal.backend.exception.io.FTPConnectionException;
+import ap.periskal.backend.exception.io.FtpConnectionException;
+import ap.periskal.backend.exception.io.FtpStreamException;
 import ap.periskal.backend.exception.io.IOException;
 
-import java.io.ByteArrayOutputStream;
-import java.io.InputStream;
-import java.io.PrintWriter;
-import java.net.SocketException;
+import java.io.*;
+import java.nio.file.Path;
+import java.nio.file.Paths;
+import java.time.Duration;
 import java.util.Arrays;
 import java.util.List;
 import java.util.stream.Collectors;
@@ -33,47 +30,57 @@ public class FtpService {
     @Value("${ftp.pass}")
     private String ftpPass;
 
-    FTPSClient setupClient() throws IOException {
+    private static final int FTP_PORT = 9910;
+
+    private static final int CONNECT_TIMEOUT = 120000;
+    private static final int DATA_TIMEOUT = 600000;
+    private static final int SOCKET_TIMEOUT = 1200000;
+
+    public FTPSClient setupClient() throws IOException {
         FTPSClient ftp = new FTPSClient("SSL", false);
         ftp.setAuthValue("SSL");
-        ftp.addProtocolCommandListener(new PrintCommandListener(new PrintWriter(System.out)));
+
+        ftp.setConnectTimeout(CONNECT_TIMEOUT);
+        ftp.setDataTimeout(Duration.ofMillis(DATA_TIMEOUT));
+        ftp.setDefaultTimeout(SOCKET_TIMEOUT);
+        ftp.setControlKeepAliveTimeout(Duration.ofSeconds(1200));
+
+        ftp.addProtocolCommandListener(new PrintCommandListener(new PrintWriter(System.out), true));
+
         try {
-            ftp.connect(ftpHost, 9910);
-        } catch (SocketException e) {
-            // TODO Auto-generated catch block
-            e.printStackTrace();
+            log.debug("Connecting to FTP server {} on port {}", ftpHost, FTP_PORT);
+            ftp.connect(ftpHost, FTP_PORT);
         } catch (java.io.IOException e) {
-            throw new FTPConnectionException("failed to connect to the ftp server");
+            throw new FtpConnectionException("Failed to connect to FTP server: " + e.getMessage());
         }
+
         int reply = ftp.getReplyCode();
         if (!FTPReply.isPositiveCompletion(reply)) {
-            try {
-                ftp.disconnect();
-            } catch (java.io.IOException e) {
-
-                throw new FTPConnectionException("failed to disconnect to the ftp server");
-            }
-            throw new IOException("Exception in connecting to FTP Server");
+            safeDisconnect(ftp);
+            throw new IOException("FTP refused connection, replyCode=" + reply);
         }
+
         try {
             if (!ftp.login(ftpUser, ftpPass)) {
-                ftp.disconnect();
+                safeDisconnect(ftp);
                 throw new IOException("Could not login to FTP server");
             }
         } catch (java.io.IOException e) {
-
-            throw new FTPConnectionException("failed to connect to the ftp server");
+            safeDisconnect(ftp);
+            throw new FtpConnectionException("FTP login failed: " + e.getMessage());
         }
+
         try {
             ftp.setFileType(FTP.BINARY_FILE_TYPE);
             ftp.execPBSZ(0);
             ftp.execPROT("P");
+            ftp.enterLocalPassiveMode();
+            ftp.setControlKeepAliveTimeout(Duration.ofSeconds(60));
         } catch (java.io.IOException e) {
-
-            throw new IOException("failed to setting up file properties");
+            safeDisconnect(ftp);
+            throw new IOException("Failed to set FTP file properties: " + e.getMessage());
         }
 
-        ftp.enterLocalPassiveMode();
         return ftp;
     }
 
@@ -86,56 +93,54 @@ public class FtpService {
                     .map(FTPFile::getName)
                     .collect(Collectors.toList());
         } catch (java.io.IOException e) {
-            log.error("FTP connection failed", e);
-            throw new IOException("FTP Connection failed");
+            throw new IOException("FTP listFiles failed");
         } finally {
-            if (ftp != null && ftp.isConnected()) {
-                try {
-                    ftp.logout();
-                    ftp.disconnect();
-                } catch (java.io.IOException e) {
-                    log.warn("Something went wrong with logging out");
-                }
-
-            }
+            safeDisconnect(ftp);
         }
     }
 
     public List<String> uploadVideo(String remoteFilename, InputStream videoStream) {
         FTPSClient ftp = null;
+        File tempFile = null;
         try {
+            tempFile = File.createTempFile("video-upload-", ".mp4");
+            try (FileOutputStream fos = new FileOutputStream(tempFile)) {
+                byte[] buffer = new byte[8192];
+                int bytesRead;
+                while ((bytesRead = videoStream.read(buffer)) != -1) {
+                    fos.write(buffer, 0, bytesRead);
+                }
+            }
+
             ftp = setupClient();
             String dir = "groep9";
+
             if (!ftp.changeWorkingDirectory(dir)) {
                 ftp.makeDirectory(dir);
                 ftp.changeWorkingDirectory(dir);
             }
-            boolean ok = ftp.storeFile(remoteFilename, videoStream);
 
-            FTPFile[] updatedFiles = ftp.listFiles();
-            List<String> updatedNames = Arrays.stream(updatedFiles)
-                    .map(FTPFile::getName)
-                    .collect(Collectors.toList());
-            log.info("Upload of '{}' to '/{}/' {}", remoteFilename, dir, ok ? "succeeded" : "failed");
-            log.info("Contents of '{}': {}", dir, updatedNames);
-            return updatedNames;
-        } catch (java.io.IOException e) {
-            log.error("FTPS upload failed", e);
-            throw new IOException("FTPS upload failed for " + remoteFilename);
-        } finally {
-            if (ftp != null && ftp.isConnected()) {
-                try {
-                    ftp.logout();
-                    ftp.disconnect();
-                } catch (java.io.IOException e) {
-                    log.warn("Something went wrong with logging out");
-                }
+            try (FileInputStream fis = new FileInputStream(tempFile)) {
+                boolean ok = ftp.storeFile(remoteFilename, fis);
+                FTPFile[] updated = ftp.listFiles();
+                List<String> names = Arrays.stream(updated)
+                        .map(FTPFile::getName)
+                        .collect(Collectors.toList());
+
+                log.info("Upload of '{}' to '/{}/' {}", remoteFilename, dir,
+                        ok ? "succeeded" : "failed");
+                return names;
             }
+        } catch (java.io.IOException e) {
+            throw new IOException("FTPS upload failed: " + e.getMessage());
+        } finally {
             try {
                 videoStream.close();
-            } catch (java.io.IOException e) {
-                log.warn("Something went wrong with closing videostream");
+            } catch (java.io.IOException ignored) {
             }
+            if (tempFile != null && tempFile.exists())
+                tempFile.delete();
+            safeDisconnect(ftp);
         }
     }
 
@@ -146,62 +151,104 @@ public class FtpService {
             String[] parts = remotePath.split("/", 2);
             String dir = parts.length > 1 ? parts[0] : ".";
             String file = parts.length > 1 ? parts[1] : parts[0];
+
             ftp.changeWorkingDirectory(dir);
             boolean deleted = ftp.deleteFile(file);
+
             log.info("Deleted '{}' from '{}': {}", file, dir, deleted);
             return deleted;
         } catch (java.io.IOException e) {
             log.error("Failed to delete '{}'", remotePath, e);
             return false;
         } finally {
-            if (ftp != null && ftp.isConnected()) {
-                try {
-                    ftp.logout();
-                    ftp.disconnect();
-                } catch (java.io.IOException e) {
-                    log.warn("Something went wrong with logging out");
-                }
-            }
+            safeDisconnect(ftp);
         }
     }
 
-    public byte[] downloadFile(String remotePath) {
+    public long getFileSize(String remotePath) {
         FTPSClient ftp = null;
-        ByteArrayOutputStream out = new ByteArrayOutputStream();
         try {
             ftp = setupClient();
+
             String[] parts = remotePath.split("/", 2);
             String dir = parts.length > 1 ? parts[0] : ".";
             String file = parts.length > 1 ? parts[1] : parts[0];
-            ftp.changeWorkingDirectory(dir);
-            boolean success = ftp.retrieveFile(file, out);
-            if (!success) {
-                log.warn("FTP download returned no data for {} at {}", file, remotePath);
-                return null;
+
+            if (!ftp.changeWorkingDirectory(dir)) {
+                throw new IOException("Directory not found: " + dir);
             }
-            return out.toByteArray();
+
+            FTPFile[] files = ftp.listFiles(file);
+            if (files == null || files.length == 0 || !files[0].isFile()) {
+                throw new IOException("File not found or invalid: " + remotePath);
+            }
+
+            long size = files[0].getSize();
+            log.info("File size of '{}': {} bytes", remotePath, size);
+            return size;
         } catch (java.io.IOException e) {
-            log.error("Failed to download '{}'", remotePath, e);
-            return null;
+            throw new IOException("FTP file size retrieval error: " + e.getMessage());
         } finally {
-            if (ftp != null && ftp.isConnected()) {
-                try {
-                    ftp.logout();
-                    ftp.disconnect();
-                } catch (java.io.IOException e) {
-                    log.warn("Something went wrong with logging out");
-                }
-            }
-            try {
-                out.close();
-            } catch (java.io.IOException e) {
-                log.warn("Something went wrong with closing out");
-            }
+            safeDisconnect(ftp);
         }
     }
 
-    protected FTPSClient createClient() throws java.io.IOException {
-        return setupClient();
+    private FtpStream getFileStreamWithRetry(String remotePath, long offset, int retries) {
+        long start = System.currentTimeMillis();
+        for (int attempt = 0; attempt <= retries; attempt++) {
+            FTPSClient ftp = new FTPSClient();
+            try {
+                ftp.setConnectTimeout(CONNECT_TIMEOUT);
+                ftp.setDefaultTimeout(SOCKET_TIMEOUT);
+                ftp.setDataTimeout(Duration.ofMillis(DATA_TIMEOUT));
+                ftp.connect(ftpHost, FTP_PORT);
+                ftp.login(ftpUser, ftpPass);
+                ftp.execPBSZ(0);
+                ftp.execPROT("P");
+                ftp.enterLocalPassiveMode();
+                ftp.setFileType(FTP.BINARY_FILE_TYPE);
+                ftp.setControlKeepAliveTimeout(Duration.ofSeconds(1200));
+
+                Path path = Paths.get(remotePath);
+                String folder = path.getParent().toString().replace("\\", "/");
+                String fileName = path.getFileName().toString();
+
+                ftp.changeWorkingDirectory(folder);
+                ftp.setRestartOffset(offset);
+                InputStream inputStream = ftp.retrieveFileStream(fileName);
+                log.info("FTP stream setup took {} ms", System.currentTimeMillis() - start);
+                if (inputStream == null) {
+                    throw new FtpStreamException("Failed to retrieve file stream. Reply: " + ftp.getReplyString());
+                }
+                return new FtpStream(inputStream, ftp);
+            } catch (Exception e) {
+                log.warn("FTP attempt {}/{} failed: {}", attempt + 1, retries + 1, e.getMessage());
+                safeDisconnect(ftp);
+                if (attempt == retries) {
+                    throw new FtpStreamException("Exhausted retries for FTP file stream");
+                }
+                try {
+                    Thread.sleep(1000 * (attempt + 1));
+                } catch (InterruptedException ignored) {
+                }
+            }
+        }
+        throw new FtpStreamException("Unexpected FTP stream failure after retries");
+    }
+
+    public FtpStream getFileStream(String remotePath, long offset) {
+        return getFileStreamWithRetry(remotePath, offset, 3);
+    }
+
+    private void safeDisconnect(FTPClient ftpClient) {
+        try {
+            if (ftpClient != null && ftpClient.isConnected()) {
+                ftpClient.logout();
+                ftpClient.disconnect();
+            }
+        } catch (java.io.IOException e) {
+            log.warn("Error during safe disconnect", e);
+        }
     }
 
 }

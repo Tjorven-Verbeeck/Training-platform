@@ -68,7 +68,7 @@ public class JwtService {
         return extractClaim(token, Claims::getExpiration);
     }
 
-    private Claims extractAllClaims(String token) {
+    Claims extractAllClaims(String token) {
         log.debug("Extracting claims from token");
         try {
             return Jwts.parserBuilder()

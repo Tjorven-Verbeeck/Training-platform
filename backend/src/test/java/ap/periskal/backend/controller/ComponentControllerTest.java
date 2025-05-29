@@ -1,5 +1,6 @@
 package ap.periskal.backend.controller;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyMap;
 import static org.mockito.Mockito.*;
@@ -11,19 +12,26 @@ import java.util.List;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpMethod;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.converter.json.MappingJackson2HttpMessageConverter;
+import org.springframework.mock.web.MockHttpServletResponse;
 import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.MvcResult;
 import org.springframework.test.web.servlet.ResultActions;
+import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
+import org.springframework.web.servlet.mvc.method.annotation.StreamingResponseBody;
 
 import ap.periskal.backend.dto.ComponentDTO;
 import ap.periskal.backend.dto.ComponentShowAdminDTO;
 import ap.periskal.backend.dto.ComponentShowDTO;
 import ap.periskal.backend.exception.GlobalExceptionHandler;
 import ap.periskal.backend.exception.notfound.ComponentNotFoundException;
+import ap.periskal.backend.model.VideoStream;
 import ap.periskal.backend.service.ComponentService;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
@@ -259,6 +267,75 @@ class ComponentControllerTest {
                                 .andExpect(jsonPath("$.message").value(errorMessage))
                                 .andExpect(jsonPath("$.statusCode").value(404));
                 verify(componentService).getComponent(invalidComponentId);
+        }
+
+        @Test
+        void givenRangeHeader_whenStreamVideo_thenReturnsPartialContent() throws Exception {
+
+                Long componentId = 1L;
+                String lang = "en";
+                String rangeHeader = "bytes=0-1023";
+                byte[] videoBytes = new byte[1024];
+
+                StreamingResponseBody body = outputStream -> {
+                        outputStream.write(videoBytes);
+                        outputStream.flush();
+                };
+
+                VideoStream videoStream = new VideoStream(
+                                body,
+                                videoBytes.length,
+                                0,
+                                1023,
+                                5000,
+                                MediaType.valueOf("video/mp4"));
+
+                when(componentService.streamVideo(componentId, lang, rangeHeader)).thenReturn(videoStream);
+
+                MvcResult result = mockMvc.perform(MockMvcRequestBuilders.get("/component/{id}/video", componentId)
+                                .param("lang", lang)
+                                .header(HttpHeaders.RANGE, rangeHeader))
+                                .andReturn();
+
+                MockHttpServletResponse response = result.getResponse();
+
+                assertEquals(HttpStatus.PARTIAL_CONTENT.value(), response.getStatus());
+                assertEquals("video/mp4", response.getContentType());
+                assertEquals("bytes 0-1023/5000", response.getHeader(HttpHeaders.CONTENT_RANGE));
+                assertEquals("1024", response.getHeader(HttpHeaders.CONTENT_LENGTH));
+        }
+
+        @Test
+        void givenNoRangeHeader_whenStreamVideo_thenReturnsFullContent() throws Exception {
+
+                Long componentId = 1L;
+                String lang = "en";
+                byte[] videoBytes = new byte[5000];
+
+                StreamingResponseBody body = outputStream -> {
+                        outputStream.write(videoBytes);
+                        outputStream.flush();
+                };
+
+                VideoStream videoStream = new VideoStream(
+                                body,
+                                videoBytes.length,
+                                0,
+                                4999,
+                                5000,
+                                MediaType.valueOf("video/mp4"));
+
+                when(componentService.streamVideo(componentId, lang, null)).thenReturn(videoStream);
+
+                MvcResult result = mockMvc.perform(MockMvcRequestBuilders.get("/component/{id}/video", componentId)
+                                .param("lang", lang))
+                                .andReturn();
+
+                MockHttpServletResponse response = result.getResponse();
+
+                assertEquals(HttpStatus.OK.value(), response.getStatus());
+                assertEquals("video/mp4", response.getContentType());
+                assertEquals("5000", response.getHeader(HttpHeaders.CONTENT_LENGTH));
         }
 
         // endregion

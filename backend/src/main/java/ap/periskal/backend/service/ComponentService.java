@@ -7,22 +7,29 @@ import java.util.Base64;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
-import org.springframework.beans.factory.annotation.Value;
+import org.apache.commons.net.ftp.FTPSClient;
+import org.springframework.http.MediaType;
+import org.springframework.http.MediaTypeFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
+import org.springframework.web.servlet.mvc.method.annotation.StreamingResponseBody;
 
 import ap.periskal.backend.dto.ComponentDTO;
 import ap.periskal.backend.dto.ComponentShowAdminDTO;
 import ap.periskal.backend.dto.ComponentShowDTO;
 import ap.periskal.backend.exception.io.FileReadException;
+import ap.periskal.backend.exception.io.IOException;
 import ap.periskal.backend.exception.notfound.ComponentNotFoundException;
 import ap.periskal.backend.exception.notfound.ModuleNotFoundException;
+import ap.periskal.backend.exception.notfound.NotFoundException;
 import ap.periskal.backend.exception.validation.UnsupportedLanguageException;
 import ap.periskal.backend.model.Component;
 import ap.periskal.backend.model.Module;
+import ap.periskal.backend.model.VideoStream;
 import ap.periskal.backend.repository.ComponentRepository;
 import ap.periskal.backend.repository.ModuleRepository;
 import lombok.RequiredArgsConstructor;
@@ -36,9 +43,7 @@ public class ComponentService {
     private final ComponentRepository componentRepository;
     private final ModuleRepository moduleRepository;
     private final FtpService ftpService;
-
-    @Value("${upload.dir}/component/video")
-    private String uploadDirVideo;
+    private static final int BUFFER_SIZE = 1024 * 1024;
 
     private static final String VIDEO_BASE64_PREFIX = "data:video/mp4;base64,";
     private static final String IMAGE_BASE64_PREFIX = "data:image/jpeg;base64,";
@@ -148,83 +153,85 @@ public class ComponentService {
 
         List<String> languages = List.of("English", "Dutch", "German", "French");
         for (String lang : languages) {
+
             MultipartFile imgFile = images != null ? images.get(lang) : null;
-            if (imgFile != null && !imgFile.isEmpty()) {
-                try {
-                    byte[] bytes = imgFile.getBytes();
-                    switch (lang) {
-                        case "English" -> component.setImageEnglish(bytes);
-                        case "Dutch" -> component.setImageDutch(bytes);
-                        case "German" -> component.setImageGerman(bytes);
-                        case "French" -> component.setImageFrench(bytes);
+            if (imgFile != null) {
+                if (!imgFile.isEmpty()) {
+                    try {
+                        byte[] bytes = imgFile.getBytes();
+                        switch (lang) {
+                            case "English" -> component.setImageEnglish(bytes);
+                            case "Dutch" -> component.setImageDutch(bytes);
+                            case "German" -> component.setImageGerman(bytes);
+                            case "French" -> component.setImageFrench(bytes);
+                        }
+                    } catch (java.io.IOException e) {
+                        throw new FileReadException("Failed to read image for " + lang);
                     }
-                } catch (java.io.IOException e) {
-                    throw new FileReadException("Failed to read image for " + lang);
-                }
-            } else {
-                switch (lang) {
-                    case "English" -> component.setImageEnglish(null);
-                    case "Dutch" -> component.setImageDutch(null);
-                    case "German" -> component.setImageGerman(null);
-                    case "French" -> component.setImageFrench(null);
+                } else {
+                    switch (lang) {
+                        case "English" -> component.setImageEnglish(null);
+                        case "Dutch" -> component.setImageDutch(null);
+                        case "German" -> component.setImageGerman(null);
+                        case "French" -> component.setImageFrench(null);
+                    }
                 }
             }
-
             MultipartFile newVideo = videos != null ? videos.get(lang) : null;
-            if (newVideo != null && !newVideo.isEmpty()) {
-                String oldPath = switch (lang) {
-                    case "English" -> component.getVideoPathEnglish();
-                    case "Dutch" -> component.getVideoPathDutch();
-                    case "German" -> component.getVideoPathGerman();
-                    case "French" -> component.getVideoPathFrench();
-                    default -> null;
-                };
-                if (oldPath != null && !oldPath.isBlank()) {
-                    boolean removed = ftpService.deleteFile(oldPath);
-                    log.info("Deleted old FTP video '{}': {}", oldPath, removed);
-                }
+            if (newVideo != null) {
+                if (!newVideo.isEmpty()) {
+                    String oldPath = switch (lang) {
+                        case "English" -> component.getVideoPathEnglish();
+                        case "Dutch" -> component.getVideoPathDutch();
+                        case "German" -> component.getVideoPathGerman();
+                        case "French" -> component.getVideoPathFrench();
+                        default -> null;
+                    };
+                    if (oldPath != null && !oldPath.isBlank()) {
+                        boolean removed = ftpService.deleteFile(oldPath);
+                        log.info("Deleted old FTP video '{}': {}", oldPath, removed);
+                    }
 
-                String originalName = newVideo.getOriginalFilename();
-                String ext = (originalName != null && originalName.contains("."))
-                        ? originalName.substring(originalName.lastIndexOf('.'))
-                        : "";
-                String uniqueName = UUID.randomUUID().toString() + ext;
-                List<String> updatedFolder;
-                try (InputStream in = newVideo.getInputStream()) {
-                    updatedFolder = ftpService.uploadVideo(uniqueName, in);
-                } catch (java.io.IOException e) {
-                    log.error("Error streaming component video to FTP", e);
-                    throw new FileReadException("Could not upload component video to FTP");
-                }
+                    String originalName = newVideo.getOriginalFilename();
+                    String ext = (originalName != null && originalName.contains("."))
+                            ? originalName.substring(originalName.lastIndexOf('.'))
+                            : "";
+                    String uniqueName = UUID.randomUUID().toString() + ext;
+                    List<String> updatedFolder;
+                    try (InputStream in = newVideo.getInputStream()) {
+                        updatedFolder = ftpService.uploadVideo(uniqueName, in);
+                    } catch (java.io.IOException e) {
+                        log.error("Error streaming component video to FTP", e);
+                        throw new FileReadException("Could not upload component video to FTP");
+                    }
 
-                log.info("Now in groep9: {}", updatedFolder);
+                    log.info("Now in groep9: {}", updatedFolder);
 
-                String remotePath = "groep9/" + uniqueName;
-                switch (lang) {
-                    case "English" -> component.setVideoPathEnglish(remotePath);
-                    case "Dutch" -> component.setVideoPathDutch(remotePath);
-                    case "German" -> component.setVideoPathGerman(remotePath);
-                    case "French" -> component.setVideoPathFrench(remotePath);
-                }
-            } else {
-                String oldPath = switch (lang) {
-                    case "English" -> component.getVideoPathEnglish();
-                    case "Dutch" -> component.getVideoPathDutch();
-                    case "German" -> component.getVideoPathGerman();
-                    case "French" -> component.getVideoPathFrench();
-                    default -> null;
-                };
-                if (oldPath != null && !oldPath.isBlank()) {
-                    boolean removed = ftpService.deleteFile(oldPath);
-                    log.info("Deleted old FTP video '{}': {}", oldPath, removed);
-                }
-
-                // Clear path in the entity
-                switch (lang) {
-                    case "English" -> component.setVideoPathEnglish(null);
-                    case "Dutch" -> component.setVideoPathDutch(null);
-                    case "German" -> component.setVideoPathGerman(null);
-                    case "French" -> component.setVideoPathFrench(null);
+                    String remotePath = "groep9/" + uniqueName;
+                    switch (lang) {
+                        case "English" -> component.setVideoPathEnglish(remotePath);
+                        case "Dutch" -> component.setVideoPathDutch(remotePath);
+                        case "German" -> component.setVideoPathGerman(remotePath);
+                        case "French" -> component.setVideoPathFrench(remotePath);
+                    }
+                } else {
+                    String oldPath = switch (lang) {
+                        case "English" -> component.getVideoPathEnglish();
+                        case "Dutch" -> component.getVideoPathDutch();
+                        case "German" -> component.getVideoPathGerman();
+                        case "France" -> component.getVideoPathFrench();
+                        default -> null;
+                    };
+                    if (oldPath != null && !oldPath.isBlank()) {
+                        boolean removed = ftpService.deleteFile(oldPath);
+                        log.info("Deleted old FTP video '{}': {}", oldPath, removed);
+                    }
+                    switch (lang) {
+                        case "English" -> component.setVideoPathEnglish(null);
+                        case "Dutch" -> component.setVideoPathDutch(null);
+                        case "German" -> component.setVideoPathGerman(null);
+                        case "French" -> component.setVideoPathFrench(null);
+                    }
                 }
             }
         }
@@ -275,6 +282,152 @@ public class ComponentService {
         return convertToAdminDTO(component);
     }
 
+    public VideoStream streamVideo(Long componentId, String lang, String rangeHeader) throws IOException {
+        log.debug("Request to stream video for component ID {} in language {}", componentId, lang);
+
+        Component component = componentRepository.findById(componentId)
+                .orElseThrow(() -> {
+                    log.error("Component not found with ID: {}", componentId);
+                    return new NotFoundException("Component not found with ID: " + componentId);
+                });
+
+        String remotePath = getVideoPathByLanguage(component, lang);
+        log.debug("Video path: {}", remotePath);
+
+        long fileLength;
+        try {
+            fileLength = ftpService.getFileSize(remotePath);
+            log.debug("File length for {}: {} bytes", remotePath, fileLength);
+        } catch (IOException e) {
+            log.error("Failed to get file size for {}: {}", remotePath, e.getMessage());
+            throw new NotFoundException("Video file not found or inaccessible: " + remotePath);
+        }
+
+        long start = 0;
+        long end = fileLength - 1;
+
+        if (rangeHeader != null && !rangeHeader.isEmpty()) {
+            try {
+                log.debug("Processing range header: {}", rangeHeader);
+                String[] ranges = rangeHeader.substring("bytes=".length()).split("-");
+                start = Long.parseLong(ranges[0]);
+
+                if (ranges.length > 1 && !ranges[1].isEmpty()) {
+                    end = Long.parseLong(ranges[1]);
+                }
+
+                if (start >= fileLength) {
+                    log.warn("Invalid start range ({}) >= file length ({}), resetting to 0", start, fileLength);
+                    start = 0;
+                }
+
+                if (end >= fileLength) {
+                    end = fileLength - 1;
+                }
+
+                log.debug("Using range: {}-{} of {} bytes", start, end, fileLength);
+            } catch (Exception e) {
+                log.warn("Invalid range header: {}, using defaults", rangeHeader, e);
+                start = 0;
+                end = fileLength - 1;
+            }
+        }
+
+        long contentLength = end - start + 1;
+        log.debug("Content length to stream: {} bytes", contentLength);
+
+        final long finalStart = start;
+        final String finalRemotePath = remotePath;
+
+        FtpStream ftpStream = ftpService.getFileStream(finalRemotePath, finalStart);
+        InputStream in = ftpStream.inputStream;
+        FTPSClient client = ftpStream.client;
+
+        StreamingResponseBody body = out -> {
+            byte[] buffer = new byte[BUFFER_SIZE];
+            long bytesRemaining = contentLength;
+            int bytesRead;
+            long totalBytesStreamed = 0;
+            long lastLogTime = System.currentTimeMillis();
+
+            try {
+                log.info("Starting streaming for {} from offset {}, total bytes to stream: {}",
+                        finalRemotePath, finalStart, contentLength);
+
+                while (bytesRemaining > 0 &&
+                        (bytesRead = in.read(buffer, 0, (int) Math.min(buffer.length, bytesRemaining))) != -1) {
+                    try {
+                        out.write(buffer, 0, bytesRead);
+                        totalBytesStreamed += bytesRead;
+                        bytesRemaining -= bytesRead;
+
+                        long currentTime = System.currentTimeMillis();
+                        if (totalBytesStreamed % (1024 * 1024) == 0 || (currentTime - lastLogTime) >= 5000) {
+                            log.info(
+                                    "Streamed {} bytes ({} MB) for component ID {}, remaining: {} bytes, elapsed: {} ms",
+                                    totalBytesStreamed, totalBytesStreamed / (1024 * 1024), componentId,
+                                    bytesRemaining, (currentTime - lastLogTime));
+                            lastLogTime = currentTime;
+                        }
+                    } catch (java.io.IOException e) {
+
+                    }
+                }
+
+                try {
+                    out.flush();
+                    log.info("Completed streaming {} bytes for component ID {}, took {} ms",
+                            totalBytesStreamed, componentId, System.currentTimeMillis() - lastLogTime);
+                } catch (IOException e) {
+                    log.warn("Error flushing output stream: {}");
+                }
+            } catch (IOException e) {
+                log.error("Error streaming video file: {}: {}", finalRemotePath);
+                throw e;
+            } finally {
+                try {
+                    if (in != null) {
+                        in.close();
+                        log.debug("Closed input stream for {}", finalRemotePath);
+                    }
+                } catch (IOException e) {
+                    log.warn("Error closing input stream: {}");
+                }
+                try {
+                    if (client != null && client.isConnected()) {
+                        client.logout();
+                        client.disconnect();
+                        log.debug("Disconnected FTP client after stream");
+                    }
+                } catch (Exception e) {
+                    log.warn("Error disconnecting FTP client: {}");
+                }
+            }
+        };
+
+        MediaType mediaType = MediaTypeFactory.getMediaType(remotePath)
+                .orElse(MediaType.APPLICATION_OCTET_STREAM);
+        log.debug("Using media type: {}", mediaType);
+
+        return new VideoStream(body, contentLength, start, end, fileLength, mediaType);
+    }
+
+    private String getVideoPathByLanguage(Component component, String lang) {
+        String remotePath = switch (lang.toLowerCase()) {
+            case "en" -> component.getVideoPathEnglish();
+            case "nl" -> component.getVideoPathDutch();
+            case "de" -> component.getVideoPathGerman();
+            case "fr" -> component.getVideoPathFrench();
+            default -> throw new UnsupportedLanguageException("Unsupported language: " + lang);
+        };
+
+        if (remotePath == null || remotePath.isBlank()) {
+            throw new NotFoundException("No video found for language: " + lang);
+        }
+
+        return remotePath;
+    }
+
     private ComponentDTO convertToDTO(Component component) {
         return ComponentDTO.builder()
                 .id(component.getId())
@@ -293,7 +446,7 @@ public class ComponentService {
 
     ComponentShowAdminDTO convertToAdminDTO(Component component) {
         Map<String, String> texts = new HashMap<>();
-        Map<String, byte[]> images = new HashMap<>();
+        Map<String, String> images = new HashMap<>();
         Map<String, String> videos = new HashMap<>();
 
         texts.put("English", component.getTextEnglish());
@@ -301,61 +454,45 @@ public class ComponentService {
         texts.put("German", component.getTextGerman());
         texts.put("French", component.getTextFrench());
 
-        images.put("English", component.getImageEnglish());
-        images.put("Dutch", component.getImageDutch());
-        images.put("German", component.getImageGerman());
-        images.put("French", component.getImageFrench());
+        images.put("English", component.getImageEnglish() != null && component.getImageEnglish().length > 0
+                ? "data:image/jpeg;base64," + Base64.getEncoder().encodeToString(component.getImageEnglish())
+                : null);
+        images.put("Dutch", component.getImageDutch() != null && component.getImageDutch().length > 0
+                ? "data:image/jpeg;base64," + Base64.getEncoder().encodeToString(component.getImageDutch())
+                : null);
+        images.put("German", component.getImageGerman() != null && component.getImageGerman().length > 0
+                ? "data:image/jpeg;base64," + Base64.getEncoder().encodeToString(component.getImageGerman())
+                : null);
+        images.put("French", component.getImageFrench() != null && component.getImageFrench().length > 0
+                ? "data:image/jpeg;base64," + Base64.getEncoder().encodeToString(component.getImageFrench())
+                : null);
 
         videos.put("English", component.getVideoPathEnglish());
         videos.put("Dutch", component.getVideoPathDutch());
         videos.put("German", component.getVideoPathGerman());
         videos.put("French", component.getVideoPathFrench());
 
-        Map<String, String> base64Media = new HashMap<>();
-        String chosenMediaType = null;
-
-        for (String lang : texts.keySet()) {
-            byte[] img = images.get(lang);
-            if (img != null && img.length > 0) {
-                String b64 = Base64.getEncoder().encodeToString(img);
-                base64Media.put(lang, IMAGE_BASE64_PREFIX + b64);
-                chosenMediaType = "image/jpeg";
-                continue;
-            }
-
-            String path = videos.get(lang);
-            if (path != null && !path.trim().isEmpty()) {
-                byte[] vidBytes = ftpService.downloadFile(path);
-                if (vidBytes != null && vidBytes.length > 0) {
-                    String b64 = Base64.getEncoder().encodeToString(vidBytes);
-                    base64Media.put(lang, VIDEO_BASE64_PREFIX + b64);
-                    chosenMediaType = "video/mp4";
-                    continue;
-                } else {
-                    log.warn("FTP download returned no data for {} at {}", lang, path);
-                }
-            }
-
-            base64Media.put(lang, null);
-        }
-
         return ComponentShowAdminDTO.builder()
                 .id(component.getId())
                 .textEnglish(texts.get("English"))
-                .base64MediaEnglish(base64Media.get("English"))
+                .base64MediaEnglish(images.get("English"))
+                .videoPathEnglish(videos.get("English"))
                 .textDutch(texts.get("Dutch"))
-                .base64MediaDutch(base64Media.get("Dutch"))
+                .base64MediaDutch(images.get("Dutch"))
+                .videoPathDutch(videos.get("Dutch"))
                 .textGerman(texts.get("German"))
-                .base64MediaGerman(base64Media.get("German"))
+                .base64MediaGerman(images.get("German"))
+                .videoPathGerman(videos.get("German"))
                 .textFrench(texts.get("French"))
-                .base64MediaFrench(base64Media.get("French"))
-                .mediaType(chosenMediaType)
+                .base64MediaFrench(images.get("French"))
+                .videoPathFrench(videos.get("French"))
+                .mediaType(images.values().stream().anyMatch(Objects::nonNull) ? "image/jpeg" : "video/mp4")
                 .active(component.getActive())
                 .moduleId(component.getModule().getId())
                 .build();
     }
 
-    private ComponentShowDTO convertToShowDTO(Component component, String lang) {
+    ComponentShowDTO convertToShowDTO(Component component, String lang) {
         String language = getLanguage(lang);
 
         String text = getComponentField(component, "getText" + language, null);
@@ -402,22 +539,16 @@ public class ComponentService {
                     .moduleId(component.getModule().getId())
                     .build();
         } else if (videoPath != null && !videoPath.trim().isEmpty()) {
-            byte[] vidBytes = ftpService.downloadFile(videoPath);
             mediaType = "video/mp4";
-            if (vidBytes != null && vidBytes.length > 0) {
-                String b64 = Base64.getEncoder().encodeToString(vidBytes);
-                return ComponentShowDTO.builder()
-                        .id(component.getId())
-                        .text(text)
-                        .mediaType(mediaType)
-                        .base64Media(VIDEO_BASE64_PREFIX + b64)
-                        .active(component.getActive())
-                        .moduleId(component.getModule().getId())
-                        .build();
+            return ComponentShowDTO.builder()
+                    .id(component.getId())
+                    .text(text)
+                    .mediaType(mediaType)
+                    .base64Media(VIDEO_BASE64_PREFIX)
+                    .active(component.getActive())
+                    .moduleId(component.getModule().getId())
+                    .build();
 
-            } else {
-                throw new FileReadException("Could not download media file: " + videoPath);
-            }
         }
 
         return ComponentShowDTO.builder()
@@ -430,7 +561,7 @@ public class ComponentService {
                 .build();
     }
 
-    private String getLanguage(String lang) {
+    String getLanguage(String lang) {
         switch (lang) {
             case "de":
                 return "German";
@@ -447,32 +578,13 @@ public class ComponentService {
         }
     }
 
-    private String getComponentField(Component component, String methodName, String defaultValue) {
+    String getComponentField(Component component, String methodName, String defaultValue) {
         try {
             Method method = Component.class.getMethod(methodName);
             return (String) method.invoke(component);
         } catch (Exception e) {
             return defaultValue;
         }
-    }
-
-    public Map<String, String> saveComponentMedia(
-            MultipartFile videoFileEnglish,
-            MultipartFile videoFileDutch,
-            MultipartFile videoFileGerman,
-            MultipartFile videoFileFrench) {
-
-        Map<String, String> mediaPaths = new HashMap<>();
-        mediaPaths.putAll(
-                GlobalService.saveMedia(videoFileEnglish, uploadDirVideo, "English"));
-        mediaPaths.putAll(
-                GlobalService.saveMedia(videoFileDutch, uploadDirVideo, "Dutch"));
-        mediaPaths.putAll(
-                GlobalService.saveMedia(videoFileGerman, uploadDirVideo, "German"));
-        mediaPaths.putAll(
-                GlobalService.saveMedia(videoFileFrench, uploadDirVideo, "French"));
-
-        return mediaPaths;
     }
 
     public String getMediaType(String base64Media) {
