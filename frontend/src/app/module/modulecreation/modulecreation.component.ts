@@ -31,6 +31,7 @@ export class ModulecreationComponent implements OnInit {
   moduleComponents: ComponentDTO[] = [];
   imagePreviewUrls: { [key: string]: string } = {};
   videoPreviewUrls: { [key: string]: string } = {};
+  
 
   constructor(
     private moduleService: ModuleService,

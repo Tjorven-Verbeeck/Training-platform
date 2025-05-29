@@ -67,13 +67,20 @@
     </div>
     <div class="text-left">
       @if (language) {
+
       <app-mediaview
         [component]="component"
+        [base64]="base64!"
+        [videoPreviewUrls]="videoPreviewUrls"
         [language]="language"
       ></app-mediaview>
       }@else {
 
-      <app-mediaview [component]="component"></app-mediaview>
+      <app-mediaview
+        [component]="component"
+        [base64]="base64!"
+        [videoPreviewUrls]="videoPreviewUrls"
+      ></app-mediaview>
       }
     </div>
   </div>

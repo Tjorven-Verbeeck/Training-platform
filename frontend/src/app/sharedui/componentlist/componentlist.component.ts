@@ -17,12 +17,18 @@ export class ComponentlistComponent {
   @Input() showComponents?: ComponentDTO[]
   @Input() edit?: boolean
   @Input() language?: string
+@Input() videoPreviewUrls: { [language: string]: string } = {};
+@Input() base64: boolean = false;
+
 
   userData: any = [];
 
   constructor(private authService: AuthService){}
 
   async ngOnInit() {
+
+    console.log("wel "+this.base64)
+      
     if (this.edit) {
       try {
         this.userData = await this.authService.getUserData();

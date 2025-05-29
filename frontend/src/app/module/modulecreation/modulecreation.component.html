@@ -111,6 +111,9 @@
       <app-componentlist
         [loading]="loading"
         [showComponents]="showComponents"
+        [videoPreviewUrls]="videoPreviewUrls"
+        [base64]="true"
+        [language]="currentLanguage"
       ></app-componentlist>
       <button
         (click)="navigateToComponentCreation()"
@@ -147,6 +150,9 @@
     <app-componentlist
       [loading]="loading"
       [showComponents]="showComponents"
+      [videoPreviewUrls]="videoPreviewUrls"
+      [base64]="true"
+      [language]="currentLanguage"
     ></app-componentlist>
   </div>
 </div>
