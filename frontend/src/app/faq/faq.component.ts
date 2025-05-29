@@ -3,12 +3,13 @@ import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { FaqService } from './faq.service';
 import { ReactiveFormsModule } from '@angular/forms';
 import { Faq } from '../types';
+import { CommonModule } from '@angular/common';
 
 @Component({
   selector: 'app-faq',
   templateUrl: './faq.component.html',
   styleUrls: ['./faq.component.css'],
-  imports: [ReactiveFormsModule],
+  imports: [ReactiveFormsModule, CommonModule],
   standalone: true
 })
 
@@ -30,6 +31,20 @@ export class FaqComponent implements OnInit {
       answerGerman: ['']
     });
   }
+
+  languages = ['en', 'nl', 'fr', 'de'];
+  selectedLang = 'en';
+  showModal = false;
+
+getLangLabel(lang: string): string {
+  switch (lang) {
+    case 'en': return 'English';
+    case 'nl': return 'Dutch';
+    case 'fr': return 'French';
+    case 'de': return 'German';
+    default: return lang;
+  }
+}
 
   ngOnInit(): void {
     this.loadFaqs();
@@ -56,6 +71,7 @@ export class FaqComponent implements OnInit {
       next: (createdFaq) => {
         this.faqs.push(createdFaq);
         this.faqForm.reset();
+        this.showModal = false;
       }
     });
   }
