@@ -57,5 +57,6 @@
     "AVAILABLE_FOR_CERTIFICATION": "Beschikbaar voor certificering",
     "START_NOW":"Begin nu",
     "ALL_AVAILABLE_TRAININGS":"Alle beschikbare trainingen",
-    "SEARCH_TRAININGS": "Trainingen zoeken"
+    "SEARCH_TRAININGS": "Trainingen zoeken",
+    "ASSIGNED_ON": "Toegewezen op "
 }

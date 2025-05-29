@@ -62,5 +62,6 @@
     "NO_CANCEL": "Non, annuler",
     "QUESTION_NOT_ANSWERED_PROCEED": "Vous n’avez pas répondu à la question. Voulez-vous quand même continuer ?",
     "YES_PROCEED": "Oui, continuer",
-    "NO_GO_BACK": "Non, revenir"
+    "NO_GO_BACK": "Non, revenir",
+    "NO_EXAMS": "Actuellement aucune formation active avec un examen"
 }

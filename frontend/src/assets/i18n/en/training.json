@@ -57,5 +57,6 @@
     "AVAILABLE_FOR_CERTIFICATION": "Available for Certification",
     "START_NOW":"Start Now",
     "ALL_AVAILABLE_TRAININGS":"All available trainings",
-    "SEARCH_TRAININGS": "Search trainings..."
+    "SEARCH_TRAININGS": "Search trainings...",
+    "ASSIGNED_ON": "Assigned on "
 }
