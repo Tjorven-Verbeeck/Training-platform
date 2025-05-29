@@ -54,8 +54,7 @@
     },
     "LAST_ACCESSED": "laatst geopend: ",
     "NO_PROGRESS": "Je bent nog niet met een training begonnen.",
-    "ASSIGNED_BY_FLEET_MANAGER":"Toegewezen door Fleet Manager",
-    "ASSIGNED_ON":"Toegewezen op ",
+    "AVAILABLE_FOR_CERTIFICATION": "Beschikbaar voor certificering",
     "START_NOW":"Begin nu",
     "ALL_AVAILABLE_TRAININGS":"Alle beschikbare trainingen",
     "SEARCH_TRAININGS": "Trainingen zoeken"
