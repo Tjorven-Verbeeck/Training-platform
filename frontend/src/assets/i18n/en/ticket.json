@@ -17,5 +17,8 @@
     "SUBMIT_TICKET": "Submit ticket",
     "TITLE_REQUIRED": "Title required",
     "CATEGORY_REQUIRED": "Category required",
-    "TICKET_CREATED_SUCCESFULLY": "Ticket created succesfully"
+    "TICKET_CREATED_SUCCESFULLY": "Ticket created succesfully",
+    "TICKET": "Ticket",
+    "TICKET_OVERVIEW": "Ticket overview",
+    "SEARCH_TICKETS": "Search tickets"
 }

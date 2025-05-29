@@ -1,46 +1,41 @@
 <div class="container mx-auto p-6">
-  <h1 class="text-3xl font-bold mb-6">Ticket Overview</h1>
-  <div>
-    @if (categories.length != 0) {
-    <select
-      [(ngModel)]="selectedCategory"
-      [disabled]="categories.length === 0"
-      class="border border-gray-300 rounded px-2 py-1.5 mb-1.5 mt-3"
-      (change)="applyCategoryFilter(selectedCategory)"
-    >
-      @for (item of categories; track $index) {
-      <option>
-        {{ item }}
-      </option>
-      }
-    </select>
-    } @else {
-    <div></div>
-    <!-- Spacer to maintain alignment when no select is present -->
-    } @if (priorities.length != 0) {
-    <select
-      [(ngModel)]="selectedPriority"
-      [disabled]="priorities.length === 0"
-      class="border border-gray-300 rounded px-2 py-1.5 mb-1.5 mt-3"
-      (change)="applyPriorityFilter(selectedPriority)"
-    >
-      @for (item of priorities; track $index) {
-      <option>
-        {{ item }}
-      </option>
-      }
-    </select>
-    } @else {
-    <div></div>
-    <!-- Spacer to maintain alignment when no select is present -->
-    }
-    <input
-      type="text"
-      [placeholder]="'SEARCH_TICKETS' | translate"
-      class="border border-gray-300 rounded px-3 py-1.5 mt-2 w-96 h-9 leading-none"
-      [(ngModel)]="searchText"
-      (input)="onSearchChange()"
-    />
+  <h1 class="text-3xl font-bold mb-6">{{ "TICKET_OVERVIEW" | translate }}</h1>
+  <div class="flex flex-wrap justify-between items-center gap-4 mb-4">
+    <!-- Left side: Category + Priority filters -->
+    <div class="flex gap-4">
+      <select
+        [(ngModel)]="selectedCategory"
+        [disabled]="categories.length === 0"
+        class="border border-gray-300 rounded px-2 py-1.5"
+        (change)="applyCategoryFilter(selectedCategory)"
+      >
+        @for (item of categories; track $index) {
+        <option>{{ item }}</option>
+        }
+      </select>
+
+      <select
+        [(ngModel)]="selectedPriority"
+        [disabled]="priorities.length === 0"
+        class="border border-gray-300 rounded px-2 py-1.5"
+        (change)="applyPriorityFilter(selectedPriority)"
+      >
+        @for (item of priorities; track $index) {
+        <option>{{ item }}</option>
+        }
+      </select>
+    </div>
+
+    <!-- Right side: Search input -->
+    <div class="ml-auto">
+      <input
+        type="text"
+        [placeholder]="'SEARCH_TICKETS' | translate"
+        class="border border-gray-300 rounded px-3 py-1.5 w-96 h-9"
+        [(ngModel)]="searchText"
+        (input)="onSearchChange()"
+      />
+    </div>
   </div>
 
   <div class="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
@@ -48,9 +43,12 @@
     <div class="bg-white shadow-md rounded-2xl p-4 border border-gray-200">
       <h2 class="text-xl font-semibold mb-2">{{ ticket.title }}</h2>
       <p><span class="font-semibold">ID:</span> {{ ticket.id }}</p>
-      <p><span class="font-semibold">Category:</span> {{ ticket.category }}</p>
       <p>
-        <span class="font-semibold">Priority:</span>
+        <span class="font-semibold">{{ "CATEGORY" | translate }}:</span>
+        {{ ticket.category }}
+      </p>
+      <p>
+        <span class="font-semibold">{{ "PRIORITY" | translate }}:</span>
         <span
           [ngClass]="{
             'bg-red-500 text-white': ticket.priority === 'High',
@@ -63,10 +61,8 @@
         </span>
       </p>
       <p class="mt-2">
-        <span class="font-semibold">Description:</span> {{ ticket.description }}
-      </p>
-      <p class="mt-2">
-        <span class="font-semibold">Answer:</span> {{ ticket.answer }}
+        <span class="font-semibold">{{ "DESCRIPTION" | translate }}:</span>
+        {{ ticket.description }}
       </p>
     </div>
     }

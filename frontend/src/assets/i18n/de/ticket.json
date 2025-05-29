@@ -17,5 +17,8 @@
     "SUBMIT_TICKET": "Ticket abschicken",
     "TITLE_REQUIRED": "Titel erforderlich",
     "CATEGORY_REQUIRED": "Kategorie erforderlich",
-    "TICKET_CREATED_SUCCESFULLY": "Ticket erfolgreich erstellt"
+    "TICKET_CREATED_SUCCESFULLY": "Ticket erfolgreich erstellt",
+    "TICKET": "Ticket",
+    "TICKET_OVERVIEW": "Ticket-Übersicht",
+    "SEARCH_TICKETS": "Tickets suchen"
 }

@@ -48,13 +48,13 @@ export class TicketoverviewComponent {
   }
 
   applyCategoryFilter(category: string) {
-  this.selectedCategory = category;
-  this.applyCombinedFilter();
-}
+    this.selectedCategory = category;
+    this.applyCombinedFilter();
+  }
 
-applyPriorityFilter(priority: string) {
-  this.selectedPriority = priority;
-  this.applyCombinedFilter();
-}
+  applyPriorityFilter(priority: string) {
+    this.selectedPriority = priority;
+    this.applyCombinedFilter();
+  }
 
 }
