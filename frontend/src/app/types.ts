@@ -210,4 +210,5 @@ export interface TicketDTO {
     description: string;
     category: string;
     priority: string;
+    answer: string;
 }
