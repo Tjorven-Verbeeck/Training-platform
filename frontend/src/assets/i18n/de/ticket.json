@@ -1,0 +1,21 @@
+{
+    "CREATE_TICKET": "Ticket erstellen",
+    "VIEW_TICKETS": "Tickets ansehen",
+    "TITLE": "Titel",
+    "TITLE_PLACEHOLDER": "Training will nicht geladen werden",
+    "DESCRIPTION": "Beschreibung",
+    "DESCRIPTION_PLACEHOLDER": "Wenn ich auf ein Training drücke, wird das Training nicht geladen.",
+    "CATEGORY": "Kategorie",
+    "SELECT_CATEGORY": "Kategorie auswählen",
+    "TRAINING": "Ausbildung",
+    "FINANCE": "Finanzen",
+    "OTHER": "Andere",
+    "PRIORITY": "Priorität",
+    "LOW": "Niedrig",
+    "MEDIUM": "Mittel",
+    "HIGH": "Hoch",
+    "SUBMIT_TICKET": "Ticket abschicken",
+    "TITLE_REQUIRED": "Titel erforderlich",
+    "CATEGORY_REQUIRED": "Kategorie erforderlich",
+    "TICKET_CREATED_SUCCESFULLY": "Ticket erfolgreich erstellt"
+}

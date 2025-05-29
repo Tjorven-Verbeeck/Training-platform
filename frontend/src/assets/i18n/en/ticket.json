@@ -1,0 +1,21 @@
+{
+    "CREATE_TICKET": "Create ticket",
+    "VIEW_TICKETS": "View tickets",
+    "TITLE": "Title",
+    "TITLE_PLACEHOLDER": "Training does not want to load",
+    "DESCRIPTION": "Description",
+    "DESCRIPTION_PLACEHOLDER": "When i press on a training, the training does not load in.",
+    "CATEGORY": "Category",
+    "SELECT_CATEGORY": "Select category",
+    "TRAINING": "Training",
+    "FINANCE": "Finance",
+    "OTHER": "Other",
+    "PRIORITY": "Priority",
+    "LOW": "Low",
+    "MEDIUM": "Medium",
+    "HIGH": "High",
+    "SUBMIT_TICKET": "Submit ticket",
+    "TITLE_REQUIRED": "Title required",
+    "CATEGORY_REQUIRED": "Category required",
+    "TICKET_CREATED_SUCCESFULLY": "Ticket created succesfully"
+}
