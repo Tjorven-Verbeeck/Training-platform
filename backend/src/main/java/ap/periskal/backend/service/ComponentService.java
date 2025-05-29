@@ -539,10 +539,7 @@ public class ComponentService {
                     .moduleId(component.getModule().getId())
                     .build();
         } else if (videoPath != null && !videoPath.trim().isEmpty()) {
-            // byte[] vidBytes = ftpService.downloadFile(videoPath);
             mediaType = "video/mp4";
-            // if (vidBytes != null && vidBytes.length > 0) {
-            // String b64 = Base64.getEncoder().encodeToString(vidBytes);
             return ComponentShowDTO.builder()
                     .id(component.getId())
                     .text(text)
@@ -552,9 +549,6 @@ public class ComponentService {
                     .moduleId(component.getModule().getId())
                     .build();
 
-            // } else {
-            // throw new FileReadException("Could not download media file: " + videoPath);
-            // }
         }
 
         return ComponentShowDTO.builder()
