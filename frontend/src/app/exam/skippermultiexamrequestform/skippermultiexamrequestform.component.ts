@@ -1,32 +1,32 @@
 import { Component, OnInit, ViewChild } from '@angular/core';
+import { FormsModule, NgForm } from '@angular/forms';
+import { SharedModule } from '../../../shared/shared.module';
+import { CommonModule } from '@angular/common';
+import { ExamRequest, Training } from '../../types';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../auth/auth.service';
 import { ExamService } from '../exam.service';
 import { TrainingService } from '../../training/training.service';
 import { SkipperService } from '../../skipper/skipper.service';
-import { SharedModule } from '../../../shared/shared.module';
-import { CommonModule } from '@angular/common';
-import { FormsModule, NgForm } from '@angular/forms';
-import { ExamRequest, Training } from '../../types';
 
 @Component({
   selector: 'app-skipper-multi-exam-request-form',
   standalone: true,
   imports: [FormsModule, SharedModule, CommonModule, RouterLink],
   templateUrl: './skippermultiexamrequestform.component.html',
-  styleUrl: './skippermultiexamrequestform.component.css'
+  styleUrls: ['./skippermultiexamrequestform.component.css']
 })
 export class SkipperMultiExamRequestFormComponent implements OnInit {
   @ViewChild('examForm') examForm!: NgForm;
   formData: ExamRequest = {
-    skipperId: '',
-    trainingId: 0,
     firstName: '',
     lastName: '',
     company: '',
     vatNumber: '',
     email: '',
-    address: ''
+    address: '',
+    skipperId: '', // Changed to single skipperId
+    trainingIds: []
   };
   userData: any;
   userId: string = '';
@@ -53,15 +53,25 @@ export class SkipperMultiExamRequestFormComponent implements OnInit {
       this.userData = await this.authService.getUserData();
       this.route.queryParams.subscribe(params => {
         this.userId = params['userId'];
-        this.formData.skipperId = this.userId;
+        this.formData.skipperId = this.userId || ''; // Set single skipperId
         this.trainingIds = params['trainingIds']?.split(',').map((id: string) => +id) || [];
+        this.formData.trainingIds = this.trainingIds;
+        console.debug('SkipperMultiExamRequestFormComponent: skipperId=', this.formData.skipperId, 'trainingIds=', this.formData.trainingIds);
+        
+        if (!this.formData.skipperId) {
+          this.isSuccess = false;
+          this.saveMessage = 'SKIPPER_NOT_FOUND';
+          setTimeout(() => this.saveMessage = undefined, 3000);
+          return;
+        }
+
         this.loadTrainingDetails();
         this.loadSkipperName();
       });
     } catch (error) {
       console.error('Error fetching user data:', error);
       this.isSuccess = false;
-      this.saveMessage = 'FAILED_TO_LOAD_USER_DATA';
+      this.saveMessage = 'USER_DATA_FAILED';
       setTimeout(() => this.saveMessage = undefined, 3000);
     }
   }
@@ -82,9 +92,29 @@ export class SkipperMultiExamRequestFormComponent implements OnInit {
   }
 
   onSubmit() {
+    if (!this.formData.skipperId) {
+      this.isSuccess = false;
+      this.saveMessage = 'SKIPPER_NOT_FOUND';
+      setTimeout(() => this.saveMessage = undefined, 4000);
+      return;
+    }
+
+    if (this.trainingIds.length === 0) {
+      this.isSuccess = false;
+      this.saveMessage = 'NO_TRAININGS';
+      setTimeout(() => this.saveMessage = undefined, 3000);
+      return;
+    }
+
     this.loading = true;
     this.saveMessage = undefined;
-    this.examService.requestMultiExams({ ...this.formData, trainingIds: this.trainingIds }).subscribe({
+    const payload: ExamRequest = {
+      ...this.formData,
+      skipperId: this.formData.skipperId,
+      trainingIds: this.trainingIds
+    };
+    console.debug('Submitting payload:', payload);
+    this.examService.requestMultiExams(payload).subscribe({
       next: () => {
         this.isSuccess = true;
         this.saveMessage = 'EXAM_REQUESTS_SUCCESS';
@@ -95,17 +125,16 @@ export class SkipperMultiExamRequestFormComponent implements OnInit {
       },
       error: (error) => {
         this.isSuccess = false;
-        this.saveMessage = 'EXAM_REQUESTS_FAILURE';
         console.error('Error:', error);
-        let message = 'EXAM_REQUESTS_FAILURE';
+        let message = 'EXAM_REQUESTS_FAILED';
         if (error.status === 500 && error.error?.message?.includes('Failed to send email')) {
-          message = 'EMAIL_NOTIFICATION_FAILED';
+          message = 'EMAIL_FAILED';
         } else if (error.status === 403) {
-          message = 'UNAUTHORIZED_REQUEST';
+          message = 'UNAUTHORIZED';
         } else if (error.status === 404) {
           message = 'SKIPPER_NOT_FOUND';
         } else if (error.status === 400) {
-          message = 'INVALID_REQUEST_DATA';
+          message = 'INVALID_DATA';
         }
         this.saveMessage = message;
         setTimeout(() => this.saveMessage = undefined, 3000);

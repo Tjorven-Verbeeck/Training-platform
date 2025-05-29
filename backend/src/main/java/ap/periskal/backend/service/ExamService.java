@@ -28,6 +28,8 @@ import ap.periskal.backend.exception.validation.exam.NoAttemptsLeftException;
 import ap.periskal.backend.model.Exam;
 import ap.periskal.backend.model.ExamRequest;
 import ap.periskal.backend.model.ExamResult;
+import ap.periskal.backend.model.FleetExamRequest;
+import ap.periskal.backend.model.FleetExamRequestDetail;
 import ap.periskal.backend.model.Module;
 import ap.periskal.backend.model.Question;
 import ap.periskal.backend.model.Training;
@@ -36,6 +38,8 @@ import ap.periskal.backend.model.User;
 import ap.periskal.backend.repository.ExamRepository;
 import ap.periskal.backend.repository.ExamRequestRepository;
 import ap.periskal.backend.repository.ExamResultRepository;
+import ap.periskal.backend.repository.FleetExamRequestDetailRepository;
+import ap.periskal.backend.repository.FleetExamRequestRepository;
 import ap.periskal.backend.repository.TrainingAssignmentRepository;
 import ap.periskal.backend.repository.TrainingRepository;
 import ap.periskal.backend.repository.UserRepository;
@@ -51,6 +55,8 @@ public class ExamService {
         private final ExamResultRepository examResultRepository;
         private final ExamRequestRepository examRequestRepository;
         private final TrainingAssignmentRepository trainingAssignmentRepository;
+        private final FleetExamRequestRepository fleetExamRequestRepository;
+        private final FleetExamRequestDetailRepository fleetExamRequestDetailRepository;
         private final JavaMailSender mailSender;
 
         public ExamDTO generateExam(Long trainingId, String userId) {
@@ -269,33 +275,36 @@ public class ExamService {
                 return Map.of("message", "Exam request submitted successfully");
         }
 
-        @Transactional
         public Map<String, String> saveAndSendEmailForMulti(ExamRequestDTO dto) {
                 User skipper = userRepository.findByUserId(dto.getSkipperId())
                                 .orElseThrow(() -> new UserNotFoundException(
                                                 "Skipper not found with ID: " + dto.getSkipperId()));
 
-                List<Long> trainingIds = dto.getTrainingIds();
+                FleetExamRequest fleetRequest = new FleetExamRequest();
+                fleetRequest.setFirstName(dto.getFirstName());
+                fleetRequest.setLastName(dto.getLastName());
+                fleetRequest.setCompany(dto.getCompany());
+                fleetRequest.setVatNumber(dto.getVatNumber());
+                fleetRequest.setEmail(dto.getEmail());
+                fleetRequest.setAddress(dto.getAddress());
+                fleetRequest.setRequestDate(LocalDateTime.now());
+                fleetRequest.setTotalExamPrice(0L);
+                fleetExamRequestRepository.save(fleetRequest);
+
                 List<Training> trainings = new ArrayList<>();
                 long totalExamPrice = 0;
 
-                for (Long trainingId : trainingIds) {
+                for (Long trainingId : dto.getTrainingIds()) {
                         Training training = trainingRepository.findById(trainingId)
                                         .orElseThrow(() -> new TrainingNotFoundException(
                                                         "Training not found with ID: " + trainingId));
 
-                        ExamRequest request = new ExamRequest();
-                        request.setSkipperId(dto.getSkipperId());
-                        request.setTrainingId(trainingId);
-                        request.setFirstName(dto.getFirstName());
-                        request.setLastName(dto.getLastName());
-                        request.setCompany(dto.getCompany());
-                        request.setVatNumber(dto.getVatNumber());
-                        request.setAddress(dto.getAddress());
-                        request.setEmail(dto.getEmail());
-                        request.setRequestDate(LocalDateTime.now());
-                        request.setExamPrice(training.getExamPrice() != null ? training.getExamPrice() : 0L);
-                        examRequestRepository.save(request);
+                        FleetExamRequestDetail detail = new FleetExamRequestDetail();
+                        detail.setFleetExamRequest(fleetRequest);
+                        detail.setSkipperId(skipper.getUserId());
+                        detail.setTrainingId(trainingId);
+                        detail.setExamPrice(training.getExamPrice() != null ? training.getExamPrice() : 0L);
+                        fleetExamRequestDetailRepository.save(detail);
 
                         TrainingAssignment assignment = new TrainingAssignment();
                         assignment.setTrainingId(training.getId());
@@ -308,13 +317,16 @@ public class ExamService {
                         totalExamPrice += training.getExamPrice() != null ? training.getExamPrice() : 0;
                 }
 
+                fleetRequest.setTotalExamPrice(totalExamPrice);
+                fleetExamRequestRepository.save(fleetRequest);
+
                 String to = "someone@periskal.be";
                 String subject = "Exam Request by Fleet Manager " + dto.getFirstName() + " " + dto.getLastName();
                 StringBuilder body = new StringBuilder();
                 body.append("A new exam request has been submitted:\n\n");
                 body.append("Fleet Manager: ").append(dto.getFirstName()).append(" ").append(dto.getLastName())
                                 .append("\n");
-                body.append("SkipperID: ").append(skipper.getUserId()).append(")\n");
+                body.append("SkipperID: ").append(skipper.getUserId()).append("\n");
                 body.append("Company: ").append(dto.getCompany() != null ? dto.getCompany() : "N/A").append("\n");
                 body.append("VAT Number: ").append(dto.getVatNumber() != null ? dto.getVatNumber() : "N/A")
                                 .append("\n");
@@ -323,11 +335,8 @@ public class ExamService {
                 body.append("Trainings Requested:\n");
                 for (Training training : trainings) {
                         body.append("- ").append(training.getNameEnglish())
-                                        .append(" (Product: ")
-                                        .append(training.getProduct())
-                                        .append(", Exam Price: €")
-                                        .append(training.getExamPrice())
-                                        .append(")\n");
+                                        .append(" (Product: ").append(training.getProduct())
+                                        .append(", Exam Price: €").append(training.getExamPrice()).append(")\n");
                 }
                 body.append("\nTotal Exam Price: €").append(totalExamPrice);
 
@@ -352,26 +361,31 @@ public class ExamService {
                         throw new IllegalArgumentException("At least one skipper ID must be provided");
                 }
 
+                FleetExamRequest fleetRequest = new FleetExamRequest();
+                fleetRequest.setFirstName(dto.getFirstName());
+                fleetRequest.setLastName(dto.getLastName());
+                fleetRequest.setCompany(dto.getCompany());
+                fleetRequest.setVatNumber(dto.getVatNumber());
+                fleetRequest.setEmail(dto.getEmail());
+                fleetRequest.setAddress(dto.getAddress());
+                fleetRequest.setRequestDate(LocalDateTime.now());
+                fleetRequest.setTotalExamPrice(0L);
+                fleetExamRequestRepository.save(fleetRequest);
+
                 List<User> skippers = new ArrayList<>();
                 long totalExamPrice = 0;
 
                 for (String skipperId : skipperIds) {
                         User skipper = userRepository.findByUserId(skipperId)
                                         .orElseThrow(() -> new UserNotFoundException(
-                                                        "Skipperbr />Skipper not found with ID: " + skipperId));
+                                                        "Skipper not found with ID: " + skipperId));
 
-                        ExamRequest request = new ExamRequest();
-                        request.setSkipperId(skipperId);
-                        request.setTrainingId(dto.getTrainingId());
-                        request.setFirstName(dto.getFirstName());
-                        request.setLastName(dto.getLastName());
-                        request.setCompany(dto.getCompany());
-                        request.setVatNumber(dto.getVatNumber());
-                        request.setAddress(dto.getAddress());
-                        request.setEmail(dto.getEmail());
-                        request.setRequestDate(LocalDateTime.now());
-                        request.setExamPrice(training.getExamPrice() != null ? training.getExamPrice() : 0L);
-                        examRequestRepository.save(request);
+                        FleetExamRequestDetail detail = new FleetExamRequestDetail();
+                        detail.setFleetExamRequest(fleetRequest);
+                        detail.setSkipperId(skipperId);
+                        detail.setTrainingId(training.getId());
+                        detail.setExamPrice(training.getExamPrice() != null ? training.getExamPrice() : 0L);
+                        fleetExamRequestDetailRepository.save(detail);
 
                         TrainingAssignment assignment = new TrainingAssignment();
                         assignment.setTrainingId(training.getId());
@@ -383,6 +397,9 @@ public class ExamService {
                         skippers.add(skipper);
                         totalExamPrice += training.getExamPrice() != null ? training.getExamPrice() : 0;
                 }
+
+                fleetRequest.setTotalExamPrice(totalExamPrice);
+                fleetExamRequestRepository.save(fleetRequest);
 
                 String to = "someone@periskal.be";
                 String subject = "Bulk Skipper Exam Request for Training: " + training.getNameEnglish();
@@ -416,5 +433,4 @@ public class ExamService {
 
                 return Map.of("message", "Bulk skipper exam requests submitted successfully");
         }
-
 }

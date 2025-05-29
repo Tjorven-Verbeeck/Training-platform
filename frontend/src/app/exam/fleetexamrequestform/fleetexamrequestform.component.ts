@@ -18,14 +18,14 @@ import { TrainingService } from '../../training/training.service';
 export class FleetExamRequestFormComponent implements OnInit {
   @ViewChild('examForm') examForm!: NgForm;
   formData: ExamRequest = {
-    skipperId: '',
-    trainingId: 0,
     firstName: '',
     lastName: '',
     company: '',
     vatNumber: '',
     email: '',
-    address: ''
+    address: '',
+    trainingId: 0,
+    skipperIds: []
   };
   userData: any;
   selectedSkippers: SkipperDTO[] = [];
@@ -50,36 +50,36 @@ export class FleetExamRequestFormComponent implements OnInit {
       this.route.queryParams.subscribe(params => {
         this.trainingId = params['trainingId'] || '';
         this.formData.trainingId = this.trainingId ? +this.trainingId : 0;
-        console.debug('FleetExamRequestFormComponent: trainingId from queryParams=', this.trainingId); // Debug
+        console.debug('FleetExamRequestFormComponent: trainingId=', this.formData.trainingId);
 
-        // Get selectedSkippers from state
         const navigation = this.router.getCurrentNavigation();
         let state = navigation?.extras.state as { selectedSkippers: SkipperDTO[] };
         if (!state?.selectedSkippers) {
           state = history.state as { selectedSkippers: SkipperDTO[] };
         }
         this.selectedSkippers = state?.selectedSkippers || [];
-        console.debug('FleetExamRequestFormComponent: selectedSkippers=', this.selectedSkippers); // Debug
+        this.formData.skipperIds = this.selectedSkippers.map(s => s.userId);
+        console.debug('FleetExamRequestFormComponent: skipperIds=', this.formData.skipperIds);
 
         if (!this.trainingId) {
           this.isSuccess = false;
-          this.saveMessage = 'TRAINING_ID_MISSING';
+          this.saveMessage = 'TRAINING_NOT_FOUND';
           setTimeout(() => this.saveMessage = undefined, 4000);
           return;
         }
 
         if (this.selectedSkippers.length === 0) {
           this.isSuccess = false;
-          this.saveMessage = 'NO_SKIPPERS_SELECTED';
+          this.saveMessage = 'NO_SKIPPERS';
           setTimeout(() => this.saveMessage = undefined, 4000);
         }
 
         this.loadTrainingDetails();
       });
     } catch (error) {
-      console.error('Error fetching user data:', error);
+      console.error('Error fetching user details:', error);
       this.isSuccess = false;
-      this.saveMessage = 'FAILED_TO_LOAD_USER_DATA';
+      this.saveMessage = 'USER_DATA_FAILED';
       setTimeout(() => this.saveMessage = undefined, 4000);
     }
   }
@@ -90,7 +90,7 @@ export class FleetExamRequestFormComponent implements OnInit {
         next: (training) => {
           this.training = training;
           this.totalExamPrice = this.selectedSkippers.length * (training.examPrice || 0);
-          console.debug('FleetExamRequestFormComponent: training=', this.training); // Debug
+          console.debug('FleetExamRequestFormComponent: training=', this.training);
         },
         error: (error) => {
           console.error('Error fetching training:', error);
@@ -111,18 +111,26 @@ export class FleetExamRequestFormComponent implements OnInit {
   onSubmit() {
     if (this.selectedSkippers.length === 0) {
       this.isSuccess = false;
-      this.saveMessage = 'NO_SKIPPERS_SELECTED';
+      this.saveMessage = 'NO_SKIPPERS';
+      setTimeout(() => this.saveMessage = undefined, 4000);
+      return;
+    }
+
+    if (!this.formData.trainingId) {
+      this.isSuccess = false;
+      this.saveMessage = 'TRAINING_NOT_FOUND';
       setTimeout(() => this.saveMessage = undefined, 4000);
       return;
     }
 
     this.loading = true;
     this.saveMessage = undefined;
-    const payload = {
+    const payload: ExamRequest = {
       ...this.formData,
-      skipperIds: this.selectedSkippers.map(s => s.userId)
+      skipperIds: this.selectedSkippers.map(s => s.userId),
+      trainingId: this.formData.trainingId
     };
-    console.debug('Submitting payload:', payload); // Debug
+    console.debug('Submitting payload:', payload);
     this.examService.requestBulkSkipperExams(payload).subscribe({
       next: () => {
         this.isSuccess = true;
@@ -135,17 +143,17 @@ export class FleetExamRequestFormComponent implements OnInit {
       error: (error) => {
         this.isSuccess = false;
         console.error('Error submitting exam request:', error);
-        let message = 'EXAM_REQUESTS_FAILURE';
+        let message = 'EXAM_REQUESTS_FAILED';
         if (error.status === 500 && error.error?.message?.includes('Failed to send email')) {
-          message = 'EMAIL_NOTIFICATION_FAILED';
+          message = 'EMAIL_FAILED';
         } else if (error.status === 403) {
-          message = 'UNAUTHORIZED_REQUEST';
+          message = 'UNAUTHORIZED';
         } else if (error.status === 404 && error.error?.message?.includes('Training')) {
           message = 'TRAINING_NOT_FOUND';
         } else if (error.status === 404 && error.error?.message?.includes('Skipper')) {
           message = 'SKIPPER_NOT_FOUND';
         } else if (error.status === 400) {
-          message = 'INVALID_REQUEST_DATA';
+          message = 'INVALID_DATA';
         }
         this.saveMessage = message;
         setTimeout(() => this.saveMessage = undefined, 4000);
