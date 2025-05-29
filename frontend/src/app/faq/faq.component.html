@@ -1,0 +1,61 @@
+<form [formGroup]="faqForm" (ngSubmit)="onSubmit()">
+  <div>
+    <label>Question (EN):</label>
+    <input formControlName="faqEnglish" />
+  </div>
+  <div>
+    <label>Answer (EN):</label>
+    <textarea formControlName="answerEnglish"></textarea>
+  </div>
+
+  <div>
+    <label>Question (NL):</label>
+    <input formControlName="faqDutch" />
+  </div>
+  <div>
+    <label>Answer (NL):</label>
+    <textarea formControlName="answerDutch"></textarea>
+  </div>
+
+  <div>
+    <label>Question (FR):</label>
+    <input formControlName="faqFrench" />
+  </div>
+  <div>
+    <label>Answer (FR):</label>
+    <textarea formControlName="answerFrench"></textarea>
+  </div>
+
+  <div>
+    <label>Question (DE):</label>
+    <input formControlName="faqGerman" />
+  </div>
+  <div>
+    <label>Answer (DE):</label>
+    <textarea formControlName="answerGerman"></textarea>
+  </div>
+
+  <button type="submit" [disabled]="faqForm.invalid">Add FAQ</button>
+</form>
+
+@if (!loading && faqs.length > 0) {
+  <ul>
+    @for (faq of faqs; track faq.id) {
+      <li>
+        <strong>EN:</strong> {{ faq.faqEnglish }}
+        <p>{{ faq.answerEnglish }}</p>
+
+        <strong>NL:</strong> {{ faq.faqDutch }}
+        <p>{{ faq.answerDutch}}</p>
+
+        <strong>FR:</strong> {{ faq.faqFrench }}
+        <p>{{ faq.answerFrench }}</p>
+
+        <strong>DE:</strong> {{ faq.faqGerman }}
+        <p>{{ faq.answerGerman }}</p>
+
+        <button (click)="deleteFaq(faq.id!)">Delete</button>
+      </li>
+    }
+  </ul>
+}
