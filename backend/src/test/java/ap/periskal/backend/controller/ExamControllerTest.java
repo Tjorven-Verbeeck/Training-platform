@@ -157,5 +157,49 @@ class ExamControllerTest {
         verify(examService).saveAndSendEmail(any(ExamRequestDTO.class));
     }
 
+    @Test
+    void givenValidMultiExamRequest_whenRequestMultiExams_thenReturnsSuccessMessage() throws Exception {
+        Map<String, String> responseMap = new HashMap<>();
+        responseMap.put("message", "Exam requests submitted successfully");
+        when(examService.saveAndSendEmailForMulti(any(ExamRequestDTO.class))).thenReturn(responseMap);
+        String requestBody = "{" +
+                "\"trainingIds\": [1,2]," +
+                "\"skipperIds\": [\"user1\"]," +
+                "\"firstName\": \"John\"," +
+                "\"lastName\": \"Doe\"," +
+                "\"company\": \"Company X\"," +
+                "\"vatNumber\": \"VAT123\"," +
+                "\"email\": \"JohnDoe@gmail.com\"," +
+                "\"address\": \"123 Street\"}";
+        mockMvc.perform(post("/exam/multi-request")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(requestBody))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.message").value("Exam requests submitted successfully"));
+        verify(examService).saveAndSendEmailForMulti(any(ExamRequestDTO.class));
+    }
+
+    @Test
+    void givenValidBulkSkipperExamRequest_whenRequestBulkSkipperExams_thenReturnsSuccessMessage() throws Exception {
+        Map<String, String> responseMap = new HashMap<>();
+        responseMap.put("message", "exam requests submitted successfully");
+        when(examService.saveAndSendEmailForBulkSkippers(any(ExamRequestDTO.class))).thenReturn(responseMap);
+        String requestBody = "{" +
+                "\"trainingIds\": [1]," +
+                "\"skipperIds\": [\"user1\", \"user2\"]," +
+                "\"firstName\": \"Jane\"," +
+                "\"lastName\": \"Smith\"," +
+                "\"company\": \"Company Y\"," +
+                "\"vatNumber\": \"VAT456\"," +
+                "\"email\": \"JaneSmith@gmail.com\"," +
+                "\"address\": \"456 Avenue\"}";
+        mockMvc.perform(post("/exam/bulk-skipper-request")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(requestBody))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.message").value("exam requests submitted successfully"));
+        verify(examService).saveAndSendEmailForBulkSkippers(any(ExamRequestDTO.class));
+    }
+
     // endregion
 }

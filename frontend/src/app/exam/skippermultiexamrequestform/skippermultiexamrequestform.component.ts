@@ -131,7 +131,9 @@ export class SkipperMultiExamRequestFormComponent implements OnInit {
           message = 'EMAIL_FAILED';
         } else if (error.status === 403) {
           message = 'UNAUTHORIZED';
-        } else if (error.status === 404) {
+        } else if (error.status === 404 && error.error?.message?.includes('Training')) {
+          message = 'TRAINING_NOT_FOUND';
+        } else if (error.status === 404 && error.error?.message?.includes('Skipper')) {
           message = 'SKIPPER_NOT_FOUND';
         } else if (error.status === 400) {
           message = 'INVALID_DATA';
