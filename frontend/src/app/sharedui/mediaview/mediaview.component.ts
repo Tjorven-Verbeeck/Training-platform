@@ -1,4 +1,4 @@
-import { Component, Input, OnChanges, OnInit, SimpleChanges } from '@angular/core';
+import { Component, input, Input, OnChanges, OnInit, SimpleChanges } from '@angular/core';
 import { ImagewithpopupComponent } from "../imagewithpopup/imagewithpopup.component";
 import { ComponentDTO } from '../../types';
 import { ComponentService } from '../../component/component.service';
@@ -14,6 +14,7 @@ export class MediaviewComponent implements OnInit, OnChanges {
   @Input() component?: ComponentDTO | null;
   @Input() language?: string;
   @Input() base64: boolean = false;
+  @Input() fix: boolean = true;
 @Input() videoPreviewUrls: Record<string, string> = {};
 
   videoUrl: string | null = null;
@@ -21,12 +22,11 @@ export class MediaviewComponent implements OnInit, OnChanges {
 
 showVideo: boolean = true; 
 onVideoError() {
-  if (this.shortLang !== 'en' && this.component) {
-    // Fallback to English
+  if (this.shortLang !== 'en' && this.component && this.fix) {
+    
     this.shortLang = 'en';
     this.videoUrl = this.componentService.getVideoAdmin(this.component.id, 'en');
   } else {
-    // If English fails too, hide the video
     this.showVideo = false;
   }
 }

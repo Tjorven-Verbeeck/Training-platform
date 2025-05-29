@@ -19,6 +19,7 @@ export class ComponentlistComponent {
   @Input() language?: string
 @Input() videoPreviewUrls: { [language: string]: string } = {};
 @Input() base64: boolean = false;
+@Input() fix: boolean = true;
 
 
   userData: any = [];
