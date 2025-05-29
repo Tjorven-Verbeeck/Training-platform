@@ -5,7 +5,7 @@ import org.apache.commons.net.PrintCommandListener;
 import org.apache.commons.net.ftp.*;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
-import ap.periskal.backend.exception.io.FtpConnectionException;
+import ap.periskal.backend.exception.io.FtpConnectionExceptions;
 import ap.periskal.backend.exception.io.FtpStreamException;
 import ap.periskal.backend.exception.io.IOException;
 
@@ -51,7 +51,7 @@ public class FtpService {
             log.debug("Connecting to FTP server {} on port {}", ftpHost, FTP_PORT);
             ftp.connect(ftpHost, FTP_PORT);
         } catch (java.io.IOException e) {
-            throw new FtpConnectionException("Failed to connect to FTP server: " + e.getMessage());
+            throw new FtpConnectionExceptions("Failed to connect to FTP server: " + e.getMessage());
         }
 
         int reply = ftp.getReplyCode();
@@ -67,7 +67,7 @@ public class FtpService {
             }
         } catch (java.io.IOException e) {
             safeDisconnect(ftp);
-            throw new FtpConnectionException("FTP login failed: " + e.getMessage());
+            throw new FtpConnectionExceptions("FTP login failed: " + e.getMessage());
         }
 
         try {
