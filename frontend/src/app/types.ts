@@ -199,3 +199,11 @@ export interface ExamResultDetailsDTO {
     trainingNameFrench: string;
     trainingNameDutch: string;
 }
+
+export interface TicketDTO {
+    id: Number;
+    title: string;
+    description: string;
+    category: string;
+    priority: string;
+}

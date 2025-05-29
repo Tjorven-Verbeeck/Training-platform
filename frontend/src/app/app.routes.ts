@@ -30,6 +30,8 @@ import { SkipperprogressComponent } from './skipper/skipperprogress/skipperprogr
 import { SkipperMultiExamRequestFormComponent } from './exam/skippermultiexamrequestform/skippermultiexamrequestform.component';
 import { FleetExamRequestFormComponent } from './exam/fleetexamrequestform/fleetexamrequestform.component';
 
+import { TicketcreationComponent } from './ticket/ticketcreation/ticketcreation.component';
+import { PersonalticketoverviewComponent } from './ticket/personalticketoverview/personalticketoverview.component';
 
 export const routes: Routes = [
     {path: 'administrator', component: SharedDashboardComponent, canActivate:[AuthGuard], data: { expectedRoles: ["Administrator"] }, children: [
@@ -82,6 +84,8 @@ export const routes: Routes = [
         {path:"skipper-multi-exam-request-form", component: SkipperMultiExamRequestFormComponent },
         {path:'fleet-exam-request-form', component: FleetExamRequestFormComponent },
         {path:"progress", component: SkipperprogressComponent},
+        {path:"help", component: PersonalticketoverviewComponent},
+        {path:"help/new", component: TicketcreationComponent},
         {path:"", redirectTo: 'training-overview', pathMatch: "full"}
     ]},
     {path: 'skipper', component: SharedDashboardComponent, canActivate:[AuthGuard], data: { expectedRoles: ["Administrator", "Support", "Fleetmanager", "Skipper"] }, children: [
@@ -92,7 +96,9 @@ export const routes: Routes = [
         {path:"exampreview", component: ExampreviewComponent, canDeactivate: [ExamGuard]},
         {path:"mycertificates", component: MycertificatesComponent },
         {path:"examfeedback", component: ExamFeedbackComponent},
-        {path:"examrequestform", component: ExamRequestFormComponent },
+        { path:"examrequestform", component: ExamRequestFormComponent },
+        {path:"help", component: PersonalticketoverviewComponent},
+        {path:"help/new", component: TicketcreationComponent},
         {path:"", redirectTo: 'training-overview', pathMatch: "full"}
     ]},
     {path:"not-found", component: NotfoundComponent},
