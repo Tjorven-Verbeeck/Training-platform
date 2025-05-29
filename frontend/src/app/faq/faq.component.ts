@@ -4,12 +4,13 @@ import { FaqService } from './faq.service';
 import { ReactiveFormsModule } from '@angular/forms';
 import { Faq } from '../types';
 import { CommonModule } from '@angular/common';
+import { SharedModule } from '../../shared/shared.module';
 
 @Component({
   selector: 'app-faq',
   templateUrl: './faq.component.html',
   styleUrls: ['./faq.component.css'],
-  imports: [ReactiveFormsModule, CommonModule],
+  imports: [ReactiveFormsModule, CommonModule, SharedModule],
   standalone: true
 })
 
