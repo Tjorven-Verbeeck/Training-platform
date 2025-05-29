@@ -7,13 +7,12 @@ import { AuthService } from '../../auth/auth.service';
 import { TrainingService } from '../../training/training.service';
 import { ProgressService } from '../../progress.service';
 import { SharedModule } from '../../../shared/shared.module';
-import { ImagewithpopupComponent } from "../../sharedui/imagewithpopup/imagewithpopup.component";
 import { MediaviewComponent } from "../../sharedui/mediaview/mediaview.component";
 
 @Component({
   selector: 'app-modulecontent',
   templateUrl: './modulecontent.component.html',
-  imports: [SharedModule, ImagewithpopupComponent, MediaviewComponent],
+  imports: [SharedModule, MediaviewComponent],
   styleUrls: ['./modulecontent.component.css'],
   standalone: true
 })

@@ -28,6 +28,8 @@ export class ComponentEditComponent {
   userData: any = [];
   componentImages: { [key: string]: File | null } = {};
   componentVideos: { [key: string]: File | null } = {};
+  deletedVideos: { [key: string]: boolean } = {};
+
 
   constructor(
     private service: ComponentService,
@@ -226,6 +228,8 @@ export class ComponentEditComponent {
 }
 
 deleteVideo(): void {
+    const lang = this.getCurrentLanguage();
+  this.deletedVideos[lang] = true;
   this.videoPreviewUrls[this.getCurrentLanguage()] = '';
   this.componentVideos[this.getCurrentLanguage()] = new File([], '');
   const fileInput = document.querySelector(`input[type="file"]#fileInputVideo`) as HTMLInputElement;

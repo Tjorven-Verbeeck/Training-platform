@@ -121,7 +121,8 @@
     </div>
     } @else {
     <!-- Stream existing video if available -->
-    @if (getVideoStreamUrl(getCurrentLanguage())) {
+    @if (getVideoStreamUrl(getCurrentLanguage()) &&
+    !deletedVideos[getCurrentLanguage()]) {
     <div class="flex items-center mt-2">
       <video
         [src]="getVideoStreamUrl(getCurrentLanguage())"
