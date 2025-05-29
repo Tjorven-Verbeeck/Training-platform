@@ -20,5 +20,6 @@
     "TICKET_CREATED_SUCCESFULLY": "Ticket succesvol aangemaakt",
     "TICKET": "Ticket",
     "TICKET_OVERVIEW": "Overzicht tickets",
-    "SEARCH_TICKETS": "Zoek tickets"
+    "SEARCH_TICKETS": "Zoek tickets",
+    "ANSWER_TICKET": "Antwoord ticket"
 }

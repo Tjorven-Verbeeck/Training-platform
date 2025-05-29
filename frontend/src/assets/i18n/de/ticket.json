@@ -20,5 +20,6 @@
     "TICKET_CREATED_SUCCESFULLY": "Ticket erfolgreich erstellt",
     "TICKET": "Ticket",
     "TICKET_OVERVIEW": "Ticket-Übersicht",
-    "SEARCH_TICKETS": "Tickets suchen"
+    "SEARCH_TICKETS": "Tickets suchen",
+    "ANSWER_TICKET": "Antwort-Ticket"
 }
