@@ -98,7 +98,7 @@ public class TicketServiceTest {
 
     @Test
     void givenInvalidUser_whenCreateTicket_thenThrowIfUserNotFound() {
-        TicketDTO dto = TicketDTO.builder().userId("missingUser").build();
+        TicketDTO dto = TicketDTO.builder().userId("missingUser").title("Valid Title").build();
         when(userRepository.findByUserId("missingUser")).thenReturn(Optional.empty());
 
         assertThrows(UserNotFoundException.class, () -> {
