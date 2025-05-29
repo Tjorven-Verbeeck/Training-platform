@@ -9,23 +9,31 @@ import { TrainingService } from '../training/training.service';
 @Component({
   selector: 'app-skipper-overview',
   standalone: true,
-  imports: [ RouterLink, SharedModule],
+  imports: [RouterLink, SharedModule],
   templateUrl: './skipper-overview.component.html',
   styleUrl: './skipper-overview.component.css',
 })
 export class SkipperComponent implements OnInit {
   
   skippers: SkipperDTO[] = [];
+  displayedSkippers: SkipperDTO[] = []; 
   trainings: Training[] | undefined;
   showTrainings: Training[] | undefined;
-  userData: any = []
-    showTrainingsBool: boolean = true;
+  userData: any = [];
+  showTrainingsBool: boolean = true;
+  currentPage: number = 0;
+  pageSize: number = 10;
+  totalPages: number = 0;
+  totalElements: number = 0;
 
-  
-  constructor(private trainingService: TrainingService, private skipperService: SkipperService, private authService: AuthService) {}
+  constructor(
+    private trainingService: TrainingService,
+    private skipperService: SkipperService,
+    private authService: AuthService
+  ) {}
   
   async ngOnInit() {
-    try{
+    try {
       this.userData = await this.authService.getUserData();
       this.fetchTrainings();
       this.fetchSkippers();
@@ -39,7 +47,10 @@ export class SkipperComponent implements OnInit {
     this.skipperService.getAllSkipper().subscribe(
       (data) => {
         this.skippers = data;
-        console.log(this.skippers)
+        this.totalElements = data.length;
+        this.totalPages = Math.ceil(this.totalElements / this.pageSize);
+        this.updateDisplayedSkippers();
+        console.log(this.skippers);
       },
       (error) => {
         console.error('Error fetching skippers:', error);
@@ -48,12 +59,34 @@ export class SkipperComponent implements OnInit {
   }
 
   fetchTrainings(): void {
-  this.trainingService.getActiveTrainingForUser().subscribe(
-    p=>{
-      this.trainings = p
-    }) 
+    this.trainingService.getActiveTrainingForUser().subscribe(
+      (p) => {
+        this.trainings = p;
+      }
+    ); 
   }
+
   toggleTrainings() {
-    this.showTrainingsBool = !this.showTrainings;
+    this.showTrainingsBool = !this.showTrainingsBool;
+  }
+
+  updateDisplayedSkippers(): void {
+    const start = this.currentPage * this.pageSize;
+    const end = start + this.pageSize;
+    this.displayedSkippers = this.skippers.slice(start, end);
+  }
+
+  nextPage(): void {
+    if (this.currentPage < this.totalPages - 1) {
+      this.currentPage++;
+      this.updateDisplayedSkippers();
+    }
+  }
+
+  previousPage(): void {
+    if (this.currentPage > 0) {
+      this.currentPage--;
+      this.updateDisplayedSkippers();
+    }
   }
 }
