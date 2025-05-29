@@ -5,14 +5,20 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+import org.springframework.http.ContentDisposition;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
+import org.springframework.web.servlet.mvc.method.annotation.StreamingResponseBody;
 
 import ap.periskal.backend.dto.ComponentDTO;
 import ap.periskal.backend.dto.ComponentShowAdminDTO;
 import ap.periskal.backend.dto.ComponentShowDTO;
 import ap.periskal.backend.exception.io.FileReadException;
+import ap.periskal.backend.exception.io.IOException;
+import ap.periskal.backend.model.VideoStream;
 import ap.periskal.backend.service.ComponentService;
 import lombok.extern.slf4j.Slf4j;
 
@@ -93,4 +99,57 @@ public class ComponentController {
         ComponentShowAdminDTO component = componentService.getComponent(id);
         return ResponseEntity.ok(component);
     }
+
+    @GetMapping("/{id}/video")
+    public ResponseEntity<StreamingResponseBody> streamVideo(
+            @PathVariable Long id,
+            @RequestParam(name = "lang", defaultValue = "en") String lang,
+            @RequestHeader(value = HttpHeaders.RANGE, required = false) String rangeHeader) {
+
+        if (rangeHeader != null) {
+            log.debug("Incoming range request: {}", rangeHeader);
+        }
+
+        VideoStream vs = componentService.streamVideo(id, lang, rangeHeader);
+
+        HttpHeaders headers = new HttpHeaders();
+        headers.setContentType(vs.mediaType);
+        headers.set(HttpHeaders.ACCEPT_RANGES, "bytes");
+        headers.set("Connection", "keep-alive");
+        headers.set("Keep-Alive", "timeout=120, max=100");
+        headers.setContentDisposition(ContentDisposition.inline().filename("video.mp4").build());
+
+        boolean isPartialContent = (rangeHeader != null && !rangeHeader.isEmpty());
+
+        if (isPartialContent) {
+            long contentLength = vs.rangeEnd - vs.rangeStart + 1;
+            headers.setContentLength(contentLength);
+            headers.set(HttpHeaders.CONTENT_RANGE,
+                    String.format("bytes %d-%d/%d", vs.rangeStart, vs.rangeEnd, vs.fileLength));
+        } else {
+            headers.setContentLength(vs.fileLength);
+        }
+
+        StreamingResponseBody safeBody = outputStream -> {
+            try {
+                vs.body.writeTo(outputStream);
+                outputStream.flush();
+            } catch (IOException e) {
+                if (e.getMessage() != null && (e.getMessage().contains("Broken pipe") ||
+                        e.getMessage().contains("Connection reset") ||
+                        e.getMessage().contains("aborted by the software"))) {
+                    log.warn("Client aborted video stream: {}", e.getMessage());
+                } else {
+                    log.error("I/O error while streaming video", e);
+                    throw e;
+                }
+            }
+        };
+
+        return ResponseEntity
+                .status(isPartialContent ? HttpStatus.PARTIAL_CONTENT : HttpStatus.OK)
+                .headers(headers)
+                .body(safeBody);
+    }
+
 }

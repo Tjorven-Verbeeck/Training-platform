@@ -76,4 +76,7 @@ export class ModuledetailComponent implements OnInit {
     return descValue;
   }
   
+  get currentLanguage() {
+    return this.languageService.currentLanguage
+  }
 }
