@@ -34,5 +34,21 @@
     "UNAUTHORIZED_REQUEST": "Unbefugte Anforderung",
     "TRAINING_NOT_FOUND": "Schulung nicht gefunden",
     "INVALID_REQUEST_DATA": "Ungültige Anforderungsdaten",
-    "REQUEST_EXAM": "Prüfung anfordern"
+    "REQUEST_EXAM": "Prüfung anfordern",
+    "EXAM_OVERTIME_FAILED": "Prüfung fehlgeschlagen: Sie haben das Zeitlimit überschritten.",
+    "REMAINING_ATTEMPTS": "Verbleibende Versuche",
+    "BACK_TO_TRAINING": "Zurück zur Schulung",
+    "ARE_YOU_SURE_LEAVE_EXAM": "Sind Sie sicher, dass Sie den Test verlassen möchten? Ihre Prüfung wird so eingereicht, wie sie ist.",
+    "YES_SUBMIT_EXAM": "Ja, Prüfung einreichen",
+    "NO_STAY": "Nein, bleiben",
+    "ANSWER_AND_SUBMIT_WARNING": "Beantworte die Fragen und reiche sie ein, bevor du die Prüfung verlässt. Du kannst nicht zu vorherigen Fragen zurückkehren!",
+    "LOADING_EXAM": "Prüfung wird geladen...",
+    "GRADING_EXAM": "Prüfung wird bewertet...",
+    "EXAM_PASSED_MESSAGE": "Du hast die Prüfung erfolgreich bestanden.",
+    "VALID_FOR_DURATION": "1 Jahr",
+    "DOWNLOAD_CERTIFICATE": "Zertifikat herunterladen",
+    "CERTIFICATE_GENERATED": "Generiert",
+    "EXAM_FAILED_MESSAGE": "Du hast nicht die erforderliche Mindestpunktzahl erreicht, um die Prüfung zu bestehen.",
+    "EXAM_PRICE": "Prüfungsgebühr",
+    "PRICE": "Preis"
 }

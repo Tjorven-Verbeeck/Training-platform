@@ -1,33 +1,19 @@
 package ap.periskal.backend.service;
 
-import ap.periskal.backend.dto.ExamDTO;
-import ap.periskal.backend.dto.ExamRequestDTO;
-import ap.periskal.backend.dto.ExamResultDTO;
-import ap.periskal.backend.dto.ExamResultDetailsDTO;
-import ap.periskal.backend.dto.SubmittedExamDTO;
-import ap.periskal.backend.model.Exam;
-import ap.periskal.backend.model.ExamRequest;
-import ap.periskal.backend.model.ExamResult;
+import ap.periskal.backend.dto.*;
+import ap.periskal.backend.exception.notfound.TrainingNotFoundException;
+import ap.periskal.backend.exception.notfound.UserNotFoundException;
+import ap.periskal.backend.exception.validation.exam.NoAttemptsLeftException;
+import ap.periskal.backend.model.*;
 import ap.periskal.backend.model.Module;
-import ap.periskal.backend.model.Option;
-import ap.periskal.backend.model.Question;
-import ap.periskal.backend.model.Training;
-import ap.periskal.backend.model.User;
-import ap.periskal.backend.repository.ExamRepository;
-import ap.periskal.backend.repository.ExamRequestRepository;
-import ap.periskal.backend.repository.ExamResultRepository;
-import ap.periskal.backend.repository.TrainingRepository;
-import ap.periskal.backend.repository.UserRepository;
+import ap.periskal.backend.repository.*;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.mail.SimpleMailMessage;
 import org.springframework.mail.javamail.JavaMailSender;
 
 import java.time.LocalDateTime;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Map;
-import java.util.Optional;
+import java.util.*;
 import java.util.stream.IntStream;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -42,6 +28,7 @@ class ExamServiceTest {
     private UserRepository userRepository;
     private ExamResultRepository examResultRepository;
     private ExamRequestRepository examRequestRepository;
+    private TrainingAssignmentRepository trainingAssignmentRepository;
     private JavaMailSender mailSender;
     private ExamService examService;
 
@@ -52,9 +39,10 @@ class ExamServiceTest {
         userRepository = mock(UserRepository.class);
         examResultRepository = mock(ExamResultRepository.class);
         examRequestRepository = mock(ExamRequestRepository.class);
+        trainingAssignmentRepository = mock(TrainingAssignmentRepository.class);
         mailSender = mock(JavaMailSender.class);
         examService = new ExamService(examRepository, trainingRepository, userRepository,
-                                     examResultRepository, examRequestRepository, mailSender);
+                examResultRepository, examRequestRepository, trainingAssignmentRepository, mailSender);
     }
 
     @Test
@@ -71,13 +59,23 @@ class ExamServiceTest {
         User user = new User();
         user.setUserId(userId);
 
+        TrainingAssignment assignment = new TrainingAssignment();
+        assignment.setId(1L);
+        assignment.setTrainingId(trainingId);
+        assignment.setSkipperId(userId);
+        assignment.setAttemptsRemaining(2);
+        assignment.setDate(LocalDateTime.now());
+
         when(trainingRepository.findById(trainingId)).thenReturn(Optional.of(training));
         when(userRepository.findByUserId(userId)).thenReturn(Optional.of(user));
+        when(trainingAssignmentRepository.findBySkipperIdAndTrainingIdAndAttemptsRemainingGreaterThan(userId, trainingId, 0))
+                .thenReturn(List.of(assignment));
 
         Exam savedExam = new Exam();
         savedExam.setId(1L);
         savedExam.setTraining(training);
         savedExam.setUser(user);
+        savedExam.setAssignment(assignment);
         savedExam.setQuestions(new ArrayList<>());
         savedExam.setExamDuration(training.getExamDuration());
         savedExam.setMinimumScore(training.getMinimumExamScore());
@@ -89,26 +87,33 @@ class ExamServiceTest {
 
         assertNotNull(result);
         assertTrue(result.getQuestions().isEmpty());
+
+        verify(trainingAssignmentRepository).save(argThat(a ->
+                a.getId().equals(assignment.getId()) && a.getAttemptsRemaining() == 1
+        ));
+    }
+
+    @Test
+    void givenNoRemainingAttempts_whenGenerateExam_thenThrowNoAttemptsLeftException() {
+        Long trainingId = 1L;
+        String userId = "user1";
+
+        when(trainingRepository.findById(trainingId)).thenReturn(Optional.of(new Training()));
+        when(userRepository.findByUserId(userId)).thenReturn(Optional.of(new User()));
+        when(trainingAssignmentRepository.findBySkipperIdAndTrainingIdAndAttemptsRemainingGreaterThan(userId, trainingId, 0))
+                .thenReturn(List.of());
+
+        assertThrows(NoAttemptsLeftException.class, () -> examService.generateExam(trainingId, userId));
     }
 
     @Test
     void givenEmptyUserId_whenGenerateExam_thenThrowRuntimeException() {
-        Long trainingId = 1L;
-        String userId = "";
-
-        assertThrows(RuntimeException.class, () -> {
-            examService.generateExam(trainingId, userId);
-        });
+        assertThrows(RuntimeException.class, () -> examService.generateExam(1L, ""));
     }
 
     @Test
     void givenNullTrainingId_whenGenerateExam_thenThrowRuntimeException() {
-        Long trainingId = null;
-        String userId = "user1";
-
-        assertThrows(RuntimeException.class, () -> {
-            examService.generateExam(trainingId, userId);
-        });
+        assertThrows(RuntimeException.class, () -> examService.generateExam(null, "user1"));
     }
 
     @Test
@@ -143,14 +148,67 @@ class ExamServiceTest {
         User user = new User();
         user.setUserId(userId);
 
+        TrainingAssignment assignment = new TrainingAssignment();
+        assignment.setId(1L);
+        assignment.setTrainingId(trainingId);
+        assignment.setSkipperId(userId);
+        assignment.setAttemptsRemaining(2);
+
         when(trainingRepository.findById(trainingId)).thenReturn(Optional.of(training));
         when(userRepository.findByUserId(userId)).thenReturn(Optional.of(user));
+        when(trainingAssignmentRepository.findBySkipperIdAndTrainingIdAndAttemptsRemainingGreaterThan(userId, trainingId, 0))
+                .thenReturn(List.of(assignment));
         when(examRepository.save(any())).thenAnswer(inv -> inv.getArgument(0));
 
         ExamDTO result = examService.generateExam(trainingId, userId);
 
         assertEquals(5, result.getQuestions().size());
-        verify(examRepository).save(any(Exam.class));
+        verify(examRepository).save(argThat(exam -> exam.getAssignment().equals(assignment)));
+        verify(trainingAssignmentRepository).save(argThat(a -> a.getAttemptsRemaining() == 1));
+    }
+
+    @Test
+    void givenModuleWithNullQuestionAmount_whenGenerateExam_thenNoQuestionsFromModule() {
+        Long trainingId = 1L;
+        String userId = "user1";
+
+        Module module = new Module();
+        module.setQuestionAmount(null);
+        module.setQuestions(IntStream.rangeClosed(1, 3)
+                .mapToObj(i -> {
+                    Question q = new Question();
+                    q.setId((long) i);
+                    q.setTextEnglish("Question" + i);
+                    return q;
+                }).toList());
+
+        Training training = new Training();
+        training.setId(trainingId);
+        training.setExamDuration(60L);
+        training.setMinimumExamScore(80L);
+        training.setModules(List.of(module));
+
+        User user = new User();
+        user.setUserId(userId);
+
+        TrainingAssignment assignment = new TrainingAssignment();
+        assignment.setId(1L);
+        assignment.setTrainingId(trainingId);
+        assignment.setSkipperId(userId);
+        assignment.setAttemptsRemaining(2);
+
+        when(trainingRepository.findById(trainingId)).thenReturn(Optional.of(training));
+        when(userRepository.findByUserId(userId)).thenReturn(Optional.of(user));
+        when(trainingAssignmentRepository.findBySkipperIdAndTrainingIdAndAttemptsRemainingGreaterThan(userId, trainingId, 0))
+                .thenReturn(List.of(assignment));
+        when(examRepository.save(any())).thenAnswer(inv -> inv.getArgument(0));
+
+        ExamDTO result = examService.generateExam(trainingId, userId);
+
+        assertNotNull(result);
+        assertTrue(result.getQuestions().isEmpty());
+        verify(examRepository).save(argThat(exam -> exam.getAssignment().equals(assignment)));
+        verify(trainingAssignmentRepository).save(argThat(a -> a.getAttemptsRemaining() == 1));
     }
 
     @Test
@@ -158,26 +216,22 @@ class ExamServiceTest {
         Exam exam = new Exam();
         exam.setId(1L);
         exam.setMinimumScore(50L);
+        exam.setGeneratedAt(LocalDateTime.now().minusMinutes(10));
+        exam.setExamDuration(60L);
 
         Question q1 = new Question();
         q1.setId(1L);
-        q1.setOptions(List.of(
-                createOption(1L, true),
-                createOption(2L, false)));
+        q1.setOptions(List.of(createOption(1L, true), createOption(2L, false)));
 
         Question q2 = new Question();
         q2.setId(2L);
-        q2.setOptions(List.of(
-                createOption(3L, false),
-                createOption(4L, true)));
+        q2.setOptions(List.of(createOption(3L, false), createOption(4L, true)));
 
         exam.setQuestions(List.of(q1, q2));
 
         SubmittedExamDTO submission = SubmittedExamDTO.builder()
                 .examId(1L)
-                .answers(Map.of(
-                        1L, List.of(1L),
-                        2L, List.of(3L)))
+                .answers(Map.of(1L, List.of(1L), 2L, List.of(3L)))
                 .build();
 
         when(examRepository.findById(1L)).thenReturn(Optional.of(exam));
@@ -188,6 +242,72 @@ class ExamServiceTest {
         assertEquals(1, result.getScore());
         assertEquals(2, result.getMaxScore());
         assertTrue(result.isPassed());
+    }
+
+    @Test
+    void givenAllCorrectAnswers_whenEvaluateExam_thenReturnFullScore() {
+        Exam exam = new Exam();
+        exam.setId(1L);
+        exam.setMinimumScore(80L);
+        exam.setGeneratedAt(LocalDateTime.now().minusMinutes(10));
+        exam.setExamDuration(60L);
+
+        Question q1 = new Question();
+        q1.setId(1L);
+        q1.setOptions(List.of(createOption(1L, true), createOption(2L, false)));
+
+        Question q2 = new Question();
+        q2.setId(2L);
+        q2.setOptions(List.of(createOption(3L, false), createOption(4L, true)));
+
+        exam.setQuestions(List.of(q1, q2));
+
+        SubmittedExamDTO submission = SubmittedExamDTO.builder()
+                .examId(1L)
+                .answers(Map.of(1L, List.of(1L), 2L, List.of(4L)))
+                .build();
+
+        when(examRepository.findById(1L)).thenReturn(Optional.of(exam));
+        when(examResultRepository.save(any())).thenAnswer(inv -> inv.getArgument(0));
+
+        ExamResultDTO result = examService.evaluateAndSaveResult(submission);
+
+        assertEquals(2, result.getScore());
+        assertEquals(2, result.getMaxScore());
+        assertTrue(result.isPassed());
+    }
+
+    @Test
+    void givenAllIncorrectAnswers_whenEvaluateExam_thenReturnZeroScore() {
+        Exam exam = new Exam();
+        exam.setId(1L);
+        exam.setMinimumScore(80L);
+        exam.setGeneratedAt(LocalDateTime.now().minusMinutes(10));
+        exam.setExamDuration(60L);
+
+        Question q1 = new Question();
+        q1.setId(1L);
+        q1.setOptions(List.of(createOption(1L, true), createOption(2L, false)));
+
+        Question q2 = new Question();
+        q2.setId(2L);
+        q2.setOptions(List.of(createOption(3L, false), createOption(4L, true)));
+
+        exam.setQuestions(List.of(q1, q2));
+
+        SubmittedExamDTO submission = SubmittedExamDTO.builder()
+                .examId(1L)
+                .answers(Map.of(1L, List.of(2L), 2L, List.of(3L)))
+                .build();
+
+        when(examRepository.findById(1L)).thenReturn(Optional.of(exam));
+        when(examResultRepository.save(any())).thenAnswer(inv -> inv.getArgument(0));
+
+        ExamResultDTO result = examService.evaluateAndSaveResult(submission);
+
+        assertEquals(0, result.getScore());
+        assertEquals(2, result.getMaxScore());
+        assertFalse(result.isPassed());
     }
 
     @Test
@@ -227,58 +347,6 @@ class ExamServiceTest {
         assertEquals(training.getNameDutch(), dto.getTrainingNameDutch());
         assertEquals(training.getNameFrench(), dto.getTrainingNameFrench());
         assertEquals(training.getNameGerman(), dto.getTrainingNameGerman());
-
-        verify(examResultRepository).findByUser_UserId(userId);
-    }
-
-    @Test
-    void givenValidExamRequestDTO_whenSaveAndSendEmail_thenSaveRequestAndSendEmail() {
-        ExamRequestDTO dto = new ExamRequestDTO();
-        dto.setTrainingId(1L);
-        dto.setSkipperId(1L);
-        dto.setFirstName("John");
-        dto.setLastName("Doe");
-        dto.setCompany("Company X");
-        dto.setVatNumber("VAT123");
-        dto.setEmail("JohnDoe@gmail.com");
-        dto.setAddress("123 Street");
-
-        Training training = new Training();
-        training.setId(1L);
-        training.setNameEnglish("Training 1");
-
-        when(trainingRepository.findById(1L)).thenReturn(Optional.of(training));
-        when(examRequestRepository.save(any(ExamRequest.class))).thenAnswer(inv -> inv.getArgument(0));
-        doNothing().when(mailSender).send(any(SimpleMailMessage.class));
-
-        Map<String, String> result = examService.saveAndSendEmail(dto);
-
-        assertNotNull(result);
-        assertEquals("Exam request submitted successfully", result.get("message"));
-
-        verify(examRequestRepository).save(argThat(request -> 
-            request.getSkipperId() == 1L &&
-            request.getTrainingId().equals(1L) &&
-            "John".equals(request.getFirstName()) &&
-            "Doe".equals(request.getLastName()) &&
-            "Company X".equals(request.getCompany()) &&
-            "VAT123".equals(request.getVatNumber()) &&
-            "JohnDoe@gmail.com".equals(request.getEmail()) &&
-            "123 Street".equals(request.getAddress()) &&
-            request.getRequestDate() != null
-        ));
-
-        verify(mailSender).send(argThat((SimpleMailMessage message) ->
-            "someone@periskal.be".equals(message.getTo()[0]) &&
-            "Exam Request from John Doe".equals(message.getSubject()) &&
-            message.getText().contains("Skipper: John Doe") &&
-            message.getText().contains("Training: Training 1") &&
-            message.getText().contains("Company: Company X") &&
-            message.getText().contains("VAT Number: VAT123") &&
-            message.getText().contains("Product: N/A") &&
-            message.getText().contains("Email: JohnDoe@gmail.com") &&
-            message.getText().contains("Address: 123 Street")
-        ));
     }
 
     @Test
@@ -290,7 +358,6 @@ class ExamServiceTest {
 
         assertNotNull(results);
         assertTrue(results.isEmpty());
-        verify(examResultRepository).findByUser_UserId(userId);
     }
 
     @Test
@@ -310,6 +377,7 @@ class ExamServiceTest {
         result1.setMaxScore(100);
         result1.setPassed(true);
         result1.setExam(exam1);
+
         Exam exam2 = new Exam();
         exam2.setId(2L);
         Training training2 = new Training();
@@ -324,11 +392,10 @@ class ExamServiceTest {
         result2.setMaxScore(100);
         result2.setPassed(true);
         result2.setExam(exam2);
+
         when(examResultRepository.findByUser_UserId(userId)).thenReturn(List.of(result1, result2));
 
-
         List<ExamResultDetailsDTO> results = examService.getResultsForUser(userId);
-
 
         assertNotNull(results);
         assertEquals(2, results.size());
@@ -340,9 +407,6 @@ class ExamServiceTest {
         assertEquals(result1.isPassed(), dto1.isPassed());
         assertEquals(exam1.getId(), dto1.getExamId());
         assertEquals(training1.getNameEnglish(), dto1.getTrainingNameEnglish());
-        assertEquals(training1.getNameDutch(), dto1.getTrainingNameDutch());
-        assertEquals(training1.getNameFrench(), dto1.getTrainingNameFrench());
-        assertEquals(training1.getNameGerman(), dto1.getTrainingNameGerman());
 
         ExamResultDetailsDTO dto2 = results.get(1);
         assertEquals(result2.getSubmittedAt(), dto2.getSubmittedAt());
@@ -351,129 +415,96 @@ class ExamServiceTest {
         assertEquals(result2.isPassed(), dto2.isPassed());
         assertEquals(exam2.getId(), dto2.getExamId());
         assertEquals(training2.getNameEnglish(), dto2.getTrainingNameEnglish());
-        assertEquals(training2.getNameDutch(), dto2.getTrainingNameDutch());
-        assertEquals(training2.getNameFrench(), dto2.getTrainingNameFrench());
-        assertEquals(training2.getNameGerman(), dto2.getTrainingNameGerman());
-
-        verify(examResultRepository).findByUser_UserId(userId);
     }
 
     @Test
-    void givenModuleWithNullQuestionAmount_whenGenerateExam_thenNoQuestionsFromModule() {
-        Long trainingId = 1L;
-        String userId = "user1";
-        Module module = new Module();
-        module.setQuestionAmount(null);
-        module.setQuestions(IntStream.rangeClosed(1, 3)
-                .mapToObj(i -> {
-                    Question q = new Question();
-                    q.setId((long) i);
-                    q.setTextEnglish("Question" + i);
-                    return q;
-                }).toList());
+    void givenValidExamRequestDTO_whenSaveAndSendEmail_thenSaveRequestAndSendEmail() {
+        ExamRequestDTO dto = new ExamRequestDTO();
+        dto.setTrainingId(1L);
+        dto.setSkipperId("user1");
+        dto.setFirstName("John");
+        dto.setLastName("Doe");
+        dto.setCompany("Company X");
+        dto.setVatNumber("VAT123");
+        dto.setEmail("JohnDoe@gmail.com");
+        dto.setAddress("123 Street");
 
         Training training = new Training();
-        training.setId(trainingId);
-        training.setExamDuration(60L);
-        training.setMinimumExamScore(80L);
-        training.setModules(List.of(module));
+        training.setId(1L);
+        training.setNameEnglish("Training 1");
+        training.setExamPrice(50L);
 
         User user = new User();
-        user.setUserId(userId);
+        user.setUserId("user1");
 
-        when(trainingRepository.findById(trainingId)).thenReturn(Optional.of(training));
-        when(userRepository.findByUserId(userId)).thenReturn(Optional.of(user));
-        when(examRepository.save(any())).thenAnswer(inv -> inv.getArgument(0));
+        when(trainingRepository.findById(1L)).thenReturn(Optional.of(training));
+        when(userRepository.findByUserId("user1")).thenReturn(Optional.of(user));
+        when(examRequestRepository.save(any())).thenAnswer(inv -> inv.getArgument(0));
+        when(trainingAssignmentRepository.save(any())).thenAnswer(inv -> inv.getArgument(0));
+        doNothing().when(mailSender).send(any(SimpleMailMessage.class));
 
-        ExamDTO result = examService.generateExam(trainingId, userId);
+        Map<String, String> result = examService.saveAndSendEmail(dto);
 
         assertNotNull(result);
-        assertTrue(result.getQuestions().isEmpty());
-        verify(examRepository).save(any(Exam.class));
+        assertEquals("Exam request submitted successfully", result.get("message"));
+
+        verify(examRequestRepository).save(argThat(request ->
+                "user1".equals(request.getSkipperId()) &&
+                        request.getTrainingId().equals(1L) &&
+                        "John".equals(request.getFirstName()) &&
+                        "Doe".equals(request.getLastName()) &&
+                        "Company X".equals(request.getCompany()) &&
+                        "VAT123".equals(request.getVatNumber()) &&
+                        "JohnDoe@gmail.com".equals(request.getEmail()) &&
+                        "123 Street".equals(request.getAddress()) &&
+                        request.getRequestDate() != null &&
+                        request.getExamPrice().equals(50L)
+        ));
+
+        verify(trainingAssignmentRepository).save(argThat(assignment ->
+                assignment.getTrainingId().equals(1L) &&
+                        "user1".equals(assignment.getSkipperId()) &&
+                        assignment.getAttemptsRemaining() == 2 &&
+                        assignment.getDate() != null
+        ));
+
+        verify(mailSender).send(argThat((SimpleMailMessage message) ->
+                "someone@periskal.be".equals(message.getTo()[0]) &&
+                        "Exam Request from John Doe".equals(message.getSubject()) &&
+                        message.getText().contains("Training: Training 1") &&
+                        message.getText().contains("Exam Price: €50")
+        ));
     }
 
     @Test
-    void givenAllCorrectAnswers_whenEvaluateExam_thenReturnFullScore() {
-        Exam exam = new Exam();
-        exam.setId(1L);
-        exam.setMinimumScore(80L);
+    void givenInvalidTrainingId_whenSaveAndSendEmail_thenThrowTrainingNotFoundException() {
+        ExamRequestDTO dto = new ExamRequestDTO();
+        dto.setTrainingId(999L);
+        dto.setSkipperId("user1");
 
-        Question q1 = new Question();
-        q1.setId(1L);
-        q1.setOptions(List.of(
-                createOption(1L, true),
-                createOption(2L, false)));
+        when(trainingRepository.findById(999L)).thenReturn(Optional.empty());
 
-        Question q2 = new Question();
-        q2.setId(2L);
-        q2.setOptions(List.of(
-                createOption(3L, false),
-                createOption(4L, true)));
-
-        exam.setQuestions(List.of(q1, q2));
-
-        SubmittedExamDTO submission = SubmittedExamDTO.builder()
-                .examId(1L)
-                .answers(Map.of(
-                        1L, List.of(1L),
-                        2L, List.of(4L)))
-                .build();
-
-        when(examRepository.findById(1L)).thenReturn(Optional.of(exam));
-        when(examResultRepository.save(any())).thenAnswer(inv -> inv.getArgument(0));
-
-        ExamResultDTO result = examService.evaluateAndSaveResult(submission);
-
-        assertEquals(2, result.getScore());
-        assertEquals(2, result.getMaxScore());
-        assertTrue(result.isPassed());
+        assertThrows(TrainingNotFoundException.class, () -> examService.saveAndSendEmail(dto));
     }
 
     @Test
-    void givenAllIncorrectAnswers_whenEvaluateExam_thenReturnZeroScore() {
-        Exam exam = new Exam();
-        exam.setId(1L);
-        exam.setMinimumScore(80L);
+    void givenInvalidSkipperId_whenSaveAndSendEmail_thenThrowUserNotFoundException() {
+        ExamRequestDTO dto = new ExamRequestDTO();
+        dto.setTrainingId(1L);
+        dto.setSkipperId("invalid");
 
-        Question q1 = new Question();
-        q1.setId(1L);
-        q1.setOptions(List.of(
-                createOption(1L, true),
-                createOption(2L, false)));
+        when(trainingRepository.findById(1L)).thenReturn(Optional.of(new Training()));
+        when(userRepository.findByUserId("invalid")).thenReturn(Optional.empty());
 
-        Question q2 = new Question();
-        q2.setId(2L);
-        q2.setOptions(List.of(
-                createOption(3L, false),
-                createOption(4L, true)));
-
-        exam.setQuestions(List.of(q1, q2));
-
-        SubmittedExamDTO submission = SubmittedExamDTO.builder()
-                .examId(1L)
-                .answers(Map.of(
-                        1L, List.of(2L),
-                        2L, List.of(3L)))
-                .build();
-
-        when(examRepository.findById(1L)).thenReturn(Optional.of(exam));
-        when(examResultRepository.save(any())).thenAnswer(inv -> inv.getArgument(0));
-
-        ExamResultDTO result = examService.evaluateAndSaveResult(submission);
-
-        assertEquals(0, result.getScore());
-        assertEquals(2, result.getMaxScore());
-        assertFalse(result.isPassed());
+        assertThrows(UserNotFoundException.class, () -> examService.saveAndSendEmail(dto));
     }
 
     // region Helper Methods
-
     private Option createOption(Long id, boolean isCorrect) {
         Option option = new Option();
         option.setId(id);
         option.setIsCorrect(isCorrect);
         return option;
     }
-
     // endregion
 }

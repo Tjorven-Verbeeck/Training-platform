@@ -17,7 +17,7 @@ import { ExamRequest } from '../../types';
 export class ExamRequestFormComponent implements OnInit {
   @ViewChild('examForm') examForm!: NgForm;
   formData: ExamRequest = {
-    skipperId: 0,
+    skipperId: '',
     trainingId: 0,
     firstName: '',
     lastName: '',
@@ -28,9 +28,11 @@ export class ExamRequestFormComponent implements OnInit {
   };
   userData: any;
   trainingId!: number;
+  examPrice: number = 0;
   loading: boolean = false;
   saveMessage?: string;
   isSuccess?: boolean;
+
 
   constructor(
     private route: ActivatedRoute,
@@ -42,10 +44,11 @@ export class ExamRequestFormComponent implements OnInit {
   async ngOnInit() {
     try {
       this.userData = await this.authService.getUserData();
-      this.formData.skipperId = +this.userData.userId;
+      this.formData.skipperId = this.userData.userId;
       this.route.queryParams.subscribe(params => {
         this.trainingId = +params['trainingId'];
         this.formData.trainingId = this.trainingId;
+        this.examPrice = +params['examPrice'];
       });
     } catch (error) {
       console.error('Error fetching user data:', error);

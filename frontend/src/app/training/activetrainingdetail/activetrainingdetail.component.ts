@@ -20,7 +20,8 @@ export class ActivetrainingdetailComponent implements OnInit {
   training?: Training;
   userData: any = [];
   completed: number = 0;
-  assigned: boolean = false;
+  hasRemainingAttempts: boolean = false;
+  totalRemainingAttempts: number = 0;
   assignments?: Assignment[];
 
   constructor(private service: TrainingService, private authService: AuthService, private router: Router, private skipperService: SkipperService) { }
@@ -33,11 +34,9 @@ export class ActivetrainingdetailComponent implements OnInit {
         this.skipperService.getAllAssignmentForUser(this.userData.userId).subscribe(
           p => {
             this.assignments = p
-            this.assignments.forEach(p => {
-              if (p.trainingId == this.training?.id) {
-                this.assigned = true;
-              }
-            })
+            const relevantAssignments = this.assignments.filter(assignment => assignment.trainingId === this.training?.id);
+            this.totalRemainingAttempts = relevantAssignments.reduce((total, assignment) => total + assignment.attemptsRemaining, 0);
+            this.hasRemainingAttempts = this.totalRemainingAttempts > 0;
           }
         )
       }
@@ -47,5 +46,4 @@ export class ActivetrainingdetailComponent implements OnInit {
       this.userData = null;
     }
   }
-
 }

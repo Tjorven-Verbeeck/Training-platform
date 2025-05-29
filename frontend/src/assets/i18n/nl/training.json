@@ -2,7 +2,6 @@
     "NO_TRAININGS_YET": "Nog geen trainingen",
     "CREATE_NEW_TRAINING": "Nieuwe training maken",
     "TRAINING_TITLE": "Trainingstitel",
-    "TRAINING_OVERVIEW": "Overzicht van de training",
     "TRAINING_TITLE_PLACEHOLDER": "Voer de trainingstitel in",
     "TRAINING_DESCRIPTION": "Beschrijving",
     "TRAINING_DESCRIPTION_PLACEHOLDER": "Voer de beschrijving in",
@@ -43,7 +42,7 @@
     "EXAM_MINIMUM_SCORE": "Minimale examenscore in procenten",
     "EXAM_SETTINGS": "Examen instellingen",
     "EXAM_STATUS": "Examen status",
-    "MY_PROGRESS": "Mijn progressie",
+    "MY_PROGRESS": "Progressie",
     "TIME_AGO": {
         "JUST_NOW": "Zojuist",
         "MINUTE": "{{count}} minuut geleden",
@@ -54,10 +53,10 @@
         "DAYS": "{{count}} dagen geleden"
     },
     "LAST_ACCESSED": "laatst geopend: ",
-      "NO_PROGRESS": "Je bent nog niet met een training begonnen.",
-      "ASSIGNED_BY_FLEET_MANAGER":"Toegewezen door Fleet Manager",
-      "ASSIGNED_ON":"Toegewezen op ",
-      "START_NOW":"Begin nu",
-      "ALL_AVAILABLE_TRAININGS":"Alle beschikbare trainingen"
-          
+    "NO_PROGRESS": "Je bent nog niet met een training begonnen.",
+    "ASSIGNED_BY_FLEET_MANAGER":"Toegewezen door Fleet Manager",
+    "ASSIGNED_ON":"Toegewezen op ",
+    "START_NOW":"Begin nu",
+    "ALL_AVAILABLE_TRAININGS":"Alle beschikbare trainingen",
+    "SEARCH_TRAININGS": "Trainingen zoeken"
 }

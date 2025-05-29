@@ -13,4 +13,6 @@ public interface TrainingAssignmentRepository extends ListCrudRepository<Trainin
     List<TrainingAssignment> findBySkipperId(String skipperId);
 
     List<TrainingAssignment> findByTrainingId(Long trainingId);
+
+    List<TrainingAssignment> findBySkipperIdAndTrainingIdAndAttemptsRemainingGreaterThan(String skipperId, Long trainingId, int i);
 }

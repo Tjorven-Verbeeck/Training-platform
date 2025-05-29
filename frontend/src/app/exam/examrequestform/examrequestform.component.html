@@ -1,6 +1,6 @@
 <div class="bg-gray-100 p-6">
   <div class="max-w-5xl mx-auto bg-white shadow-lg rounded-lg p-10">
-    <h2 class="text-xl font-bold">{{ "EXAM_REQUEST_FORM" | translate }}</h2>
+    <h2 class="text-xl font-bold">{{ "EXAM_REQUEST_FORM" | translate }} ({{ "PRICE" | translate }}: €{{ examPrice }})</h2>
     <form #examForm="ngForm" (ngSubmit)="onSubmit()">
       <div class="mt-4">
         <label for="firstName" class="block text-sm font-medium text-gray-700">{{ "FIRST_NAME" | translate }}</label>

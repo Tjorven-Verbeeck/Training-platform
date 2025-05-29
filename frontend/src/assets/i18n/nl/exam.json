@@ -34,5 +34,21 @@
     "UNAUTHORIZED_REQUEST": "Ongeautoriseerde aanvraag",
     "TRAINING_NOT_FOUND": "Training niet gevonden",
     "INVALID_REQUEST_DATA": "Ongeldige aanvraaggegevens",
-    "REQUEST_EXAM": "Examen aanvragen"
+    "REQUEST_EXAM": "Examen aanvragen",
+    "EXAM_OVERTIME_FAILED": "Examen mislukt: je hebt de toegestane tijd overschreden.",
+    "REMAINING_ATTEMPTS": "Resterende pogingen",
+    "BACK_TO_TRAINING": "Terug naar training",
+    "ARE_YOU_SURE_LEAVE_EXAM": "Weet je zeker dat je wilt stoppen? Je examen wordt ingediend zoals het is.",
+    "YES_SUBMIT_EXAM": "Ja, examen indienen",
+    "NO_STAY": "Nee, blijven",
+    "ANSWER_AND_SUBMIT_WARNING": "Beantwoord de vragen en dien in voordat je het examen verlaat. Je kunt niet terug naar vorige vragen!",
+    "LOADING_EXAM": "Examen aan het laden...",
+    "GRADING_EXAM": "Examen wordt nagekeken en beoordeeld...",
+    "EXAM_PASSED_MESSAGE": "Je bent geslaagd voor het examen.",
+    "VALID_FOR_DURATION": "1 jaar",
+    "DOWNLOAD_CERTIFICATE": "Certificaat downloaden",
+    "CERTIFICATE_GENERATED": "Gegenereerd",
+    "EXAM_FAILED_MESSAGE": "Je hebt niet de vereiste minimumscore behaald om te slagen voor het examen.",
+    "EXAM_PRICE": "Examenprijs",
+    "PRICE": "Prijs"
 }

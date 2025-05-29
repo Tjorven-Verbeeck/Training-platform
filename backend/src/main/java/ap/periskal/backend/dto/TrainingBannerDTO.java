@@ -21,6 +21,8 @@ public class TrainingBannerDTO {
     private double progressPercentage;
     private Long examDuration;
     private Long minimumExamScore;
+    private Long examPrice;
     private boolean examActive;
     private LocalDateTime time;
+    private int moduleCount;
 }

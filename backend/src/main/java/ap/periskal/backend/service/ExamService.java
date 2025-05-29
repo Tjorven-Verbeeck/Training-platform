@@ -1,5 +1,6 @@
 package ap.periskal.backend.service;
 
+import java.time.Duration;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Base64;
@@ -21,16 +22,19 @@ import ap.periskal.backend.dto.SubmittedExamDTO;
 import ap.periskal.backend.exception.notfound.ExamNotFoundException;
 import ap.periskal.backend.exception.notfound.TrainingNotFoundException;
 import ap.periskal.backend.exception.notfound.UserNotFoundException;
+import ap.periskal.backend.exception.validation.exam.NoAttemptsLeftException;
 import ap.periskal.backend.model.Exam;
 import ap.periskal.backend.model.ExamRequest;
 import ap.periskal.backend.model.ExamResult;
 import ap.periskal.backend.model.Module;
 import ap.periskal.backend.model.Question;
 import ap.periskal.backend.model.Training;
+import ap.periskal.backend.model.TrainingAssignment;
 import ap.periskal.backend.model.User;
 import ap.periskal.backend.repository.ExamRepository;
 import ap.periskal.backend.repository.ExamRequestRepository;
 import ap.periskal.backend.repository.ExamResultRepository;
+import ap.periskal.backend.repository.TrainingAssignmentRepository;
 import ap.periskal.backend.repository.TrainingRepository;
 import ap.periskal.backend.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
@@ -44,15 +48,22 @@ public class ExamService {
         private final UserRepository userRepository;
         private final ExamResultRepository examResultRepository;
         private final ExamRequestRepository examRequestRepository;
+        private final TrainingAssignmentRepository trainingAssignmentRepository;
         private final JavaMailSender mailSender;
 
         public ExamDTO generateExam(Long trainingId, String userId) {
                 Training training = trainingRepository.findById(trainingId)
                                 .orElseThrow(() -> new TrainingNotFoundException(
                                                 "Training not found with ID: " + trainingId));
-
                 User user = userRepository.findByUserId(userId)
                                 .orElseThrow(() -> new UserNotFoundException("User not found with ID: " + userId));
+                List<TrainingAssignment> assignments = trainingAssignmentRepository
+                                .findBySkipperIdAndTrainingIdAndAttemptsRemainingGreaterThan(user.getUserId(),
+                                                training.getId(), 0);
+                if (assignments.isEmpty()) {
+                        throw new NoAttemptsLeftException("No remaining attempts for this training.");
+                }
+                TrainingAssignment selectedAssignment = assignments.get(0);
 
                 List<Question> selectedQuestions = new ArrayList<>();
 
@@ -73,6 +84,7 @@ public class ExamService {
                 Exam exam = Exam.builder()
                                 .training(training)
                                 .user(user)
+                                .assignment(selectedAssignment)
                                 .questions(selectedQuestions)
                                 .examDuration(training.getExamDuration())
                                 .minimumScore(training.getMinimumExamScore())
@@ -80,6 +92,9 @@ public class ExamService {
                                 .build();
 
                 Exam savedExam = examRepository.save(exam);
+
+                selectedAssignment.setAttemptsRemaining(selectedAssignment.getAttemptsRemaining() - 1);
+                trainingAssignmentRepository.save(selectedAssignment);
 
                 List<QuestionDTO> questions = selectedQuestions.stream().map(question -> {
 
@@ -110,7 +125,7 @@ public class ExamService {
                                                         .textDutch(option.getTextDutch())
                                                         .isCorrect(option.getIsCorrect())
                                                         .build())
-                                        .collect(Collectors.toList());
+                                        .toList();
 
                         questionDTO.setOptions(options);
 
@@ -134,29 +149,32 @@ public class ExamService {
                 Exam exam = examRepository.findById(submitted.getExamId())
                                 .orElseThrow(() -> new ExamNotFoundException("Exam not found"));
 
+                LocalDateTime submittedAt = LocalDateTime.now();
+                Duration timeTaken = Duration.between(exam.getGeneratedAt(), submittedAt);
+                boolean isOvertime = timeTaken.toMinutes() > exam.getExamDuration();
+
                 int score = 0;
                 int maxScore = exam.getQuestions().size();
 
                 for (Question question : exam.getQuestions()) {
                         List<Long> selectedOptionIds = submitted.getAnswers().getOrDefault(question.getId(), List.of());
-
                         boolean allCorrect = question.getOptions().stream()
                                         .allMatch(opt -> opt.getIsCorrect()
                                                         .equals(selectedOptionIds.contains(opt.getId())));
-
                         if (allCorrect)
                                 score++;
                 }
 
                 double percentage = (double) score / maxScore * 100;
+                boolean passed = (percentage >= exam.getMinimumScore()) && !isOvertime;
 
                 ExamResult result = ExamResult.builder()
                                 .exam(exam)
                                 .user(exam.getUser())
                                 .score(score)
                                 .maxScore(maxScore)
-                                .passed(percentage >= exam.getMinimumScore())
-                                .submittedAt(LocalDateTime.now())
+                                .passed(passed)
+                                .submittedAt(submittedAt)
                                 .build();
 
                 examResultRepository.save(result);
@@ -166,6 +184,7 @@ public class ExamService {
                                 .maxScore(maxScore)
                                 .passed(result.isPassed())
                                 .submittedAt(result.getSubmittedAt())
+                                .isOvertime(isOvertime)
                                 .build();
         }
 
@@ -194,13 +213,17 @@ public class ExamService {
                                 .trainingNameDutch(result.getExam().getTraining().getNameDutch())
                                 .trainingNameFrench(result.getExam().getTraining().getNameFrench())
                                 .trainingNameGerman(result.getExam().getTraining().getNameGerman())
-                                .build()).collect(Collectors.toList());
+                                .build()).toList();
         }
 
         public Map<String, String> saveAndSendEmail(ExamRequestDTO dto) {
                 Training training = trainingRepository.findById(dto.getTrainingId())
                                 .orElseThrow(() -> new TrainingNotFoundException(
                                                 "Training not found with ID: " + dto.getTrainingId()));
+
+                User skipper = userRepository.findByUserId(dto.getSkipperId())
+                                .orElseThrow(() -> new UserNotFoundException(
+                                                "Skipper not found with ID: " + dto.getSkipperId()));
 
                 ExamRequest request = new ExamRequest();
                 request.setSkipperId(dto.getSkipperId());
@@ -212,10 +235,17 @@ public class ExamService {
                 request.setAddress(dto.getAddress());
                 request.setEmail(dto.getEmail());
                 request.setRequestDate(LocalDateTime.now());
-
+                request.setExamPrice(training.getExamPrice() != null ? training.getExamPrice() : 0L);
                 examRequestRepository.save(request);
 
-                String to = "someone@periskal.be"; 
+                TrainingAssignment assignment = new TrainingAssignment();
+                assignment.setTrainingId(training.getId());
+                assignment.setSkipperId(skipper.getUserId());
+                assignment.setDate(LocalDateTime.now());
+                assignment.setAttemptsRemaining(2);
+                trainingAssignmentRepository.save(assignment);
+
+                String to = "someone@periskal.be";
                 String subject = "Exam Request from " + dto.getFirstName() + " " + dto.getLastName();
                 String body = "A new exam request has been submitted:\n" +
                                 "Skipper: " + dto.getFirstName() + " " + dto.getLastName() + "\n" +
@@ -224,7 +254,8 @@ public class ExamService {
                                 "VAT Number: " + (dto.getVatNumber() != null ? dto.getVatNumber() : "N/A") + "\n" +
                                 "Product: " + (training.getProduct() != null ? training.getProduct() : "N/A") + "\n" +
                                 "Email: " + (dto.getEmail() != null ? dto.getEmail() : "N/A") + "\n" +
-                                "Address: " + dto.getAddress();
+                                "Address: " + dto.getAddress() + "\n" +
+                                "Exam Price: €" + (request.getExamPrice() != null ? request.getExamPrice() : "N/A");
 
                 SimpleMailMessage message = new SimpleMailMessage();
                 message.setFrom("periskal@academy.com");

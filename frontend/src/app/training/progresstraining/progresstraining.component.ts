@@ -1,5 +1,4 @@
 import { Component, OnInit } from '@angular/core';
-import { ConfirmdialogComponent } from '../../confirmdialog/confirmdialog.component';
 import { Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { SharedModule } from '../../../shared/shared.module';
 import { CommonModule } from '@angular/common';

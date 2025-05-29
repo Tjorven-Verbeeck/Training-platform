@@ -3,18 +3,19 @@ package ap.periskal.backend.service;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+import java.time.LocalDateTime;
 import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.mockito.ArgumentCaptor;
 
 import ap.periskal.backend.dto.AssignSkipperRequestDTO;
 import ap.periskal.backend.dto.AssignTrainingRequestDTO;
@@ -70,8 +71,7 @@ class SkipperServiceTest {
         skipper2.setRole("Skipper");
         skipper2.setProducts(List.of("B", "C"));
 
-        List<String> result = skipperService.getDistinctProducts(List.of(skipper1,
-                skipper2));
+        List<String> result = skipperService.getDistinctProducts(List.of(skipper1, skipper2));
 
         assertEquals(3, result.size());
         assertTrue(result.containsAll(List.of("A", "B", "C")));
@@ -100,6 +100,7 @@ class SkipperServiceTest {
         training.setDescriptionEnglish("Intro to Nav");
         training.setProduct("X");
         training.setActive(true);
+        training.setBannerImage(null);
 
         when(userRepository.findByUserId("1")).thenReturn(Optional.of(user));
         when(trainingRepository.findByActiveTrue()).thenReturn(List.of(training));
@@ -116,6 +117,7 @@ class SkipperServiceTest {
         TrainingBannerDTO t = dto.getTrainings().get(0);
         assertEquals(50, t.getProgressPercentage());
         assertEquals("Nav Basics", t.getName());
+        assertEquals(null, t.getBannerBase64());
     }
 
     @Test
@@ -131,7 +133,7 @@ class SkipperServiceTest {
         skipper.setProducts(List.of("Z"));
 
         when(userRepository.findByUserId("999")).thenReturn(Optional.empty());
-        when(trainingRepository.findByActiveTrue()).thenReturn(List.of());
+        when(trainingRepository.findByActiveTrue()).thenReturn(Collections.emptyList());
 
         List<SkipperDTO> result = skipperService.getSkippersWithProgress(List.of(skipper));
 
@@ -161,24 +163,46 @@ class SkipperServiceTest {
         assertThrows(UserNotFoundException.class, () -> {
             skipperService.AssignTrainingWithTrainingIds(dto);
         });
+
+        dto.setUserId("");
+        assertThrows(UserNotFoundException.class, () -> {
+            skipperService.AssignTrainingWithTrainingIds(dto);
+        });
     }
 
     @Test
-    void assignTraining_savesAllAssignments() {
+    void assignTraining_savesAllAssignments_withDefaultAttemptsRemaining() {
         AssignTrainingRequestDTO dto = new AssignTrainingRequestDTO();
         dto.setUserId("123");
         dto.setTrainingIds(List.of(10L, 20L));
 
+        ArgumentCaptor<TrainingAssignment> assignmentCaptor = ArgumentCaptor.forClass(TrainingAssignment.class);
+
         skipperService.AssignTrainingWithTrainingIds(dto);
 
-        verify(trainingAssignmentRepository, times(2)).save(any(TrainingAssignment.class));
+        verify(trainingAssignmentRepository, times(2)).save(assignmentCaptor.capture());
+
+        List<TrainingAssignment> capturedAssignments = assignmentCaptor.getAllValues();
+        assertEquals(2, capturedAssignments.size());
+
+        TrainingAssignment assignment1 = capturedAssignments.get(0);
+        assertEquals("123", assignment1.getSkipperId());
+        assertEquals(10L, assignment1.getTrainingId());
+        assertEquals(2, assignment1.getAttemptsRemaining());
+        assertTrue(assignment1.getDate() != null);
+
+        TrainingAssignment assignment2 = capturedAssignments.get(1);
+        assertEquals("123", assignment2.getSkipperId());
+        assertEquals(20L, assignment2.getTrainingId());
+        assertEquals(2, assignment2.getAttemptsRemaining());
+        assertTrue(assignment2.getDate() != null);
     }
 
     @Test
     void assignTraining_throwsException_whenTrainingIdIsEmpty() {
         AssignSkipperRequestDTO dto = new AssignSkipperRequestDTO();
         dto.setTrainingId(null);
-        dto.setUserIds(List.of("1L", "2L"));
+        dto.setUserIds(List.of("1", "2"));
 
         assertThrows(TrainingNotFoundException.class, () -> {
             skipperService.AssignTrainingWithSkipperIds(dto);
@@ -186,22 +210,39 @@ class SkipperServiceTest {
     }
 
     @Test
-    void assignSkipper_savesAllAssignments() {
+    void assignSkipper_savesAllAssignments_withDefaultAttemptsRemaining() {
         AssignSkipperRequestDTO dto = new AssignSkipperRequestDTO();
         dto.setTrainingId(1L);
-        dto.setUserIds(List.of("user123", "user123456789"));
+        dto.setUserIds(List.of("user123", "user456"));
+
+        ArgumentCaptor<TrainingAssignment> assignmentCaptor = ArgumentCaptor.forClass(TrainingAssignment.class);
 
         skipperService.AssignTrainingWithSkipperIds(dto);
 
-        verify(trainingAssignmentRepository, times(2)).save(any(TrainingAssignment.class));
+        verify(trainingAssignmentRepository, times(2)).save(assignmentCaptor.capture());
+
+        List<TrainingAssignment> capturedAssignments = assignmentCaptor.getAllValues();
+        assertEquals(2, capturedAssignments.size());
+
+        TrainingAssignment assignment1 = capturedAssignments.get(0);
+        assertEquals("user123", assignment1.getSkipperId());
+        assertEquals(1L, assignment1.getTrainingId());
+        assertEquals(2, assignment1.getAttemptsRemaining());
+        assertTrue(assignment1.getDate() != null);
+
+        TrainingAssignment assignment2 = capturedAssignments.get(1);
+        assertEquals("user456", assignment2.getSkipperId());
+        assertEquals(1L, assignment2.getTrainingId());
+        assertEquals(2, assignment2.getAttemptsRemaining());
+        assertTrue(assignment2.getDate() != null);
     }
 
     @Test
-    void getAllAssignmentsForUser_returnsAssignmentsFromRepo() {
+    void getAllAssignmentsForUser_returnsAssignmentsFromRepo_withAttemptsRemaining() {
         String userId = "123";
         List<TrainingAssignment> mockAssignments = List.of(
-                new TrainingAssignment(1L, 10L, userId, null),
-                new TrainingAssignment(2L, 20L, userId, null));
+                new TrainingAssignment(1L, 10L, userId, 2, LocalDateTime.now()),
+                new TrainingAssignment(2L, 20L, userId, 1, LocalDateTime.now()));
 
         when(trainingAssignmentRepository.findBySkipperId(userId)).thenReturn(mockAssignments);
 
@@ -209,7 +250,28 @@ class SkipperServiceTest {
 
         assertEquals(2, result.size());
         assertEquals(10L, result.get(0).getTrainingId());
+        assertEquals(2, result.get(0).getAttemptsRemaining());
+        assertEquals(20L, result.get(1).getTrainingId());
+        assertEquals(1, result.get(1).getAttemptsRemaining());
         verify(trainingAssignmentRepository).findBySkipperId(userId);
     }
 
+    @Test
+    void getAllUsersForTraining_returnsAssignmentsFromRepo_withAttemptsRemaining() {
+        Long trainingId = 10L;
+        List<TrainingAssignment> mockAssignments = List.of(
+                new TrainingAssignment(1L, trainingId, "user1", 2, LocalDateTime.now()),
+                new TrainingAssignment(2L, trainingId, "user2", 0, LocalDateTime.now()));
+
+        when(trainingAssignmentRepository.findByTrainingId(trainingId)).thenReturn(mockAssignments);
+
+        List<TrainingAssignment> result = skipperService.GetAllUsersForTraining(trainingId);
+
+        assertEquals(2, result.size());
+        assertEquals("user1", result.get(0).getSkipperId());
+        assertEquals(2, result.get(0).getAttemptsRemaining());
+        assertEquals("user2", result.get(1).getSkipperId());
+        assertEquals(0, result.get(1).getAttemptsRemaining());
+        verify(trainingAssignmentRepository).findByTrainingId(trainingId);
+    }
 }

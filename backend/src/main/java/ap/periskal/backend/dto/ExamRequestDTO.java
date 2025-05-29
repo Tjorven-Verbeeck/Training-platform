@@ -11,7 +11,7 @@ import lombok.Setter;
 @AllArgsConstructor
 @Builder
 public class ExamRequestDTO {
-    private Long skipperId;
+    private String skipperId;
     private Long trainingId;
     private String firstName;
     private String lastName;

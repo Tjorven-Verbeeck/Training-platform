@@ -77,12 +77,14 @@ export class SharedDashboardComponent implements OnInit {
 
   isOverviewRouteActive(): boolean {
     const url = this.router.url;
-    return url.includes('/training-overview') || url.includes('/training-detail') || url.includes('/module-detail');
-  }
-
-  isCreateRouteActive(): boolean {
-    const url = this.router.url;
-    return url.includes('/training-creation') || url.includes('/module-creation') || url.includes('/component-creation');
+    return (
+      url.includes('/training-overview') ||
+      url.includes('/training-detail') ||
+      url.includes('/module-detail') ||
+      url.includes('/training-creation') ||
+      url.includes('/module-creation') ||
+      url.includes('/component-creation')
+    );
   }
 
   isShowSkipperRouteActive(){

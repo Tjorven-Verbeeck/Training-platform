@@ -2,7 +2,6 @@
     "NO_TRAININGS_YET": "No trainings yet",
     "CREATE_NEW_TRAINING": "Create New Training",
     "TRAINING_TITLE": "Training Title",
-    "TRAINING_OVERVIEW": "Training Overview",
     "TRAINING_TITLE_PLACEHOLDER": "Enter Training Title",
     "TRAINING_DESCRIPTION": "Description",
     "TRAINING_DESCRIPTION_PLACEHOLDER": "Enter Description",
@@ -43,7 +42,7 @@
     "EXAM_MINIMUM_SCORE": "Minimum exam score in percent",
     "EXAM_SETTINGS": "Exam settings",
     "EXAM_STATUS": "Exam status",
-    "MY_PROGRESS": "My progress",
+    "MY_PROGRESS": "Progress",
     "TIME_AGO": {
         "JUST_NOW": "Just now",
         "MINUTE": "{{count}} minute ago",
@@ -53,10 +52,11 @@
         "DAY": "{{count}} day ago",
         "DAYS": "{{count}} days ago"
       },
-      "LAST_ACCESSED": "Last accessed: ",
-      "NO_PROGRESS": "You have not started a training yet.",
-      "ASSIGNED_BY_FLEET_MANAGER":"Assigned by Fleet Manager",
-      "ASSIGNED_ON":"Assigned on ",
-      "START_NOW":"Start Now",
-      "ALL_AVAILABLE_TRAININGS":"All available trainings"
+    "LAST_ACCESSED": "Last accessed: ",
+    "NO_PROGRESS": "You have not started a training yet.",
+    "ASSIGNED_BY_FLEET_MANAGER":"Assigned by Fleet Manager",
+    "ASSIGNED_ON":"Assigned on ",
+    "START_NOW":"Start Now",
+    "ALL_AVAILABLE_TRAININGS":"All available trainings",
+    "SEARCH_TRAININGS": "Search trainings..."
 }

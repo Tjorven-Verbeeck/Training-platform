@@ -1,8 +1,8 @@
 {
     "SELECT_LANGUAGE": "Sprache",
-    "TRAINING_OVERVIEW": "Training Überblick",
-    "CREATE_TRAINING": "Training Erstellen",
-    "SHOW_SKIPPER": "Skipper zeigen",
+    "TRAINING_OVERVIEW": "Schulungen",
+    "CREATE_TRAINING": "Schulung Erstellen",
+    "SHOW_SKIPPER": "Skipper",
     "LOGOUT": "Abmelden",
-    "TEMPLATE": "Zertifikatsvorlage"
+    "TEMPLATE": "Zertifikat"
 }

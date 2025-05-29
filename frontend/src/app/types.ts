@@ -18,10 +18,12 @@ export interface Training {
     progressPercentage: number;
     examDuration?: number;
     minimumExamScore?: number;
+    examPrice?: number;
     examActive: boolean;
+    moduleCount?: number;
     time: string;
 
-    modules?: ModuleDTO[]; 
+    modules?: ModuleDTO[];
     [key: string]: any;
 }
 
@@ -141,7 +143,7 @@ export interface Assignment{
     trainingId: number;
     skipperId: string;
     date: string;
-
+    attemptsRemaining: number;
 }
 
 export interface AssignedTraining extends Training {
@@ -164,7 +166,6 @@ export interface certificateTemplate{
 export interface SubmittedExamDTO {
     examId: number;
     userId: number;
-    submittedAt?: string;
     answers: {[questionId: number]: number[];};
 }
 
@@ -173,10 +174,12 @@ export interface ExamResultDTO {
     score: number;
     maxScore: number;
     passed: boolean;
+    submittedAt?: string;
+    isOvertime: boolean;
 }
 
 export interface ExamRequest {
-  skipperId: number;
+  skipperId: string;
   trainingId: number;
   firstName: string;
   lastName: string;

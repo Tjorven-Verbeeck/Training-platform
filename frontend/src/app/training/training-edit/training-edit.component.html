@@ -6,25 +6,17 @@
   <!-- Step Navigation -->
   <div class="flex justify-center space-x-8 mb-12">
     @for (step of steps; track $index; let i = $index) {
-    <button
-      class="step-btn flex items-center cursor-pointer"
-      (click)="setStep(i + 1)"
-    >
-      <div
-        [ngClass]="{
+    <button class="step-btn flex items-center cursor-pointer" (click)="setStep(i + 1)">
+      <div [ngClass]="{
           'bg-periskal-primary': currentStep >= i + 1,
           'bg-gray-300 text-gray-500': currentStep < i + 1
-        }"
-        class="w-8 h-8 flex items-center justify-center rounded-full text-white font-bold mr-2"
-      >
+        }" class="w-8 h-8 flex items-center justify-center rounded-full text-white font-bold mr-2">
         {{ i + 1 }}
       </div>
-      <span
-        [ngClass]="{
+      <span [ngClass]="{
           'font-semibold text-gray-700': currentStep == i + 1,
           'text-gray-500': currentStep !== i + 1
-        }"
-      >
+        }">
         {{ step | translate }}
       </span>
     </button>
@@ -40,11 +32,8 @@
       <label class="block text-sm font-medium text-gray-700 mb-1">
         {{ "SELECT_PRODUCT" | translate }}
       </label>
-      <select
-        [(ngModel)]="training.product"
-        [disabled]="products.length === 0"
-        class="border border-gray-300 rounded px-2 py-1 mb-1.5"
-      >
+      <select [(ngModel)]="training.product" [disabled]="products.length === 0"
+        class="border border-gray-300 rounded px-2 py-1 mb-1.5">
         @for (item of products; track $index) {
 
         <option>
@@ -54,14 +43,10 @@
       </select>
       <label class="block text-gray-700 font-semibold mb-2">{{
         "TRAINING_TITLE" | translate
-      }}</label>
-      <input
-        type="text"
-        [(ngModel)]="training[getLanguageField('name')]"
-        maxlength="128"
+        }}</label>
+      <input type="text" [(ngModel)]="training[getLanguageField('name')]" maxlength="128"
         class="w-full border border-gray-300 p-2 rounded mb-4"
-        [placeholder]="'TRAINING_TITLE_PLACEHOLDER' | translate"
-      />
+        [placeholder]="'TRAINING_TITLE_PLACEHOLDER' | translate" />
       <div class="flex justify-end">
         <span class="text-gray-500 text-sm">
           {{ training[getLanguageField("name")]?.length || 0 }}/128
@@ -69,14 +54,10 @@
       </div>
       <label class="block text-gray-700 font-semibold mb-2">{{
         "TRAINING_DESCRIPTION" | translate
-      }}</label>
-      <textarea
-        [(ngModel)]="training[getLanguageField('description')]"
-        maxlength="255"
-        class="w-full border border-gray-300 p-2 rounded mb-4"
-        rows="4"
-        [placeholder]="'TRAINING_DESCRIPTION_PLACEHOLDER' | translate"
-      ></textarea>
+        }}</label>
+      <textarea [(ngModel)]="training[getLanguageField('description')]" maxlength="255"
+        class="w-full border border-gray-300 p-2 rounded mb-4" rows="4"
+        [placeholder]="'TRAINING_DESCRIPTION_PLACEHOLDER' | translate"></textarea>
       <div class="flex justify-end">
         <span class="text-gray-500 text-sm">
           {{ training[getLanguageField("description")]?.length || 0 }}/255
@@ -84,38 +65,19 @@
       </div>
 
       <!-- Image Upload Section -->
-      <label class="block text-gray-700 font-semibold mb-2"
-        >{{ "TRAINING_BANNER" | translate }} ({{
-          "OPTIONAL" | translate
-        }})</label
-      >
-      <label
-        for="fileInput"
-        class="cursor-pointer border border-gray-300 p-2 w-full rounded"
-      >
+      <label class="block text-gray-700 font-semibold mb-2">{{ "TRAINING_BANNER" | translate }} ({{
+        "OPTIONAL" | translate
+        }})</label>
+      <label for="fileInput" class="cursor-pointer border border-gray-300 p-2 w-full rounded">
         Choose an image file...
       </label>
-      <input
-        id="fileInput"
-        type="file"
-        (change)="onFileSelected($event)"
-        accept="image/*"
-        class="hidden"
-      />
+      <input id="fileInput" type="file" (change)="onFileSelected($event)" accept="image/*" class="hidden" />
 
       <!-- Show Image Preview -->
       @if (getImagePreviewUrl()) {
       <div class="mt-4">
-        <img
-          [src]="getImagePreviewUrl()"
-          class="w-20 h-20 mt-2 border rounded"
-          alt="Selected Image Preview"
-        />
-        <button
-          type="button"
-          (click)="deleteBannerImage()"
-          class="ml-2 text-red-500 hover:text-red-700"
-        >
+        <img [src]="getImagePreviewUrl()" class="w-20 h-20 mt-2 border rounded" alt="Selected Image Preview" />
+        <button type="button" (click)="deleteBannerImage()" class="ml-2 text-red-500 hover:text-red-700">
           {{ "REMOVE" | translate }}
         </button>
       </div>
@@ -127,34 +89,20 @@
       <div class="flex items-center space-x-4 mb-4">
         <span>{{ "TRAINING_STATUS" | translate }}</span>
         <label class="flex items-center cursor-pointer">
-          <input
-            type="checkbox"
-            class="sr-only"
-            [(ngModel)]="training.active"
-            (change)="toggleActive($event)"
-          />
-          <div
-            [ngClass]="{
+          <input type="checkbox" class="sr-only" [(ngModel)]="training.active" (change)="toggleActive($event)" />
+          <div [ngClass]="{
               'bg-green-500': training.active,
               'bg-red-500': !training.active
-            }"
-            class="w-12 h-6 rounded-full relative transition-colors duration-200"
-          >
-            <div
-              [ngClass]="{
+            }" class="w-12 h-6 rounded-full relative transition-colors duration-200">
+            <div [ngClass]="{
                 'translate-x-6': training.active,
                 'translate-x-1': !training.active
-              }"
-              class="absolute top-1 w-4 h-4 bg-white rounded-full transition-transform duration-200"
-            ></div>
+              }" class="absolute top-1 w-4 h-4 bg-white rounded-full transition-transform duration-200"></div>
           </div>
-          <span
-            [ngClass]="{
+          <span [ngClass]="{
               'text-green-700': training.active,
               'text-red-700': !training.active
-            }"
-            class="ml-2"
-          >
+            }" class="ml-2">
             {{ training.active ? "Active" : "Inactive" }}
           </span>
         </label>
@@ -168,20 +116,13 @@
   <div class="step-content">
     <div class="border border-gray-200 bg-white rounded p-6 mb-6">
       <div class="text-center">
-        <app-modulelist
-          [training]="training"
-          [language]="currentLanguage"
-          [editing]="true"
-        ></app-modulelist>
-        <button
-          [routerLink]="[
+        <app-modulelist [training]="training" [language]="currentLanguage" [editing]="true"></app-modulelist>
+        <button [routerLink]="[
             '/' + userData.role?.toLowerCase(),
             'module-creation',
             training.id
-          ]"
-          routerLinkActive="active-link"
-          class="mt-4 px-4 py-2 bg-periskal-primary text-white rounded hover:bg-periskal-hover"
-        >
+          ]" routerLinkActive="active-link"
+          class="mt-4 px-4 py-2 bg-periskal-primary text-white rounded hover:bg-periskal-hover">
           {{ "ADD_MODULE" | translate }}
         </button>
       </div>
@@ -199,38 +140,29 @@
           <label class="block text-gray-700 font-semibold mb-2">
             {{ "EXAM_LENGTH" | translate }}
           </label>
-          <input
-            type="number"
-            [(ngModel)]="training.examDuration"
-            [attr.data-min]="0"
-            [attr.data-max]="720"
-            (input)="clampDynamic($event)"
-            class="w-full border border-gray-300 p-2 rounded"
-            placeholder="180"
-          />
+          <input type="number" [(ngModel)]="training.examDuration" [attr.data-min]="0" [attr.data-max]="720"
+            (input)="clampDynamic($event)" class="w-full border border-gray-300 p-2 rounded" placeholder="180" />
         </div>
-
         <div class="w-1/2">
           <label class="block text-gray-700 font-semibold mb-2">
             {{ "EXAM_MINIMUM_SCORE" | translate }}
           </label>
-          <input
-            type="number"
-            [(ngModel)]="training.minimumExamScore"
-            [attr.data-min]="0"
-            [attr.data-max]="100"
-            (input)="clampDynamic($event)"
-            class="w-full border border-gray-300 p-2 rounded"
-            placeholder="80"
-          />
+          <input type="number" [(ngModel)]="training.minimumExamScore" [attr.data-min]="0" [attr.data-max]="100"
+            (input)="clampDynamic($event)" class="w-full border border-gray-300 p-2 rounded" placeholder="80" />
+        </div>
+        <div class="w-1/2">
+          <label class="block text-gray-700 font-semibold mb-2">
+            {{ "EXAM_PRICE" | translate }}
+          </label>
+          <div class="relative">
+            <input type="number" [(ngModel)]="training.examPrice" [attr.data-min]="0" (input)="clampDynamic($event)"
+              class="w-full border border-gray-300 p-2 rounded pl-8" placeholder="0" />
+            <span class="absolute left-2 top-1/2 transform -translate-y-1/2 text-gray-500">€</span>
+          </div>
         </div>
       </div>
 
-      <app-modulelist
-        [training]="training"
-        [language]="currentLanguage"
-        [exam]="true"
-      ></app-modulelist>
+      <app-modulelist [training]="training" [language]="currentLanguage" [exam]="true"></app-modulelist>
 
       <h3 class="text-lg font-semibold text-gray-700 mb-4">
         {{ "EXAM_SETTINGS" | translate }}
@@ -238,34 +170,20 @@
       <div class="flex items-center space-x-4 mb-4">
         <span>{{ "EXAM_STATUS" | translate }}</span>
         <label class="flex items-center cursor-pointer">
-          <input
-            type="checkbox"
-            class="sr-only"
-            [(ngModel)]="training.examActive"
-            (change)="toggleActive($event)"
-          />
-          <div
-            [ngClass]="{
+          <input type="checkbox" class="sr-only" [(ngModel)]="training.examActive" (change)="toggleActive($event)" />
+          <div [ngClass]="{
               'bg-green-500': training.examActive,
               'bg-red-500': !training.examActive
-            }"
-            class="w-12 h-6 rounded-full relative transition-colors duration-200"
-          >
-            <div
-              [ngClass]="{
+            }" class="w-12 h-6 rounded-full relative transition-colors duration-200">
+            <div [ngClass]="{
                 'translate-x-6': training.examActive,
                 'translate-x-1': !training.examActive
-              }"
-              class="absolute top-1 w-4 h-4 bg-white rounded-full transition-transform duration-200"
-            ></div>
+              }" class="absolute top-1 w-4 h-4 bg-white rounded-full transition-transform duration-200"></div>
           </div>
-          <span
-            [ngClass]="{
+          <span [ngClass]="{
               'text-green-700': training.examActive,
               'text-red-700': !training.examActive
-            }"
-            class="ml-2"
-          >
+            }" class="ml-2">
             {{ training.examActive ? "Active" : "Inactive" }}
           </span>
         </label>
@@ -289,10 +207,7 @@
       </p>
       <h3 class="mt-4 font-semibold text-lg">{{ "MODULES" | translate }}</h3>
       <ul class="mt-2">
-        <app-modulelist
-          [training]="training"
-          [language]="currentLanguage"
-        ></app-modulelist>
+        <app-modulelist [training]="training" [language]="currentLanguage"></app-modulelist>
       </ul>
     </div>
   </div>
@@ -302,47 +217,27 @@
   <!-- Navigation Buttons -->
   <div class="flex justify-start space-x-4 ml-1">
     @if (currentStep !=1) {
-    <button
-      class="px-4 py-2 rounded cursor-pointer bg-gray-200 text-gray-700 hover:bg-gray-300"
-      (click)="setStep(currentStep - 1)"
-    >
+    <button class="px-4 py-2 rounded cursor-pointer bg-gray-200 text-gray-700 hover:bg-gray-300"
+      (click)="setStep(currentStep - 1)">
       {{ "PREVIOUS" | translate }}
     </button>
     } @if (currentStep != steps.length) {
-    <button
-      *ngIf="currentStep != steps.length"
+    <button *ngIf="currentStep != steps.length"
       class="px-4 py-2 rounded cursor-pointer bg-periskal-primary text-white hover:bg-periskal-hover"
-      (click)="setStep(currentStep + 1)"
-    >
+      (click)="setStep(currentStep + 1)">
       {{ "NEXT" | translate }}
     </button>
     } @if (currentStep == steps.length) {
-    <button
-      *ngIf="currentStep == steps.length"
-      class="px-4 py-2 rounded cursor-pointer text-white transition-all duration-200"
-      [ngClass]="{
+    <button *ngIf="currentStep == steps.length"
+      class="px-4 py-2 rounded cursor-pointer text-white transition-all duration-200" [ngClass]="{
         'bg-periskal-primary hover:bg-periskal-hover': !loading,
         'bg-yellow-700 cursor-not-allowed': loading
-      }"
-      [disabled]="loading"
-      (click)="saveTraining()"
-    >
+      }" [disabled]="loading" (click)="saveTraining()">
       <span *ngIf="!loading">{{ "UPDATE_TRAINING" | translate }}</span>
       <span *ngIf="loading" class="flex items-center">
         <svg class="animate-spin h-5 w-5 mr-2 text-white" viewBox="0 0 24 24">
-          <circle
-            class="opacity-25"
-            cx="12"
-            cy="12"
-            r="10"
-            stroke="currentColor"
-            stroke-width="4"
-          ></circle>
-          <path
-            class="opacity-75"
-            fill="currentColor"
-            d="M4 12a8 8 0 018-8v4l4-4-4-4v4a4 4 0 00-4 4z"
-          ></path>
+          <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+          <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v4l4-4-4-4v4a4 4 0 00-4 4z"></path>
         </svg>
         {{ "LOADING" | translate }}
       </span>
@@ -352,10 +247,8 @@
 </div>
 <div class="relative w-full mt-4">
   @if (saveMessage && currentStep == steps.length) {
-  <div
-    [ngClass]="{ 'bg-green-500': isSuccess, 'bg-red-500': !isSuccess }"
-    class="absolute left-0 mt-2 px-4 py-2 rounded text-white shadow-lg"
-  >
+  <div [ngClass]="{ 'bg-green-500': isSuccess, 'bg-red-500': !isSuccess }"
+    class="absolute left-0 mt-2 px-4 py-2 rounded text-white shadow-lg">
     {{ saveMessage | translate }}
   </div>
   }

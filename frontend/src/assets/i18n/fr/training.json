@@ -2,7 +2,6 @@
     "NO_TRAININGS_YET": "Aucune formation pour le moment",
     "CREATE_NEW_TRAINING": "Créer une nouvelle formation",
     "TRAINING_TITLE": "Titre de la formation",
-    "TRAINING_OVERVIEW": "Aperçu de la formation",
     "TRAINING_TITLE_PLACEHOLDER": "Entrez le titre de la formation",
     "TRAINING_DESCRIPTION": "Description",
     "TRAINING_DESCRIPTION_PLACEHOLDER": "Entrez la description",
@@ -43,7 +42,7 @@
     "EXAM_MINIMUM_SCORE": "Score minimum à l'examen en pourcentage",
     "EXAM_SETTINGS": "Paramètres d'examen",
     "EXAM_STATUS": "Statut de l'examen",
-    "MY_PROGRESS": "Mes progrès",
+    "MY_PROGRESS": "Progrès",
         "TIME_AGO": {
           "JUST_NOW": "À l'instant",
           "MINUTE": "Il y a {{count}} minute",
@@ -58,7 +57,8 @@
       "ASSIGNED_BY_FLEET_MANAGER":"Toutes les formations disponibles",
       "ASSIGNED_ON":"Attribué le ",
       "START_NOW":"Commencez maintenant",
-      "ALL_AVAILABLE_TRAININGS":"Toutes les formations disponibles"
+      "ALL_AVAILABLE_TRAININGS":"Toutes les formations disponibles",
+      "SEARCH_TRAININGS": "Recherche de formations..."
       
 }
 
