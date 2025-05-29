@@ -15,6 +15,7 @@ import lombok.Setter;
 public class ExamRequestDTO {
     private String skipperId;
     private Long trainingId;
+    private List<String> skipperIds;
     private List<Long> trainingIds;
     private String firstName;
     private String lastName;

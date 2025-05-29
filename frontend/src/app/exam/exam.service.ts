@@ -27,8 +27,12 @@ export class ExamService {
     return this.http.post<{ message: string }>(`${this.apiUrl}/request`, formData);
   }
 
-  requestMultiExams(formData: ExamRequest & { trainingIds: number[] }): Observable<{ message: string }>{
+  requestMultiExams(formData: ExamRequest & { trainingIds: number[] }): Observable<{ message: string }> {
     return this.http.post<{ message: string }>(`${this.apiUrl}/multi-request`, formData);
+  }
+
+  requestBulkSkipperExams(formData: ExamRequest & { skipperIds: string[] }): Observable<{ message: string }> {
+    return this.http.post<{ message: string }>(`${this.apiUrl}/bulk-skipper-request`, formData);
   }
 
 }
