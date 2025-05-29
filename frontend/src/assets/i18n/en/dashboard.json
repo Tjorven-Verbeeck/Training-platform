@@ -4,5 +4,6 @@
     "CREATE_TRAINING": "Create Training",
     "SHOW_SKIPPER": "Skippers",
     "LOGOUT": "Logout",
-    "TEMPLATE": "Certificate"
+    "TEMPLATE": "Certificate",
+    "HELP": "Help"
 }

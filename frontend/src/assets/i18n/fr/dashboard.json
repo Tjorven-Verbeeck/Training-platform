@@ -4,5 +4,6 @@
     "CREATE_TRAINING": "Créer Un Formation",
     "SHOW_SKIPPER": "Skippers",
     "LOGOUT": "Déconnexion",
-    "TEMPLATE": "Certificat"
+    "TEMPLATE": "Certificat",
+    "HELP": "Aide"
 }

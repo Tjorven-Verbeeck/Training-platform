@@ -1,0 +1,21 @@
+{
+    "CREATE_TICKET": "Créer un ticket",
+    "VIEW_TICKETS": "Voir les billets",
+    "TITLE": "Titre",
+    "TITLE_PLACEHOLDER": "La formation ne veut pas se charger",
+    "DESCRIPTION": "Description",
+    "DESCRIPTION_PLACEHOLDER": "Lorsque j'appuie sur une formation, celle-ci ne se charge pas.",
+    "CATEGORY": "Catégorie",
+    "SELECT_CATEGORY": "Sélectionner une catégorie",
+    "TRAINING": "Formation",
+    "FINANCE": "Finances",
+    "OTHER": "Autres",
+    "PRIORITY": "Priorité",
+    "LOW": "Faible",
+    "MEDIUM": "Moyen",
+    "HIGH": "Haut",
+    "SUBMIT_TICKET": "Soumettre un billet",
+    "TITLE_REQUIRED": "Titre requis",
+    "CATEGORY_REQUIRED": "Catégorie requise",
+    "TICKET_CREATED_SUCCESFULLY": "Ticket créé avec succès"
+}
