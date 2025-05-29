@@ -76,12 +76,10 @@
     [disabled]="currentPage === 0"
     (click)="previousPage()"
   >
-    Previous
+    {{ "PREVIOUS" | translate }}
   </button>
   <span class="text-gray-600">
-    Page {{ currentPage + 1 }} of {{ totalPages }} ({{
-      totalElements
-    }}
+    Page {{ currentPage + 1 }} of {{ totalPages }} ({{ totalElements }}
     skippers)
   </span>
   <button
@@ -89,6 +87,6 @@
     [disabled]="currentPage >= totalPages - 1"
     (click)="nextPage()"
   >
-    Next
+    {{ "NEXT" | translate }}
   </button>
 </div>
