@@ -1,6 +1,8 @@
 <body class="bg-gray-100">
   <div class="flex h-screen">
-    <aside class="w-64 bg-white border-r border-gray-200 flex flex-col shadow-xl">
+    <aside
+      class="w-64 bg-white border-r border-gray-200 flex flex-col shadow-xl"
+    >
       <div class="p-6 pl-2 border-b border-gray-200">
         <img src="/periskalLogo.png" />
       </div>
@@ -8,7 +10,8 @@
       @if (userData) {
       <div class="p-4 flex items-center border-b border-gray-200">
         <div
-          class="w-10 h-10 rounded-full bg-periskal-primary flex items-center justify-center text-white font-bold mr-3">
+          class="w-10 h-10 rounded-full bg-periskal-primary flex items-center justify-center text-white font-bold mr-3"
+        >
           {{ userData.username?.charAt(0).toUpperCase() }}
         </div>
         <div>
@@ -21,43 +24,91 @@
       <nav class="flex-1 p-4">
         <ul class="space-y-2">
           <li>
-            <a routerLink="/{{ userData.role?.toLowerCase() }}/training-overview"
+            <a
+              routerLink="/{{ userData.role?.toLowerCase() }}/training-overview"
               [class.active-link]="isOverviewRouteActive()"
-              class="flex items-center px-2 py-2 rounded hover:bg-gray-100 text-gray-700 font-bold">
-              <img src="/trainings.ico" alt="Training Overview Icon" class="w-[17px] h-[17px] mr-2" />
+              class="flex items-center px-2 py-2 rounded hover:bg-gray-100 text-gray-700 font-bold"
+            >
+              <img
+                src="/trainings.ico"
+                alt="Training Overview Icon"
+                class="w-[17px] h-[17px] mr-2"
+              />
               {{ "TRAINING_OVERVIEW" | translate }}
             </a>
           </li>
           <li [appShowIfRole]="['Administrator', 'Support', 'Fleetmanager']">
-            <a routerLink="/{{ userData.role?.toLowerCase() }}/skipper-overview"
+            <a
+              routerLink="/{{ userData.role?.toLowerCase() }}/skipper-overview"
               [class.active-link]="isShowSkipperRouteActive()"
-              class="flex items-center px-2 py-2 rounded hover:bg-gray-100 text-gray-700 font-bold">
-              <img src="/skippers.ico" alt="Training Overview Icon" class="w-[17px] h-[17px] mr-2" />
+              class="flex items-center px-2 py-2 rounded hover:bg-gray-100 text-gray-700 font-bold"
+            >
+              <img
+                src="/skippers.ico"
+                alt="Skipper Overview Icon"
+                class="w-[17px] h-[17px] mr-2"
+              />
               {{ "SHOW_SKIPPER" | translate }}
             </a>
           </li>
           @if (userData.role == "Skipper") {
           <li>
-            <a routerLink="/{{ userData.role?.toLowerCase() }}/progress" routerLinkActive="active-link"
-              class="flex items-center px-2 py-2 rounded hover:bg-gray-100 text-gray-700 font-bold">
-              <img src="/progress.ico" alt="Training Overview Icon" class="w-[17px] h-[17px] mr-2" />
+            <a
+              routerLink="/{{ userData.role?.toLowerCase() }}/progress"
+              routerLinkActive="active-link"
+              class="flex items-center px-2 py-2 rounded hover:bg-gray-100 text-gray-700 font-bold"
+            >
+              <img
+                src="/progress.ico"
+                alt="Progress Icon"
+                class="w-[17px] h-[17px] mr-2"
+              />
               {{ "MY_PROGRESS" | translate }}
             </a>
           </li>
           } @if (userData.role == "Administrator") {
           <li>
-            <a routerLink="/{{ userData.role?.toLowerCase() }}/template" routerLinkActive="active-link"
-              class="flex items-center px-2 py-2 rounded hover:bg-gray-100 text-gray-700 font-bold">
-              <img src="/certificates.ico" alt="Training Overview Icon" class="w-[17px] h-[17px] mr-2" />
+            <a
+              routerLink="/{{ userData.role?.toLowerCase() }}/template"
+              routerLinkActive="active-link"
+              class="flex items-center px-2 py-2 rounded hover:bg-gray-100 text-gray-700 font-bold"
+            >
+              <img
+                src="/certificates.ico"
+                alt="Template Icon"
+                class="w-[17px] h-[17px] mr-2"
+              />
               {{ "TEMPLATE" | translate }}
             </a>
           </li>
           } @if (userData.role == "Skipper") {
           <li>
-            <a routerLink="/{{ userData.role?.toLowerCase() }}/mycertificates" routerLinkActive="active-link"
-              class="flex items-center px-2 py-2 rounded hover:bg-gray-100 text-gray-700 font-bold">
-              <img src="/certificates.ico" alt="Training Overview Icon" class="w-[17px] h-[17px] mr-2" />
+            <a
+              routerLink="/{{ userData.role?.toLowerCase() }}/mycertificates"
+              routerLinkActive="active-link"
+              class="flex items-center px-2 py-2 rounded hover:bg-gray-100 text-gray-700 font-bold"
+            >
+              <img
+                src="/certificates.ico"
+                alt="Certificates Icon"
+                class="w-[17px] h-[17px] mr-2"
+              />
               {{ "MY_CERTIFICATES" | translate }}
+            </a>
+          </li>
+          } @if (userData.role == "Skipper" || userData.role == "Fleetmanager"){
+          <li>
+            <a
+              routerLink="/{{ userData.role?.toLowerCase() }}/help"
+              routerLinkActive="active-link"
+              class="flex items-center px-2 py-2 rounded hover:bg-gray-100 text-gray-700 font-bold"
+            >
+              <img
+                src="/help.ico"
+                alt="Help Icon"
+                class="w-[25px] h-[25px] mr-2"
+              />
+              {{ "HELP" | translate }}
             </a>
           </li>
           }
@@ -67,13 +118,21 @@
       <!-- Language selection dropdown -->
       <div class="p-4 border-t border-gray-200">
         <div class="flex items-center mb-2 pl-2">
-          <img src="/language.ico" alt="Language Icon" class="w-[17px] h-[17px] mr-2" />
+          <img
+            src="/language.ico"
+            alt="Language Icon"
+            class="w-[17px] h-[17px] mr-2"
+          />
           <label for="language-select" class="text-gray-700 font-semibold">
             {{ "SELECT_LANGUAGE" | translate }}
           </label>
         </div>
-        <select [ngModel]="selectedLang" (ngModelChange)="changeLanguage($event)" name="Language"
-          class="border border-gray-300 bg-white p-2 rounded cursor-pointer shadow-sm focus:ring focus:ring-periskal-primary w-full">
+        <select
+          [ngModel]="selectedLang"
+          (ngModelChange)="changeLanguage($event)"
+          name="Language"
+          class="border border-gray-300 bg-white p-2 rounded cursor-pointer shadow-sm focus:ring focus:ring-periskal-primary w-full"
+        >
           @for (lang of langsDict.keys(); track $index) {
           <option [value]="lang">
             {{ lang }}
@@ -83,9 +142,15 @@
       </div>
 
       <div class="p-4 border-t border-gray-200">
-        <button class="w-full text-left flex items-center px-2 py-2 rounded hover:bg-gray-100 text-gray-700"
-          (click)="logout()">
-          <img src="/logout.ico" alt="Logout Icon" class="w-[17px] h-[17px] mr-2" />
+        <button
+          class="w-full text-left flex items-center px-2 py-2 rounded hover:bg-gray-100 text-gray-700"
+          (click)="logout()"
+        >
+          <img
+            src="/logout.ico"
+            alt="Logout Icon"
+            class="w-[17px] h-[17px] mr-2"
+          />
           <div class="text-gray-700 font-semibold">
             {{ "LOGOUT" | translate }}
           </div>
