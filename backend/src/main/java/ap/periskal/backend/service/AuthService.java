@@ -131,7 +131,7 @@ public class AuthService {
         if (userName == null || role == null) {
             throw new InvalidTokenException("Invalid token");
         }
-        UserDTO userDTO = new UserDTO(userId, userName, role, products, List.of());
+        UserDTO userDTO = new UserDTO(userId, userName, role, products, List.of(), null);
 
         AuthenticateResult result = userSessionStore.get(userId);
         if (result != null && result.getSkippers() != null) {

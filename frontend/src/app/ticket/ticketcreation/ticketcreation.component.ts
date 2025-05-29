@@ -2,6 +2,7 @@ import { Component } from '@angular/core';
 import { AuthService } from '../../auth/auth.service';
 import { RouterLink } from '@angular/router';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import { TicketService } from '../ticket.service';
 
 @Component({
   selector: 'app-ticketcreation',
@@ -14,7 +15,7 @@ export class TicketcreationComponent {
   userData: any = [];
   ticketForm: FormGroup;
   
-  constructor(private fb: FormBuilder, private authService: AuthService) {
+  constructor(private fb: FormBuilder, private authService: AuthService, private ticketService: TicketService) {
     this.ticketForm = this.fb.group({
       title: ['', Validators.required],
       description: [''],
@@ -40,7 +41,7 @@ export class TicketcreationComponent {
     if (this.ticketForm.valid) {
       const ticketData = this.ticketForm.value;
       console.log('Ticket Submitted:', ticketData);
-      // TODO: Send to backend API
+      this.ticketService.saveTicket(ticketData, this.userData.userId)
     }
   }
 }
