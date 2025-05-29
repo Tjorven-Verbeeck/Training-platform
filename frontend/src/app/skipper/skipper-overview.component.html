@@ -4,7 +4,7 @@
     class="bg-yellow-400 hover:bg-yellow-500 text-white font-semibold py-2 px-4 rounded-lg text-sm shadow-md transition-all"
     [routerLink]="['/', userData.role.toLowerCase(), 'progress']"
   >
-    View progress
+    {{ "VIEW_PROGRESS" | translate }}
   </button>
 </div>
 
@@ -25,120 +25,142 @@
 
 <!-- Trainings Grid -->
 @if (showTrainingsBool) {
-<div
-  class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6 p-6 bg-white rounded-b-2xl shadow-inner"
->
-  @for (training of trainings; track $index) {
-  <div
-    class="rounded-2xl shadow-lg bg-white p-5 hover:shadow-xl transition-all flex flex-col gap-3 relative"
-  >
-    <div class="flex items-center justify-between">
-      <div class="flex p-4">
-        @if (training.bannerBase64) {
-        <div
-          class="w-16 h-16 bg-cover bg-center rounded-2xl mr-4"
-          [ngStyle]="{
-            'background-image': 'url(' + training.bannerBase64 + ')'
-          }"
-        ></div>
-        }
-        <div class="flex-1">
-          <h3 class="font-semibold text-lg text-gray-700">
-            {{ training.name }}
-          </h3>
-          <p class="text-sm text-gray-600">
-            {{ "PRODUCT" | translate }} {{ training.product }}
-          </p>
-        </div>
-      </div>
-    </div>
-
-    <div class="px-4 pb-4 text-sm text-gray-600">
-      <p class="mb-2">{{ training.description }}</p>
-    </div>
-
-    <button
-      class="absolute top-3.5 right-5 bg-yellow-400 hover:bg-yellow-500 text-white font-semibold py-2 px-4 rounded-lg text-sm shadow-md transition-all"
-      [routerLink]="[
-        '/',
-        userData.role.toLowerCase(),
-        'bulk-assign',
-        training.id
-      ]"
+  @if (activeExamTrainings.length > 0) {
+    <div
+      class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6 p-6 bg-white rounded-b-2xl shadow-inner"
     >
-      {{ "ASSIGN_SKIPPERS" | translate }}
-    </button>
-  </div>
+      @for (training of activeExamTrainings; track $index) {
+        <div
+          class="rounded-2xl shadow-lg bg-white p-5 hover:shadow-xl transition-all flex flex-col gap-3 relative"
+        >
+          <div class="flex items-center justify-between">
+            <div class="flex flex-col items-start">
+              <div class="flex p-4">
+                @if (training.bannerBase64) {
+                  <div
+                    class="w-16 h-16 bg-cover bg-center rounded-2xl mr-4"
+                    [ngStyle]="{
+                      'background-image': 'url(' + training.bannerBase64 + ')'
+                    }"
+                  ></div>
+                }
+                <div class="flex-1">
+                  <h3 class="font-semibold text-lg text-gray-700">
+                    {{ training.name }}
+                  </h3>
+                  <p class="text-sm text-gray-600">
+                    {{ "PRODUCT" | translate }} {{ training.product }}
+                  </p>
+                </div>
+              </div>
+
+              <!-- Bottom: Description -->
+              <div class="px-4 pb-4 text-sm text-gray-600">
+                <p class="mb-2">{{ training.description }}</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Yellow Assign Training button -->
+          <button
+            class="absolute top-3.5 right-5 bg-yellow-400 hover:bg-yellow-500 text-white font-semibold py-2 px-4 rounded-lg text-sm shadow-md transition-all"
+            [routerLink]="[
+              '/',
+              userData.role.toLowerCase(),
+              'bulk-assign',
+              training.id
+            ]"
+          >
+            {{ "ASSIGN_SKIPPERS" | translate }}
+          </button>
+        </div>
+      }
+    </div>
+  } @else {
+    <div class="text-center py-5 p-6 bg-white rounded-b-2xl shadow-inner" aria-live="polite">
+      <p class="text-gray-500 text-2xl">{{ "NO_EXAMS" | translate }}</p>
+    </div>
   }
-</div>
 }
 
 <!-- Skippers Section -->
 <div class="flex flex-col gap-6 p-6">
   @for (skipper of displayedSkippers; track $index) {
-  <div
-    class="rounded-2xl shadow-lg bg-white p-5 hover:shadow-xl transition-all flex flex-col gap-3 relative"
-  >
-    <div class="flex items-center justify-between">
-      <div class="flex flex-col items-start">
-        <p class="text-sm text-gray-500">{{ skipper.role }}</p>
-        <h3 class="text-2xl font-semibold text-gray-800">
-          {{ skipper.firstname }} {{ skipper.lastname }}
-        </h3>
-      </div>
-      <span class="text-sm text-gray-400">{{ skipper.userId }}</span>
-    </div>
-
-    <button
-      class="absolute top-5 right-5 bg-yellow-400 hover:bg-yellow-500 text-white font-semibold py-2 px-4 rounded-lg text-sm shadow-md transition-all"
-      [routerLink]="[
-        '/',
-        userData.role.toLowerCase(),
-        'assign',
-        skipper.userId
-      ]"
+    <div
+      class="rounded-2xl shadow-lg bg-white p-5 hover:shadow-xl transition-all flex flex-col gap-3 relative"
     >
-      {{ "ASSIGN_TRAINING" | translate }}
-    </button>
-    <button
-      class="absolute top-16 right-5 bg-yellow-500 hover:bg-yellow-600 text-white font-semibold py-2 px-4 rounded-lg text-sm shadow-md transition-all"
-      [routerLink]="[
-        '/',
-        userData.role.toLowerCase(),
-        'results',
-        skipper.userId
-      ]"
-    >
-      {{ "EXAM_SUMMARY" | translate }}
-    </button>
-
-    <div class="grid grid-cols-2 gap-6 text-lg text-gray-600 mt-4">
-      <div>
-        <p>
-          <strong>{{ "FIRSTNAME" | translate }}:</strong>
-          {{ skipper.firstname }}
-        </p>
-        <p>
-          <strong>{{ "LASTNAME" | translate }}:</strong> {{ skipper.lastname }}
-        </p>
-        <p>
-          <strong>{{ "USERNAME" | translate }}:</strong> {{ skipper.username }}
-        </p>
+      <div class="flex items-center justify-between">
+        <div class="flex flex-col items-start">
+          <p class="text-sm text-gray-500">{{ skipper.role }}</p>
+          <h3 class="text-2xl font-semibold text-gray-800">
+            {{ skipper.firstname }} {{ skipper.lastname }}
+          </h3>
+        </div>
       </div>
-      <div>
-        <p>
-          <strong>{{ "ROLE" | translate }}:</strong> {{ skipper.role }}
-        </p>
-        <p>
-          <strong>{{ "SHIP" | translate }}:</strong> {{ skipper.shipname }}
-        </p>
-        <p>
-          <strong>{{ "PRODUCTS" | translate }}:</strong>
-          {{ skipper.products.join(", ") }}
-        </p>
+
+      <!-- Assign Training button -->
+      <button
+        class="absolute top-5 right-5 bg-yellow-400 hover:bg-yellow-500 text-white font-semibold py-2 px-4 rounded-lg text-sm shadow-md transition-all w-36"
+        [routerLink]="[
+          '/',
+          userData.role.toLowerCase(),
+          'assign',
+          skipper.userId
+        ]"
+        [disabled]="activeExamTrainings.length === 0"
+      >
+        {{ "ASSIGN_TRAINING" | translate }}
+      </button>
+      <!-- Exam Summary button -->
+      <button
+        class="absolute top-16 right-5 bg-yellow-500 hover:bg-yellow-600 text-white font-semibold py-2 px-4 rounded-lg text-sm shadow-md transition-all w-36"
+        [routerLink]="[
+          '/',
+          userData.role.toLowerCase(),
+          'results',
+          skipper.userId
+        ]"
+      >
+        {{ "EXAM_SUMMARY" | translate }}
+      </button>
+
+      <div class="grid grid-cols-2 gap-6 text-lg text-gray-600 mt-4">
+        <div>
+          <p>
+            <strong>{{ "FIRSTNAME" | translate }}:</strong>
+            {{ skipper.firstname }}
+          </p>
+          <p>
+            <strong>{{ "LASTNAME" | translate }}:</strong>
+            {{ skipper.lastname }}
+          </p>
+          <p>
+            <strong>{{ "USERNAME" | translate }}:</strong>
+            {{ skipper.username }}
+          </p>
+        </div>
+        <div>
+          <p>
+            <strong>{{ "ROLE" | translate }}:</strong>
+            {{ skipper.role }}
+          </p>
+          <p>
+            <strong>{{ "SHIP" | translate }}:</strong>
+            {{ skipper.shipname }}
+          </p>
+          <p>
+            <strong>{{ "PRODUCTS" | translate }}:</strong>
+            {{ skipper.products.join(", ") }}
+          </p>
+          @if (userData.role === 'Administrator' || userData.role === 'Support') {
+            <p class="text-right text-sm text-gray-400">
+              <strong>{{ "SKIPPER_ID" | translate }}:</strong>
+              {{ skipper.userId || '' }}
+            </p>
+          }
+        </div>
       </div>
     </div>
-  </div>
   }
 </div>
 
@@ -152,8 +174,7 @@
     {{ "PREVIOUS" | translate }}
   </button>
   <span class="text-gray-600">
-    Page {{ currentPage + 1 }} of {{ totalPages }} ({{ totalElements }}
-    skippers)
+    Page {{ currentPage + 1 }} of {{ totalPages }} ({{ totalElements }} skippers)
   </span>
   <button
     class="bg-gray-300 hover:bg-gray-400 text-gray-800 font-semibold py-2 px-4 rounded-lg text-sm shadow-md transition-all"

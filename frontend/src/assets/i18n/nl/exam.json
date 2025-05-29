@@ -56,5 +56,12 @@
     "SELECTED_SKIPPER": "Geselecteerde schipper",
     "SUBMIT_EXAM_REQUESTS": "Examenaanvragen indienen",
     "REQUEST_EXAMS": "Examens aanvragen",
-    "EXAM_REQUESTS_SUCCESS": "Examens succesvol aangevraagd"
+    "EXAM_REQUESTS_SUCCESS": "Examens succesvol aangevraagd",
+    "ARE_YOU_SURE_SUBMIT_EXAM": "Weet je zeker dat je het examen wilt indienen?",
+    "YES_SUBMIT": "Ja, indienen",
+    "NO_CANCEL": "Nee, annuleren",
+    "QUESTION_NOT_ANSWERED_PROCEED": "Je hebt de vraag niet beantwoord. Wil je toch doorgaan?",
+    "YES_PROCEED": "Ja, doorgaan",
+    "NO_GO_BACK": "Nee, terug",
+    "NO_EXAMS": "Momenteel geen actieve trainingen met een examen"
 }

@@ -14,16 +14,15 @@ import { TrainingService } from '../training/training.service';
   styleUrl: './skipper-overview.component.css',
 })
 export class SkipperComponent implements OnInit {
-  
   skippers: SkipperDTO[] = [];
-  displayedSkippers: SkipperDTO[] = []; 
+  displayedSkippers: SkipperDTO[] = [];
   trainings: Training[] | undefined;
-  showTrainings: Training[] | undefined;
+  activeExamTrainings: Training[] = [];
   userData: any = [];
   showTrainingsBool: boolean = true;
   currentPage: number = 0;
   pageSize: number = 10;
-  totalPages: number = 0;
+  totalPages: number = 1;
   totalElements: number = 0;
 
   constructor(
@@ -31,7 +30,7 @@ export class SkipperComponent implements OnInit {
     private skipperService: SkipperService,
     private authService: AuthService
   ) {}
-  
+
   async ngOnInit() {
     try {
       this.userData = await this.authService.getUserData();
@@ -40,20 +39,24 @@ export class SkipperComponent implements OnInit {
     } catch (error) {
       console.error('Error fetching user data:', error);
       this.userData = null;
-    } 
+    }
   }
-  
+
   fetchSkippers(): void {
     this.skipperService.getAllSkipper().subscribe(
       (data) => {
         this.skippers = data;
         this.totalElements = data.length;
-        this.totalPages = Math.ceil(this.totalElements / this.pageSize);
+        this.totalPages = Math.ceil(this.totalElements / this.pageSize) || 1;
         this.updateDisplayedSkippers();
         console.log(this.skippers);
       },
       (error) => {
         console.error('Error fetching skippers:', error);
+        this.skippers = [];
+        this.displayedSkippers = [];
+        this.totalElements = 0;
+        this.totalPages = 1;
       }
     );
   }
@@ -62,11 +65,17 @@ export class SkipperComponent implements OnInit {
     this.trainingService.getActiveTrainingForUser().subscribe(
       (p) => {
         this.trainings = p;
+        this.activeExamTrainings = p?.filter(training => training.examActive) || [];
+      },
+      (error) => {
+        console.error('Error fetching trainings:', error);
+        this.trainings = [];
+        this.activeExamTrainings = [];
       }
-    ); 
+    );
   }
 
-  toggleTrainings() {
+  toggleTrainings(): void {
     this.showTrainingsBool = !this.showTrainingsBool;
   }
 

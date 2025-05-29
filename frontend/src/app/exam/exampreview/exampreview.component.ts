@@ -1,6 +1,5 @@
-import { Component, OnInit } from '@angular/core';
+import { ApplicationRef, Component, ComponentRef, createComponent, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { HttpClient } from '@angular/common/http';
 import { certificateTemplate, ExamDTO, ExamResultDTO, SubmittedExamDTO } from '../../types';
 import { QuestionDTO, Training } from '../../types';
 import { ExamService } from '../exam.service';
@@ -8,8 +7,8 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../auth/auth.service';
 import { CertificateService } from '../../certificate/certificate.service';
 import { SafeResourceUrl } from '@angular/platform-browser';
-import { TrainingService } from '../../training/training.service';
 import { SharedModule } from '../../../shared/shared.module';
+import { ConfirmPopupComponent } from '../confirm-popup';
 
 @Component({
   standalone: true,
@@ -51,47 +50,48 @@ export class ExampreviewComponent implements OnInit {
     private route: ActivatedRoute,
     private examService: ExamService,
     private authService: AuthService, private certificateService: CertificateService,
-    private router: Router
+    private router: Router,
+    private appRef: ApplicationRef
   ) { }
 
   async ngOnInit(): Promise<void> {
-        this.userData = await this.authService.getUserData();
-        const trainingId = this.route.snapshot.queryParamMap.get('trainingId');
+    this.userData = await this.authService.getUserData();
+    const trainingId = this.route.snapshot.queryParamMap.get('trainingId');
 
-        if (!trainingId) {
-            this.error = 'Missing training id';
-            return;
-        }
-
-        this.trainingId = Number(trainingId);
-
-        const userId = this.userData?.userId;
-        if (!userId) {
-            this.error = 'Missing user id';
-            return;
-        }
-
-        this.loading = true;
-
-        this.examService.generateExam(this.trainingId, userId).subscribe({
-            next: (exam) => {
-                this.exam = exam;
-                this.loading = false;
-                this.initializeCurrentSelections();
-                this.startCountdownTimer(exam.examDuration);
-            },
-            error: (err) => {
-                if (err.status === 400) {
-                    this.error = err.error;
-                } else {
-                    this.error = 'Failed to load exam data: ' + err.message;
-                }
-                this.loading = false;
-            }
-        });
-
-        window.addEventListener('beforeunload', this.onBeforeUnload);
+    if (!trainingId) {
+      this.error = 'Missing training id';
+      return;
     }
+
+    this.trainingId = Number(trainingId);
+
+    const userId = this.userData?.userId;
+    if (!userId) {
+      this.error = 'Missing user id';
+      return;
+    }
+
+    this.loading = true;
+
+    this.examService.generateExam(this.trainingId, userId).subscribe({
+      next: (exam) => {
+        this.exam = exam;
+        this.loading = false;
+        this.initializeCurrentSelections();
+        this.startCountdownTimer(exam.examDuration);
+      },
+      error: (err) => {
+        if (err.status === 400) {
+          this.error = err.error;
+        } else {
+          this.error = 'Failed to load exam data: ' + err.message;
+        }
+        this.loading = false;
+      }
+    });
+
+    window.addEventListener('beforeunload', this.onBeforeUnload);
+  }
 
   private initializeCurrentSelections(): void {
     if (this.exam && this.exam.questions.length > 0) {
@@ -115,18 +115,54 @@ export class ExampreviewComponent implements OnInit {
     }
   }
 
-  saveAndGoNext(): void {
+  async saveAndGoNext(): Promise<void> {
     if (!this.exam) return;
-
     const currentQuestionId = this.exam.questions[this.currentQuestionIndex]['id'];
     this.userAnswers[currentQuestionId] = [...this.currentSelections];
 
     if (this.currentQuestionIndex < this.exam.questions.length - 1) {
-      this.currentQuestionIndex++;
-      this.loadQuestionSelections();
+      if (this.currentSelections.length === 0) {
+        const confirmed = await this.showConfirmPopup(
+          'QUESTION_NOT_ANSWERED_PROCEED',
+          'YES_PROCEED',
+          'NO_GO_BACK'
+        );
+        if (confirmed) {
+          this.currentQuestionIndex++;
+          this.loadQuestionSelections();
+        }
+      } else {
+        this.currentQuestionIndex++;
+        this.loadQuestionSelections();
+      }
     } else {
-      this.submitExam();
+      const confirmed = await this.showConfirmPopup(
+        'ARE_YOU_SURE_SUBMIT_EXAM',
+        'YES_SUBMIT',
+        'NO_CANCEL'
+      );
+      if (confirmed) {
+        this.submitExam();
+      }
     }
+  }
+
+  private showConfirmPopup(message: string, confirmText: string, cancelText: string): Promise<boolean> {
+    return new Promise((resolve) => {
+      const popupRef: ComponentRef<ConfirmPopupComponent> = createComponent(ConfirmPopupComponent, {
+        environmentInjector: this.appRef.injector
+      });
+      popupRef.instance.message = message;
+      popupRef.instance.confirmText = confirmText;
+      popupRef.instance.cancelText = cancelText;
+      popupRef.instance.decision.subscribe((choice: boolean) => {
+        resolve(choice);
+        this.appRef.detachView(popupRef.hostView);
+        popupRef.destroy();
+      });
+      this.appRef.attachView(popupRef.hostView);
+      document.body.appendChild(popupRef.location.nativeElement);
+    });
   }
 
   startCountdownTimer(durationMinutes: number): void {
