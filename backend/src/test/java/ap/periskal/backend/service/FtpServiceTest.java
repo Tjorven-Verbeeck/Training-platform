@@ -1,168 +1,245 @@
-// package ap.periskal.backend.service;
+package ap.periskal.backend.service;
 
-// import ap.periskal.backend.exception.io.IOException;
-// import org.apache.commons.net.ftp.FTPFile;
-// import org.apache.commons.net.ftp.FTPSClient;
-// import org.junit.jupiter.api.BeforeEach;
-// import org.junit.jupiter.api.Test;
-// import org.mockito.Mockito;
+import ap.periskal.backend.exception.io.FtpConnectionException;
+import ap.periskal.backend.exception.io.FtpStreamException;
+import ap.periskal.backend.exception.io.IOException;
+import org.apache.commons.net.ftp.FTPFile;
+import org.apache.commons.net.ftp.FTPSClient;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.mockito.MockedConstruction;
 
-// import java.io.ByteArrayInputStream;
-// import java.io.ByteArrayOutputStream;
-// import java.io.InputStream;
-// import java.util.List;
+import java.io.ByteArrayInputStream;
+import java.io.InputStream;
+import java.util.List;
+import java.util.concurrent.atomic.AtomicInteger;
 
-// import static org.junit.jupiter.api.Assertions.*;
-// import static org.mockito.ArgumentMatchers.*;
-// import static org.mockito.Mockito.*;
+import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyInt;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.*;
 
-// class FtpServiceTest {
+class FtpServiceTest {
 
-// private FtpService ftpService;
-// private FTPSClient mockClient;
+    private FtpService ftpService;
 
-// @BeforeEach
-// void setup() throws java.io.IOException {
-// ftpService = Mockito.spy(new FtpService());
-// mockClient = Mockito.mock(FTPSClient.class);
-// doReturn(mockClient).when(ftpService).setupClient();
-// }
+    @BeforeEach
+    void setUp() {
+        ftpService = new FtpService();
 
-// @Test
-// void givenFilesExist_whenListFilesOnFtpServer_thenReturnsFileNames() throws
-// Exception {
-// FTPFile file1 = new FTPFile();
-// file1.setName("video1.mp4");
-// FTPFile file2 = new FTPFile();
-// file2.setName("video2.mp4");
+        ftpService.getClass().getDeclaredFields();
+        injectField(ftpService, "ftpHost", "localhost");
+        injectField(ftpService, "ftpUser", "user");
+        injectField(ftpService, "ftpPass", "pass");
+    }
 
-// when(mockClient.listFiles()).thenReturn(new FTPFile[] { file1, file2 });
-// when(mockClient.isConnected()).thenReturn(true);
+    private void injectField(Object target, String fieldName, Object value) {
+        try {
+            var field = target.getClass().getDeclaredField(fieldName);
+            field.setAccessible(true);
+            field.set(target, value);
+        } catch (Exception e) {
+            throw new RuntimeException(e);
+        }
+    }
 
-// List<String> result = ftpService.listFilesOnFtpServer();
+    @Test
+    void listFilesOnFtpServer_shouldReturnFileNames() throws Exception {
+        try (MockedConstruction<FTPSClient> mock = mockConstruction(FTPSClient.class,
+                (mockClient, context) -> {
+                    when(mockClient.isConnected()).thenReturn(true);
+                    when(mockClient.login(any(), any())).thenReturn(true);
+                    when(mockClient.getReplyCode()).thenReturn(200);
+                    when(mockClient.listFiles()).thenReturn(new FTPFile[] {
+                            makeFile("file1.txt"), makeFile("file2.mp4")
+                    });
+                })) {
 
-// assertEquals(List.of("video1.mp4", "video2.mp4"), result);
-// verify(mockClient).logout();
-// verify(mockClient).disconnect();
-// }
+            List<String> files = ftpService.listFilesOnFtpServer();
+            assertEquals(List.of("file1.txt", "file2.mp4"), files);
+        }
+    }
 
-// @Test
-// void givenFtpSetupFails_whenListFilesOnFtpServer_thenThrowsIOException()
-// throws Exception {
-// doThrow(new IOException("fail")).when(ftpService).setupClient();
+    @Test
+    void uploadVideo_shouldUploadAndReturnFileList() throws Exception {
+        try (MockedConstruction<FTPSClient> mock = mockConstruction(FTPSClient.class,
+                (mockClient, context) -> {
+                    when(mockClient.isConnected()).thenReturn(true);
+                    when(mockClient.login(any(), any())).thenReturn(true);
+                    when(mockClient.getReplyCode()).thenReturn(200);
+                    when(mockClient.changeWorkingDirectory("groep9")).thenReturn(true);
+                    when(mockClient.storeFile(eq("test.mp4"), any())).thenReturn(true);
+                    when(mockClient.listFiles()).thenReturn(new FTPFile[] {
+                            makeFile("test.mp4")
+                    });
+                })) {
 
-// IOException thrown = assertThrows(IOException.class, () ->
-// ftpService.listFilesOnFtpServer());
-// assertEquals("fail", thrown.getMessage());
-// }
+            InputStream testStream = new ByteArrayInputStream("fake-video-content".getBytes());
+            List<String> uploaded = ftpService.uploadVideo("test.mp4", testStream);
+            assertTrue(uploaded.contains("test.mp4"));
+        }
+    }
 
-// @Test
-// void givenNoFiles_whenListFilesOnFtpServer_thenReturnsEmptyList() throws
-// Exception {
-// when(mockClient.listFiles()).thenReturn(new FTPFile[0]);
-// when(mockClient.isConnected()).thenReturn(true);
+    @Test
+    void deleteFile_shouldReturnTrueWhenDeleted() throws Exception {
+        try (MockedConstruction<FTPSClient> mock = mockConstruction(FTPSClient.class,
+                (mockClient, context) -> {
+                    when(mockClient.isConnected()).thenReturn(true);
+                    when(mockClient.login(any(), any())).thenReturn(true);
+                    when(mockClient.changeWorkingDirectory(any())).thenReturn(true);
+                    when(mockClient.deleteFile(any())).thenReturn(true);
+                    when(mockClient.getReplyCode()).thenReturn(200);
+                })) {
 
-// List<String> result = ftpService.listFilesOnFtpServer();
+            boolean result = ftpService.deleteFile("groep9/file.txt");
+            assertTrue(result);
+        }
+    }
 
-// assertTrue(result.isEmpty());
-// }
+    @Test
+    void getFileSize_shouldReturnCorrectSize() throws Exception {
+        FTPFile file = makeFile("file.mp4");
+        file.setSize(1024L);
 
-// @Test
-// void givenValidInput_whenUploadVideo_thenReturnsUploadedFileName() throws
-// Exception {
-// InputStream inputStream = new ByteArrayInputStream("dummy".getBytes());
+        try (MockedConstruction<FTPSClient> mock = mockConstruction(FTPSClient.class,
+                (mockClient, context) -> {
+                    when(mockClient.isConnected()).thenReturn(true);
+                    when(mockClient.login(any(), any())).thenReturn(true);
+                    when(mockClient.getReplyCode()).thenReturn(200);
+                    when(mockClient.changeWorkingDirectory("groep9")).thenReturn(true);
+                    when(mockClient.listFiles("file.mp4")).thenReturn(new FTPFile[] { file });
+                })) {
 
-// when(mockClient.changeWorkingDirectory("groep9")).thenReturn(false).thenReturn(true);
-// when(mockClient.makeDirectory("groep9")).thenReturn(true);
-// when(mockClient.storeFile(anyString(),
-// any(InputStream.class))).thenReturn(true);
+            long size = ftpService.getFileSize("groep9/file.mp4");
+            assertEquals(1024L, size);
+        }
+    }
 
-// FTPFile uploadedFile = new FTPFile();
-// uploadedFile.setName("newVideo.mp4");
-// when(mockClient.listFiles()).thenReturn(new FTPFile[] { uploadedFile });
-// when(mockClient.isConnected()).thenReturn(true);
+    @Test
+    void getFileStream_shouldThrowAfterRetries() {
+        assertThrows(FtpStreamException.class, () -> {
+            ftpService.getFileStream("groep9/missing.mp4", 0);
+        });
+    }
 
-// List<String> result = ftpService.uploadVideo("newVideo.mp4", inputStream);
+    @Test
+    void setupClient_shouldThrowFtpConnectionExceptionOnConnectFailure() {
+        try (MockedConstruction<FTPSClient> mock = mockConstruction(FTPSClient.class,
+                (mockClient, context) -> {
+                    when(mockClient.getReplyCode()).thenReturn(530);
+                    doThrow(new java.io.IOException("Connection refused"))
+                            .when(mockClient).connect(anyString(), anyInt());
+                })) {
+            assertThrows(FtpConnectionException.class, () -> ftpService.listFilesOnFtpServer());
+        }
+    }
 
-// assertTrue(result.contains("newVideo.mp4"));
-// verify(mockClient).storeFile(eq("newVideo.mp4"), any(InputStream.class));
-// }
+    @Test
+    void uploadVideo_shouldFailIfStoreFileFails() {
+        try (MockedConstruction<FTPSClient> mock = mockConstruction(FTPSClient.class,
+                (mockClient, context) -> {
+                    when(mockClient.isConnected()).thenReturn(true);
+                    when(mockClient.login(any(), any())).thenReturn(true);
+                    when(mockClient.getReplyCode()).thenReturn(200);
+                    when(mockClient.changeWorkingDirectory("groep9")).thenReturn(false);
+                    when(mockClient.makeDirectory("groep9")).thenReturn(true);
+                    when(mockClient.changeWorkingDirectory("groep9")).thenReturn(true);
+                    when(mockClient.storeFile(eq("test.mp4"), any())).thenReturn(false);
+                    when(mockClient.listFiles()).thenReturn(new FTPFile[0]);
+                })) {
 
-// @Test
-// void givenSetupFails_whenUploadVideo_thenThrowsIOException() throws Exception
-// {
-// InputStream inputStream = new ByteArrayInputStream("dummy".getBytes());
-// doThrow(new IOException("upload failed")).when(ftpService).setupClient();
+            InputStream testStream = new ByteArrayInputStream("content".getBytes());
+            List<String> files = ftpService.uploadVideo("test.mp4", testStream);
+            assertTrue(files.isEmpty());
+        }
+    }
 
-// IOException thrown = assertThrows(IOException.class, () ->
-// ftpService.uploadVideo("file.mp4", inputStream));
-// assertEquals("upload failed", thrown.getMessage());
-// }
+    @Test
+    void getFileSize_shouldThrowIfFileDoesNotExist() {
+        try (MockedConstruction<FTPSClient> mock = mockConstruction(FTPSClient.class,
+                (mockClient, context) -> {
+                    when(mockClient.isConnected()).thenReturn(true);
+                    when(mockClient.login(any(), any())).thenReturn(true);
+                    when(mockClient.getReplyCode()).thenReturn(200);
+                    when(mockClient.changeWorkingDirectory("groep9")).thenReturn(true);
+                    when(mockClient.listFiles("file.mp4")).thenReturn(new FTPFile[0]);
+                })) {
 
-// @Test
-// void givenValidPath_whenDeleteFile_thenReturnsTrue() throws Exception {
-// when(mockClient.changeWorkingDirectory("dir")).thenReturn(true);
-// when(mockClient.deleteFile("file.mp4")).thenReturn(true);
-// when(mockClient.isConnected()).thenReturn(true);
+            assertThrows(IOException.class, () -> ftpService.getFileSize("groep9/file.mp4"));
+        }
+    }
 
-// boolean result = ftpService.deleteFile("dir/file.mp4");
+    @Test
+    void setupClient_shouldThrowIfReplyNotPositive() {
+        try (MockedConstruction<FTPSClient> mock = mockConstruction(FTPSClient.class,
+                (mockClient, context) -> {
+                    when(mockClient.getReplyCode()).thenReturn(500);
+                    when(mockClient.isConnected()).thenReturn(true);
+                })) {
+            IOException ex = assertThrows(IOException.class, () -> ftpService.setupClient());
+            assertTrue(ex.getMessage().contains("refused connection"));
+        }
+    }
 
-// assertTrue(result);
-// }
+    @Test
+    void uploadVideo_shouldUploadSuccessfully() throws Exception {
+        try (MockedConstruction<FTPSClient> mock = mockConstruction(FTPSClient.class,
+                (mockClient, context) -> {
+                    when(mockClient.isConnected()).thenReturn(true);
+                    when(mockClient.login(any(), any())).thenReturn(true);
+                    when(mockClient.getReplyCode()).thenReturn(200);
+                    when(mockClient.changeWorkingDirectory("groep9")).thenReturn(false).thenReturn(true);
+                    when(mockClient.makeDirectory("groep9")).thenReturn(true);
+                    when(mockClient.storeFile(eq("video.mp4"), any(InputStream.class))).thenReturn(true);
+                    FTPFile file = new FTPFile();
+                    file.setName("video.mp4");
+                    when(mockClient.listFiles()).thenReturn(new FTPFile[] { file });
+                })) {
 
-// @Test
-// void givenFileDeletionFails_whenDeleteFile_thenReturnsFalse() throws
-// Exception {
-// when(mockClient.changeWorkingDirectory("dir")).thenReturn(true);
-// when(mockClient.deleteFile("file.mp4")).thenReturn(false);
-// when(mockClient.isConnected()).thenReturn(true);
+            byte[] content = "video-content".getBytes();
+            InputStream videoStream = new ByteArrayInputStream(content);
 
-// boolean result = ftpService.deleteFile("dir/file.mp4");
+            List<String> files = ftpService.uploadVideo("video.mp4", videoStream);
 
-// assertFalse(result);
-// }
+            assertTrue(files.contains("video.mp4"));
+        }
+    }
 
-// @Test
-// void givenValidPath_whenDownloadFile_thenReturnsFileContent() throws
-// Exception {
-// when(mockClient.changeWorkingDirectory("dir")).thenReturn(true);
-// when(mockClient.retrieveFile(eq("file.mp4"),
-// any(ByteArrayOutputStream.class))).thenAnswer(invocation -> {
-// ByteArrayOutputStream out = invocation.getArgument(1);
-// out.write("video-data".getBytes());
-// return true;
-// });
-// when(mockClient.isConnected()).thenReturn(true);
+    @Test
+    void getFileStream_shouldRetryAndSucceed() throws java.io.IOException {
+        FTPSClient mockClient = mock(FTPSClient.class);
+        AtomicInteger attempts = new AtomicInteger();
 
-// byte[] result = ftpService.downloadFile("dir/file.mp4");
+        try (MockedConstruction<FTPSClient> mock = mockConstruction(FTPSClient.class, (ftp, context) -> {
+            int currentAttempt = attempts.getAndIncrement();
 
-// assertNotNull(result);
-// assertEquals("video-data", new String(result));
-// }
+            when(ftp.getReplyCode()).thenReturn(200);
+            when(ftp.login(any(), any())).thenReturn(true);
+            when(ftp.setFileType(anyInt())).thenReturn(true);
+            when(ftp.changeWorkingDirectory(any())).thenReturn(true);
 
-// @Test
-// void givenFtpRetrieveFails_whenDownloadFile_thenReturnsNull() throws
-// Exception {
-// when(mockClient.changeWorkingDirectory("dir")).thenReturn(true);
-// when(mockClient.retrieveFile(anyString(),
-// any(ByteArrayOutputStream.class))).thenReturn(false);
-// when(mockClient.isConnected()).thenReturn(true);
+            if (currentAttempt < 2) {
+                when(ftp.retrieveFileStream(any())).thenReturn(null);
+            } else {
+                when(ftp.retrieveFileStream(any())).thenReturn(new ByteArrayInputStream("ok".getBytes()));
+            }
+        })) {
 
-// byte[] result = ftpService.downloadFile("dir/file.mp4");
+            FtpStream result = ftpService.getFileStream("folder/file.txt", 0);
 
-// assertNull(result);
-// }
+            assertNotNull(result);
+            assertTrue(result.inputStream.read() > -1);
+        } catch (IOException e) {
+            fail("Stream should have succeeded after retries");
+        }
+    }
 
-// @Test
-// void
-// givenFileWithoutPathSeparator_whenDeleteFile_thenDeletesFromRootOrCurrentDirectory()
-// throws Exception {
-// when(mockClient.changeWorkingDirectory(".")).thenReturn(true);
-// when(mockClient.deleteFile("file.mp4")).thenReturn(true);
-// when(mockClient.isConnected()).thenReturn(true);
-
-// boolean result = ftpService.deleteFile("file.mp4");
-
-// assertTrue(result);
-// }
-// }
+    private FTPFile makeFile(String name) {
+        FTPFile file = new FTPFile();
+        file.setName(name);
+        file.setType(FTPFile.FILE_TYPE);
+        return file;
+    }
+}

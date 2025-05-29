@@ -492,7 +492,7 @@ public class ComponentService {
                 .build();
     }
 
-    private ComponentShowDTO convertToShowDTO(Component component, String lang) {
+    ComponentShowDTO convertToShowDTO(Component component, String lang) {
         String language = getLanguage(lang);
 
         String text = getComponentField(component, "getText" + language, null);
@@ -567,7 +567,7 @@ public class ComponentService {
                 .build();
     }
 
-    private String getLanguage(String lang) {
+    String getLanguage(String lang) {
         switch (lang) {
             case "de":
                 return "German";
@@ -584,7 +584,7 @@ public class ComponentService {
         }
     }
 
-    private String getComponentField(Component component, String methodName, String defaultValue) {
+    String getComponentField(Component component, String methodName, String defaultValue) {
         try {
             Method method = Component.class.getMethod(methodName);
             return (String) method.invoke(component);
