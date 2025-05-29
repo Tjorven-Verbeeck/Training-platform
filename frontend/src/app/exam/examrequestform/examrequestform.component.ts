@@ -62,7 +62,7 @@ export class ExamRequestFormComponent implements OnInit {
     this.loading = true;
     this.saveMessage = undefined;
     this.examService.requestExam(this.formData).subscribe({
-      next: (response) => {
+      next: () => {
         this.isSuccess = true;
         this.saveMessage = 'EXAM_REQUEST_SUCCESS';
         setTimeout(() => {

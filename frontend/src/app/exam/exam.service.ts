@@ -7,13 +7,12 @@ import { HttpClient } from '@angular/common/http';
 @Injectable({
   providedIn: 'root'
 })
-
 export class ExamService {
   private apiUrl = `${environment.apiUrl}/exam`;
 
   languageChanged = new BehaviorSubject<string>(localStorage.getItem('selectedLang') || 'en');
 
-  constructor(private http: HttpClient) { }
+  constructor(private http: HttpClient) {}
 
   generateExam(trainingId: number, userId: number): Observable<ExamDTO> {
     return this.http.post<any>(`${this.apiUrl}`, { trainingId, userId });
@@ -27,4 +26,11 @@ export class ExamService {
     return this.http.post<{ message: string }>(`${this.apiUrl}/request`, formData);
   }
 
+  requestMultiExams(formData: ExamRequest): Observable<{ message: string }> {
+    return this.http.post<{ message: string }>(`${this.apiUrl}/multi-request`, formData);
+  }
+
+  requestBulkSkipperExams(formData: ExamRequest): Observable<{ message: string }> {
+    return this.http.post<{ message: string }>(`${this.apiUrl}/bulk-skipper-request`, formData);
+  }
 }

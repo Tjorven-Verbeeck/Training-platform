@@ -179,8 +179,10 @@ export interface ExamResultDTO {
 }
 
 export interface ExamRequest {
-  skipperId: string;
-  trainingId: number;
+  skipperId?: string;
+  trainingId?: number;
+  skipperIds?: string[];
+  trainingIds?: number[];
   firstName: string;
   lastName: string;
   company?: string;

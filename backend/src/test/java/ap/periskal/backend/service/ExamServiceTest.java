@@ -29,6 +29,8 @@ class ExamServiceTest {
     private ExamResultRepository examResultRepository;
     private ExamRequestRepository examRequestRepository;
     private TrainingAssignmentRepository trainingAssignmentRepository;
+    private FleetExamRequestRepository fleetExamRequestRepository;
+    private FleetExamRequestDetailRepository fleetExamRequestDetailRepository;
     private JavaMailSender mailSender;
     private ExamService examService;
 
@@ -40,9 +42,14 @@ class ExamServiceTest {
         examResultRepository = mock(ExamResultRepository.class);
         examRequestRepository = mock(ExamRequestRepository.class);
         trainingAssignmentRepository = mock(TrainingAssignmentRepository.class);
+        fleetExamRequestRepository = mock(FleetExamRequestRepository.class);
+        fleetExamRequestDetailRepository = mock(FleetExamRequestDetailRepository.class);
         mailSender = mock(JavaMailSender.class);
-        examService = new ExamService(examRepository, trainingRepository, userRepository,
-                examResultRepository, examRequestRepository, trainingAssignmentRepository, mailSender);
+        examService = new ExamService(
+            examRepository, trainingRepository, userRepository,
+            examResultRepository, examRequestRepository, trainingAssignmentRepository,
+            fleetExamRequestRepository, fleetExamRequestDetailRepository, mailSender
+        );
     }
 
     @Test
@@ -418,7 +425,58 @@ class ExamServiceTest {
     }
 
     @Test
-    void givenValidExamRequestDTO_whenSaveAndSendEmail_thenSaveRequestAndSendEmail() {
+    void givenValidUserId_whenGetResultsForUserWithMultipleRequests_thenReturnAllResults() {
+        String userId = "user123";
+        Exam exam = new Exam();
+        exam.setId(1L);
+
+        Training training = new Training();
+        training.setNameEnglish("Safety Training");
+        training.setNameDutch("Veiligheidstraining");
+        training.setNameFrench("Formation sécurité");
+        training.setNameGerman("Sicherheitstraining");
+        exam.setTraining(training);
+
+        ExamResult examResult1 = new ExamResult();
+        examResult1.setSubmittedAt(LocalDateTime.now().minusDays(1));
+        examResult1.setScore(70);
+        examResult1.setMaxScore(100);
+        examResult1.setPassed(false);
+        examResult1.setExam(exam);
+
+        ExamResult examResult2 = new ExamResult();
+        examResult2.setSubmittedAt(LocalDateTime.now());
+        examResult2.setScore(85);
+        examResult2.setMaxScore(100);
+        examResult2.setPassed(true);
+        examResult2.setExam(exam);
+
+        when(examResultRepository.findByUser_UserId(userId)).thenReturn(List.of(examResult1, examResult2));
+
+        List<ExamResultDetailsDTO> results = examService.getResultsForUser(userId);
+
+        assertNotNull(results);
+        assertEquals(2, results.size());
+
+        ExamResultDetailsDTO dto1 = results.get(0);
+        assertEquals(examResult1.getSubmittedAt(), dto1.getSubmittedAt());
+        assertEquals(examResult1.getScore(), dto1.getScore());
+        assertEquals(examResult1.getMaxScore(), dto1.getMaxScore());
+        assertEquals(examResult1.isPassed(), dto1.isPassed());
+        assertEquals(exam.getId(), dto1.getExamId());
+        assertEquals(training.getNameEnglish(), dto1.getTrainingNameEnglish());
+
+        ExamResultDetailsDTO dto2 = results.get(1);
+        assertEquals(examResult2.getSubmittedAt(), dto2.getSubmittedAt());
+        assertEquals(examResult2.getScore(), dto2.getScore());
+        assertEquals(examResult2.getMaxScore(), dto2.getMaxScore());
+        assertEquals(examResult2.isPassed(), dto2.isPassed());
+        assertEquals(exam.getId(), dto2.getExamId());
+        assertEquals(training.getNameEnglish(), dto2.getTrainingNameEnglish());
+    }
+
+    @Test
+    void givenValidRequestDTO_whenSaveAndSendEmail_thenSaveRequestAndSendEmail() {
         ExamRequestDTO dto = new ExamRequestDTO();
         dto.setTrainingId(1L);
         dto.setSkipperId("user1");
@@ -497,6 +555,91 @@ class ExamServiceTest {
         when(userRepository.findByUserId("invalid")).thenReturn(Optional.empty());
 
         assertThrows(UserNotFoundException.class, () -> examService.saveAndSendEmail(dto));
+    }
+
+    @Test
+    void givenValidMultiExamRequestDTO_whenSaveAndSendEmailForMulti_thenSaveFleetRequestAndSendEmail() {
+        ExamRequestDTO dto = new ExamRequestDTO();
+        dto.setTrainingIds(List.of(1L, 2L));
+        dto.setSkipperId("user1");
+        dto.setFirstName("John");
+        dto.setLastName("Doe");
+        dto.setCompany("Company X");
+        dto.setVatNumber("VAT123");
+        dto.setEmail("JohnDoe@gmail.com");
+        dto.setAddress("123 Street");
+
+        User user = new User();
+        user.setUserId("user1");
+
+        Training training1 = new Training();
+        training1.setId(1L);
+        training1.setNameEnglish("Training 1");
+        training1.setProduct("Product 1");
+        training1.setExamPrice(50L);
+        Training training2 = new Training();
+        training2.setId(2L);
+        training2.setNameEnglish("Training 2");
+        training2.setProduct("Product 2");
+        training2.setExamPrice(100L);
+
+        when(userRepository.findByUserId("user1")).thenReturn(Optional.of(user));
+        when(trainingRepository.findById(1L)).thenReturn(Optional.of(training1));
+        when(trainingRepository.findById(2L)).thenReturn(Optional.of(training2));
+        when(fleetExamRequestRepository.save(any())).thenAnswer(inv -> inv.getArgument(0));
+        when(fleetExamRequestDetailRepository.save(any())).thenAnswer(inv -> inv.getArgument(0));
+        when(trainingAssignmentRepository.save(any())).thenAnswer(inv -> inv.getArgument(0));
+        doNothing().when(mailSender).send(any(SimpleMailMessage.class));
+
+        Map<String, String> result = examService.saveAndSendEmailForMulti(dto);
+
+        assertNotNull(result);
+        assertEquals("Exam requests submitted successfully", result.get("message"));
+        verify(fleetExamRequestRepository, atLeastOnce()).save(any(FleetExamRequest.class));
+        verify(fleetExamRequestDetailRepository, times(2)).save(any(FleetExamRequestDetail.class));
+        verify(trainingAssignmentRepository, times(2)).save(any(TrainingAssignment.class));
+        verify(mailSender).send(any(SimpleMailMessage.class));
+    }
+
+    @Test
+    void givenValidBulkSkippersExamRequestDTO_whenSaveAndSendEmailForBulkSkippers_thenSaveFleetRequestAndSendEmail() {
+        ExamRequestDTO dto = new ExamRequestDTO();
+        dto.setTrainingId(1L);
+        dto.setSkipperIds(List.of("user1", "user2"));
+        dto.setFirstName("Jane");
+        dto.setLastName("Smith");
+        dto.setCompany("Company Y");
+        dto.setVatNumber("VAT456");
+        dto.setEmail("JaneSmith@gmail.com");
+        dto.setAddress("456 Avenue");
+
+        Training training = new Training();
+        training.setId(1L);
+        training.setNameEnglish("Training Bulk");
+        training.setProduct("Product Bulk");
+        training.setExamPrice(75L);
+
+        User user1 = new User();
+        user1.setUserId("user1");
+        User user2 = new User();
+        user2.setUserId("user2");
+
+        when(trainingRepository.findById(1L)).thenReturn(Optional.of(training));
+        when(userRepository.findByUserId("user1")).thenReturn(Optional.of(user1));
+        when(userRepository.findByUserId("user2")).thenReturn(Optional.of(user2));
+        when(fleetExamRequestRepository.save(any())).thenAnswer(inv -> inv.getArgument(0));
+        when(fleetExamRequestDetailRepository.save(any())).thenAnswer(inv -> inv.getArgument(0));
+        when(trainingAssignmentRepository.save(any())).thenAnswer(inv -> inv.getArgument(0));
+        doNothing().when(mailSender).send(any(SimpleMailMessage.class));
+
+        Map<String, String> result = examService.saveAndSendEmailForBulkSkippers(dto);
+
+        assertNotNull(result);
+        assertEquals("Bulk skipper exam requests submitted successfully", result.get("message"));
+        verify(fleetExamRequestRepository, atLeastOnce()).save(any(FleetExamRequest.class));
+        verify(fleetExamRequestDetailRepository, times(2)).save(any(FleetExamRequestDetail.class));
+        verify(trainingAssignmentRepository, times(2)).save(any(TrainingAssignment.class));
+        verify(mailSender).send(any(SimpleMailMessage.class));
     }
 
     // region Helper Methods

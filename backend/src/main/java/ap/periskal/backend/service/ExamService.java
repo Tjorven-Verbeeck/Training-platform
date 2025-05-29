@@ -12,6 +12,8 @@ import java.util.stream.Collectors;
 import org.springframework.mail.SimpleMailMessage;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
 import ap.periskal.backend.dto.ExamDTO;
 import ap.periskal.backend.dto.ExamRequestDTO;
 import ap.periskal.backend.dto.ExamResultDTO;
@@ -26,6 +28,8 @@ import ap.periskal.backend.exception.validation.exam.NoAttemptsLeftException;
 import ap.periskal.backend.model.Exam;
 import ap.periskal.backend.model.ExamRequest;
 import ap.periskal.backend.model.ExamResult;
+import ap.periskal.backend.model.FleetExamRequest;
+import ap.periskal.backend.model.FleetExamRequestDetail;
 import ap.periskal.backend.model.Module;
 import ap.periskal.backend.model.Question;
 import ap.periskal.backend.model.Training;
@@ -34,6 +38,8 @@ import ap.periskal.backend.model.User;
 import ap.periskal.backend.repository.ExamRepository;
 import ap.periskal.backend.repository.ExamRequestRepository;
 import ap.periskal.backend.repository.ExamResultRepository;
+import ap.periskal.backend.repository.FleetExamRequestDetailRepository;
+import ap.periskal.backend.repository.FleetExamRequestRepository;
 import ap.periskal.backend.repository.TrainingAssignmentRepository;
 import ap.periskal.backend.repository.TrainingRepository;
 import ap.periskal.backend.repository.UserRepository;
@@ -49,6 +55,8 @@ public class ExamService {
         private final ExamResultRepository examResultRepository;
         private final ExamRequestRepository examRequestRepository;
         private final TrainingAssignmentRepository trainingAssignmentRepository;
+        private final FleetExamRequestRepository fleetExamRequestRepository;
+        private final FleetExamRequestDetailRepository fleetExamRequestDetailRepository;
         private final JavaMailSender mailSender;
 
         public ExamDTO generateExam(Long trainingId, String userId) {
@@ -267,4 +275,162 @@ public class ExamService {
                 return Map.of("message", "Exam request submitted successfully");
         }
 
+        public Map<String, String> saveAndSendEmailForMulti(ExamRequestDTO dto) {
+                User skipper = userRepository.findByUserId(dto.getSkipperId())
+                                .orElseThrow(() -> new UserNotFoundException(
+                                                "Skipper not found with ID: " + dto.getSkipperId()));
+
+                FleetExamRequest fleetRequest = new FleetExamRequest();
+                fleetRequest.setFirstName(dto.getFirstName());
+                fleetRequest.setLastName(dto.getLastName());
+                fleetRequest.setCompany(dto.getCompany());
+                fleetRequest.setVatNumber(dto.getVatNumber());
+                fleetRequest.setEmail(dto.getEmail());
+                fleetRequest.setAddress(dto.getAddress());
+                fleetRequest.setRequestDate(LocalDateTime.now());
+                fleetRequest.setTotalExamPrice(0L);
+                fleetExamRequestRepository.save(fleetRequest);
+
+                List<Training> trainings = new ArrayList<>();
+                long totalExamPrice = 0;
+
+                for (Long trainingId : dto.getTrainingIds()) {
+                        Training training = trainingRepository.findById(trainingId)
+                                        .orElseThrow(() -> new TrainingNotFoundException(
+                                                        "Training not found with ID: " + trainingId));
+
+                        FleetExamRequestDetail detail = new FleetExamRequestDetail();
+                        detail.setFleetExamRequest(fleetRequest);
+                        detail.setSkipperId(skipper.getUserId());
+                        detail.setTrainingId(trainingId);
+                        detail.setExamPrice(training.getExamPrice() != null ? training.getExamPrice() : 0L);
+                        fleetExamRequestDetailRepository.save(detail);
+
+                        TrainingAssignment assignment = new TrainingAssignment();
+                        assignment.setTrainingId(training.getId());
+                        assignment.setSkipperId(skipper.getUserId());
+                        assignment.setDate(LocalDateTime.now());
+                        assignment.setAttemptsRemaining(2);
+                        trainingAssignmentRepository.save(assignment);
+
+                        trainings.add(training);
+                        totalExamPrice += training.getExamPrice() != null ? training.getExamPrice() : 0;
+                }
+
+                fleetRequest.setTotalExamPrice(totalExamPrice);
+                fleetExamRequestRepository.save(fleetRequest);
+
+                String to = "someone@periskal.be";
+                String subject = "Exam Request by Fleet Manager " + dto.getFirstName() + " " + dto.getLastName();
+                StringBuilder body = new StringBuilder();
+                body.append("A new exam request has been submitted:\n\n");
+                body.append("Fleet Manager: ").append(dto.getFirstName()).append(" ").append(dto.getLastName())
+                                .append("\n");
+                body.append("SkipperID: ").append(skipper.getUserId()).append("\n");
+                body.append("Company: ").append(dto.getCompany() != null ? dto.getCompany() : "N/A").append("\n");
+                body.append("VAT Number: ").append(dto.getVatNumber() != null ? dto.getVatNumber() : "N/A")
+                                .append("\n");
+                body.append("Email: ").append(dto.getEmail() != null ? dto.getEmail() : "N/A").append("\n");
+                body.append("Address: ").append(dto.getAddress() != null ? dto.getAddress() : "N/A").append("\n\n");
+                body.append("Trainings Requested:\n");
+                for (Training training : trainings) {
+                        body.append("- ").append(training.getNameEnglish())
+                                        .append(" (Product: ").append(training.getProduct())
+                                        .append(", Exam Price: €").append(training.getExamPrice()).append(")\n");
+                }
+                body.append("\nTotal Exam Price: €").append(totalExamPrice);
+
+                SimpleMailMessage message = new SimpleMailMessage();
+                message.setFrom("periskal@academy.com");
+                message.setTo(to);
+                message.setSubject(subject);
+                message.setText(body.toString());
+                mailSender.send(message);
+
+                return Map.of("message", "Exam requests submitted successfully");
+        }
+
+        @Transactional
+        public Map<String, String> saveAndSendEmailForBulkSkippers(ExamRequestDTO dto) {
+                Training training = trainingRepository.findById(dto.getTrainingId())
+                                .orElseThrow(() -> new TrainingNotFoundException(
+                                                "Training not found with ID: " + dto.getTrainingId()));
+
+                List<String> skipperIds = dto.getSkipperIds();
+                if (skipperIds == null || skipperIds.isEmpty()) {
+                        throw new IllegalArgumentException("At least one skipper ID must be provided");
+                }
+
+                FleetExamRequest fleetRequest = new FleetExamRequest();
+                fleetRequest.setFirstName(dto.getFirstName());
+                fleetRequest.setLastName(dto.getLastName());
+                fleetRequest.setCompany(dto.getCompany());
+                fleetRequest.setVatNumber(dto.getVatNumber());
+                fleetRequest.setEmail(dto.getEmail());
+                fleetRequest.setAddress(dto.getAddress());
+                fleetRequest.setRequestDate(LocalDateTime.now());
+                fleetRequest.setTotalExamPrice(0L);
+                fleetExamRequestRepository.save(fleetRequest);
+
+                List<User> skippers = new ArrayList<>();
+                long totalExamPrice = 0;
+
+                for (String skipperId : skipperIds) {
+                        User skipper = userRepository.findByUserId(skipperId)
+                                        .orElseThrow(() -> new UserNotFoundException(
+                                                        "Skipper not found with ID: " + skipperId));
+
+                        FleetExamRequestDetail detail = new FleetExamRequestDetail();
+                        detail.setFleetExamRequest(fleetRequest);
+                        detail.setSkipperId(skipperId);
+                        detail.setTrainingId(training.getId());
+                        detail.setExamPrice(training.getExamPrice() != null ? training.getExamPrice() : 0L);
+                        fleetExamRequestDetailRepository.save(detail);
+
+                        TrainingAssignment assignment = new TrainingAssignment();
+                        assignment.setTrainingId(training.getId());
+                        assignment.setSkipperId(skipper.getUserId());
+                        assignment.setDate(LocalDateTime.now());
+                        assignment.setAttemptsRemaining(2);
+                        trainingAssignmentRepository.save(assignment);
+
+                        skippers.add(skipper);
+                        totalExamPrice += training.getExamPrice() != null ? training.getExamPrice() : 0;
+                }
+
+                fleetRequest.setTotalExamPrice(totalExamPrice);
+                fleetExamRequestRepository.save(fleetRequest);
+
+                String to = "someone@periskal.be";
+                String subject = "Bulk Skipper Exam Request for Training: " + training.getNameEnglish();
+                StringBuilder body = new StringBuilder();
+                body.append("A new bulk skipper exam request has been submitted:\n\n");
+                body.append("Training: ").append(training.getNameEnglish()).append("\n");
+                body.append("Product: ").append(training.getProduct() != null ? training.getProduct() : "N/A")
+                                .append("\n");
+                body.append("Exam Price per Skipper: €")
+                                .append(training.getExamPrice() != null ? training.getExamPrice() : 0).append("\n\n");
+                body.append("Skippers Assigned:\n");
+                for (User skipper : skippers) {
+                        body.append("- ID: ").append(skipper.getUserId()).append("\n");
+                }
+                body.append("\nBilling Details:\n");
+                body.append("Fleet Manager: ").append(dto.getFirstName()).append(" ").append(dto.getLastName())
+                                .append("\n");
+                body.append("Company: ").append(dto.getCompany() != null ? dto.getCompany() : "N/A").append("\n");
+                body.append("VAT Number: ").append(dto.getVatNumber() != null ? dto.getVatNumber() : "N/A")
+                                .append("\n");
+                body.append("Email: ").append(dto.getEmail() != null ? dto.getEmail() : "N/A").append("\n");
+                body.append("Address: ").append(dto.getAddress() != null ? dto.getAddress() : "N/A").append("\n\n");
+                body.append("Total Price: €").append(totalExamPrice);
+
+                SimpleMailMessage message = new SimpleMailMessage();
+                message.setFrom("periskal@academy.com");
+                message.setTo(to);
+                message.setSubject(subject);
+                message.setText(body.toString());
+                mailSender.send(message);
+
+                return Map.of("message", "Bulk skipper exam requests submitted successfully");
+        }
 }

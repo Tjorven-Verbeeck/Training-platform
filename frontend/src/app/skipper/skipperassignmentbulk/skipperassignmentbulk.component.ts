@@ -1,17 +1,16 @@
 import { Component, OnInit } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { SkipperService } from '../skipper.service';
-import { Assignment, SkipperDTO, Training } from '../../types';
+import { Assignment, SkipperDTO } from '../../types';
 import { AuthService } from '../../auth/auth.service';
 import { CommonModule } from '@angular/common';
 import { SharedModule } from '../../../shared/shared.module';
-import { TrainingService } from '../../training/training.service';
 
 @Component({
   selector: 'app-skipperassignmentbulk',
   standalone: true,
   templateUrl: './skipperassignmentbulk.component.html',
-  styleUrl: './skipperassignmentbulk.component.css',
+  styleUrls: ['./skipperassignmentbulk.component.css'],
   imports: [CommonModule, SharedModule]
 })
 export class SkipperassignmentbulkComponent implements OnInit {
@@ -22,29 +21,34 @@ export class SkipperassignmentbulkComponent implements OnInit {
   selectedItemId?: number;
   selectedItemName?: string;
   products: any = ['All'];
-  showSkippers: SkipperDTO[] | undefined;
+  showSkippers: SkipperDTO[] = [];
   searchText: string = '';
   selectedSkippers: SkipperDTO[] = [];
   trainingId: string = '';
-  assigned: Assignment[] | undefined;
-  trainingName: string = '';
+  assigned: Assignment[] = [];
 
   constructor(
     private authService: AuthService,
     private skipperService: SkipperService,
     private route: ActivatedRoute,
     private router: Router
-  ) {}
+  ) { }
 
   async ngOnInit() {
     try {
-      this.trainingId = this.route.snapshot.paramMap.get('trainingId') || '';
-      this.fetchSkippers();
-      this.skipperService.getAllUserForTraining(this.trainingId).subscribe(p=>{
-        this.assigned = p
-      })
       this.userData = await this.authService.getUserData();
-      this.products = this.products.concat(this.userData.products);
+      this.trainingId = this.route.snapshot.paramMap.get('trainingId') || '';
+      console.debug('SkipperassignmentbulkComponent: trainingId=', this.trainingId); // Debug
+      this.fetchSkippers();
+      this.skipperService.getAllUserForTraining(this.trainingId).subscribe({
+        next: (p) => {
+          this.assigned = p;
+        },
+        error: (error) => {
+          console.error('Error fetching assignments:', error);
+        }
+      });
+      this.products = this.products.concat(this.userData.products || []);
     } catch (error) {
       console.error('Error fetching user data:', error);
       this.userData = null;
@@ -52,51 +56,38 @@ export class SkipperassignmentbulkComponent implements OnInit {
   }
 
   fetchSkippers(): void {
-    this.skipperService.getAllSkipper().subscribe(p => {
-      this.skippers = p;
-      this.applyFilter();
+    this.skipperService.getAllSkipper().subscribe({
+      next: (p) => {
+        this.skippers = p;
+        this.applyFilter();
+      },
+      error: (error) => {
+        console.error('Error fetching skippers:', error);
+      }
     });
   }
 
   applyCombinedFilter() {
     const keyword = this.searchText?.toLowerCase() || '';
-
-    this.showSkippers = this.skippers?.filter(skipper => {
-      const fullName = `${skipper.firstname} + ${skipper.lastname}`.toLowerCase();
-      const userName = `${skipper.username}`.toLowerCase();
-      const shipName = `${skipper.shipname}`.toLowerCase();
-      const products = `${skipper.products}`.toLowerCase();
+    this.showSkippers = this.skippers.filter(skipper => {
+      const fullName = `${skipper.firstname} ${skipper.lastname}`.toLowerCase();
+      const userName = `${skipper.username || ''}`.toLowerCase();
+      const shipName = `${skipper.shipname || ''}`.toLowerCase();
+      const products = `${skipper.products || ''}`.toLowerCase();
       return fullName.includes(keyword) || userName.includes(keyword) || shipName.includes(keyword) || products.includes(keyword);
-    }) || [];
+    });
   }
 
   selectAllSkippers() {
-    for (const showSkipper of this.showSkippers!) {
-      if (!this.isAssigned(showSkipper)) {
-        let selectedCheck = false;
-        for (const selectedSkipper of this.selectedSkippers) {
-          if (showSkipper === selectedSkipper) {
-            selectedCheck = true;
-            break;
-          }
-        }
-        if (!selectedCheck) {
-          this.toggleSkipperSelection(showSkipper);
-        }
+    for (const showSkipper of this.showSkippers) {
+      if (!this.isAssigned(showSkipper) && !this.selectedSkippers.some(s => s.userId === showSkipper.userId)) {
+        this.toggleSkipperSelection(showSkipper);
       }
     }
   }
 
-
-  deselectAllSkippers(){
-    [...this.selectedSkippers].forEach(selectedSkipper => {
-      for (const showSkipper of this.showSkippers!) {
-        if (selectedSkipper == showSkipper){
-          this.toggleSkipperSelection(selectedSkipper);
-          break;
-        }
-      };
-    });
+  deselectAllSkippers() {
+    this.selectedSkippers = [];
   }
 
   onSearchChange() {
@@ -128,7 +119,14 @@ export class SkipperassignmentbulkComponent implements OnInit {
     });
   }
 
+  requestExamsForSelectedSkippers() {
+  this.router.navigate(['/' + this.userData.role?.toLowerCase() + '/fleet-exam-request-form'], {
+    queryParams: { trainingId: this.trainingId },
+    state: { selectedSkippers: this.selectedSkippers }
+  });
+}
+
   isAssigned(skipper: SkipperDTO): boolean {
-    return this.assigned?.some(a => a.skipperId === skipper.userId) ?? false;
+    return this.assigned?.some(a => a.skipperId === skipper.userId && a.attemptsRemaining > 0) ?? false;
   }
 }

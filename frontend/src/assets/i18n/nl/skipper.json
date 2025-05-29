@@ -21,5 +21,6 @@
     "SELECT_ALL": "Alles selecteren",
     "DESELECT_ALL": "Alles deselecteren",
     "SELECTED_SKIPPERS": "Geselecteerde schippers",
-    "SEARCH_SKIPPERS": "Schippers zoeken..."
+    "SEARCH_SKIPPERS": "Schippers zoeken...",
+    "SKIPPER_NOT_FOUND": "Schipper niet gevonden"
 }

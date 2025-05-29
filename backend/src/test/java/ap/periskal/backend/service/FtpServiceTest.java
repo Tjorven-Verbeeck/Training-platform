@@ -209,7 +209,6 @@ class FtpServiceTest {
 
     @Test
     void getFileStream_shouldRetryAndSucceed() throws java.io.IOException {
-        FTPSClient mockClient = mock(FTPSClient.class);
         AtomicInteger attempts = new AtomicInteger();
 
         try (MockedConstruction<FTPSClient> mock = mockConstruction(FTPSClient.class, (ftp, context) -> {

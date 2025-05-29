@@ -27,6 +27,9 @@ import { SkipperassignmentbulkComponent } from './skipper/skipperassignmentbulk/
 import { ExamRequestFormComponent } from './exam/examrequestform/examrequestform.component';
 import { ExamGuard } from './exam/exam-guard';
 import { SkipperprogressComponent } from './skipper/skipperprogress/skipperprogress.component';
+import { SkipperMultiExamRequestFormComponent } from './exam/skippermultiexamrequestform/skippermultiexamrequestform.component';
+import { FleetExamRequestFormComponent } from './exam/fleetexamrequestform/fleetexamrequestform.component';
+
 import { TicketcreationComponent } from './ticket/ticketcreation/ticketcreation.component';
 import { PersonalticketoverviewComponent } from './ticket/personalticketoverview/personalticketoverview.component';
 
@@ -78,6 +81,8 @@ export const routes: Routes = [
         {path:"assign/:userId", component: SkipperassignmentComponent},
         {path:"bulk-assign/:trainingId", component: SkipperassignmentbulkComponent},
         {path:"results/:userId", component: SkipperResultsComponent},
+        {path:"skipper-multi-exam-request-form", component: SkipperMultiExamRequestFormComponent },
+        {path:'fleet-exam-request-form', component: FleetExamRequestFormComponent },
         {path:"progress", component: SkipperprogressComponent},
         {path:"help", component: PersonalticketoverviewComponent},
         {path:"help/new", component: TicketcreationComponent},

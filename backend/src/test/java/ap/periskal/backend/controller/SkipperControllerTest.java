@@ -64,7 +64,7 @@ class SkipperControllerTest {
                                 List.of("ProductC"));
 
                 List<Client> skippers = List.of(skipper1, skipper2);
-                UserDTO userDTO = new UserDTO("testClient", "username", "ADMIN", List.of("ProductX"), skippers, null);
+                UserDTO userDTO = new UserDTO("testClient", "username", "ADMIN", List.of("ProductX"), skippers);
 
                 when(authService.getUserFromRequest(any(HttpServletRequest.class))).thenReturn(userDTO);
 
@@ -127,7 +127,7 @@ class SkipperControllerTest {
                 Client skipper = createClient("1", "skipper1", "pass123", "John", "Doe", "Ship A", "SKIPPER",
                                 List.of("ProductA"));
                 UserDTO userDTO = new UserDTO("manager1", "manager", "FLEET_MANAGER", List.of("ProductX"),
-                                List.of(skipper), null);
+                                List.of(skipper));
 
                 TrainingBannerDTO trainingDTO = TrainingBannerDTO.builder()
                                 .id(999L)
@@ -170,7 +170,7 @@ class SkipperControllerTest {
 
         @Test
         void givenManagerWithNoSkippers_whenGetProgress_thenReturnsEmptyList() throws Exception {
-                UserDTO manager = new UserDTO("MANAGERX", "admin", "FLEET", List.of("ProductZ"), List.of(), null);
+                UserDTO manager = new UserDTO("MANAGERX", "admin", "FLEET", List.of("ProductZ"), List.of());
                 when(authService.getUserFromRequest(any(HttpServletRequest.class))).thenReturn(manager);
 
                 ResultActions result = mockMvc.perform(get("/fleet/progress"));
@@ -183,7 +183,7 @@ class SkipperControllerTest {
         void givenSkipperWithMultipleTrainings_whenGetProgress_thenReturnsAllTrainings() throws Exception {
                 Client skipper = createClient("SKIPX", "multisailor", "123", "Alice", "Waves", "Bluebird", "SKIPPER",
                                 List.of("A"));
-                UserDTO userDTO = new UserDTO("managerZ", "manz", "FLEET", List.of("A"), List.of(skipper), null);
+                UserDTO userDTO = new UserDTO("managerZ", "manz", "FLEET", List.of("A"), List.of(skipper));
                 when(authService.getUserFromRequest(any(HttpServletRequest.class))).thenReturn(userDTO);
                 SkipperService skipperService = mock(SkipperService.class);
                 List<TrainingBannerDTO> trainingDTOs = List.of(
@@ -259,7 +259,7 @@ class SkipperControllerTest {
                                 List.of("ProductB", "ProductC"));
 
                 UserDTO fleetManager = new UserDTO("manager1", "fleetmanager", "Fleetmanager", List.of(),
-                                List.of(skipper1, skipper2), null);
+                                List.of(skipper1, skipper2));
 
                 when(skipperService.getDistinctProducts(anyList()))
                                 .thenReturn(List.of("ProductA", "ProductB", "ProductC"));
@@ -282,8 +282,7 @@ class SkipperControllerTest {
 
         @Test
         void givenNonFleetmanager_whenGetFleetProducts_thenReturnsForbidden() throws Exception {
-                UserDTO skipper = new UserDTO("skipper1", "normaluser", "Skipper", List.of("ProductX"), List.of(),
-                                null);
+                UserDTO skipper = new UserDTO("skipper1", "normaluser", "Skipper", List.of("ProductX"), List.of());
 
                 when(authService.getUserFromRequest(any(HttpServletRequest.class))).thenReturn(skipper);
 
@@ -309,7 +308,7 @@ class SkipperControllerTest {
                                 "SKIPPER", null);
 
                 UserDTO userDTO = new UserDTO("manager1", "manager", "Fleetmanager", List.of("ProductX"),
-                                List.of(skipperWithNoProducts), null);
+                                List.of(skipperWithNoProducts));
 
                 when(authService.getUserFromRequest(any(HttpServletRequest.class))).thenReturn(userDTO);
 
@@ -321,9 +320,7 @@ class SkipperControllerTest {
 
         @Test
         void givenFleetmanagerWithNoSkippers_whenGetFleetProducts_thenReturnsEmptyList() throws Exception {
-                UserDTO fleetManager = new UserDTO("manager1", "fleetmanager", "Fleetmanager", List.of(), List.of(),
-                                null); // no
-                                       // clients
+                UserDTO fleetManager = new UserDTO("manager1", "fleetmanager", "Fleetmanager", List.of(), List.of()); // no clients
 
                 when(authService.getUserFromRequest(any(HttpServletRequest.class))).thenReturn(fleetManager);
 
