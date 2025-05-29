@@ -1,3 +1,4 @@
+<!-- View Progress Button -->
 <div class="flex justify-end">
   <button
     class="bg-yellow-400 hover:bg-yellow-500 text-white font-semibold py-2 px-4 rounded-lg text-sm shadow-md transition-all"
@@ -7,40 +8,55 @@
   </button>
 </div>
 
-<div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6 p-6">
-  @for (training of trainings; track $index){
+<!-- Trainings Collapsible Header -->
+<div
+  class="cursor-pointer bg-white hover:bg-gray-100 text-gray-800 font-semibold py-3 px-6 mt-6 shadow-md transition-all"
+  [ngClass]="{
+    'rounded-t-2xl': showTrainingsBool,
+    'rounded-2xl': !showTrainingsBool
+  }"
+  (click)="showTrainingsBool = !showTrainingsBool"
+>
+  {{ "TRAINING" | translate }}
+  <span class="float-right">
+    {{ showTrainingsBool ? "▲" : "▼" }}
+  </span>
+</div>
+
+<!-- Trainings Grid -->
+@if (showTrainingsBool) {
+<div
+  class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6 p-6 bg-white rounded-b-2xl shadow-inner"
+>
+  @for (training of trainings; track $index) {
   <div
     class="rounded-2xl shadow-lg bg-white p-5 hover:shadow-xl transition-all flex flex-col gap-3 relative"
   >
     <div class="flex items-center justify-between">
-      <div class="flex flex-col items-start">
-        <div class="flex p-4">
-          @if (training.bannerBase64) {
-          <div
-            class="w-16 h-16 bg-cover bg-center rounded-2xl mr-4"
-            [ngStyle]="{
-              'background-image': 'url(' + training.bannerBase64 + ')'
-            }"
-          ></div>
-          }
-          <div class="flex-1">
-            <h3 class="font-semibold text-lg text-gray-700">
-              {{ training.name }}
-            </h3>
-            <p class="text-sm text-gray-600">
-              {{ "PRODUCT" | translate }} {{ training.product }}
-            </p>
-          </div>
-        </div>
-
-        <!-- Bottom: Description + Progress -->
-        <div class="px-4 pb-4 text-sm text-gray-600">
-          <p class="mb-2">{{ training.description }}</p>
+      <div class="flex p-4">
+        @if (training.bannerBase64) {
+        <div
+          class="w-16 h-16 bg-cover bg-center rounded-2xl mr-4"
+          [ngStyle]="{
+            'background-image': 'url(' + training.bannerBase64 + ')'
+          }"
+        ></div>
+        }
+        <div class="flex-1">
+          <h3 class="font-semibold text-lg text-gray-700">
+            {{ training.name }}
+          </h3>
+          <p class="text-sm text-gray-600">
+            {{ "PRODUCT" | translate }} {{ training.product }}
+          </p>
         </div>
       </div>
     </div>
 
-    <!-- Yellow Assign Training button -->
+    <div class="px-4 pb-4 text-sm text-gray-600">
+      <p class="mb-2">{{ training.description }}</p>
+    </div>
+
     <button
       class="absolute top-3.5 right-5 bg-yellow-400 hover:bg-yellow-500 text-white font-semibold py-2 px-4 rounded-lg text-sm shadow-md transition-all"
       [routerLink]="[
@@ -55,9 +71,11 @@
   </div>
   }
 </div>
+}
 
+<!-- Skippers Section -->
 <div class="flex flex-col gap-6 p-6">
-  @for (skipper of skippers; track $index) {
+  @for (skipper of displayedSkippers; track $index) {
   <div
     class="rounded-2xl shadow-lg bg-white p-5 hover:shadow-xl transition-all flex flex-col gap-3 relative"
   >
@@ -71,7 +89,6 @@
       <span class="text-sm text-gray-400">{{ skipper.userId }}</span>
     </div>
 
-    <!-- Yellow Assign Training button -->
     <button
       class="absolute top-5 right-5 bg-yellow-400 hover:bg-yellow-500 text-white font-semibold py-2 px-4 rounded-lg text-sm shadow-md transition-all"
       [routerLink]="[
@@ -123,4 +140,26 @@
     </div>
   </div>
   }
+</div>
+
+<!-- Pagination Controls -->
+<div class="flex justify-between items-center p-6">
+  <button
+    class="bg-gray-300 hover:bg-gray-400 text-gray-800 font-semibold py-2 px-4 rounded-lg text-sm shadow-md transition-all"
+    [disabled]="currentPage === 0"
+    (click)="previousPage()"
+  >
+    {{ "PREVIOUS" | translate }}
+  </button>
+  <span class="text-gray-600">
+    Page {{ currentPage + 1 }} of {{ totalPages }} ({{ totalElements }}
+    skippers)
+  </span>
+  <button
+    class="bg-gray-300 hover:bg-gray-400 text-gray-800 font-semibold py-2 px-4 rounded-lg text-sm shadow-md transition-all"
+    [disabled]="currentPage >= totalPages - 1"
+    (click)="nextPage()"
+  >
+    {{ "NEXT" | translate }}
+  </button>
 </div>
