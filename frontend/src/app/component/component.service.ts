@@ -68,11 +68,11 @@ export class ComponentService {
 
   getVideo(componentId: number): string {
   const lang = localStorage.getItem('selectedLang') || 'en';
-  console.log("ser "+lang)
+
   return `${this.apiUrl}/${componentId}/video?lang=${encodeURIComponent(lang)}`;
   }
   getVideoAdmin(componentId: number, lang: string): string{
-    console.log("seradmin " + lang)
+
     return `${this.apiUrl}/${componentId}/video?lang=${lang}`;
   }
 
