@@ -28,6 +28,7 @@ import { ExamRequestFormComponent } from './exam/examrequestform/examrequestform
 import { ExamGuard } from './exam/exam-guard';
 import { SkipperprogressComponent } from './skipper/skipperprogress/skipperprogress.component';
 import { TicketcreationComponent } from './ticket/ticketcreation/ticketcreation.component';
+import { PersonalticketoverviewComponent } from './ticket/personalticketoverview/personalticketoverview.component';
 
 export const routes: Routes = [
     {path: 'administrator', component: SharedDashboardComponent, canActivate:[AuthGuard], data: { expectedRoles: ["Administrator"] }, children: [
@@ -78,7 +79,8 @@ export const routes: Routes = [
         {path:"bulk-assign/:trainingId", component: SkipperassignmentbulkComponent},
         {path:"results/:userId", component: SkipperResultsComponent},
         {path:"progress", component: SkipperprogressComponent},
-        {path:"help", component: TicketcreationComponent},
+        {path:"help", component: PersonalticketoverviewComponent},
+        {path:"help/new", component: TicketcreationComponent},
         {path:"", redirectTo: 'training-overview', pathMatch: "full"}
     ]},
     {path: 'skipper', component: SharedDashboardComponent, canActivate:[AuthGuard], data: { expectedRoles: ["Administrator", "Support", "Fleetmanager", "Skipper"] }, children: [
@@ -90,7 +92,8 @@ export const routes: Routes = [
         {path:"mycertificates", component: MycertificatesComponent },
         {path:"examfeedback", component: ExamFeedbackComponent},
         { path:"examrequestform", component: ExamRequestFormComponent },
-        {path:"help", component: TicketcreationComponent},
+        {path:"help", component: PersonalticketoverviewComponent},
+        {path:"help/new", component: TicketcreationComponent},
         {path:"", redirectTo: 'training-overview', pathMatch: "full"}
     ]},
     {path:"not-found", component: NotfoundComponent},
