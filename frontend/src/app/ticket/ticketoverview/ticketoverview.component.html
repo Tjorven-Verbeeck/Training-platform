@@ -1,7 +1,24 @@
 <div class="container mx-auto p-6">
-  <h1 class="text-3xl font-bold mb-6 text-center">Ticket Overview</h1>
+  <h1 class="text-3xl font-bold mb-6">Ticket Overview</h1>
+  @if (categories.length != 0) {
+  <select
+    [(ngModel)]="selectedCategory"
+    [disabled]="categories.length === 0"
+    class="border border-gray-300 rounded px-2 py-1.5 mb-1.5 mt-3"
+    (change)="applyFilter(selectedCategory)"
+  >
+    @for (item of categories; track $index) {
+    <option>
+      {{ item }}
+    </option>
+    }
+  </select>
+  } @else {
+  <div></div>
+  <!-- Spacer to maintain alignment when no select is present -->
+  }
   <div class="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-    @for (ticket of tickets; track $index) {
+    @for (ticket of showTickets; track $index) {
     <div class="bg-white shadow-md rounded-2xl p-4 border border-gray-200">
       <h2 class="text-xl font-semibold mb-2">{{ ticket.title }}</h2>
       <p><span class="font-semibold">ID:</span> {{ ticket.id }}</p>
