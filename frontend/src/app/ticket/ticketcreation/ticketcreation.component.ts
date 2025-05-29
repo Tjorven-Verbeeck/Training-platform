@@ -1,6 +1,6 @@
 import { ChangeDetectorRef, Component } from '@angular/core';
 import { AuthService } from '../../auth/auth.service';
-import { RouterLink } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { TicketService } from '../ticket.service';
 import { SharedModule } from '../../../shared/shared.module';
@@ -20,7 +20,7 @@ export class TicketcreationComponent {
   userData: any = [];
   ticketForm: FormGroup;
   
-  constructor(private fb: FormBuilder, private authService: AuthService, private ticketService: TicketService, private cdr: ChangeDetectorRef) {
+  constructor(private fb: FormBuilder, private authService: AuthService, private ticketService: TicketService, private router: Router) {
     this.ticketForm = this.fb.group({
       title: ['', Validators.required],
       description: [''],
@@ -46,15 +46,13 @@ export class TicketcreationComponent {
     if (this.title.invalid) {
       this.isSuccess = false;
       this.saveMessage = this.messages[0];
-      this.cdr.detectChanges();
-      setTimeout(() => (this.saveMessage = undefined, this.cdr.detectChanges()), 3000);
+      setTimeout(() => (this.saveMessage = undefined), 3000);
       return;
     }
-    if (this.ticketForm.get('category')) {
+    if (this.ticketForm.get('category')?.invalid) {
       this.isSuccess = false;
       this.saveMessage = this.messages[1];
-      this.cdr.detectChanges();
-      setTimeout(() => (this.saveMessage = undefined, this.cdr.detectChanges()), 3000);
+      setTimeout(() => (this.saveMessage = undefined), 3000);
       return;
     }
 
@@ -65,6 +63,7 @@ export class TicketcreationComponent {
       const ticketData = this.ticketForm.value;
       console.log('Ticket Submitted:', ticketData);
       this.ticketService.saveTicket(ticketData, this.userData.userId)
+      this.router.navigate([`/${this.userData.role?.toLowerCase()}/help`]);
     }
   }
 }
