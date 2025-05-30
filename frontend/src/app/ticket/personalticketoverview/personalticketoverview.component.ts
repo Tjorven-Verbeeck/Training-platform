@@ -23,6 +23,7 @@ export class PersonalticketoverviewComponent {
 
   chatOpen: boolean = false;
   selectedTicketId!: number;
+  selectedTicketName!: string;
 
   constructor(private authService: AuthService, private ticketService: TicketService){}
 
@@ -61,6 +62,7 @@ export class PersonalticketoverviewComponent {
   }
     openChat(ticket: TicketDTO) {
     this.selectedTicketId = ticket.id!;
+    this.selectedTicketName = ticket.title;
     this.chatOpen = true;
   }
 }

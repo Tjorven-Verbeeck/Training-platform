@@ -29,6 +29,7 @@ export class TicketoverviewComponent {
   chatOpen = false;
 selectedTicketId?: number;
 currentUserId!: string;
+selectedTicketName!: string;
 
   constructor(private ticketService: TicketService, private authService: AuthService) {}
 
@@ -96,8 +97,9 @@ this.authService.getUserData().then(user => {
     });
   }
 
-  openChat(ticketId: number) {
-  this.selectedTicketId = ticketId;
-  this.chatOpen = true;
-}
+    openChat(ticketId: number, name: string) {
+    this.selectedTicketId = ticketId;
+    this.selectedTicketName = name;
+    this.chatOpen = true;
+  }
 }

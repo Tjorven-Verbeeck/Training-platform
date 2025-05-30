@@ -26,5 +26,6 @@
     "NO_TICKETS_YET":"Aucun ticket pour le moment",
     "CREATED":"Créé ",
     "SEND": "Verzenden",
-    "TICKET_CHAT":"Ticketchat"
+    "TICKET_CHAT":"Ticketchat",
+    "VIEW":"Vue"
 }

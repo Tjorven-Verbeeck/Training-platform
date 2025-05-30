@@ -17,6 +17,7 @@ export class ChatpopupComponent implements OnInit {
 
   @Output() closed = new EventEmitter<void>();
   @Input() ticketId!: number;
+  @Input()ticketName! : string;
   @Input() currentUserId!: string;
   responses: ResponseDTO[] = [];
   newMessage: string = '';

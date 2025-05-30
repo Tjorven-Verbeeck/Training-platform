@@ -11,9 +11,9 @@ import { TranslateModule } from '@ngx-translate/core';
 })
 export class TicketCardComponent {
   @Input() ticket!: TicketDTO;
-  @Output() openChat = new EventEmitter<number>();
+   @Output() openChat = new EventEmitter<{ ticketId: number; name: string }>();
 
-onOpenChat() {
-  this.openChat.emit(this.ticket.id!);
-}
+  onOpenChat() {
+    this.openChat.emit({ ticketId: this.ticket.id!, name: this.ticket.title });
+  }
 }

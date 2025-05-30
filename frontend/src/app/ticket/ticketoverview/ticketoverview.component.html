@@ -35,7 +35,10 @@
     <h2 class="text-lg font-bold mb-3 text-center">New</h2>
     @for (ticket of ticketsNew; track $index) {
     <div cdkDrag>
-      <app-ticket-card [ticket]="ticket" (openChat)="openChat($event)" />
+      <app-ticket-card
+        [ticket]="ticket"
+        (openChat)="openChat($event.ticketId, $event.name)"
+      />
     </div>
     }
   </div>
@@ -51,7 +54,10 @@
     <h2 class="text-lg font-bold mb-3 text-center">In Progress</h2>
     @for (ticket of ticketsInProgress; track $index) {
     <div cdkDrag>
-      <app-ticket-card [ticket]="ticket" (openChat)="openChat($event)" />
+      <app-ticket-card
+        [ticket]="ticket"
+        (openChat)="openChat($event.ticketId, $event.name)"
+      />
     </div>
     }
   </div>
@@ -66,7 +72,10 @@
     <h2 class="text-lg font-bold mb-3 text-center">Solved</h2>
     @for (ticket of ticketsSolved; track $index) {
     <div cdkDrag>
-      <app-ticket-card [ticket]="ticket" (openChat)="openChat($event)" />
+      <app-ticket-card
+        [ticket]="ticket"
+        (openChat)="openChat($event.ticketId, $event.name)"
+      />
     </div>
     }
   </div>
@@ -75,5 +84,6 @@
 <app-chatpopup
   [ticketId]="selectedTicketId!"
   [currentUserId]="currentUserId"
+  [ticketName]="selectedTicketName"
   (closed)="chatOpen = false"
 />}
