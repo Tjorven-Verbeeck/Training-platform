@@ -38,9 +38,6 @@ public class Ticket {
     private String category;
 
     @Column
-    private String priority;
-
-    @Column
     private LocalDateTime creationDate;
 
     @ManyToOne

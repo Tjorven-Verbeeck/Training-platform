@@ -15,17 +15,14 @@ import java.util.Optional;
 
 import org.apache.pdfbox.pdmodel.PDDocument;
 import org.apache.pdfbox.pdmodel.PDPage;
-import org.apache.pdfbox.pdmodel.font.PDFont;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.TestConstructor;
-import org.springframework.web.multipart.MultipartFile;
 
 import ap.periskal.backend.configuration.UserSessionStore;
 import ap.periskal.backend.exception.io.IOException;
-import ap.periskal.backend.exception.notfound.NotFoundException;
 import ap.periskal.backend.model.Certificate;
 import ap.periskal.backend.model.CertificateTemplate;
 import ap.periskal.backend.model.Exam;

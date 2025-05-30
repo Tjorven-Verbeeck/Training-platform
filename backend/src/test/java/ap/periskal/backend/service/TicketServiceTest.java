@@ -39,7 +39,6 @@ public class TicketServiceTest {
                 .title("Issue A")
                 .description("Details")
                 .category("Bug")
-                .priority("High")
                 .userId("PER00181")
                 .build();
 
@@ -55,7 +54,6 @@ public class TicketServiceTest {
                 .title("Issue A")
                 .description("Details")
                 .category("Bug")
-                .priority("High")
                 .creationDate(now)
                 .user(mockUser)
                 .build();
@@ -65,7 +63,6 @@ public class TicketServiceTest {
         Ticket result = ticketService.createTicket(dto, now);
 
         assertEquals("Issue A", result.getTitle());
-        assertEquals("High", result.getPriority());
         assertEquals("Bug", result.getCategory());
         assertEquals("Details", result.getDescription());
         assertEquals(mockUser, result.getUser());
@@ -83,7 +80,6 @@ public class TicketServiceTest {
                 .title(" ") // Blank title (invalid)
                 .description("Missing title")
                 .category("Bug")
-                .priority("High")
                 .userId("PER00181")
                 .build();
 
@@ -117,7 +113,6 @@ public class TicketServiceTest {
                 .title("Issue B")
                 .description("Details about Issue B")
                 .category("Bug")
-                .priority("Medium")
                 .creationDate(LocalDateTime.now())
                 .user(mockUser)
                 .build();
@@ -132,7 +127,6 @@ public class TicketServiceTest {
         assertEquals("Issue B", dto.getTitle());
         assertEquals("Details about Issue B", dto.getDescription());
         assertEquals("Bug", dto.getCategory());
-        assertEquals("Medium", dto.getPriority());
         assertEquals("PER00181", dto.getUserId());
 
         verify(ticketRepository).findAll();

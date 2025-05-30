@@ -46,7 +46,6 @@ public class TicketControllerTest {
                                 .title("Issue B")
                                 .description("Info")
                                 .category("Question")
-                                .priority("Low")
                                 .userId("PER00181")
                                 .build();
 
@@ -58,7 +57,6 @@ public class TicketControllerTest {
                                 .title(dto.getTitle())
                                 .description(dto.getDescription())
                                 .category(dto.getCategory())
-                                .priority(dto.getPriority())
                                 .creationDate(LocalDateTime.now())
                                 .user(user)
                                 .build();
@@ -80,7 +78,6 @@ public class TicketControllerTest {
                                 .title("Test Ticket 1")
                                 .description("Test Description 1")
                                 .category("Finance")
-                                .priority("High")
                                 .creationDate(LocalDateTime.now())
                                 .userId("PER00001")
                                 .build();
@@ -90,7 +87,6 @@ public class TicketControllerTest {
                                 .title("Test Ticket 2")
                                 .description("Test Description 2")
                                 .category("Training")
-                                .priority("Low")
                                 .creationDate(LocalDateTime.now())
                                 .userId("PER00002")
                                 .build();
