@@ -63,5 +63,8 @@
     "QUESTION_NOT_ANSWERED_PROCEED": "Vous n’avez pas répondu à la question. Voulez-vous quand même continuer ?",
     "YES_PROCEED": "Oui, continuer",
     "NO_GO_BACK": "Non, revenir",
-    "NO_EXAMS": "Actuellement aucune formation active avec un examen"
+    "NO_EXAMS": "Actuellement aucune formation active avec un examen",
+    "CONFIRM_EXAM_REQUEST_SKIPPER": "Êtes-vous sûr de vouloir demander cet examen ? Votre première tentative commencera dès la soumission.",
+    "CONFIRM_EXAM_REQUEST_FLEETMANAGER": "Confirmer la soumission de cette demande ?",
+    "CONFIRM": "Confirmer"
 }
