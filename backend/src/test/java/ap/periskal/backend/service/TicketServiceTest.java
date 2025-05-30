@@ -4,6 +4,7 @@ import ap.periskal.backend.dto.TicketDTO;
 import ap.periskal.backend.exception.notfound.UserNotFoundException;
 import ap.periskal.backend.exception.validation.ticket.InvalidTicketDataException;
 import ap.periskal.backend.model.Ticket;
+import ap.periskal.backend.model.TicketState;
 import ap.periskal.backend.model.User;
 import ap.periskal.backend.repository.TicketRepository;
 import ap.periskal.backend.repository.UserRepository;
@@ -39,7 +40,6 @@ public class TicketServiceTest {
                 .title("Issue A")
                 .description("Details")
                 .category("Bug")
-                .priority("High")
                 .userId("PER00181")
                 .build();
 
@@ -55,7 +55,6 @@ public class TicketServiceTest {
                 .title("Issue A")
                 .description("Details")
                 .category("Bug")
-                .priority("High")
                 .creationDate(now)
                 .user(mockUser)
                 .build();
@@ -65,7 +64,6 @@ public class TicketServiceTest {
         Ticket result = ticketService.createTicket(dto, now);
 
         assertEquals("Issue A", result.getTitle());
-        assertEquals("High", result.getPriority());
         assertEquals("Bug", result.getCategory());
         assertEquals("Details", result.getDescription());
         assertEquals(mockUser, result.getUser());
@@ -80,10 +78,9 @@ public class TicketServiceTest {
     @Test
     void givenInvalidTitle_whenCreateTicket_thenThrowInvalidTicketDataException() {
         TicketDTO dto = TicketDTO.builder()
-                .title(" ") // Blank title (invalid)
+                .title(" ")
                 .description("Missing title")
                 .category("Bug")
-                .priority("High")
                 .userId("PER00181")
                 .build();
 
@@ -117,7 +114,6 @@ public class TicketServiceTest {
                 .title("Issue B")
                 .description("Details about Issue B")
                 .category("Bug")
-                .priority("Medium")
                 .creationDate(LocalDateTime.now())
                 .user(mockUser)
                 .build();
@@ -132,9 +128,30 @@ public class TicketServiceTest {
         assertEquals("Issue B", dto.getTitle());
         assertEquals("Details about Issue B", dto.getDescription());
         assertEquals("Bug", dto.getCategory());
-        assertEquals("Medium", dto.getPriority());
         assertEquals("PER00181", dto.getUserId());
 
         verify(ticketRepository).findAll();
     }
+
+    @Test
+    void givenValidTicketAndNewState_whenChangeState_thenUpdatesState() {
+        Ticket ticket = Ticket.builder()
+                .id(1L)
+                .state(TicketState.NEW)
+                .build();
+
+        Ticket expected = Ticket.builder()
+                .id(1L)
+                .state(TicketState.IN_PROGRESS)
+                .build();
+
+        when(ticketRepository.save(any(Ticket.class))).thenReturn(expected);
+
+        Ticket result = ticketService.changeState(ticket, TicketState.IN_PROGRESS);
+
+        assertNotNull(result);
+        assertEquals(TicketState.IN_PROGRESS, result.getState());
+        verify(ticketRepository).save(ticket); // ensure save was called
+    }
+
 }

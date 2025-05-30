@@ -3,6 +3,7 @@ import { TicketDTO} from '../types';
 import { lastValueFrom, Observable} from 'rxjs';
 import { environment } from '../../environments/environment';
 import { HttpClient} from '@angular/common/http';
+import { TicketState } from '../enums';
 
 @Injectable({
   providedIn: 'root'
@@ -32,4 +33,9 @@ export class TicketService {
   getAllTickets(): Observable<TicketDTO[]> {
       return this.http.get<TicketDTO[]>(this.apiUrl);
     }
+
+  updateTicketState(id: number, state: TicketState): Observable<TicketDTO> {
+    return this.http.put<TicketDTO>(this.apiUrl, { id, state });
+  }
+
 }
