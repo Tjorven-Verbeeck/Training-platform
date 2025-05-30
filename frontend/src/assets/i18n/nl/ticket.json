@@ -24,5 +24,7 @@
     "ANSWER_TICKET": "Antwoord ticket",
     "CREATE_HELP_TICKET": "Helpticket aanmaken",
     "NO_TICKETS_YET":"Nog geen tickets",
-    "CREATED":"Gemaakt"
+    "CREATED":"Gemaakt",
+    "SEND": "Send",
+    "TICKET_CHAT":"Ticket chat"
 }

@@ -94,8 +94,11 @@ public class TicketService {
         Ticket ticket = getTicket(ticketId);
 
         User user = userRepository.findByUserId(dto.getSenderUserId())
-                .orElseThrow(() -> new InvalidTicketDataException("User not found: " + dto.getSenderUserId()));
-
+                .orElseGet(() -> {
+                    User newUser = new User();
+                    newUser.setUserId(dto.getSenderUserId());
+                    return userRepository.save(newUser);
+                });
         Response response = Response.builder()
                 .message(dto.getMessage())
                 .timestamp(LocalDateTime.now())

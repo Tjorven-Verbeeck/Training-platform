@@ -1,4 +1,4 @@
-import { Component, Input } from '@angular/core';
+import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { TicketDTO } from '../../types';
 import { TranslateModule } from '@ngx-translate/core';
 
@@ -11,4 +11,9 @@ import { TranslateModule } from '@ngx-translate/core';
 })
 export class TicketCardComponent {
   @Input() ticket!: TicketDTO;
+  @Output() openChat = new EventEmitter<number>();
+
+onOpenChat() {
+  this.openChat.emit(this.ticket.id!);
+}
 }

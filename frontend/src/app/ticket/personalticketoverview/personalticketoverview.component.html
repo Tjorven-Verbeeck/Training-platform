@@ -46,8 +46,10 @@
 
   @for (ticket of showTickets; track $index) {
 
+  <!-- Inside @for (ticket of showTickets...) -->
   <div
-    class="bg-white border border-gray-200 rounded-lg shadow-sm p-4 flex flex-col space-y-3 mt-5"
+    class="bg-white border border-gray-200 rounded-lg shadow-sm p-4 flex flex-col space-y-3 mt-5 cursor-pointer hover:bg-gray-50 transition-all"
+    (click)="openChat(ticket)"
   >
     <div class="flex items-center justify-between">
       <h3 class="text-lg font-semibold text-gray-800">
@@ -56,19 +58,24 @@
     </div>
     <div class="text-sm text-gray-600 space-y-1">
       <p>
-        <strong>{{ "CATEGORY" | translate }}:</strong>
-        {{ ticket.category }}
+        <strong>{{ "CATEGORY" | translate }}:</strong> {{ ticket.category }}
       </p>
-
       <p>
         <strong>{{ "CREATED" | translate }}:</strong>
         {{ ticket.creationDate | date : "mediumDate" }}
       </p>
     </div>
-    <p class="text-gray-700 line-clamp-3">
-      {{ ticket.description }}
-    </p>
+    <p class="text-gray-700 line-clamp-3">{{ ticket.description }}</p>
   </div>
 
+  }
+  <!-- Chat Popup Component -->
+  @if (chatOpen) {
+  <app-chatpopup
+    [ticketId]="selectedTicketId"
+    [currentUserId]="userData.userId"
+    (closed)="chatOpen = false"
+  >
+  </app-chatpopup>
   }}
 </div>

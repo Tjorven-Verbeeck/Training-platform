@@ -24,6 +24,8 @@
     "ANSWER_TICKET": "Answer ticket",
     "CREATE_HELP_TICKET": "Create Help Ticket",
     "NO_TICKETS_YET":"No tickets yet",
-    "CREATED":"Created"
+    "CREATED":"Created",
+    "SEND": "Send",
+    "TICKET_CHAT":"Ticket chat"
 
 }

@@ -4,11 +4,12 @@ import { AuthService } from '../../auth/auth.service';
 import { TicketDTO } from '../../types';
 import { TicketService } from '../ticket.service';
 import { SharedModule } from '../../../shared/shared.module';
+import { ChatpopupComponent } from '../chatpopup/chatpopup.component';
 
 @Component({
   selector: 'app-personalticketoverview',
   standalone: true,
-  imports: [RouterLink, SharedModule],
+  imports: [RouterLink, SharedModule, ChatpopupComponent],
   templateUrl: './personalticketoverview.component.html',
   styleUrl: './personalticketoverview.component.css'
 })
@@ -19,6 +20,9 @@ export class PersonalticketoverviewComponent {
   selectedCategory: string = "All";
   searchText: string = '';
   showTickets: TicketDTO[] = [];
+
+  chatOpen: boolean = false;
+  selectedTicketId!: number;
 
   constructor(private authService: AuthService, private ticketService: TicketService){}
 
@@ -54,5 +58,9 @@ export class PersonalticketoverviewComponent {
   applyCategoryFilter(category: string) {
     this.selectedCategory = category;
     this.applyCombinedFilter();
+  }
+    openChat(ticket: TicketDTO) {
+    this.selectedTicketId = ticket.id!;
+    this.chatOpen = true;
   }
 }

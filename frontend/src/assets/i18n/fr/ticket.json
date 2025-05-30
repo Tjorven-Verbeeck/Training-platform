@@ -24,5 +24,7 @@
     "ANSWER_TICKET": "Ticket de réponse",
     "CREATE_HELP_TICKET": "Créer un ticket d'assistance",
     "NO_TICKETS_YET":"Aucun ticket pour le moment",
-    "CREATED":"Créé "
+    "CREATED":"Créé ",
+    "SEND": "Verzenden",
+    "TICKET_CHAT":"Ticketchat"
 }
