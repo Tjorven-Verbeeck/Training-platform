@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { TicketDTO} from '../types';
+import { CreateResponseDTO, ResponseDTO, TicketDTO} from '../types';
 import { lastValueFrom, Observable} from 'rxjs';
 import { environment } from '../../environments/environment';
 import { HttpClient} from '@angular/common/http';
@@ -34,8 +34,26 @@ export class TicketService {
       return this.http.get<TicketDTO[]>(this.apiUrl);
     }
 
+  getMyTicket(): Observable<TicketDTO[]>{
+    return this.http.get<TicketDTO[]>(this.apiUrl + "/personal")
+  }
   updateTicketState(id: number, state: TicketState): Observable<TicketDTO> {
     return this.http.put<TicketDTO>(this.apiUrl, { id, state });
   }
+
+  getTicketResponses(ticketId: number): Observable<ResponseDTO[]> {
+  return this.http.get<ResponseDTO[]>(
+    `${this.apiUrl}/${ticketId}/responses`
+  );
+}
+
+sendTicketResponse(ticketId: number, response: CreateResponseDTO): Observable<ResponseDTO> {
+  return this.http.post<ResponseDTO>(
+    `${this.apiUrl}/${ticketId}/responses`,
+    response,
+    { headers: { 'Content-Type': 'application/json' } }
+  );
+}
+
 
 }

@@ -6,17 +6,18 @@ import { TicketState } from '../../enums';
 import { TicketCardComponent } from "../ticketcard/ticketcard.component";
 import { DragDropModule } from '@angular/cdk/drag-drop';
 import { CdkDragDrop, transferArrayItem } from '@angular/cdk/drag-drop';
+import { AuthService } from '../../auth/auth.service';
+import { ChatpopupComponent } from '../chatpopup/chatpopup.component';
 
 @Component({
   selector: 'app-ticketoverview',
   standalone: true,
-  imports: [SharedModule, TicketCardComponent, DragDropModule],
+  imports: [SharedModule, TicketCardComponent, DragDropModule, ChatpopupComponent],
   templateUrl: './ticketoverview.component.html',
   styleUrl: './ticketoverview.component.css'
 })
 export class TicketoverviewComponent {
   categories: string[] = ["All", "Training", "Certificate", "Finance", "Other"];
-  priorities: string[] = ["All", "High", "Medium", "Low"]
   selectedCategory: string = "All";
   tickets: TicketDTO[] = [];
   searchText: string = '';
@@ -25,10 +26,19 @@ export class TicketoverviewComponent {
   ticketsSolved: TicketDTO[] = [];
   TicketState = TicketState;
 
+  chatOpen = false;
+selectedTicketId?: number;
+currentUserId!: string;
+selectedTicketName!: string;
 
-  constructor(private ticketService: TicketService) {}
+  constructor(private ticketService: TicketService, private authService: AuthService) {}
 
   async ngOnInit(){
+
+this.authService.getUserData().then(user => {
+  this.currentUserId = user.userId;
+});
+
     this.ticketService.getAllTickets().subscribe(p => {
       this.tickets = p;
       this.applyCategoryFilter(this.selectedCategory);
@@ -59,6 +69,7 @@ export class TicketoverviewComponent {
     this.applyCombinedFilter();
   }
 
+  
   trackById(index: number, item: TicketDTO): number {
   return item.id as number;
 }
@@ -71,10 +82,8 @@ export class TicketoverviewComponent {
 
     const movedTicket = event.previousContainer.data[event.previousIndex];
 
-    // Update state locally
     movedTicket.state = newState;
 
-    // Move in UI
     transferArrayItem(
       event.previousContainer.data,
       event.container.data,
@@ -82,11 +91,15 @@ export class TicketoverviewComponent {
       event.currentIndex
     );
 
-    // ✅ Persist only id and state
     this.ticketService.updateTicketState(movedTicket.id as number, newState).subscribe({
       next: () => console.log(`Updated ticket ${movedTicket.id} to ${newState}`),
       error: err => console.error('Failed to update ticket state', err)
     });
   }
 
+    openChat(ticketId: number, name: string) {
+    this.selectedTicketId = ticketId;
+    this.selectedTicketName = name;
+    this.chatOpen = true;
+  }
 }

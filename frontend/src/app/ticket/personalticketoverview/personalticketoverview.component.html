@@ -1,8 +1,87 @@
 <div>
-  <button
-    [routerLink]="['/', userData.role?.toLowerCase(), 'help', 'new']"
-    class="bg-yellow-400 hover:bg-yellow-500 text-white font-semibold py-2 px-4 rounded-lg text-sm shadow-md transition-all"
+  <!-- Top-right create button -->
+  <div class="fixed top-4 right-4 z-10">
+    <button
+      [routerLink]="['/', userData.role?.toLowerCase(), 'help', 'new']"
+      class="bg-yellow-400 hover:bg-yellow-500 text-white font-semibold py-2 px-4 rounded-lg text-sm shadow-md transition-all"
+    >
+      {{ "CREATE_HELP_TICKET" | translate }}
+    </button>
+  </div>
+
+  <!-- Empty state -->
+  @if (myTickets.length == 0) {
+  <div class="flex items-center justify-center h-screen">
+    <p class="text-4xl font-bold text-gray-500 text-center">
+      {{ "NO_TICKETS_YET" | translate }}
+    </p>
+  </div>
+  } @else {
+  <div class="flex flex-wrap justify-between items-center gap-4 mb-4 mt-10">
+    <!-- Category filter -->
+    <div class="flex gap-4">
+      <select
+        [(ngModel)]="selectedCategory"
+        [disabled]="categories.length === 0"
+        class="border border-gray-300 rounded px-2 py-1.5"
+        (change)="applyCategoryFilter(selectedCategory)"
+      >
+        @for (item of categories; track $index) {
+        <option>{{ item }}</option>
+        }
+      </select>
+    </div>
+
+    <!-- Search bar -->
+    <div class="ml-auto">
+      <input
+        type="text"
+        [placeholder]="'SEARCH_TICKETS' | translate"
+        class="border border-gray-300 rounded px-3 py-1.5 w-96 h-9"
+        [(ngModel)]="searchText"
+        (input)="onSearchChange()"
+      />
+    </div>
+  </div>
+
+  <!-- Ticket cards -->
+  @for (ticket of showTickets; track $index) {
+  <div
+    class="bg-white border border-gray-200 rounded-lg shadow-sm p-4 flex flex-col space-y-3 mt-5 hover:bg-gray-50 transition-all"
   >
-    Create Help Ticket
-  </button>
+    <div class="flex items-center justify-between">
+      <h3 class="text-lg font-semibold text-gray-800">
+        {{ ticket.title }}
+      </h3>
+      <button
+        class="bg-yellow-500 text-white text-sm px-3 py-1 rounded hover:bg-yellow-600 transition"
+        (click)="openChat(ticket)"
+      >
+        {{ "VIEW" | translate }}
+      </button>
+    </div>
+
+    <div class="text-sm text-gray-600 space-y-1">
+      <p>
+        <strong>{{ "CATEGORY" | translate }}:</strong> {{ ticket.category }}
+      </p>
+      <p>
+        <strong>{{ "CREATED" | translate }}:</strong>
+        {{ ticket.creationDate | date : "mediumDate" }}
+      </p>
+    </div>
+
+    <p class="text-gray-700 line-clamp-3">{{ ticket.description }}</p>
+  </div>
+  }
+
+  <!-- Chat popup -->
+  @if (chatOpen) {
+  <app-chatpopup
+    [ticketId]="selectedTicketId"
+    [currentUserId]="userData.userId"
+    [ticketName]="selectedTicketName"
+    (closed)="chatOpen = false"
+  ></app-chatpopup>
+  } }
 </div>

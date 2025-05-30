@@ -7,25 +7,26 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 
-import org.springframework.http.MediaType;
-
-import java.time.LocalDateTime;
-import java.util.List;
-
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Test;
-import org.mockito.Mockito;
-import org.springframework.test.web.servlet.MockMvc;
-import org.springframework.test.web.servlet.setup.MockMvcBuilders;
-
-import com.fasterxml.jackson.databind.ObjectMapper;
-
+import ap.periskal.backend.dto.ResponseDTO;
 import ap.periskal.backend.dto.TicketDTO;
 import ap.periskal.backend.exception.GlobalExceptionHandler;
+import ap.periskal.backend.exception.notfound.TrainingNotFoundException;
+import ap.periskal.backend.exception.validation.ticket.InvalidTicketDataException;
 import ap.periskal.backend.model.Ticket;
 import ap.periskal.backend.model.TicketState;
 import ap.periskal.backend.model.User;
 import ap.periskal.backend.service.TicketService;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.mockito.Mockito;
+import org.springframework.http.MediaType;
+import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.setup.MockMvcBuilders;
+
+import java.security.Principal;
+import java.time.LocalDateTime;
+import java.util.List;
 
 public class TicketControllerTest {
 
@@ -131,4 +132,128 @@ public class TicketControllerTest {
                                 .andExpect(jsonPath("$.state").value("SOLVED"));
         }
 
+        @Test
+        void givenInvalidTicketDTO_whenCreateTicket_thenReturnsBadRequest() throws Exception {
+                TicketDTO dto = TicketDTO.builder()
+                                .title("")
+                                .description("Info")
+                                .category("Question")
+                                .userId("PER00181")
+                                .build();
+
+                Mockito.when(ticketService.createTicket(Mockito.any(), Mockito.any()))
+                                .thenThrow(new InvalidTicketDataException("Ticket title must not be empty"));
+
+                mockMvc.perform(post("/help/new")
+                                .contentType(MediaType.APPLICATION_JSON)
+                                .content(objectMapper.writeValueAsString(dto)))
+                                .andExpect(status().isBadRequest())
+                                .andExpect(jsonPath("$.message").value("Ticket title must not be empty"));
+        }
+
+        @Test
+        void givenEmptyTicketList_whenGetAllTickets_thenReturnsEmptyList() throws Exception {
+                Mockito.when(ticketService.getAllTickets()).thenReturn(List.of());
+
+                mockMvc.perform(get("/help")
+                                .contentType(MediaType.APPLICATION_JSON))
+                                .andExpect(status().isOk())
+                                .andExpect(jsonPath("$.length()").value(0));
+        }
+
+        @Test
+        void givenValidPrincipal_whenGetMyTicket_thenReturnsTicketList() throws Exception {
+                Principal principal = mock(Principal.class);
+                Mockito.when(principal.getName()).thenReturn("PER00181");
+
+                TicketDTO ticket = TicketDTO.builder()
+                                .id(1L)
+                                .title("My Ticket")
+                                .description("Personal ticket description")
+                                .category("Bug")
+                                .creationDate(LocalDateTime.now())
+                                .userId("PER00181")
+                                .state(TicketState.NEW)
+                                .build();
+
+                Mockito.when(ticketService.getMyTicket("PER00181")).thenReturn(List.of(ticket));
+
+                mockMvc.perform(get("/help/personal")
+                                .principal(principal)
+                                .contentType(MediaType.APPLICATION_JSON))
+                                .andExpect(status().isOk())
+                                .andExpect(jsonPath("$[0].title").value("My Ticket"))
+                                .andExpect(jsonPath("$[0].userId").value("PER00181"))
+                                .andExpect(jsonPath("$.length()").value(1));
+        }
+
+        @Test
+        void givenNoTicketsForUser_whenGetMyTicket_thenReturnsEmptyList() throws Exception {
+                Principal principal = mock(Principal.class);
+                Mockito.when(principal.getName()).thenReturn("PER00181");
+
+                Mockito.when(ticketService.getMyTicket("PER00181")).thenReturn(List.of());
+
+                mockMvc.perform(get("/help/personal")
+                                .principal(principal)
+                                .contentType(MediaType.APPLICATION_JSON))
+                                .andExpect(status().isOk())
+                                .andExpect(jsonPath("$.length()").value(0));
+        }
+
+        @Test
+        void givenInvalidTicketId_whenSolveTicket_thenReturnsNotFound() throws Exception {
+                TicketDTO dto = TicketDTO.builder()
+                                .id(1L)
+                                .state(TicketState.SOLVED)
+                                .build();
+
+                Mockito.when(ticketService.getTicket(1L))
+                                .thenThrow(new TrainingNotFoundException("Cannot find ticket with id: 1"));
+
+                mockMvc.perform(put("/help")
+                                .contentType(MediaType.APPLICATION_JSON)
+                                .content(objectMapper.writeValueAsString(dto)))
+                                .andExpect(status().isNotFound())
+                                .andExpect(jsonPath("$.message").value("Cannot find ticket with id: 1"));
+        }
+
+        @Test
+        void givenValidTicketId_whenGetResponses_thenReturnsResponseDTOList() throws Exception {
+                ResponseDTO responseDTO = new ResponseDTO(
+                                1L,
+                                "First response",
+                                "PER00181",
+                                LocalDateTime.now());
+
+                Mockito.when(ticketService.getResponsesForTicket(1L)).thenReturn(List.of(responseDTO));
+
+                mockMvc.perform(get("/help/1/responses")
+                                .contentType(MediaType.APPLICATION_JSON))
+                                .andExpect(status().isOk())
+                                .andExpect(jsonPath("$[0].message").value("First response"))
+                                .andExpect(jsonPath("$[0].senderUserId").value("PER00181"))
+                                .andExpect(jsonPath("$.length()").value(1));
+        }
+
+        @Test
+        void givenValidTicketIdWithNoResponses_whenGetResponses_thenReturnsEmptyList() throws Exception {
+                Mockito.when(ticketService.getResponsesForTicket(1L)).thenReturn(List.of());
+
+                mockMvc.perform(get("/help/1/responses")
+                                .contentType(MediaType.APPLICATION_JSON))
+                                .andExpect(status().isOk())
+                                .andExpect(jsonPath("$.length()").value(0));
+        }
+
+        @Test
+        void givenInvalidTicketId_whenGetResponses_thenReturnsNotFound() throws Exception {
+                Mockito.when(ticketService.getResponsesForTicket(1L))
+                                .thenThrow(new TrainingNotFoundException("Cannot find ticket with id: 1"));
+
+                mockMvc.perform(get("/help/1/responses")
+                                .contentType(MediaType.APPLICATION_JSON))
+                                .andExpect(status().isNotFound())
+                                .andExpect(jsonPath("$.message").value("Cannot find ticket with id: 1"));
+        }
 }

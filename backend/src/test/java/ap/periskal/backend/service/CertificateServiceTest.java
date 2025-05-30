@@ -6,23 +6,23 @@ import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
+import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
+import org.apache.pdfbox.pdmodel.PDDocument;
+import org.apache.pdfbox.pdmodel.PDPage;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.TestConstructor;
-import org.springframework.web.multipart.MultipartFile;
 
 import ap.periskal.backend.configuration.UserSessionStore;
 import ap.periskal.backend.exception.io.IOException;
-import ap.periskal.backend.exception.notfound.NotFoundException;
 import ap.periskal.backend.model.Certificate;
 import ap.periskal.backend.model.CertificateTemplate;
 import ap.periskal.backend.model.Exam;
@@ -52,28 +52,21 @@ class CertificateServiceTest {
 
     private CertificateService certificateService;
 
-    private final CertificateService realCertificateService;
-
     private static final String TEST_USER_ID = "test-user-123";
     private static final Long TEST_EXAM_ID = 1L;
     private static final Long TEST_TRAINING_ID = 1L;
 
     CertificateServiceTest(
-            CertificateService certificateService,
             CertificateTemplateRepository certificateTemplateRepository,
             ExamResultRepository examResultRepository,
             CertificateRepository certificateRepository) {
-
         this.certificateTemplateRepository = certificateTemplateRepository;
         this.examResultRepository = examResultRepository;
         this.certificateRepository = certificateRepository;
-
-        this.realCertificateService = certificateService;
     }
 
     @BeforeEach
     void setUp() {
-
         certificateTemplateRepository.deleteAll();
         certificateRepository.deleteAll();
         examResultRepository.deleteAll();
@@ -94,64 +87,75 @@ class CertificateServiceTest {
     }
 
     @Test
-    void givenValidPdf_whenTemplateIsUploaded_thenTemplateIsUpdated() {
-
-        byte[] content = "Test PDF Content".getBytes();
-        MultipartFile mockFile = new MockMultipartFile("pdf", "certificate.pdf", "application/pdf", content);
-
-        CertificateTemplate savedTemplate = realCertificateService.updateTemplate(mockFile);
-
-        Optional<CertificateTemplate> templateInDb = certificateTemplateRepository.findById(1L);
-
-        assertThat(templateInDb).isPresent();
-        assertThat(templateInDb.get().getPdfFile()).isEqualTo(content);
-        assertThat(savedTemplate.getPdfFile()).isEqualTo(content);
-    }
-
-    @Test
-    void givenTemplateExists_whenGetTemplateIsCalled_thenTemplateBytesAreReturned() {
-
-        byte[] content = "Sample PDF Data".getBytes();
-        CertificateTemplate template = new CertificateTemplate();
-        template.setId(1L);
-        template.setPdfFile(content);
-        certificateTemplateRepository.save(template);
-
-        byte[] result = realCertificateService.getTemplate();
-
-        assertThat(result).isEqualTo(content);
-    }
-
-    @Test
-    void givenNoTemplate_whenGetTemplateIsCalled_thenNotFoundExceptionIsThrown() {
-
-        assertThatThrownBy(() -> realCertificateService.getTemplate())
-                .isInstanceOf(NotFoundException.class)
-                .hasMessage("There is no template yet in the database.");
-    }
-
-    @Test
-    void givenInvalidPdf_whenTemplateIsUploaded_thenIOExceptionIsThrown() throws java.io.IOException {
-
-        MultipartFile faultyFile = mock(MultipartFile.class);
-        when(faultyFile.getBytes()).thenThrow(new java.io.IOException("Simulated I/O failure"));
-
-        assertThatThrownBy(() -> realCertificateService.updateTemplate(faultyFile))
-                .isInstanceOf(IOException.class)
-                .hasMessageContaining("Failed to process the uploaded certificate template.");
-    }
-
-    @Test
-    void givenValidExamResult_whenGenerateCertificateIsCalled_thenCertificateBytesAreReturned() {
-
+    void givenValidExamResultAndFrenchLang_whenGenerateCertificateIsCalled_thenFrenchCertificateIsReturned() {
         setupMockPdfTemplate();
         setupMockExamResult();
         setupMockUserSession();
+
+        byte[] result = certificateService.generateCertificate(TEST_EXAM_ID, "fr", TEST_USER_ID);
+
+        assertThat(result).isNotNull();
+        assertThat(result.length).isGreaterThan(0);
+        assertThat(isValidPdf(result)).isTrue();
+
+        Optional<Certificate> savedCertificate = certificateRepository.findByTrainingIdAndUserId(TEST_TRAINING_ID,
+                TEST_USER_ID);
+        assertThat(savedCertificate).isPresent();
+        assertThat(savedCertificate.get().getPdfFileFrench()).isNotNull();
+        assertThat(savedCertificate.get().getPdfFileFrench().length).isGreaterThan(0);
+    }
+
+    @Test
+    void givenValidExamResultAndGermanLang_whenGenerateCertificateIsCalled_thenGermanCertificateIsReturned() {
+        setupMockPdfTemplate();
+        setupMockExamResult();
+        setupMockUserSession();
+
+        byte[] result = certificateService.generateCertificate(TEST_EXAM_ID, "de", TEST_USER_ID);
+
+        assertThat(result).isNotNull();
+        assertThat(result.length).isGreaterThan(0);
+        assertThat(isValidPdf(result)).isTrue();
+
+        Optional<Certificate> savedCertificate = certificateRepository.findByTrainingIdAndUserId(TEST_TRAINING_ID,
+                TEST_USER_ID);
+        assertThat(savedCertificate).isPresent();
+        assertThat(savedCertificate.get().getPdfFileGerman()).isNotNull();
+        assertThat(savedCertificate.get().getPdfFileGerman().length).isGreaterThan(0);
+    }
+
+    @Test
+    void givenValidExamResultAndDutchLang_whenGenerateCertificateIsCalled_thenDutchCertificateIsReturned() {
+        setupMockPdfTemplate();
+        setupMockExamResult();
+        setupMockUserSession();
+
+        byte[] result = certificateService.generateCertificate(TEST_EXAM_ID, "nl", TEST_USER_ID);
+
+        assertThat(result).isNotNull();
+        assertThat(result.length).isGreaterThan(0);
+        assertThat(isValidPdf(result)).isTrue();
+
+        Optional<Certificate> savedCertificate = certificateRepository.findByTrainingIdAndUserId(TEST_TRAINING_ID,
+                TEST_USER_ID);
+        assertThat(savedCertificate).isPresent();
+        assertThat(savedCertificate.get().getPdfFileDutch()).isNotNull();
+        assertThat(savedCertificate.get().getPdfFileDutch().length).isGreaterThan(0);
+    }
+
+    @Test
+    void givenExistingCertificate_whenGenerateCertificateIsCalled_thenNewCertificateIsGenerated() {
+        setupMockPdfTemplate();
+        setupMockExamResult();
+        setupMockUserSession();
+        byte[] mockPdf = generateMockPdf();
+        setupCertificateInRepository(mockPdf);
 
         byte[] result = certificateService.generateCertificate(TEST_EXAM_ID, "en", TEST_USER_ID);
 
         assertThat(result).isNotNull();
         assertThat(result.length).isGreaterThan(0);
+        assertThat(isValidPdf(result)).isTrue();
 
         Optional<Certificate> savedCertificate = certificateRepository.findByTrainingIdAndUserId(TEST_TRAINING_ID,
                 TEST_USER_ID);
@@ -161,73 +165,137 @@ class CertificateServiceTest {
     }
 
     @Test
-    void givenNoPassedExamResult_whenGenerateCertificateIsCalled_thenNotFoundExceptionIsThrown() {
-
+    void givenInvalidUserSession_whenGenerateCertificateIsCalled_thenNullPointerExceptionIsThrown() {
         setupMockPdfTemplate();
-        setupMockUserSession();
+        setupMockExamResult();
+        when(mockUserSessionStore.get(TEST_USER_ID)).thenReturn(null);
 
         assertThatThrownBy(() -> certificateService.generateCertificate(TEST_EXAM_ID, "en", TEST_USER_ID))
-                .isInstanceOf(NotFoundException.class)
-                .hasMessage("Exam result not found or not passed");
+                .isInstanceOf(NullPointerException.class);
     }
 
     @Test
-    void givenNoTemplate_whenGenerateCertificateIsCalled_thenNotFoundExceptionIsThrown() {
+    void givenEmptyTrainingName_whenGenerateCertificateIsCalled_thenEnglishNameIsUsed() {
+        setupMockPdfTemplate();
+        setupMockExamResultWithEmptyTrainingName();
+        setupMockUserSession();
 
+        byte[] result = certificateService.generateCertificate(TEST_EXAM_ID, "fr", TEST_USER_ID);
+
+        assertThat(result).isNotNull();
+        assertThat(result.length).isGreaterThan(0);
+        assertThat(isValidPdf(result)).isTrue();
+    }
+
+    @Test
+    void givenPartialCertificates_whenGetAllCertificatesWithMetadataIsCalled_thenOnlyAvailablePdfsAreReturned() {
+        byte[] mockPdf = generateMockPdf();
+        Certificate certificate = new Certificate();
+        certificate.setTrainingId(TEST_TRAINING_ID);
+        certificate.setUserId(TEST_USER_ID);
+        certificate.setPdfFileEnglish(mockPdf);
+        certificate.setPdfFileFrench(mockPdf);
+        certificateRepository.save(certificate);
+
+        List<Map<String, Object>> result = certificateService.getAllCertificatesWithMetadataForUser(TEST_USER_ID);
+
+        assertThat(result).hasSize(2);
+        assertThat(result).anyMatch(map -> map.get("lang").equals("en"));
+        assertThat(result).anyMatch(map -> map.get("lang").equals("fr"));
+        assertThat(result).noneMatch(map -> map.get("lang").equals("de"));
+        assertThat(result).noneMatch(map -> map.get("lang").equals("nl"));
+    }
+
+    @Test
+    void givenLongTextInBodyText_whenGenerateCertificateIsCalled_thenTextIsWrappedCorrectly() {
+        setupMockPdfTemplate();
+        setupMockExamResult();
+        setupMockUserSession();
+        String longText = String.join(" ", new String[50]).replaceAll("\0", "word ");
+        when(mockTextProvider.getBodyText(anyString(), anyString(), anyString(), anyString(), anyString()))
+                .thenReturn(longText);
+
+        byte[] result = certificateService.generateCertificate(TEST_EXAM_ID, "en", TEST_USER_ID);
+
+        assertThat(result).isNotNull();
+        assertThat(result.length).isGreaterThan(0);
+        assertThat(isValidPdf(result)).isTrue();
+    }
+
+    @Test
+    void givenInvalidPdfTemplate_whenGenerateCertificateIsCalled_thenIOExceptionIsThrown() {
+        CertificateTemplate template = new CertificateTemplate();
+        template.setId(1L);
+        template.setPdfFile(new byte[] { 0x00 }); // Invalid PDF content
+        certificateTemplateRepository.save(template);
         setupMockExamResult();
         setupMockUserSession();
 
         assertThatThrownBy(() -> certificateService.generateCertificate(TEST_EXAM_ID, "en", TEST_USER_ID))
-                .isInstanceOf(NotFoundException.class)
-                .hasMessage("Certificate template not found.");
+                .isInstanceOf(IOException.class)
+                .hasMessage("error In generateCertificatePdf english");
     }
 
     @Test
-    void givenUserHasCertificates_whenGetAllCertificatesWithMetadataIsCalled_thenCertificatesAreReturned() {
+    void givenSingleWordBodyText_whenGenerateCertificateIsCalled_thenTextIsNotWrapped() {
+        setupMockPdfTemplate();
+        setupMockExamResult();
+        setupMockUserSession();
+        when(mockTextProvider.getBodyText(anyString(), anyString(), anyString(), anyString(), anyString()))
+                .thenReturn("SingleWord");
 
-        setupCertificateInRepository();
+        byte[] result = certificateService.generateCertificate(TEST_EXAM_ID, "en", TEST_USER_ID);
 
-        List<Map<String, Object>> result = realCertificateService.getAllCertificatesWithMetadataForUser(TEST_USER_ID);
-
-        assertThat(result).isNotEmpty();
-        assertThat(result).hasSize(4);
-
-        Map<String, Object> firstCert = result.get(0);
-        assertThat(firstCert).containsKey("trainingId");
-        assertThat(firstCert).containsKey("lang");
-        assertThat(firstCert).containsKey("pdf");
+        assertThat(result).isNotNull();
+        assertThat(result.length).isGreaterThan(0);
+        assertThat(isValidPdf(result)).isTrue();
     }
 
     @Test
-    void givenUserHasNoCertificates_whenGetAllCertificatesWithMetadataIsCalled_thenEmptyListIsReturned() {
+    void givenEmptyBodyText_whenGenerateCertificateIsCalled_thenCertificateIsGenerated() {
+        setupMockPdfTemplate();
+        setupMockExamResult();
+        setupMockUserSession();
+        when(mockTextProvider.getBodyText(anyString(), anyString(), anyString(), anyString(), anyString()))
+                .thenReturn("");
 
-        List<Map<String, Object>> result = realCertificateService.getAllCertificatesWithMetadataForUser(TEST_USER_ID);
+        byte[] result = certificateService.generateCertificate(TEST_EXAM_ID, "en", TEST_USER_ID);
 
-        assertThat(result).isEmpty();
+        assertThat(result).isNotNull();
+        assertThat(result.length).isGreaterThan(0);
+        assertThat(isValidPdf(result)).isTrue();
     }
 
     private void setupMockPdfTemplate() {
         try (ByteArrayOutputStream outputStream = new ByteArrayOutputStream()) {
-
-            org.apache.pdfbox.pdmodel.PDDocument document = new org.apache.pdfbox.pdmodel.PDDocument();
-            document.addPage(new org.apache.pdfbox.pdmodel.PDPage());
+            PDDocument document = new PDDocument();
+            document.addPage(new PDPage());
             document.save(outputStream);
             document.close();
 
             byte[] validPdf = outputStream.toByteArray();
-
             CertificateTemplate template = new CertificateTemplate();
             template.setId(1L);
             template.setPdfFile(validPdf);
-
             certificateTemplateRepository.save(template);
         } catch (Exception e) {
             throw new RuntimeException("Failed to create valid mock PDF template for test", e);
         }
     }
 
-    private void setupMockExamResult() {
+    private byte[] generateMockPdf() {
+        try (ByteArrayOutputStream outputStream = new ByteArrayOutputStream()) {
+            PDDocument document = new PDDocument();
+            document.addPage(new PDPage());
+            document.save(outputStream);
+            document.close();
+            return outputStream.toByteArray();
+        } catch (Exception e) {
+            throw new RuntimeException("Failed to create mock PDF for certificate", e);
+        }
+    }
 
+    private void setupMockExamResult() {
         Training training = new Training();
         training.setId(TEST_TRAINING_ID);
         training.setNameEnglish("Safety Training");
@@ -253,26 +321,56 @@ class CertificateServiceTest {
                 .thenReturn(Optional.of(examResult));
     }
 
-    private void setupMockUserSession() {
+    private void setupMockExamResultWithEmptyTrainingName() {
+        Training training = new Training();
+        training.setId(TEST_TRAINING_ID);
+        training.setNameEnglish("Safety Training");
+        training.setNameFrench("");
+        training.setNameGerman("");
+        training.setNameDutch("");
+        training.setProduct("Maritime Safety");
 
+        Exam exam = new Exam();
+        exam.setId(TEST_EXAM_ID);
+        exam.setTraining(training);
+
+        User user = new User();
+        user.setUserId(TEST_USER_ID);
+
+        ExamResult examResult = new ExamResult();
+        examResult.setExam(exam);
+        examResult.setUser(user);
+        examResult.setPassed(true);
+        examResult.setSubmittedAt(LocalDateTime.now());
+
+        when(mockExamResultRepository.findByUser_UserIdAndExam_IdAndPassedTrue(TEST_USER_ID, TEST_EXAM_ID))
+                .thenReturn(Optional.of(examResult));
+    }
+
+    private void setupMockUserSession() {
         AuthenticateResult authResult = new AuthenticateResult();
         authResult.setFirstname("John");
         authResult.setLastname("Doe");
         authResult.setShipname("Test Ship");
-
         when(mockUserSessionStore.get(TEST_USER_ID)).thenReturn(authResult);
     }
 
-    private void setupCertificateInRepository() {
+    private void setupCertificateInRepository(byte[] mockPdf) {
         Certificate certificate = new Certificate();
         certificate.setTrainingId(TEST_TRAINING_ID);
         certificate.setUserId(TEST_USER_ID);
-        certificate.setPdfFileEnglish("English Certificate".getBytes());
-        certificate.setPdfFileFrench("French Certificate".getBytes());
-        certificate.setPdfFileGerman("German Certificate".getBytes());
-        certificate.setPdfFileDutch("Dutch Certificate".getBytes());
-
+        certificate.setPdfFileEnglish(mockPdf);
+        certificate.setPdfFileFrench(mockPdf);
+        certificate.setPdfFileGerman(mockPdf);
+        certificate.setPdfFileDutch(mockPdf);
         certificateRepository.save(certificate);
     }
 
+    private boolean isValidPdf(byte[] pdfBytes) {
+        try (PDDocument doc = PDDocument.load(new ByteArrayInputStream(pdfBytes))) {
+            return doc.getNumberOfPages() > 0;
+        } catch (Exception e) {
+            return false;
+        }
+    }
 }

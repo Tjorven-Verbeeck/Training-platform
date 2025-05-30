@@ -225,9 +225,23 @@ export interface Faq {
 }
 
 export interface TicketDTO {
-    id: Number;
+    id: number;
     title: string;
     description: string;
     category: string;
+    answer: string;
+    creationDate:string;
     state: TicketState;
+}
+
+export interface ResponseDTO {
+  id: number;
+  message: string;
+  senderUserId: string;
+  timestamp: string;
+}
+
+export interface CreateResponseDTO {
+  message: string;
+  senderUserId: string;
 }
