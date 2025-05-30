@@ -1,4 +1,8 @@
 {
   "ALL_FAQS": "Alle veelgestelde vragen (FAQ)",
-  "ADD_FAQ": "FAQ toevoegen"
+  "ADD_FAQ": "FAQ toevoegen",
+  "PROBLEM": "Probleem",
+  "SOLUTION": "Oplossing",
+  "SEARCH_FAQS": "Zoek FAQs",
+  "MANAGE_FAQS": "FAQs Beheren"
 }
