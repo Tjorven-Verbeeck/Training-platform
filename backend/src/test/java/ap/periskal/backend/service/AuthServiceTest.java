@@ -2,13 +2,18 @@ package ap.periskal.backend.service;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Test;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyList;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
+import static org.mockito.Mockito.verify;
+
+import java.util.Arrays;
+import java.util.Collections;
+
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 import org.springframework.http.HttpHeaders;
 import org.springframework.mock.web.MockHttpServletResponse;
 import org.springframework.test.context.ActiveProfiles;
@@ -22,6 +27,8 @@ import ap.periskal.backend.model.Credential;
 import ap.periskal.backend.model.soap.AuthenticateDongleResponse;
 import ap.periskal.backend.model.soap.AuthenticateResponse;
 import ap.periskal.backend.model.soap.AuthenticateResult;
+import ap.periskal.backend.model.soap.Client;
+import ap.periskal.backend.model.soap.Skippers;
 import jakarta.servlet.http.HttpServletRequest;
 
 @ActiveProfiles("test")
@@ -30,9 +37,8 @@ class AuthServiceTest {
     private AuthService authService;
     private SoapClient soapClientMock;
     private JwtService jwtServiceMock;
-    private UserSessionStore userSessionStoreMock;
-
     private UserService userServiceMock;
+    private UserSessionStore userSessionStoreMock;
 
     @BeforeEach
     void setUp() {
@@ -54,6 +60,7 @@ class AuthServiceTest {
         when(result.getRole()).thenReturn("USER");
         when(result.getFirstname()).thenReturn("John");
         when(result.getLastname()).thenReturn("Doe");
+        when(result.getProducts()).thenReturn(Collections.emptyList());
         when(jwtServiceMock.generateToken(
                 eq("12345"),
                 eq("John Doe"),
@@ -68,6 +75,43 @@ class AuthServiceTest {
                 .contains("token=mockToken")
                 .contains("HttpOnly")
                 .contains("Max-Age=3600");
+    }
+
+    @Test
+    void givenValidCredentialsWithSkippers_whenAuthenticateAndSetCookie_thenStoreSkippers() {
+        Credential credential = new Credential("username", "password");
+        AuthenticateResponse authenticateResponse = mock(AuthenticateResponse.class);
+        AuthenticateResult result = mock(AuthenticateResult.class);
+        Skippers skippers = mock(Skippers.class);
+        Client skipper1 = mock(Client.class);
+        Client skipper2 = mock(Client.class);
+        when(soapClientMock.authenticateUser(credential)).thenReturn(authenticateResponse);
+        when(authenticateResponse.getAuthenticateResult()).thenReturn(result);
+        when(result.getId()).thenReturn("12345");
+        when(result.getRole()).thenReturn("USER");
+        when(result.getFirstname()).thenReturn("John");
+        when(result.getLastname()).thenReturn("Doe");
+        when(result.getProducts()).thenReturn(Collections.emptyList());
+        when(result.getSkippers()).thenReturn(skippers);
+        when(skippers.getClients()).thenReturn(Arrays.asList(skipper1, skipper2));
+        when(skipper1.getId()).thenReturn("skipper1");
+        when(skipper2.getId()).thenReturn("skipper2");
+        when(jwtServiceMock.generateToken(
+                eq("12345"),
+                eq("John Doe"),
+                eq("USER"),
+                anyList())).thenReturn("mockToken");
+        MockHttpServletResponse response = new MockHttpServletResponse();
+
+        authService.authenticateAndSetCookie(credential, response);
+
+        String cookie = response.getHeader(HttpHeaders.SET_COOKIE);
+        assertThat(cookie).isNotNull()
+                .contains("token=mockToken")
+                .contains("HttpOnly")
+                .contains("Max-Age=3600");
+        verify(userServiceMock).getOrCreateUser("skipper1");
+        verify(userServiceMock).getOrCreateUser("skipper2");
     }
 
     @Test
@@ -92,6 +136,7 @@ class AuthServiceTest {
         when(result.getRole()).thenReturn("USER");
         when(result.getFirstname()).thenReturn("John");
         when(result.getLastname()).thenReturn("Doe");
+        when(result.getProducts()).thenReturn(Collections.emptyList());
         when(jwtServiceMock.generateToken(eq("12345"), eq("John Doe"), eq("USER"), anyList()))
                 .thenReturn("mockToken");
         MockHttpServletResponse response = new MockHttpServletResponse();
@@ -110,7 +155,6 @@ class AuthServiceTest {
     void givenInvalidDongleToken_whenAuthenticateWithDongleAndSetCookie_thenThrowInvalidTokenException() {
         String dongleToken = "invalid_dongle_token";
         when(soapClientMock.authenticateUserWithDongle(dongleToken)).thenReturn(null);
-
         MockHttpServletResponse response = new MockHttpServletResponse();
 
         assertThatThrownBy(() -> authService.authenticateWithDongleAndSetCookie(dongleToken, response))
@@ -137,6 +181,8 @@ class AuthServiceTest {
         when(jwtServiceMock.extractTokenFromRequest(any())).thenReturn("mockToken");
         when(jwtServiceMock.extractName("mockToken")).thenReturn("John Doe");
         when(jwtServiceMock.extractRole("mockToken")).thenReturn("USER");
+        when(jwtServiceMock.extractId("mockToken")).thenReturn("12345");
+        when(jwtServiceMock.extractProducts("mockToken")).thenReturn(Collections.emptyList());
 
         UserDTO user = authService.getUserFromRequest(request);
 
