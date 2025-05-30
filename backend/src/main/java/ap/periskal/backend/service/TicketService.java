@@ -30,7 +30,11 @@ public class TicketService {
         }
 
         User user = userRepository.findByUserId(ticketDTO.getUserId())
-                .orElseThrow(() -> new UserNotFoundException("User not found with ID: " + ticketDTO.getUserId()));
+                .orElseGet(() -> {
+                    User newUser = new User();
+                    newUser.setUserId(ticketDTO.getUserId());
+                    return userRepository.save(newUser);
+                });
 
         Ticket ticket = Ticket.builder()
                 .title(ticketDTO.getTitle())
@@ -54,6 +58,16 @@ public class TicketService {
             return new ArrayList<>();
         }
         return tickets;
+    }
+
+    public List<TicketDTO> getMyTicket(String userId) {
+
+        List<TicketDTO> myTickets = ticketRepository.findByUserUserId(userId).stream()
+                .map(this::convertToTicketDTO)
+                .toList();
+
+        return myTickets;
+
     }
 
     private TicketDTO convertToTicketDTO(Ticket ticket) {

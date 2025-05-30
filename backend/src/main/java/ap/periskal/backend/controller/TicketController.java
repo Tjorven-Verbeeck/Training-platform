@@ -1,5 +1,6 @@
 package ap.periskal.backend.controller;
 
+import java.security.Principal;
 import java.time.LocalDateTime;
 import java.util.List;
 
@@ -15,6 +16,7 @@ import ap.periskal.backend.dto.TicketDTO;
 import ap.periskal.backend.model.Ticket;
 import ap.periskal.backend.service.TicketService;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.web.bind.annotation.RequestParam;
 
 @Slf4j
 @RestController
@@ -37,4 +39,11 @@ public class TicketController {
         Ticket createdTicket = ticketService.createTicket(ticketDTO, LocalDateTime.now());
         return ResponseEntity.status(HttpStatus.CREATED).body(createdTicket);
     }
+
+    @GetMapping("/personal")
+    public ResponseEntity<List<TicketDTO>> getMyTicket(Principal principal) {
+        List<TicketDTO> tickets = ticketService.getMyTicket(principal.getName());
+        return ResponseEntity.ok(tickets);
+    }
+
 }

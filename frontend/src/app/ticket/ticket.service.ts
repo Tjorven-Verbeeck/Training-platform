@@ -32,4 +32,8 @@ export class TicketService {
   getAllTickets(): Observable<TicketDTO[]> {
       return this.http.get<TicketDTO[]>(this.apiUrl);
     }
+
+  getMyTicket(): Observable<TicketDTO[]>{
+    return this.http.get<TicketDTO[]>(this.apiUrl + "/personal")
+  }
 }

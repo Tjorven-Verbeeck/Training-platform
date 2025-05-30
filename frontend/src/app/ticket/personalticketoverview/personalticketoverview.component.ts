@@ -1,6 +1,8 @@
 import { Component } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { AuthService } from '../../auth/auth.service';
+import { TicketDTO } from '../../types';
+import { TicketService } from '../ticket.service';
 
 @Component({
   selector: 'app-personalticketoverview',
@@ -11,12 +13,17 @@ import { AuthService } from '../../auth/auth.service';
 })
 export class PersonalticketoverviewComponent {
   userData: any = [];
+  myTickets: TicketDTO[] = [];
 
-  constructor(private authService: AuthService){}
+  constructor(private authService: AuthService, private ticketService: TicketService){}
 
   async ngOnInit(){
     try {
       this.userData = await this.authService.getUserData();
+      this.ticketService.getMyTicket().subscribe(p =>{
+        this.myTickets = p
+        console.log(this.myTickets);
+      })
     } catch (error) {
       console.error('Error fetching user data:', error);
       this.userData = null;
