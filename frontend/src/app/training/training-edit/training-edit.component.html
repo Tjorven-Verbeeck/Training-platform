@@ -148,7 +148,7 @@
             {{ "EXAM_MINIMUM_SCORE" | translate }}
           </label>
           <input type="number" [(ngModel)]="training.minimumExamScore" [attr.data-min]="0" [attr.data-max]="100"
-            (input)="clampDynamic($event)" class="w-full border border-gray-300 p-2 rounded" placeholder="80" />
+            (input)="clampDynamic($event)" class="w-full border border-gray-300 p-2 rounded" placeholder="50" />
         </div>
         <div class="w-1/2">
           <label class="block text-gray-700 font-semibold mb-2">

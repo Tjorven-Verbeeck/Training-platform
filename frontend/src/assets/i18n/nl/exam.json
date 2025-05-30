@@ -63,5 +63,8 @@
     "QUESTION_NOT_ANSWERED_PROCEED": "Je hebt de vraag niet beantwoord. Wil je toch doorgaan?",
     "YES_PROCEED": "Ja, doorgaan",
     "NO_GO_BACK": "Nee, terug",
-    "NO_EXAMS": "Momenteel geen actieve trainingen met een examen"
+    "NO_EXAMS": "Momenteel geen actieve trainingen met een examen",
+    "CONFIRM_EXAM_REQUEST_SKIPPER": "Weet je zeker dat je dit examen wilt aanvragen? Je eerste poging start bij het indienen.",
+    "CONFIRM_EXAM_REQUEST_FLEETMANAGER": "Bevestig het indienen van dit verzoek?",
+    "CONFIRM": "Bevestigen"
 }

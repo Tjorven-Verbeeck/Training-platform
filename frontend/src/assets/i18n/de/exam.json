@@ -63,5 +63,8 @@
     "QUESTION_NOT_ANSWERED_PROCEED": "Sie haben die Frage nicht beantwortet. Möchten Sie trotzdem fortfahren?",
     "YES_PROCEED": "Ja, fortfahren",
     "NO_GO_BACK": "Nein, zurück",
-    "NO_EXAMS": "Derzeit keine aktiven Schulungen mit einer Prüfung"
+    "NO_EXAMS": "Derzeit keine aktiven Schulungen mit einer Prüfung",
+    "CONFIRM_EXAM_REQUEST_SKIPPER": "Sind Sie sicher, dass Sie diese Prüfung anfordern möchten? Ihr erster Versuch beginnt mit der Einreichung.",
+    "CONFIRM_EXAM_REQUEST_FLEETMANAGER": "Bestätigen Sie das Absenden dieser Anfrage?",
+    "CONFIRM": "Bestätigen"
 }

@@ -1,7 +1,8 @@
 <div class="bg-gray-100 p-6">
   <div class="max-w-5xl mx-auto bg-white shadow-lg rounded-lg p-10">
-    <h2 class="text-xl font-bold">{{ "EXAM_REQUEST_FORM" | translate }} ({{ "PRICE" | translate }}: €{{ examPrice }})</h2>
-    <form #examForm="ngForm" (ngSubmit)="onSubmit()">
+    <h2 class="text-xl font-bold">{{ "EXAM_REQUEST_FORM" | translate }} ({{ "PRICE" | translate }}: €{{ examPrice }})
+    </h2>
+    <form #examForm="ngForm" (ngSubmit)="onFormSubmit()">
       <div class="mt-4">
         <label for="firstName" class="block text-sm font-medium text-gray-700">{{ "FIRST_NAME" | translate }}</label>
         <input id="firstName" [(ngModel)]="formData.firstName" name="firstName" required
@@ -41,23 +42,29 @@
         <button type="submit" [disabled]="examForm.invalid || loading"
           class="bg-yellow-400 text-white px-4 py-2 rounded hover:bg-yellow-500 transition flex items-center">
           @if (!loading) {
-            {{ "START_EXAM" | translate }}
+          {{ "START_EXAM" | translate }}
           } @if (loading) {
-            <svg class="animate-spin h-5 w-5 mr-2 text-white" viewBox="0 0 24 24">
-              <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
-              <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v4l4-4-4-4v4a4 4 0 00-4 4z"></path>
-            </svg>
-            {{ "LOADING" | translate }}
+          <svg class="animate-spin h-5 w-5 mr-2 text-white" viewBox="0 0 24 24">
+            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v4l4-4-4-4v4a4 4 0 00-4 4z"></path>
+          </svg>
+          {{ "LOADING" | translate }}
           }
         </button>
       </div>
     </form>
     <div class="relative w-full mt-4">
       @if (saveMessage) {
-        <div [ngClass]="{ 'bg-green-500': isSuccess, 'bg-red-500': !isSuccess }" class="absolute left-0 mt-2 px-4 py-2 rounded text-white shadow-lg">
-          {{ saveMessage | translate }}
-        </div>
+      <div [ngClass]="{ 'bg-green-500': isSuccess, 'bg-red-500': !isSuccess }"
+        class="absolute left-0 mt-2 px-4 py-2 rounded text-white shadow-lg">
+        {{ saveMessage | translate }}
+      </div>
       }
     </div>
   </div>
 </div>
+
+@if (showConfirmPopup) {
+<app-confirm-popup message="CONFIRM_EXAM_REQUEST_SKIPPER" confirmText="START_EXAM" cancelText="CANCEL"
+  (decision)="handleConfirm($event)"></app-confirm-popup>
+}

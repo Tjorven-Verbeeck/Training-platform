@@ -1,10 +1,7 @@
 @if (modules.length > 0) { @for (module of modules; track $index) { @if (!exam
 || (exam && module.active)) {
-<div
-  class="p-4 rounded-lg shadow-inner bg-gray-50 mb-3"
-  [routerLink]="!exam ? getModuleLink(module) : null"
-  [class.cursor-pointer]="!exam"
->
+<div class="p-4 rounded-lg shadow-inner bg-gray-50 mb-3" [routerLink]="!exam ? getModuleLink(module) : null"
+  [class.cursor-pointer]="!exam">
   <div class="flex justify-between">
     <!-- Left Side: Name + Description -->
     <div>
@@ -17,50 +14,31 @@
     </div>
     <div class="flex items-center">
       @if (exam) {
-      <input
-        type="number"
-        [(ngModel)]="module.questionAmount"
-        [attr.data-min]="0"
-        [attr.data-max]="50"
-        (blur)="saveQuestionAmount(module)"
-        (input)="clampDynamic($event)"
-        class="w-full border border-gray-300 p-2 rounded"
-        placeholder="10"
-      />
+      @if (module.questions && module.questions.length > 0) {
+      <input type="number" [(ngModel)]="module.questionAmount" [attr.data-min]="0"
+        [attr.data-max]="module.questions.length" (input)="clampDynamic($event)" (blur)="saveQuestionAmount(module)"
+        class="w-full border border-gray-300 p-2 rounded" placeholder="{{module.questions.length}}" />
+      } @else {
+      <p class="text-red-500 w-full p-2">{{ 'NO_QUESTIONS' | translate }}</p>
+      }
       } @else if (userData.role == "Administrator" || userData.role ==
       "Support") { @if (editing) {
-      <button
-        class="text-black px-3 py-1 rounded hover:bg-gray-200"
-        routerLink="/{{ userData.role?.toLowerCase() }}/edit-module/{{
+      <button class="text-black px-3 py-1 rounded hover:bg-gray-200" routerLink="/{{ userData.role?.toLowerCase() }}/edit-module/{{
           module.id
-        }}"
-      >
+        }}">
         <!-- SVG icon -->
-        <svg
-          xmlns="http://www.w3.org/2000/svg"
-          fill="none"
-          viewBox="0 0 24 24"
-          stroke-width="2"
-          stroke="currentColor"
-          class="w-5 h-5"
-        >
-          <path
-            stroke-linecap="round"
-            stroke-linejoin="round"
-            d="M16.862 3.487a2.358 2.358 0 113.333 3.333L7.5 19.5l-4.5 1 1-4.5L16.862 3.487z"
-            stroke="black"
-          />
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"
+          class="w-5 h-5">
+          <path stroke-linecap="round" stroke-linejoin="round"
+            d="M16.862 3.487a2.358 2.358 0 113.333 3.333L7.5 19.5l-4.5 1 1-4.5L16.862 3.487z" stroke="black" />
         </svg>
       </button>
       }
-      <p
-        [ngClass]="
+      <p [ngClass]="
           module.active
             ? 'text-green-600 bg-green-100'
             : 'text-red-600 bg-red-100'
-        "
-        class="px-3 py-1 rounded-full"
-      >
+        " class="px-3 py-1 rounded-full">
         {{ module.active ? ("ACTIVE" | translate) : ("INACTIVE" | translate) }}
       </p>
       } @else if (userData.role == "Skipper") {
