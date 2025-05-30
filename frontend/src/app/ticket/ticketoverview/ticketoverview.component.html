@@ -27,26 +27,46 @@
 <!-- 3 Columns for each Ticket State -->
 <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
   <!-- NEW -->
-  <div class="flex-1 bg-blue-100 rounded-xl p-4 shadow-inner min-h-[300px]">
+  <div
+    cdkDropList
+    [cdkDropListData]="ticketsNew"
+    [cdkDropListConnectedTo]="['inProgressList']"
+    id="newList"
+    class="flex-1 bg-blue-100 rounded-xl p-4 shadow-inner min-h-[300px]"
+    (cdkDropListDropped)="onDrop($event, TicketState.NEW)"
+  >
     <h2 class="text-lg font-bold mb-3 text-center">New</h2>
-    @for (ticket of ticketsNew; track $index) {
-    <app-ticket-card [ticket]="ticket" />
-    }
+    <div *ngFor="let ticket of ticketsNew; trackBy: trackById" cdkDrag>
+      <app-ticket-card [ticket]="ticket" />
+    </div>
   </div>
 
   <!-- IN_PROGRESS -->
-  <div class="flex-1 bg-yellow-100 rounded-xl p-4 shadow-inner min-h-[300px]">
+  <div
+    cdkDropList
+    [cdkDropListData]="ticketsInProgress"
+    [cdkDropListConnectedTo]="['solvedList']"
+    id="inProgressList"
+    class="flex-1 bg-yellow-100 rounded-xl p-4 shadow-inner min-h-[300px]"
+    (cdkDropListDropped)="onDrop($event, TicketState.IN_PROGRESS)"
+  >
     <h2 class="text-lg font-bold mb-3 text-center">In Progress</h2>
-    @for (ticket of ticketsInProgress; track $index) {
-    <app-ticket-card [ticket]="ticket" />
-    }
+    <div *ngFor="let ticket of ticketsInProgress; trackBy: trackById" cdkDrag>
+      <app-ticket-card [ticket]="ticket" />
+    </div>
   </div>
 
   <!-- SOLVED -->
-  <div class="flex-1 bg-green-100 rounded-xl p-4 shadow-inner min-h-[300px]">
+  <div
+    cdkDropList
+    [cdkDropListData]="ticketsSolved"
+    id="solvedList"
+    class="flex-1 bg-green-100 rounded-xl p-4 shadow-inner min-h-[300px]"
+    (cdkDropListDropped)="onDrop($event, TicketState.SOLVED)"
+  >
     <h2 class="text-lg font-bold mb-3 text-center">Solved</h2>
-    @for (ticket of ticketsSolved; track $index) {
-    <app-ticket-card [ticket]="ticket" />
-    }
+    <div *ngFor="let ticket of ticketsSolved; trackBy: trackById" cdkDrag>
+      <app-ticket-card [ticket]="ticket" />
+    </div>
   </div>
 </div>

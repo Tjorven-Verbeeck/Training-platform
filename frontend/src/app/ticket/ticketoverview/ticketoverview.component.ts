@@ -4,12 +4,13 @@ import { TicketDTO } from '../../types';
 import { SharedModule } from '../../../shared/shared.module';
 import { TicketState } from '../../enums';
 import { TicketCardComponent } from "../ticketcard/ticketcard.component";
-
+import { DragDropModule } from '@angular/cdk/drag-drop';
+import { CdkDragDrop, transferArrayItem } from '@angular/cdk/drag-drop';
 
 @Component({
   selector: 'app-ticketoverview',
   standalone: true,
-  imports: [SharedModule, TicketCardComponent],
+  imports: [SharedModule, TicketCardComponent, DragDropModule],
   templateUrl: './ticketoverview.component.html',
   styleUrl: './ticketoverview.component.css'
 })
@@ -24,6 +25,7 @@ export class TicketoverviewComponent {
   ticketsNew: TicketDTO[] = [];
   ticketsInProgress: TicketDTO[] = [];
   ticketsSolved: TicketDTO[] = [];
+  TicketState = TicketState;
 
 
   constructor(private ticketService: TicketService) {}
@@ -62,4 +64,35 @@ export class TicketoverviewComponent {
     this.selectedCategory = category;
     this.applyCombinedFilter();
   }
+
+  trackById(index: number, item: TicketDTO): number {
+  return item.id as number;
+}
+
+  onDrop(
+    event: CdkDragDrop<TicketDTO[]>,
+    newState: TicketState.NEW | TicketState.IN_PROGRESS | TicketState.SOLVED
+  ) {
+    if (event.previousContainer === event.container) return;
+
+    const movedTicket = event.previousContainer.data[event.previousIndex];
+
+    // Update state locally
+    movedTicket.state = newState;
+
+    // Move in UI
+    transferArrayItem(
+      event.previousContainer.data,
+      event.container.data,
+      event.previousIndex,
+      event.currentIndex
+    );
+
+    // ✅ Persist only id and state
+    this.ticketService.updateTicketState(movedTicket.id as number, newState).subscribe({
+      next: () => console.log(`Updated ticket ${movedTicket.id} to ${newState}`),
+      error: err => console.error('Failed to update ticket state', err)
+    });
+  }
+
 }
