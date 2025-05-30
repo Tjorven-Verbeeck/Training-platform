@@ -1,4 +1,3 @@
-<!-- Filter & Search bar (unchanged) -->
 <div class="flex flex-wrap justify-between items-center gap-4 mb-4">
   <div class="flex gap-4">
     <select
@@ -24,9 +23,7 @@
   </div>
 </div>
 
-<!-- 3 Columns for each Ticket State -->
 <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-  <!-- NEW -->
   <div
     cdkDropList
     [cdkDropListData]="ticketsNew"
@@ -41,7 +38,6 @@
     </div>
   </div>
 
-  <!-- IN_PROGRESS -->
   <div
     cdkDropList
     [cdkDropListData]="ticketsInProgress"
@@ -56,7 +52,6 @@
     </div>
   </div>
 
-  <!-- SOLVED -->
   <div
     cdkDropList
     [cdkDropListData]="ticketsSolved"

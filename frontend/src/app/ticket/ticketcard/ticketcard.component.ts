@@ -1,6 +1,5 @@
 import { Component, Input } from '@angular/core';
 import { TicketDTO } from '../../types';
-import { NgClass } from '@angular/common';
 import { TranslateModule } from '@ngx-translate/core';
 
 @Component({

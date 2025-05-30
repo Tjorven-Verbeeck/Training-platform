@@ -13,7 +13,6 @@
 
 <div class="max-w-2xl mx-auto p-6 bg-white shadow rounded-lg mt-10">
   <form [formGroup]="ticketForm" (ngSubmit)="onSubmit()">
-    <!-- Title -->
     <div class="mb-4">
       <label class="block text-sm font-medium text-gray-700 mb-1">{{
         "TITLE" | translate
@@ -29,7 +28,6 @@
       }
     </div>
 
-    <!-- Description -->
     <div class="mb-4">
       <label class="block text-sm font-medium text-gray-700 mb-1">{{
         "DESCRIPTION" | translate
@@ -42,7 +40,6 @@
       ></textarea>
     </div>
 
-    <!-- Category -->
     <div class="mb-4">
       <label class="block text-sm font-medium text-gray-700 mb-1">{{
         "CATEGORY" | translate
@@ -59,7 +56,6 @@
       </select>
     </div>
 
-    <!-- Submit -->
     <button
       type="submit"
       class="bg-yellow-400 hover:bg-yellow-500 text-white font-semibold py-2 px-4 rounded-lg text-sm shadow-md transition-all"

@@ -18,10 +18,8 @@ export class TicketoverviewComponent {
   categories: string[] = ["All", "Training", "Certificate", "Finance", "Other"];
   priorities: string[] = ["All", "High", "Medium", "Low"]
   selectedCategory: string = "All";
-  selectedPriority: string = "All"
   tickets: TicketDTO[] = [];
   searchText: string = '';
-  showTickets: TicketDTO[] = [];
   ticketsNew: TicketDTO[] = [];
   ticketsInProgress: TicketDTO[] = [];
   ticketsSolved: TicketDTO[] = [];
@@ -49,8 +47,6 @@ export class TicketoverviewComponent {
   this.ticketsNew = filtered.filter(t => t.state === TicketState.NEW);
   this.ticketsInProgress = filtered.filter(t => t.state === TicketState.IN_PROGRESS);
   this.ticketsSolved = filtered.filter(t => t.state === TicketState.SOLVED);
-
-  this.showTickets = filtered; // Optional: keep for legacy use
 }
 
 
