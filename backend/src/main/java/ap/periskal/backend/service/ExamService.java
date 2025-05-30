@@ -131,7 +131,7 @@ public class ExamService {
                                                         .textGerman(option.getTextGerman())
                                                         .textFrench(option.getTextFrench())
                                                         .textDutch(option.getTextDutch())
-                                                        .isCorrect(option.getIsCorrect())
+                                                        .isCorrect(false)
                                                         .build())
                                         .toList();
 

@@ -7,9 +7,11 @@ import java.util.List;
 import org.springframework.stereotype.Service;
 
 import ap.periskal.backend.dto.TicketDTO;
+import ap.periskal.backend.exception.notfound.TrainingNotFoundException;
 import ap.periskal.backend.exception.notfound.UserNotFoundException;
 import ap.periskal.backend.exception.validation.ticket.InvalidTicketDataException;
 import ap.periskal.backend.model.Ticket;
+import ap.periskal.backend.model.TicketState;
 import ap.periskal.backend.model.User;
 import ap.periskal.backend.repository.TicketRepository;
 import ap.periskal.backend.repository.UserRepository;
@@ -41,6 +43,7 @@ public class TicketService {
                 .description(ticketDTO.getDescription())
                 .category(ticketDTO.getCategory())
                 .creationDate(creationDateTime)
+                .state(TicketState.NEW)
                 .user(user)
                 .build();
 
@@ -67,7 +70,20 @@ public class TicketService {
                 .toList();
 
         return myTickets;
+    }
 
+    public Ticket getTicket(Long id) {
+        return ticketRepository.findById(id)
+                .orElseThrow(() -> {
+                    String message = "Cannot find ticket with id: " + id;
+                    log.error(message);
+                    return new TrainingNotFoundException(message);
+                });
+    }
+
+    public Ticket changeState(Ticket ticket, TicketState state) {
+        ticket.setState(state);
+        return ticketRepository.save(ticket);
     }
 
     private TicketDTO convertToTicketDTO(Ticket ticket) {
@@ -77,6 +93,7 @@ public class TicketService {
                 ticket.getDescription(),
                 ticket.getCategory(),
                 ticket.getCreationDate(),
+                ticket.getState(),
                 ticket.getUser().getUserId());
     }
 }

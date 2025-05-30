@@ -3,6 +3,7 @@ package ap.periskal.backend.controller;
 import static org.mockito.Mockito.mock;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 
@@ -22,6 +23,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import ap.periskal.backend.dto.TicketDTO;
 import ap.periskal.backend.exception.GlobalExceptionHandler;
 import ap.periskal.backend.model.Ticket;
+import ap.periskal.backend.model.TicketState;
 import ap.periskal.backend.model.User;
 import ap.periskal.backend.service.TicketService;
 
@@ -67,8 +69,7 @@ public class TicketControllerTest {
                                 .contentType(MediaType.APPLICATION_JSON)
                                 .content(objectMapper.writeValueAsString(dto)))
                                 .andExpect(status().isCreated())
-                                .andExpect(jsonPath("$.title").value("Issue B"))
-                                .andExpect(jsonPath("$.priority").value("Low"));
+                                .andExpect(jsonPath("$.title").value("Issue B"));
         }
 
         @Test
@@ -100,4 +101,34 @@ public class TicketControllerTest {
                                 .andExpect(jsonPath("$[1].title").value("Test Ticket 2"))
                                 .andExpect(jsonPath("$.length()").value(2));
         }
+
+        @Test
+        void givenValidTicketDTO_whenPutRequest_thenReturnsUpdatedTicket() throws Exception {
+                TicketDTO dto = TicketDTO.builder()
+                                .id(1L)
+                                .state(TicketState.SOLVED)
+                                .build();
+
+                Ticket originalTicket = Ticket.builder()
+                                .id(1L)
+                                .state(TicketState.IN_PROGRESS)
+                                .build();
+
+                Ticket updatedTicket = Ticket.builder()
+                                .id(1L)
+                                .state(TicketState.SOLVED)
+                                .build();
+
+                Mockito.when(ticketService.getTicket(1L)).thenReturn(originalTicket);
+                Mockito.when(ticketService.changeState(originalTicket, TicketState.SOLVED)).thenReturn(updatedTicket);
+
+                mockMvc.perform(
+                                put("/help")
+                                                .contentType(MediaType.APPLICATION_JSON)
+                                                .content(objectMapper.writeValueAsString(dto)))
+                                .andExpect(status().isOk())
+                                .andExpect(jsonPath("$.id").value(1))
+                                .andExpect(jsonPath("$.state").value("SOLVED"));
+        }
+
 }

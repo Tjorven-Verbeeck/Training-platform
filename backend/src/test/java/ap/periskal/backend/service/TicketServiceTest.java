@@ -4,6 +4,7 @@ import ap.periskal.backend.dto.TicketDTO;
 import ap.periskal.backend.exception.notfound.UserNotFoundException;
 import ap.periskal.backend.exception.validation.ticket.InvalidTicketDataException;
 import ap.periskal.backend.model.Ticket;
+import ap.periskal.backend.model.TicketState;
 import ap.periskal.backend.model.User;
 import ap.periskal.backend.repository.TicketRepository;
 import ap.periskal.backend.repository.UserRepository;
@@ -77,7 +78,7 @@ public class TicketServiceTest {
     @Test
     void givenInvalidTitle_whenCreateTicket_thenThrowInvalidTicketDataException() {
         TicketDTO dto = TicketDTO.builder()
-                .title(" ") // Blank title (invalid)
+                .title(" ")
                 .description("Missing title")
                 .category("Bug")
                 .userId("PER00181")
@@ -131,4 +132,26 @@ public class TicketServiceTest {
 
         verify(ticketRepository).findAll();
     }
+
+    @Test
+    void givenValidTicketAndNewState_whenChangeState_thenUpdatesState() {
+        Ticket ticket = Ticket.builder()
+                .id(1L)
+                .state(TicketState.NEW)
+                .build();
+
+        Ticket expected = Ticket.builder()
+                .id(1L)
+                .state(TicketState.IN_PROGRESS)
+                .build();
+
+        when(ticketRepository.save(any(Ticket.class))).thenReturn(expected);
+
+        Ticket result = ticketService.changeState(ticket, TicketState.IN_PROGRESS);
+
+        assertNotNull(result);
+        assertEquals(TicketState.IN_PROGRESS, result.getState());
+        verify(ticketRepository).save(ticket); // ensure save was called
+    }
+
 }

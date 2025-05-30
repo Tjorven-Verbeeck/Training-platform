@@ -2,6 +2,7 @@ package ap.periskal.backend.dto;
 
 import java.time.LocalDateTime;
 
+import ap.periskal.backend.model.TicketState;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
@@ -19,5 +20,6 @@ public class TicketDTO {
     private String description;
     private String category;
     private LocalDateTime creationDate;
+    private TicketState state;
     private String userId;
 }

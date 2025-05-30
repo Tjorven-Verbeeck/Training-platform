@@ -90,6 +90,7 @@ export const routes: Routes = [
         {path:"progress", component: SkipperprogressComponent},
         {path:"help", component: PersonalticketoverviewComponent},
         {path:"help/new", component: TicketcreationComponent},
+        {path:"faq", component: FaqComponent},
         {path:"", redirectTo: 'training-overview', pathMatch: "full"}
     ]},
     {path: 'skipper', component: SharedDashboardComponent, canActivate:[AuthGuard], data: { expectedRoles: ["Administrator", "Support", "Fleetmanager", "Skipper"] }, children: [
@@ -100,9 +101,10 @@ export const routes: Routes = [
         {path:"exampreview", component: ExampreviewComponent, canDeactivate: [ExamGuard]},
         {path:"mycertificates", component: MycertificatesComponent },
         {path:"examfeedback", component: ExamFeedbackComponent},
-        { path:"examrequestform", component: ExamRequestFormComponent },
+        {path:"examrequestform", component: ExamRequestFormComponent },
         {path:"help", component: PersonalticketoverviewComponent},
         {path:"help/new", component: TicketcreationComponent},
+        {path:"faq", component: FaqComponent},
         {path:"", redirectTo: 'training-overview', pathMatch: "full"}
     ]},
     {path:"not-found", component: NotfoundComponent},
