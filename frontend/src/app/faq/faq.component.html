@@ -61,19 +61,16 @@
 
                   <span class="text-sm text-white bg-green-600 px-2 py-1 rounded">EN</span>
                   
-                  <!-- Dutch -->
                   <span class="text-sm text-white px-2 py-1 rounded" 
                         [ngClass]="{'bg-green-600': faq.faqDutch, 'bg-red-600': !faq.faqDutch}">
                     NL
                   </span>
                   
-                  <!-- French -->
                   <span class="text-sm text-white px-2 py-1 rounded" 
                         [ngClass]="{'bg-green-600': faq.faqFrench, 'bg-red-600': !faq.faqFrench}">
                     FR
                   </span>
                   
-                  <!-- German -->
                   <span class="text-sm text-white px-2 py-1 rounded" 
                         [ngClass]="{'bg-green-600': faq.faqGerman, 'bg-red-600': !faq.faqGerman}">
                     DE
@@ -133,41 +130,41 @@
         <form [formGroup]="faqForm" (ngSubmit)="onSubmit()" class="space-y-4">
           @if (selectedLang === 'en') {
             <div>
-              <label class="block font-semibold">{{ 'QUESTION' | translate }} (EN)</label>
+              <label class="block font-semibold">{{ 'QUESTION' | translate }} / {{ 'PROBLEM' | translate }} (EN)</label>
               <input formControlName="faqEnglish" class="w-full border rounded px-3 py-2" />
             </div>
             <div>
-              <label class="block font-semibold">Answer (EN)</label>
+              <label class="block font-semibold">{{ 'SOLUTION' | translate }} (EN)</label>
               <textarea formControlName="answerEnglish" class="w-full border rounded px-3 py-2"></textarea>
             </div>
           }
           @if (selectedLang === 'nl') {
             <div>
-              <label class="block font-semibold">{{ 'QUESTION' | translate }} (NL)</label>
+              <label class="block font-semibold">{{ 'QUESTION' | translate }} / {{ 'PROBLEM' | translate }} (NL)</label>
               <input formControlName="faqDutch" class="w-full border rounded px-3 py-2" />
             </div>
             <div>
-              <label class="block font-semibold">Answer (NL)</label>
+              <label class="block font-semibold"> {{ 'SOLUTION' | translate }} (NL)</label>
               <textarea formControlName="answerDutch" class="w-full border rounded px-3 py-2"></textarea>
             </div>
           }
           @if (selectedLang === 'fr') {
             <div>
-              <label class="block font-semibold">{{ 'QUESTION' | translate }} (FR)</label>
+              <label class="block font-semibold">{{ 'QUESTION' | translate }} / {{ 'PROBLEM' | translate }} (FR)</label>
               <input formControlName="faqFrench" class="w-full border rounded px-3 py-2" />
             </div>
             <div>
-              <label class="block font-semibold">Answer (FR)</label>
+              <label class="block font-semibold">{{ 'SOLUTION' | translate }} (FR)</label>
               <textarea formControlName="answerFrench" class="w-full border rounded px-3 py-2"></textarea>
             </div>
           }
           @if (selectedLang === 'de') {
             <div>
-              <label class="block font-semibold">{{ 'QUESTION' | translate }} (DE)</label>
+              <label class="block font-semibold">{{ 'QUESTION' | translate }} / {{ 'PROBLEM' | translate }} (DE)</label>
               <input formControlName="faqGerman" class="w-full border rounded px-3 py-2" />
             </div>
             <div>
-              <label class="block font-semibold">Answer (DE)</label>
+              <label class="block font-semibold">{{ 'SOLUTION' | translate }} (DE)</label>
               <textarea formControlName="answerGerman" class="w-full border rounded px-3 py-2"></textarea>
             </div>
           }

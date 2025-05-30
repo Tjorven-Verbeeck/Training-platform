@@ -1,4 +1,8 @@
 {
   "ALL_FAQS": "All frequently asked questions (FAQs)",
-  "ADD_FAQ": "Add FAQ"
+  "ADD_FAQ": "Add FAQ",
+  "PROBLEM": "Problem",
+  "SOLUTION": "Solution",
+  "SEARCH_FAQS": "Search FAQs",
+  "MANAGE_FAQS": "FAQs Management"
 }
