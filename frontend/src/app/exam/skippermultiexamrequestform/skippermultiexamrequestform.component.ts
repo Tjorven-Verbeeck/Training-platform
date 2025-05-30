@@ -8,11 +8,12 @@ import { AuthService } from '../../auth/auth.service';
 import { ExamService } from '../exam.service';
 import { TrainingService } from '../../training/training.service';
 import { SkipperService } from '../../skipper/skipper.service';
+import { ConfirmPopupComponent } from '../confirm-popup';
 
 @Component({
   selector: 'app-skipper-multi-exam-request-form',
   standalone: true,
-  imports: [FormsModule, SharedModule, CommonModule, RouterLink],
+  imports: [FormsModule, SharedModule, CommonModule, RouterLink, ConfirmPopupComponent],
   templateUrl: './skippermultiexamrequestform.component.html',
   styleUrls: ['./skippermultiexamrequestform.component.css']
 })
@@ -38,6 +39,7 @@ export class SkipperMultiExamRequestFormComponent implements OnInit {
   loading: boolean = false;
   saveMessage?: string;
   isSuccess?: boolean;
+  showConfirmPopup: boolean = false;
 
   constructor(
     private route: ActivatedRoute,
@@ -46,7 +48,7 @@ export class SkipperMultiExamRequestFormComponent implements OnInit {
     private examService: ExamService,
     private trainingService: TrainingService,
     private skipperService: SkipperService
-  ) {}
+  ) { }
 
   async ngOnInit() {
     try {
@@ -57,7 +59,7 @@ export class SkipperMultiExamRequestFormComponent implements OnInit {
         this.trainingIds = params['trainingIds']?.split(',').map((id: string) => +id) || [];
         this.formData.trainingIds = this.trainingIds;
         console.debug('SkipperMultiExamRequestFormComponent: skipperId=', this.formData.skipperId, 'trainingIds=', this.formData.trainingIds);
-        
+
         if (!this.formData.skipperId) {
           this.isSuccess = false;
           this.saveMessage = 'SKIPPER_NOT_FOUND';
@@ -91,21 +93,24 @@ export class SkipperMultiExamRequestFormComponent implements OnInit {
     });
   }
 
-  onSubmit() {
-    if (!this.formData.skipperId) {
+  onFormSubmit() {
+    if (this.examForm.valid && this.formData.skipperId && this.trainingIds.length > 0) {
+      this.showConfirmPopup = true;
+    } else {
       this.isSuccess = false;
-      this.saveMessage = 'SKIPPER_NOT_FOUND';
-      setTimeout(() => this.saveMessage = undefined, 4000);
-      return;
-    }
-
-    if (this.trainingIds.length === 0) {
-      this.isSuccess = false;
-      this.saveMessage = 'NO_TRAININGS';
+      this.saveMessage = !this.formData.skipperId ? 'SKIPPER_NOT_FOUND' : 'NO_TRAININGS';
       setTimeout(() => this.saveMessage = undefined, 3000);
-      return;
     }
+  }
 
+  handleConfirm(confirmed: boolean) {
+    this.showConfirmPopup = false;
+    if (confirmed) {
+      this.submitExamRequest();
+    }
+  }
+
+  private submitExamRequest() {
     this.loading = true;
     this.saveMessage = undefined;
     const payload: ExamRequest = {

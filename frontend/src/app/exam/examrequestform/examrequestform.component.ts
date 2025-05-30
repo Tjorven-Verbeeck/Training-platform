@@ -6,11 +6,12 @@ import { SharedModule } from '../../../shared/shared.module';
 import { CommonModule } from '@angular/common';
 import { FormsModule, NgForm } from '@angular/forms';
 import { ExamRequest } from '../../types';
+import { ConfirmPopupComponent } from '../confirm-popup';
 
 @Component({
   selector: 'app-examrequestform',
   standalone: true,
-  imports: [FormsModule, SharedModule, CommonModule, RouterLink],
+  imports: [FormsModule, SharedModule, CommonModule, RouterLink, ConfirmPopupComponent],
   templateUrl: './examrequestform.component.html',
   styleUrls: ['./examrequestform.component.css']
 })
@@ -32,7 +33,7 @@ export class ExamRequestFormComponent implements OnInit {
   loading: boolean = false;
   saveMessage?: string;
   isSuccess?: boolean;
-
+  showConfirmPopup: boolean = false;
 
   constructor(
     private route: ActivatedRoute,
@@ -58,7 +59,20 @@ export class ExamRequestFormComponent implements OnInit {
     }
   }
 
-  onSubmit() {
+  onFormSubmit() {
+    if (this.examForm.valid) {
+      this.showConfirmPopup = true;
+    }
+  }
+
+  handleConfirm(confirmed: boolean) {
+    this.showConfirmPopup = false;
+    if (confirmed) {
+      this.submitExamRequest();
+    }
+  }
+
+  private submitExamRequest() {
     this.loading = true;
     this.saveMessage = undefined;
     this.examService.requestExam(this.formData).subscribe({
@@ -74,8 +88,6 @@ export class ExamRequestFormComponent implements OnInit {
       },
       error: (error) => {
         this.isSuccess = false;
-        this.saveMessage = 'EXAM_REQUEST_FAILURE';
-        console.error('Error:', error);
         let message = 'EXAM_REQUEST_FAILURE';
         if (error.status === 500 && error.error?.message?.includes('Failed to send email')) {
           message = 'EMAIL_NOTIFICATION_FAILED';
@@ -87,6 +99,7 @@ export class ExamRequestFormComponent implements OnInit {
           message = 'INVALID_REQUEST_DATA';
         }
         this.saveMessage = message;
+        console.error('Error:', error);
         setTimeout(() => this.saveMessage = undefined, 3000);
       },
       complete: () => {

@@ -7,11 +7,12 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../auth/auth.service';
 import { ExamService } from '../exam.service';
 import { TrainingService } from '../../training/training.service';
+import { ConfirmPopupComponent } from '../confirm-popup';
 
 @Component({
   selector: 'app-fleetexamrequestform',
   standalone: true,
-  imports: [FormsModule, SharedModule, CommonModule, RouterLink],
+  imports: [FormsModule, SharedModule, CommonModule, RouterLink, ConfirmPopupComponent],
   templateUrl: './fleetexamrequestform.component.html',
   styleUrls: ['./fleetexamrequestform.component.css']
 })
@@ -35,6 +36,7 @@ export class FleetExamRequestFormComponent implements OnInit {
   loading: boolean = false;
   saveMessage?: string;
   isSuccess?: boolean;
+  showConfirmPopup: boolean = false;
 
   constructor(
     private route: ActivatedRoute,
@@ -42,7 +44,7 @@ export class FleetExamRequestFormComponent implements OnInit {
     private authService: AuthService,
     private examService: ExamService,
     private trainingService: TrainingService
-  ) {}
+  ) { }
 
   async ngOnInit() {
     try {
@@ -108,21 +110,24 @@ export class FleetExamRequestFormComponent implements OnInit {
       : 'No skippers selected';
   }
 
-  onSubmit() {
-    if (this.selectedSkippers.length === 0) {
+  onFormSubmit() {
+    if (this.examForm.valid && this.selectedSkippers.length > 0 && this.formData.trainingId) {
+      this.showConfirmPopup = true;
+    } else {
       this.isSuccess = false;
-      this.saveMessage = 'NO_SKIPPERS';
+      this.saveMessage = this.selectedSkippers.length === 0 ? 'NO_SKIPPERS' : 'TRAINING_NOT_FOUND';
       setTimeout(() => this.saveMessage = undefined, 4000);
-      return;
     }
+  }
 
-    if (!this.formData.trainingId) {
-      this.isSuccess = false;
-      this.saveMessage = 'TRAINING_NOT_FOUND';
-      setTimeout(() => this.saveMessage = undefined, 4000);
-      return;
+  handleConfirm(confirmed: boolean) {
+    this.showConfirmPopup = false;
+    if (confirmed) {
+      this.submitExamRequest();
     }
+  }
 
+  private submitExamRequest() {
     this.loading = true;
     this.saveMessage = undefined;
     const payload: ExamRequest = {
