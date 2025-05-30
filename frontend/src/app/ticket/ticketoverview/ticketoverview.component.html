@@ -1,75 +1,52 @@
-<div class="container mx-auto p-6">
-  <h1 class="text-3xl font-bold mb-6">{{ "TICKET_OVERVIEW" | translate }}</h1>
-  <div class="flex flex-wrap justify-between items-center gap-4 mb-4">
-    <!-- Left side: Category + Priority filters -->
-    <div class="flex gap-4">
-      <select
-        [(ngModel)]="selectedCategory"
-        [disabled]="categories.length === 0"
-        class="border border-gray-300 rounded px-2 py-1.5"
-        (change)="applyCategoryFilter(selectedCategory)"
-      >
-        @for (item of categories; track $index) {
-        <option>{{ item }}</option>
-        }
-      </select>
-
-      <select
-        [(ngModel)]="selectedPriority"
-        [disabled]="priorities.length === 0"
-        class="border border-gray-300 rounded px-2 py-1.5"
-        (change)="applyPriorityFilter(selectedPriority)"
-      >
-        @for (item of priorities; track $index) {
-        <option>{{ item }}</option>
-        }
-      </select>
-    </div>
-
-    <!-- Right side: Search input -->
-    <div class="ml-auto">
-      <input
-        type="text"
-        [placeholder]="'SEARCH_TICKETS' | translate"
-        class="border border-gray-300 rounded px-3 py-1.5 w-96 h-9"
-        [(ngModel)]="searchText"
-        (input)="onSearchChange()"
-      />
-    </div>
+<!-- Filter & Search bar (unchanged) -->
+<div class="flex flex-wrap justify-between items-center gap-4 mb-4">
+  <div class="flex gap-4">
+    <select
+      [(ngModel)]="selectedCategory"
+      [disabled]="categories.length === 0"
+      class="border border-gray-300 rounded px-2 py-1.5"
+      (change)="applyCategoryFilter(selectedCategory)"
+    >
+      @for (item of categories; track $index) {
+      <option>{{ item }}</option>
+      }
+    </select>
   </div>
 
-  <div class="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-    @for (ticket of showTickets; track $index) {
-    <div class="bg-white shadow-md rounded-2xl p-4 border border-gray-200">
-      <h2 class="text-xl font-semibold mb-2">{{ ticket.title }}</h2>
-      <p><span class="font-semibold">ID:</span> {{ ticket.id }}</p>
-      <p>
-        <span class="font-semibold">{{ "CATEGORY" | translate }}:</span>
-        {{ ticket.category }}
-      </p>
-      <p>
-        <span class="font-semibold">{{ "PRIORITY" | translate }}:</span>
-        <span
-          [ngClass]="{
-            'bg-red-500 text-white': ticket.priority === 'High',
-            'bg-yellow-300 text-black': ticket.priority === 'Medium',
-            'bg-green-500 text-white': ticket.priority === 'Low'
-          }"
-          class="px-2 py-1 rounded text-sm ml-1 inline-block"
-        >
-          {{ ticket.priority }}
-        </span>
-      </p>
-      <p class="mt-2">
-        <span class="font-semibold">{{ "DESCRIPTION" | translate }}:</span>
-        {{ ticket.description }}
-      </p>
-      <button
-        class="mt-4 bg-yellow-500 text-white px-4 py-2 rounded hover:bg-yellow-600 transition self-start"
-      >
-        {{ "ANSWER_TICKET" | translate }}
-      </button>
-    </div>
+  <div class="ml-auto">
+    <input
+      type="text"
+      [placeholder]="'SEARCH_TICKETS' | translate"
+      class="border border-gray-300 rounded px-3 py-1.5 w-96 h-9"
+      [(ngModel)]="searchText"
+      (input)="onSearchChange()"
+    />
+  </div>
+</div>
+
+<!-- 3 Columns for each Ticket State -->
+<div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+  <!-- NEW -->
+  <div class="bg-gray-100 p-4 rounded shadow-sm">
+    <h2 class="text-lg font-bold mb-3 text-center">New</h2>
+    @for (ticket of ticketsNew; track $index) {
+    <app-ticket-card [ticket]="ticket" />
+    }
+  </div>
+
+  <!-- IN_PROGRESS -->
+  <div class="bg-gray-100 p-4 rounded shadow-sm">
+    <h2 class="text-lg font-bold mb-3 text-center">In Progress</h2>
+    @for (ticket of ticketsInProgress; track $index) {
+    <app-ticket-card [ticket]="ticket" />
+    }
+  </div>
+
+  <!-- SOLVED -->
+  <div class="bg-gray-100 p-4 rounded shadow-sm">
+    <h2 class="text-lg font-bold mb-3 text-center">Solved</h2>
+    @for (ticket of ticketsSolved; track $index) {
+    <app-ticket-card [ticket]="ticket" />
     }
   </div>
 </div>

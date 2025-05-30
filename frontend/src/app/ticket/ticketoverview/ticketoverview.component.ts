@@ -1,13 +1,15 @@
 import { Component } from '@angular/core';
 import { TicketService } from '../ticket.service';
 import { TicketDTO } from '../../types';
-import { NgClass } from '@angular/common';
 import { SharedModule } from '../../../shared/shared.module';
+import { TicketState } from '../../enums';
+import { TicketCardComponent } from "../ticketcard/ticketcard.component";
+
 
 @Component({
   selector: 'app-ticketoverview',
   standalone: true,
-  imports: [NgClass, SharedModule],
+  imports: [SharedModule, TicketCardComponent],
   templateUrl: './ticketoverview.component.html',
   styleUrl: './ticketoverview.component.css'
 })
@@ -19,6 +21,10 @@ export class TicketoverviewComponent {
   tickets: TicketDTO[] = [];
   searchText: string = '';
   showTickets: TicketDTO[] = [];
+  ticketsNew: TicketDTO[] = [];
+  ticketsInProgress: TicketDTO[] = [];
+  ticketsSolved: TicketDTO[] = [];
+
 
   constructor(private ticketService: TicketService) {}
 
@@ -26,22 +32,27 @@ export class TicketoverviewComponent {
     this.ticketService.getAllTickets().subscribe(p => {
       this.tickets = p;
       this.applyCategoryFilter(this.selectedCategory);
-      this.applyCategoryFilter(this.selectedPriority);
     });
   }
 
   applyCombinedFilter() {
-    const keyword = this.searchText?.toLowerCase() || '';
-    this.showTickets = this.tickets?.filter(item => {
-      const matchesCategory =
-        this.selectedCategory === 'All' || item.category === this.selectedCategory.toLowerCase();
-      const matchesPriority =
-        this.selectedPriority === 'All' || item.priority === this.selectedPriority.toLowerCase();
-      const matchesSearch =
-        item.title?.toLowerCase().includes(keyword);
-      return matchesCategory && matchesPriority && matchesSearch;
-    }) || [];
-  }
+  const keyword = this.searchText?.toLowerCase() || '';
+  const filtered = this.tickets.filter(item => {
+    const matchesCategory =
+      this.selectedCategory === 'All' || item.category?.toLowerCase() === this.selectedCategory.toLowerCase();
+    const matchesPriority =
+      this.selectedPriority === 'All' || item.priority?.toLowerCase() === this.selectedPriority.toLowerCase();
+    const matchesSearch = item.title?.toLowerCase().includes(keyword);
+    return matchesCategory && matchesPriority && matchesSearch;
+  });
+
+  this.ticketsNew = filtered.filter(t => t.state === TicketState.NEW);
+  this.ticketsInProgress = filtered.filter(t => t.state === TicketState.IN_PROGRESS);
+  this.ticketsSolved = filtered.filter(t => t.state === TicketState.SOLVED);
+
+  this.showTickets = filtered; // Optional: keep for legacy use
+}
+
 
   onSearchChange() {
     this.applyCombinedFilter();
@@ -51,10 +62,4 @@ export class TicketoverviewComponent {
     this.selectedCategory = category;
     this.applyCombinedFilter();
   }
-
-  applyPriorityFilter(priority: string) {
-    this.selectedPriority = priority;
-    this.applyCombinedFilter();
-  }
-
 }

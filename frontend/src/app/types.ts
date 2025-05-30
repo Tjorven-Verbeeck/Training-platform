@@ -1,3 +1,5 @@
+import { TicketState } from "./enums";
+
 export interface Training {
     id: number; 
     active: boolean; 
@@ -228,5 +230,5 @@ export interface TicketDTO {
     description: string;
     category: string;
     priority: string;
-    answer: string;
+    state: TicketState;
 }
