@@ -15,10 +15,17 @@
     <h2 class="text-xl font-semibold mb-4"></h2>
     <p class="text-gray-600 mb-6">{{ 'ALL_FAQS' | translate }}:</p>
 
+    <input
+      type="text"
+      [(ngModel)]="searchTerm"
+      placeholder="{{ 'SEARCH_FAQS' | translate }}"
+      class="w-full md:w-1/2 border border-gray-300 rounded px-4 py-2 mb-4"
+    >
+
     <!-- FAQs -->
     @if (!loading && faqs.length > 0) {
       <div class="space-y-6">
-        @for (faq of faqs; track faq.id) {
+        @for (faq of filteredFaqs(); track faq.id) {
           <div class="bg-white rounded-lg shadow p-5">
             <div class="flex items-start">
               <div class="mr-3 mt-1">
@@ -126,7 +133,7 @@
         <form [formGroup]="faqForm" (ngSubmit)="onSubmit()" class="space-y-4">
           @if (selectedLang === 'en') {
             <div>
-              <label class="block font-semibold">Question (EN)</label>
+              <label class="block font-semibold">{{ 'QUESTION' | translate }} (EN)</label>
               <input formControlName="faqEnglish" class="w-full border rounded px-3 py-2" />
             </div>
             <div>
@@ -136,7 +143,7 @@
           }
           @if (selectedLang === 'nl') {
             <div>
-              <label class="block font-semibold">Question (NL)</label>
+              <label class="block font-semibold">{{ 'QUESTION' | translate }} (NL)</label>
               <input formControlName="faqDutch" class="w-full border rounded px-3 py-2" />
             </div>
             <div>
@@ -146,7 +153,7 @@
           }
           @if (selectedLang === 'fr') {
             <div>
-              <label class="block font-semibold">Question (FR)</label>
+              <label class="block font-semibold">{{ 'QUESTION' | translate }} (FR)</label>
               <input formControlName="faqFrench" class="w-full border rounded px-3 py-2" />
             </div>
             <div>
@@ -156,7 +163,7 @@
           }
           @if (selectedLang === 'de') {
             <div>
-              <label class="block font-semibold">Question (DE)</label>
+              <label class="block font-semibold">{{ 'QUESTION' | translate }} (DE)</label>
               <input formControlName="faqGerman" class="w-full border rounded px-3 py-2" />
             </div>
             <div>

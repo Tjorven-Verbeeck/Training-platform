@@ -40,16 +40,17 @@ export class FaqComponent implements OnInit {
   showModal = false;
   currentLang: string = 'en';
   editingFaqId: number | null = null;
+  searchTerm: string = '';
 
-getLangLabel(lang: string): string {
-  switch (lang) {
-    case 'en': return 'English';
-    case 'nl': return 'Dutch';
-    case 'fr': return 'French';
-    case 'de': return 'German';
-    default: return lang;
+  getLangLabel(lang: string): string {
+    switch (lang) {
+      case 'en': return 'English';
+      case 'nl': return 'Dutch';
+      case 'fr': return 'French';
+      case 'de': return 'German';
+      default: return lang;
+    }
   }
-}
 
   async ngOnInit() {
     this.loadFaqs();
@@ -65,6 +66,40 @@ getLangLabel(lang: string): string {
       this.userData = null;
     }
   }
+
+  filteredFaqs(): Faq[] {
+    if (!this.searchTerm) return this.faqs;
+    const term = this.searchTerm.toLowerCase();
+    return this.faqs.filter(faq => {
+      let question = '';
+      let answer = '';
+
+    switch (this.currentLang) {
+      case 'nl':
+        question = faq.faqDutch || faq.faqEnglish || '';
+        answer = faq.answerDutch || faq.answerEnglish || '';
+        break;
+      case 'fr':
+        question = faq.faqFrench || faq.faqEnglish || '';
+        answer = faq.answerFrench || faq.answerEnglish || '';
+        break;
+      case 'de':
+        question = faq.faqGerman || faq.faqEnglish || '';
+        answer = faq.answerGerman || faq.answerEnglish || '';
+        break;
+      case 'en':
+      default:
+        question = faq.faqEnglish || '';
+        answer = faq.answerEnglish || '';
+        break;
+    }
+
+    return (
+      question.toLowerCase().includes(term) ||
+      answer.toLowerCase().includes(term)
+    );
+  });
+}
 
   loadFaqs(): void {
     this.loading = true;
