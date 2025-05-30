@@ -74,9 +74,9 @@
               class="flex items-center px-2 py-2 rounded hover:bg-gray-100 text-gray-700 font-bold"
             >
               <img
-                src="/smallfaqicon.ico"
+                src="/faqs.ico"
                 alt="Faq Icon"
-                class="w-[25px] h-[25px] mr-2"
+                class="w-[17px] h-[17px] mr-2"
               />
               FAQ
             </a>
@@ -96,6 +96,20 @@
               <img src="/help.ico" alt="Help Icon" class="w-[25px] h-[25px] mr-2 object-contain align-middle"
                 style="transform: translateX(-3px)" />
               {{ "HELP" | translate }}
+            </a>
+          </li>
+          <li>
+            <a
+              routerLink="/{{ userData.role?.toLowerCase() }}/faq"
+              routerLinkActive="active-link"
+              class="flex items-center px-2 py-2 rounded hover:bg-gray-100 text-gray-700 font-bold"
+            >
+              <img
+                src="/faqs.ico"
+                alt="Faq Icon"
+                class="w-[17px] h-[17px] mr-2"
+              />
+              FAQ
             </a>
           </li>
           }
