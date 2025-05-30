@@ -7,7 +7,6 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 
-import ap.periskal.backend.dto.CreateResponseDTO;
 import ap.periskal.backend.dto.ResponseDTO;
 import ap.periskal.backend.dto.TicketDTO;
 import ap.periskal.backend.exception.GlobalExceptionHandler;
@@ -44,7 +43,6 @@ public class TicketControllerTest {
                                 .build();
         }
 
-        // Existing Tests
         @Test
         void givenValidTicket_whenCreateTicket_thenReturnsCreated() throws Exception {
                 TicketDTO dto = TicketDTO.builder()
@@ -134,11 +132,10 @@ public class TicketControllerTest {
                                 .andExpect(jsonPath("$.state").value("SOLVED"));
         }
 
-        // New Tests
         @Test
         void givenInvalidTicketDTO_whenCreateTicket_thenReturnsBadRequest() throws Exception {
                 TicketDTO dto = TicketDTO.builder()
-                                .title("") // Invalid title
+                                .title("")
                                 .description("Info")
                                 .category("Question")
                                 .userId("PER00181")

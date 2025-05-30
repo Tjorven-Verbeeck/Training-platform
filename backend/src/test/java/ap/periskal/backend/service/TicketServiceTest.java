@@ -47,7 +47,6 @@ public class TicketServiceTest {
         ticketService = new TicketService(ticketRepository, userRepository, responseRepository);
     }
 
-    // Existing Tests
     @Test
     void givenValidTicket_whenCreateTicket_thenSaveAndReturnTicket() {
         TicketDTO dto = TicketDTO.builder()
@@ -158,7 +157,6 @@ public class TicketServiceTest {
         verify(ticketRepository).save(ticket);
     }
 
-    // New Tests
     @Test
     void givenEmptyTicketList_whenGetAllTickets_thenReturnEmptyList() {
         when(ticketRepository.findAll()).thenReturn(new ArrayList<>());
@@ -389,7 +387,7 @@ public class TicketServiceTest {
     @Test
     void givenNullTicketDTOFields_whenCreateTicket_thenThrowInvalidTicketDataException() {
         TicketDTO dto = TicketDTO.builder()
-                .title(null) // Null title
+                .title(null)
                 .description("Details")
                 .category("Bug")
                 .userId("PER00181")
