@@ -33,9 +33,11 @@
     (cdkDropListDropped)="onDrop($event, TicketState.NEW)"
   >
     <h2 class="text-lg font-bold mb-3 text-center">New</h2>
-    <div *ngFor="let ticket of ticketsNew; trackBy: trackById" cdkDrag>
+    @for (ticket of ticketsNew; track $index) {
+    <div cdkDrag>
       <app-ticket-card [ticket]="ticket" />
     </div>
+    }
   </div>
 
   <div
@@ -47,9 +49,11 @@
     (cdkDropListDropped)="onDrop($event, TicketState.IN_PROGRESS)"
   >
     <h2 class="text-lg font-bold mb-3 text-center">In Progress</h2>
-    <div *ngFor="let ticket of ticketsInProgress; trackBy: trackById" cdkDrag>
+    @for (ticket of ticketsInProgress; track $index) {
+    <div cdkDrag>
       <app-ticket-card [ticket]="ticket" />
     </div>
+    }
   </div>
 
   <div
@@ -60,8 +64,10 @@
     (cdkDropListDropped)="onDrop($event, TicketState.SOLVED)"
   >
     <h2 class="text-lg font-bold mb-3 text-center">Solved</h2>
-    <div *ngFor="let ticket of ticketsSolved; trackBy: trackById" cdkDrag>
+    @for (ticket of ticketsSolved; track $index) {
+    <div cdkDrag>
       <app-ticket-card [ticket]="ticket" />
     </div>
+    }
   </div>
 </div>
