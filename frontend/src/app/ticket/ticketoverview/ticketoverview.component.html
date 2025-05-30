@@ -27,7 +27,7 @@
 <!-- 3 Columns for each Ticket State -->
 <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
   <!-- NEW -->
-  <div class="bg-gray-100 p-4 rounded shadow-sm">
+  <div class="flex-1 bg-blue-100 rounded-xl p-4 shadow-inner min-h-[300px]">
     <h2 class="text-lg font-bold mb-3 text-center">New</h2>
     @for (ticket of ticketsNew; track $index) {
     <app-ticket-card [ticket]="ticket" />
@@ -35,7 +35,7 @@
   </div>
 
   <!-- IN_PROGRESS -->
-  <div class="bg-gray-100 p-4 rounded shadow-sm">
+  <div class="flex-1 bg-yellow-100 rounded-xl p-4 shadow-inner min-h-[300px]">
     <h2 class="text-lg font-bold mb-3 text-center">In Progress</h2>
     @for (ticket of ticketsInProgress; track $index) {
     <app-ticket-card [ticket]="ticket" />
@@ -43,7 +43,7 @@
   </div>
 
   <!-- SOLVED -->
-  <div class="bg-gray-100 p-4 rounded shadow-sm">
+  <div class="flex-1 bg-green-100 rounded-xl p-4 shadow-inner min-h-[300px]">
     <h2 class="text-lg font-bold mb-3 text-center">Solved</h2>
     @for (ticket of ticketsSolved; track $index) {
     <app-ticket-card [ticket]="ticket" />
