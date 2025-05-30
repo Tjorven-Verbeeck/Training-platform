@@ -5,6 +5,7 @@ import { ReactiveFormsModule } from '@angular/forms';
 import { Faq } from '../types';
 import { CommonModule } from '@angular/common';
 import { SharedModule } from '../../shared/shared.module';
+import { AuthService } from '../auth/auth.service';
 
 @Component({
   selector: 'app-faq',
@@ -15,12 +16,12 @@ import { SharedModule } from '../../shared/shared.module';
 })
 
 export class FaqComponent implements OnInit {
-
+  userData: any = [];
   faqs: Faq[] = [];
   faqForm: FormGroup;
   loading = false;
 
-  constructor(private faqService: FaqService, private fb: FormBuilder) {
+  constructor(private faqService: FaqService, private fb: FormBuilder, private authService: AuthService) {
     this.faqForm = this.fb.group({
       faqEnglish: ['', Validators.required],
       answerEnglish: ['', Validators.required],
@@ -49,6 +50,12 @@ getLangLabel(lang: string): string {
 
   ngOnInit(): void {
     this.loadFaqs();
+    try {
+      this.userData = this.authService.getUserData();
+    } catch (error) {
+      console.error('Error fetching user data:', error);
+      this.userData = null;
+    }
   }
 
   loadFaqs(): void {
