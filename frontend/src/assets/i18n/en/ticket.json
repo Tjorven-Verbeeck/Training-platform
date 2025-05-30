@@ -21,5 +21,7 @@
     "TICKETS": "Tickets",
     "TICKET_OVERVIEW": "Ticket overview",
     "SEARCH_TICKETS": "Search tickets",
-    "ANSWER_TICKET": "Answer ticket"
+    "ANSWER_TICKET": "Answer ticket",
+    "CREATE_HELP_TICKET": "Create Help Ticket",
+    "NO_TICKETS_YET":"No tickets yet"
 }

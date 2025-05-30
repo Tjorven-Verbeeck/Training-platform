@@ -1,8 +1,20 @@
 <div>
-  <button
-    [routerLink]="['/', userData.role?.toLowerCase(), 'help', 'new']"
-    class="bg-yellow-400 hover:bg-yellow-500 text-white font-semibold py-2 px-4 rounded-lg text-sm shadow-md transition-all"
-  >
-    Create Help Ticket
-  </button>
+  <!-- Top-right create button -->
+  <div class="fixed top-4 right-4 z-10">
+    <button
+      [routerLink]="['/', userData.role?.toLowerCase(), 'help', 'new']"
+      class="bg-yellow-400 hover:bg-yellow-500 text-white font-semibold py-2 px-4 rounded-lg text-sm shadow-md transition-all"
+    >
+      {{ "CREATE_HELP_TICKET" | translate }}
+    </button>
+  </div>
+
+  <!--  empty state message -->
+  @if (myTickets.length == 0) {
+  <div class="flex items-center justify-center h-screen">
+    <p class="text-4xl font-bold text-gray-500 text-center">
+      {{ "NO_TICKETS_YET" | translate }}
+    </p>
+  </div>
+  }
 </div>
