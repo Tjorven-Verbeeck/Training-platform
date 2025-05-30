@@ -13,9 +13,7 @@ import { SharedModule } from '../../../shared/shared.module';
 })
 export class TicketoverviewComponent {
   categories: string[] = ["All", "Training", "Certificate", "Finance", "Other"];
-  priorities: string[] = ["All", "High", "Medium", "Low"]
   selectedCategory: string = "All";
-  selectedPriority: string = "All"
   tickets: TicketDTO[] = [];
   searchText: string = '';
   showTickets: TicketDTO[] = [];
@@ -26,7 +24,6 @@ export class TicketoverviewComponent {
     this.ticketService.getAllTickets().subscribe(p => {
       this.tickets = p;
       this.applyCategoryFilter(this.selectedCategory);
-      this.applyCategoryFilter(this.selectedPriority);
     });
   }
 
@@ -35,11 +32,9 @@ export class TicketoverviewComponent {
     this.showTickets = this.tickets?.filter(item => {
       const matchesCategory =
         this.selectedCategory === 'All' || item.category === this.selectedCategory.toLowerCase();
-      const matchesPriority =
-        this.selectedPriority === 'All' || item.priority === this.selectedPriority.toLowerCase();
       const matchesSearch =
         item.title?.toLowerCase().includes(keyword);
-      return matchesCategory && matchesPriority && matchesSearch;
+      return matchesCategory  && matchesSearch;
     }) || [];
   }
 
@@ -52,9 +47,6 @@ export class TicketoverviewComponent {
     this.applyCombinedFilter();
   }
 
-  applyPriorityFilter(priority: string) {
-    this.selectedPriority = priority;
-    this.applyCombinedFilter();
-  }
+  
 
 }

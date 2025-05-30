@@ -25,7 +25,6 @@ export class TicketcreationComponent {
       title: ['', Validators.required],
       description: [''],
       category: ['', Validators.required],
-      priority: ['medium', Validators.required],
     });
   }
 
