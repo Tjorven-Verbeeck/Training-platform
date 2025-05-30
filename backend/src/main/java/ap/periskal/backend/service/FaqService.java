@@ -55,4 +55,32 @@ public class FaqService {
     public void deleteFaq(Long id) {
         faqRepository.deleteById(id);
     }
+
+    public FaqDTO updateFaq(Long id, FaqDTO dto) {
+        Faq existingFaq = faqRepository.findById(id)
+            .orElseThrow(() -> new RuntimeException("FAQ not found with id " + id));
+
+        existingFaq.setFaqEnglish(dto.getFaqEnglish());
+        existingFaq.setAnswerEnglish(dto.getAnswerEnglish());
+        existingFaq.setFaqDutch(dto.getFaqDutch());
+        existingFaq.setAnswerDutch(dto.getAnswerDutch());
+        existingFaq.setFaqFrench(dto.getFaqFrench());
+        existingFaq.setAnswerFrench(dto.getAnswerFrench());
+        existingFaq.setFaqGerman(dto.getFaqGerman());
+        existingFaq.setAnswerGerman(dto.getAnswerGerman());
+
+        Faq updated = faqRepository.save(existingFaq);
+
+        return FaqDTO.builder()
+            .id(updated.getId())
+            .faqEnglish(updated.getFaqEnglish())
+            .answerEnglish(updated.getAnswerEnglish())
+            .faqDutch(updated.getFaqDutch())
+            .answerDutch(updated.getAnswerDutch())
+            .faqFrench(updated.getFaqFrench())
+            .answerFrench(updated.getAnswerFrench())
+            .faqGerman(updated.getFaqGerman())
+            .answerGerman(updated.getAnswerGerman())
+            .build();
+    }
 }
