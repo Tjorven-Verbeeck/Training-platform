@@ -15,6 +15,10 @@ import { SharedModule } from '../../../shared/shared.module';
 export class PersonalticketoverviewComponent {
   userData: any = [];
   myTickets: TicketDTO[] = [];
+  categories: string[] = ["All", "Training", "Certificate", "Finance", "Other"];
+  selectedCategory: string = "All";
+  searchText: string = '';
+  showTickets: TicketDTO[] = [];
 
   constructor(private authService: AuthService, private ticketService: TicketService){}
 
@@ -23,7 +27,7 @@ export class PersonalticketoverviewComponent {
       this.userData = await this.authService.getUserData();
       this.ticketService.getMyTicket().subscribe(p =>{
         this.myTickets = p
-        console.log(this.myTickets);
+        this.applyCategoryFilter(this.selectedCategory);
       })
     } catch (error) {
       console.error('Error fetching user data:', error);
@@ -32,5 +36,23 @@ export class PersonalticketoverviewComponent {
   }
 
 
-  
+  applyCombinedFilter() {
+    const keyword = this.searchText?.toLowerCase() || '';
+    this.showTickets = this.myTickets?.filter(item => {
+      const matchesCategory =
+        this.selectedCategory === 'All' || item.category === this.selectedCategory.toLowerCase();
+      const matchesSearch =
+        item.title?.toLowerCase().includes(keyword);
+      return matchesCategory  && matchesSearch;
+    }) || [];
+  }
+
+  onSearchChange() {
+    this.applyCombinedFilter();
+  }
+
+  applyCategoryFilter(category: string) {
+    this.selectedCategory = category;
+    this.applyCombinedFilter();
+  }
 }

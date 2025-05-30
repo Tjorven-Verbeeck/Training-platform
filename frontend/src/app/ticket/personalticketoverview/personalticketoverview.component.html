@@ -16,9 +16,38 @@
       {{ "NO_TICKETS_YET" | translate }}
     </p>
   </div>
-  }@else { @for (ticket of myTickets; track $index) {
+  }@else {
+  <div class="flex flex-wrap justify-between items-center gap-4 mb-4 mt-10">
+    <!-- Left side: Category + Priority filters -->
+    <div class="flex gap-4">
+      <select
+        [(ngModel)]="selectedCategory"
+        [disabled]="categories.length === 0"
+        class="border border-gray-300 rounded px-2 py-1.5"
+        (change)="applyCategoryFilter(selectedCategory)"
+      >
+        @for (item of categories; track $index) {
+        <option>{{ item }}</option>
+        }
+      </select>
+    </div>
+
+    <!-- Right side: Search input -->
+    <div class="ml-auto">
+      <input
+        type="text"
+        [placeholder]="'SEARCH_TICKETS' | translate"
+        class="border border-gray-300 rounded px-3 py-1.5 w-96 h-9"
+        [(ngModel)]="searchText"
+        (input)="onSearchChange()"
+      />
+    </div>
+  </div>
+
+  @for (ticket of showTickets; track $index) {
+
   <div
-    class="bg-white border border-gray-200 rounded-lg shadow-sm p-4 flex flex-col space-y-3 mt-10"
+    class="bg-white border border-gray-200 rounded-lg shadow-sm p-4 flex flex-col space-y-3 mt-5"
   >
     <div class="flex items-center justify-between">
       <h3 class="text-lg font-semibold text-gray-800">
