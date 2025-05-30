@@ -39,6 +39,7 @@ export class FaqComponent implements OnInit {
   selectedLang = 'en';
   showModal = false;
   currentLang: string = 'en';
+  editingFaqId: number | null = null;
 
 getLangLabel(lang: string): string {
   switch (lang) {
@@ -81,14 +82,27 @@ getLangLabel(lang: string): string {
   onSubmit(): void {
     if (this.faqForm.invalid) return;
 
-    const newFaq: Faq = this.faqForm.value;
-    this.faqService.createFaq(newFaq).subscribe({
-      next: (createdFaq) => {
-        this.faqs.push(createdFaq);
-        this.faqForm.reset();
-        this.showModal = false;
-      }
-    });
+    const faqData: Faq = this.faqForm.value;
+
+    if (this.editingFaqId !== null) {
+      this.faqService.updateFaq(this.editingFaqId, faqData).subscribe({
+        next: (updatedFaq) => {
+          const index = this.faqs.findIndex(f => f.id === this.editingFaqId);
+          if (index !== -1) this.faqs[index] = updatedFaq;
+          this.editingFaqId = null;
+          this.faqForm.reset();
+          this.showModal = false;
+        }
+      });
+    } else {
+      this.faqService.createFaq(faqData).subscribe({
+        next: (createdFaq) => {
+          this.faqs.push(createdFaq);
+          this.faqForm.reset();
+          this.showModal = false;
+        }
+      });
+    }
   }
 
   deleteFaq(id: number): void {
@@ -97,5 +111,12 @@ getLangLabel(lang: string): string {
         this.faqs = this.faqs.filter(f => f.id !== id);
       }
     });
+  }
+
+  editFaq(faq: Faq): void {
+    this.editingFaqId = faq.id!;
+    this.selectedLang = 'en';
+    this.faqForm.patchValue(faq);
+    this.showModal = true;
   }
 }

@@ -36,4 +36,8 @@ export class FaqService {
       headers: this.getHeaders()
     });
   }
+
+  updateFaq(id: number, faq: Faq): Observable<Faq> {
+    return this.http.put<Faq>(`${this.apiUrl}/${id}`, faq);
+  }
 }
