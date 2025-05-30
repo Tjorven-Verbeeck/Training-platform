@@ -63,5 +63,8 @@
     "NO_CANCEL": "No, cancel",
     "QUESTION_NOT_ANSWERED_PROCEED": "You have not answered the question. Do you still want to proceed?",
     "YES_PROCEED": "Yes, proceed",
-    "NO_GO_BACK": "No, go back"
+    "NO_GO_BACK": "No, go back",
+    "CONFIRM_EXAM_REQUEST_SKIPPER": "Are you sure you want to request this exam? Your first attempt will start upon submission.",
+    "CONFIRM_EXAM_REQUEST_FLEETMANAGER": "Confirm submitting this request?",
+    "CONFIRM": "Confirm"
 }

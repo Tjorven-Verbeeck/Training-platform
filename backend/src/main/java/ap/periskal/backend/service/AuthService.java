@@ -14,6 +14,7 @@ import ap.periskal.backend.model.Credential;
 import ap.periskal.backend.model.soap.AuthenticateDongleResponse;
 import ap.periskal.backend.model.soap.AuthenticateResponse;
 import ap.periskal.backend.model.soap.AuthenticateResult;
+import ap.periskal.backend.model.soap.Client;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
@@ -59,13 +60,16 @@ public class AuthService {
 
             response.setHeader(SET_COOKIE_HEADER, jwtCookie.toString());
             log.info("JWT cookie set for user '{}'", userId);
-
+            userSessionStore.store(result.getId(), result);
+            if (result.getSkippers() != null && result.getSkippers().getClients() != null) {
+                List<Client> skippers = result.getSkippers().getClients();
+                for (Client skipper : skippers) {
+                    userService.getOrCreateUser(skipper.getId());
+                }
+            }
         } else {
             throw new InvalidCredentialsException("Invalid credentials provided");
         }
-
-        userSessionStore.store(result.getId(), result);
-
     }
 
     public void authenticateWithDongleAndSetCookie(String dongleToken, HttpServletResponse response) {
@@ -100,7 +104,7 @@ public class AuthService {
             throw new InvalidTokenException("Invalid dongle token or authentication failed");
         }
 
-        log.info("yo" + result.getShipname());
+        log.info("shipname: " + result.getShipname());
         userSessionStore.store(result.getId(), result);
     }
 

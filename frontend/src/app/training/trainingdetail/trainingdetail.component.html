@@ -1,8 +1,6 @@
 <div class="bg-gray-100 p-6">
   <div class="max-w-5xl mx-auto bg-white shadow-lg rounded-lg p-10">
-    <app-languageselectbuttons
-      [training]="training"
-    ></app-languageselectbuttons>
+    <app-languageselectbuttons [training]="training"></app-languageselectbuttons>
 
     <div class="flex justify-between items-center">
       <!-- Name and Banner -->
@@ -10,11 +8,7 @@
         <!-- Banner Image -->
         @if (training?.bannerBase64) {
         <div class="w-32 h-16">
-          <img
-            [src]="training?.bannerBase64"
-            alt="Training Banner"
-            class="w-full h-full object-cover rounded-lg"
-          />
+          <img [src]="training?.bannerBase64" alt="Training Banner" class="w-full h-full object-cover rounded-lg" />
         </div>
         }
 
@@ -26,11 +20,11 @@
           @if (training?.active) {
           <span class="text-green-600 bg-green-100 px-3 py-1 rounded-full">{{
             "ACTIVE" | translate
-          }}</span>
+            }}</span>
           } @else {
           <span class="text-red-600 bg-red-100 px-3 py-1 rounded-full">{{
             "INACTIVE" | translate
-          }}</span>
+            }}</span>
           }
         </p>
       </div>
@@ -39,31 +33,15 @@
     <p class="text-gray-600 mt-4">{{ showTraining.description }}</p>
 
     <!-- Modules Section -->
-
     <h3 class="mt-4 font-semibold text-lg">{{ "MODULES" | translate }}:</h3>
 
     <div class="mt-2 space-y-4">
-      <app-modulelist
-        [training]="training"
-        [language]="currentLanguage"
-      ></app-modulelist>
+      <app-modulelist [training]="training" [language]="currentLanguage"></app-modulelist>
 
-      <div class="mt-4 flex justify-between space-x-10">
-        <button
-          class="px-4 py-2 bg-gray-300 text-gray-700 rounded w-screen hover:bg-gray-200"
-          routerLink="/{{ userData.role?.toLowerCase() }}/training-overview"
-          [routerLinkActive]="['is-active']"
-        >
+      <div class="mt-4 flex justify-start">
+        <button class="px-4 py-2 bg-gray-300 text-gray-700 rounded w-full max-w-xs hover:bg-gray-200"
+          routerLink="/{{ userData.role?.toLowerCase() }}/training-overview" [routerLinkActive]="['is-active']">
           {{ "BACK" | translate }}
-        </button>
-        <button
-          class="px-4 py-2 bg-gray-300 text-gray-700 rounded w-screen hover:bg-gray-200"
-          routerLink="/{{ userData.role?.toLowerCase() }}/training/{{
-            training?.id
-          }}/modules"
-          routerLinkActive="is-active"
-        >
-          {{ "GO_FOR_CERTIFICATE" | translate }}
         </button>
       </div>
     </div>

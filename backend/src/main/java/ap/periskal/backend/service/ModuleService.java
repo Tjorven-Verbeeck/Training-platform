@@ -198,13 +198,21 @@ public class ModuleService {
     public ModuleDTO updateModule(ModuleDTO moduleDTO, Map<String, MultipartFile> componentImages,
             Map<String, MultipartFile> componentVideos, Map<String, MultipartFile> questionImages) throws Exception {
         validateModuleDTO(moduleDTO);
-
         Module module = moduleRepository.findById(moduleDTO.getId())
                 .orElseThrow(() -> {
                     String msg = "Module not found with ID: " + moduleDTO.getId();
                     log.error(msg);
                     return new ModuleNotFoundException(msg);
                 });
+        Long questionAmount = moduleDTO.getQuestionAmount();
+        long maxQuestions = moduleDTO.getQuestions() != null ? moduleDTO.getQuestions().size() : 0;
+        if (questionAmount != null && questionAmount > maxQuestions) {
+            log.warn("questionAmount {} exceeds available questions {}", questionAmount, maxQuestions);
+            questionAmount = maxQuestions;
+        }
+        if (questionAmount == null) {
+            questionAmount = maxQuestions;
+        }
 
         module.setNameEnglish(moduleDTO.getNameEnglish());
         module.setDescriptionEnglish(moduleDTO.getDescriptionEnglish());

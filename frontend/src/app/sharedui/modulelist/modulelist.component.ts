@@ -24,9 +24,9 @@ export class ModulelistComponent implements OnChanges {
   modules: ModuleDTO[] = [];
   userData: any = [];
 
-  constructor(private service: ModuleService, private authService: AuthService, private translate: TranslateService) {  }
+  constructor(private service: ModuleService, private authService: AuthService, private translate: TranslateService) { }
 
-  ngOnInit(){
+  ngOnInit() {
     this.fetchModules();
   }
 
@@ -37,45 +37,55 @@ export class ModulelistComponent implements OnChanges {
       console.error('Error fetching user data:', error);
       this.userData = null;
     }
-  
-    if ((changes['training'] && changes['training'].currentValue) || 
-        (changes['language'] && !changes['language'].firstChange)||
-        (changes['trainingModules'] && changes['trainingModules'].currentValue) ) {
+
+    if ((changes['training'] && changes['training'].currentValue) ||
+      (changes['language'] && !changes['language'].firstChange) ||
+      (changes['trainingModules'] && changes['trainingModules'].currentValue)) {
       this.fetchModules();
     }
   }
-  
+
   private fetchModules() {
-    if (this.trainingModules){
-      this.modules = this.trainingModules.map(module => this.translateModule(module)) || [];
+    if (this.trainingModules) {
+      this.modules = this.trainingModules.map(module => this.translateModule({
+        ...module,
+        questionAmount: this.clampQuestionAmount(module)
+      })) || [];
     }
-  
+
     const isAdmin = this.userData.role === "Administrator" || this.userData.role === "Support";
 
-    if(isAdmin && this.training?.id){
-      this.service.getSpecificTrainingModules(this.training.id).subscribe(
-        {
-          next: (modules) => {
-            this.modules = modules?.map(module => this.translateModule(module)) || [];
-            console.log(this.modules);
-          },
-          error: () => {
-            this.modules = [];
-          }
+    if (isAdmin && this.training?.id) {
+      this.service.getSpecificTrainingModules(this.training.id).subscribe({
+        next: (modules) => {
+          this.modules = modules?.map(module => this.translateModule({
+            ...module,
+            questionAmount: this.clampQuestionAmount(module)
+          })) || [];
+          this.trainingModules = [...this.modules];
+        },
+        error: () => {
+          this.modules = [];
+          this.trainingModules = [];
         }
-      )
-    }else if (this.training?.id){
-      this.service.getActiveTrainingModules(this.training.id).subscribe(
-        p =>{ this.modules = p
-          this.modules.forEach(element => {
-        console.log(element.progress)
-        console.log(element.time)
       });
-        }
-      );
+    } else if (this.training?.id) {
+      this.service.getActiveTrainingModules(this.training.id).subscribe(p => {
+        this.modules = p.map(module => ({
+          ...module,
+          questionAmount: module.questionAmount ?? 0
+        }));
+        this.trainingModules = [...this.modules];
+      });
     }
   }
-  
+
+  private clampQuestionAmount(module: ModuleDTO): number {
+    const maxQuestions = module.questions?.length || 0;
+    const currentAmount = module.questionAmount ?? maxQuestions;
+    return Math.min(Math.max(currentAmount, 0), maxQuestions);
+  }
+
   private translateModule(module: ModuleDTO): ModuleDTO {
     return {
       ...module,
@@ -87,18 +97,18 @@ export class ModulelistComponent implements OnChanges {
   private getTranslatedName(module: ModuleDTO): string {
     return (
       (this.language === "Dutch" ? module.nameDutch :
-      this.language === "French" ? module.nameFrench :
-      this.language === "German" ? module.nameGerman :
-      module.nameEnglish) || "Not available in this language"
+        this.language === "French" ? module.nameFrench :
+          this.language === "German" ? module.nameGerman :
+            module.nameEnglish) || "Not available in this language"
     );
   }
 
   private getTranslatedDescription(module: ModuleDTO): string {
     return (
       (this.language === "Dutch" ? module.descriptionDutch :
-      this.language === "French" ? module.descriptionFrench :
-      this.language === "German" ? module.descriptionGerman :
-      module.descriptionEnglish) || "Not available in this language"
+        this.language === "French" ? module.descriptionFrench :
+          this.language === "German" ? module.descriptionGerman :
+            module.descriptionEnglish) || "Not available in this language"
     );
   }
   getModuleLink(module: any): string {
@@ -109,33 +119,37 @@ export class ModulelistComponent implements OnChanges {
       return `/${role}/module-detail/${module.id}`;
     }
   }
-  
+
   saveQuestionAmount(module: ModuleDTO) {
+    const clampedModule = {
+      ...module,
+      questionAmount: this.clampQuestionAmount(module)
+    };
     const formData = new FormData();
     formData.append(
       "module",
-      new Blob([JSON.stringify(module)], { type: "application/json" })
+      new Blob([JSON.stringify(clampedModule)], { type: "application/json" })
     );
-    
+
     this.service.updateModule(formData).catch(err => {
       console.error("Failed to save question amount", err);
     });
   }
-  
+
   getTimeAgo(dateString: string): string {
     if (!dateString) return "";
-  
+
     const time = new Date(dateString).getTime();
     const now = Date.now();
     const diffMs = now - time;
-  
+
     const seconds = Math.floor(diffMs / 1000);
     const minutes = Math.floor(seconds / 60);
     const hours = Math.floor(minutes / 60);
     const days = Math.floor(hours / 24);
-  
+
     let timeAgoText = '';
-  
+
     if (days > 0) {
       const key = days === 1 ? 'TIME_AGO.DAY' : 'TIME_AGO.DAYS';
       timeAgoText = this.translate.instant(key, { count: days });
@@ -148,22 +162,20 @@ export class ModulelistComponent implements OnChanges {
     } else {
       timeAgoText = this.translate.instant('TIME_AGO.JUST_NOW');
     }
-  
-    const lastAccessed = this.translate.instant('LAST_ACCESSED'); 
+
+    const lastAccessed = this.translate.instant('LAST_ACCESSED');
     return `${lastAccessed} ${timeAgoText}`;
   }
-  
 
-  clampDynamic(event: any): void {
-    const input = event.target;
-    const min = parseInt(input.getAttribute('data-min') || '-Infinity', 10);
-    const max = parseInt(input.getAttribute('data-max') || 'Infinity', 10);
-    let value = +input.value;
-  
-    if (value > max) value = max;
-    if (value < min) value = min;
-  
-    input.value = value;
+
+  clampDynamic(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    const min = Number(input.getAttribute('data-min') ?? 0);
+    const max = Number(input.getAttribute('data-max') ?? 0);
+    let value = Number(input.value) || 0;
+
+    value = Math.min(Math.max(value, min), max);
+    input.value = value.toString();
   }
-  
+
 }
