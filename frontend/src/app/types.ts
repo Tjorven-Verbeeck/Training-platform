@@ -228,4 +228,5 @@ export interface TicketDTO {
     description: string;
     category: string;
     answer: string;
+    creationDate:string;
 }

@@ -23,5 +23,6 @@
     "SEARCH_TICKETS": "Rechercher des billets",
     "ANSWER_TICKET": "Ticket de réponse",
     "CREATE_HELP_TICKET": "Créer un ticket d'assistance",
-    "NO_TICKETS_YET":"Aucun ticket pour le moment"
+    "NO_TICKETS_YET":"Aucun ticket pour le moment",
+    "CREATED":"Créé "
 }
