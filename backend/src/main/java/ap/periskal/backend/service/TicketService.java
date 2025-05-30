@@ -40,6 +40,7 @@ public class TicketService {
                 .category(ticketDTO.getCategory())
                 .priority(ticketDTO.getPriority())
                 .creationDate(creationDateTime)
+                .state(TicketState.NEW)
                 .user(user)
                 .build();
 
