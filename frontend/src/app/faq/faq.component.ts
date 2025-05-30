@@ -6,6 +6,7 @@ import { Faq } from '../types';
 import { CommonModule } from '@angular/common';
 import { SharedModule } from '../../shared/shared.module';
 import { AuthService } from '../auth/auth.service';
+import { TranslateService } from '@ngx-translate/core';
 
 @Component({
   selector: 'app-faq',
@@ -21,7 +22,7 @@ export class FaqComponent implements OnInit {
   faqForm: FormGroup;
   loading = false;
 
-  constructor(private faqService: FaqService, private fb: FormBuilder, private authService: AuthService) {
+  constructor(private faqService: FaqService, private fb: FormBuilder, private authService: AuthService, private translate: TranslateService) {
     this.faqForm = this.fb.group({
       faqEnglish: ['', Validators.required],
       answerEnglish: ['', Validators.required],
@@ -37,6 +38,7 @@ export class FaqComponent implements OnInit {
   languages = ['en', 'nl', 'fr', 'de'];
   selectedLang = 'en';
   showModal = false;
+  currentLang: string = 'en';
 
 getLangLabel(lang: string): string {
   switch (lang) {
@@ -48,10 +50,15 @@ getLangLabel(lang: string): string {
   }
 }
 
-  ngOnInit(): void {
+  async ngOnInit() {
     this.loadFaqs();
     try {
-      this.userData = this.authService.getUserData();
+      this.currentLang = this.translate.currentLang || this.translate.defaultLang || 'en';
+      this.translate.onLangChange.subscribe(event => {
+        this.currentLang = event.lang;
+      });
+      this.userData = await this.authService.getUserData();
+      console.log("USEDATA", this.userData);
     } catch (error) {
       console.error('Error fetching user data:', error);
       this.userData = null;
