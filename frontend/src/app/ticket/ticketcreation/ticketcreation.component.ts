@@ -24,8 +24,7 @@ export class TicketcreationComponent {
     this.ticketForm = this.fb.group({
       title: ['', Validators.required],
       description: [''],
-      category: ['', Validators.required],
-      priority: ['medium', Validators.required],
+      category: ['', Validators.required]
     });
   }
 

@@ -42,10 +42,8 @@ export class TicketoverviewComponent {
   const filtered = this.tickets.filter(item => {
     const matchesCategory =
       this.selectedCategory === 'All' || item.category?.toLowerCase() === this.selectedCategory.toLowerCase();
-    const matchesPriority =
-      this.selectedPriority === 'All' || item.priority?.toLowerCase() === this.selectedPriority.toLowerCase();
     const matchesSearch = item.title?.toLowerCase().includes(keyword);
-    return matchesCategory && matchesPriority && matchesSearch;
+    return matchesCategory && matchesSearch;
   });
 
   this.ticketsNew = filtered.filter(t => t.state === TicketState.NEW);

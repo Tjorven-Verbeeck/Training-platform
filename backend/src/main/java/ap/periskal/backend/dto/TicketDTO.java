@@ -19,7 +19,6 @@ public class TicketDTO {
     private String title;
     private String description;
     private String category;
-    private String priority;
     private LocalDateTime creationDate;
     private TicketState state;
     private String userId;

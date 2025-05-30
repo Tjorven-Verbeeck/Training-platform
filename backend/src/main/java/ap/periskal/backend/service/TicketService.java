@@ -38,7 +38,6 @@ public class TicketService {
                 .title(ticketDTO.getTitle())
                 .description(ticketDTO.getDescription())
                 .category(ticketDTO.getCategory())
-                .priority(ticketDTO.getPriority())
                 .creationDate(creationDateTime)
                 .state(TicketState.NEW)
                 .user(user)
@@ -80,7 +79,6 @@ public class TicketService {
                 ticket.getTitle(),
                 ticket.getDescription(),
                 ticket.getCategory(),
-                ticket.getPriority(),
                 ticket.getCreationDate(),
                 ticket.getState(),
                 ticket.getUser().getUserId());

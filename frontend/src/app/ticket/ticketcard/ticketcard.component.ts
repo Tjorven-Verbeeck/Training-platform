@@ -8,7 +8,7 @@ import { TranslateModule } from '@ngx-translate/core';
   standalone: true,
   templateUrl: './ticketcard.component.html',
   styleUrls: ['./ticketcard.component.css'],
-  imports: [NgClass, TranslateModule]
+  imports: [TranslateModule]
 })
 export class TicketCardComponent {
   @Input() ticket!: TicketDTO;
