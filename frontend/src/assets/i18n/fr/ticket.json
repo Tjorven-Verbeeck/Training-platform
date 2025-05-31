@@ -27,5 +27,8 @@
     "CREATED":"Créé ",
     "SEND": "Verzenden",
     "TICKET_CHAT":"Ticketchat",
-    "VIEW":"Vue"
+    "VIEW":"Vue",
+    "NEW": "Nouveau",
+    "IN_PROGRESS": "En cours",
+    "SOLVED": "Résolu"
 }
