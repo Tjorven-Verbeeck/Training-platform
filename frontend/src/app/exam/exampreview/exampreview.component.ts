@@ -242,15 +242,6 @@ export class ExampreviewComponent implements OnInit {
     });
   }
 
-  goToFeedback() {
-    if (!this.exam || !this.submission || !this.examresult) {
-      this.router.navigate(['/']);
-    }
-    this.router.navigate(['skipper/examfeedback'], {
-      state: { exam: this.exam, submission: this.submission, examresult: this.examresult, training: this.training }
-    });
-  }
-
   getTranslation(textObj: any): string {
     const langCode = this.selectedLang;
     const key = 'text' + this.langsDict.get(this.selectedLang);
