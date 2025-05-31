@@ -50,6 +50,7 @@ public class Ticket {
     @Column
     private TicketState state;
 
+    @Builder.Default
     @OneToMany(mappedBy = "ticket", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<Response> responses = new ArrayList<>();
 
