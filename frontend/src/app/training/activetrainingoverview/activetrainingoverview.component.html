@@ -68,19 +68,21 @@
   }
 
   <div class="grid grid-cols-3 gap-5 p-10 pt-5">
-  @for (item of showTraining; track $index) {
+    @for (item of showTraining; track $index) {
     <!-- Card -->
     <div
-      class="relative rounded-lg shadow-md bg-white overflow-hidden hover:shadow-lg transition-shadow cursor-pointer h-48 flex flex-col"
-      routerLink="/{{ userData.role?.toLowerCase() }}/training-detail/{{ item.id }}"
+      class="relative rounded-lg shadow-md bg-white hover:shadow-lg transition-shadow cursor-pointer flex flex-col"
+      routerLink="/{{ userData.role?.toLowerCase() }}/training-detail/{{
+        item.id
+      }}"
       [routerLinkActive]="['is-active']"
     >
       <div class="flex p-4">
         @if (item.bannerBase64) {
-          <div
-            class="w-16 h-16 bg-cover bg-center rounded-2xl mr-4"
-            [ngStyle]="{ 'background-image': 'url(' + item.bannerBase64 + ')' }"
-          ></div>
+        <div
+          class="w-16 h-16 bg-cover bg-center rounded-2xl mr-4"
+          [ngStyle]="{ 'background-image': 'url(' + item.bannerBase64 + ')' }"
+        ></div>
         }
         <!-- Title and product -->
         <div class="flex-1">
@@ -118,23 +120,24 @@
           </div>
           <!-- Progress and last accessed (Skipper only) -->
           @if (userData.role == "Skipper") {
-            <span class="text-sm font-medium text-gray-700 whitespace-nowrap">
-              {{ getTimeAgo(item.time) }}
-            </span>
-            <div class="flex items-center gap-2">
-              <div class="w-full bg-gray-200 rounded-full h-2.5">
-                <div
-                  class="bg-yellow-500 h-2.5 rounded-full"
-                  [style.width.%]="item.progressPercentage"
-                ></div>
-              </div>
-              <span class="text-sm font-medium text-gray-700 whitespace-nowrap">
-                {{ item.progressPercentage }}%
-              </span>
+          <span class="text-sm font-medium text-gray-700 whitespace-nowrap">
+            {{ getTimeAgo(item.time) }}
+          </span>
+          <div class="flex items-center gap-2">
+            <div class="w-full bg-gray-200 rounded-full h-2.5">
+              <div
+                class="bg-yellow-500 h-2.5 rounded-full"
+                [style.width.%]="item.progressPercentage"
+              ></div>
             </div>
+            <span class="text-sm font-medium text-gray-700 whitespace-nowrap">
+              {{ item.progressPercentage }}%
+            </span>
+          </div>
           }
         </div>
       </div>
     </div>
-  }
+    }
+  </div>
 </div>
