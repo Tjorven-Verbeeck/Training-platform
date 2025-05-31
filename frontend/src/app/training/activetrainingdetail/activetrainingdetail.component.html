@@ -5,13 +5,13 @@
       <div class="flex items-center gap-4">
         <!-- Banner Image -->
         @if (training?.bannerBase64) {
-          <div class="w-32 h-16">
-            <img
-              [src]="training?.bannerBase64"
-              alt="Training Banner"
-              class="w-full h-full object-cover rounded-lg"
-            />
-          </div>
+        <div class="w-32 h-16">
+          <img
+            [src]="training?.bannerBase64"
+            alt="Training Banner"
+            class="w-full h-full object-cover rounded-lg"
+          />
+        </div>
         }
         <h2 class="text-xl font-bold">{{ training?.name }}</h2>
       </div>
@@ -26,22 +26,21 @@
       <app-modulelist [training]="training"></app-modulelist>
 
       <div class="mt-6">
+        @if (userData.role == "Skipper") {
         <h3 class="font-semibold text-lg">
           {{ "TRAINING_PROGRESS" | translate }}
         </h3>
-
-        @if (userData.role == "Skipper") {
-          <div class="flex items-center gap-2">
-            <div class="w-full bg-gray-200 rounded-full h-2.5">
-              <div
-                class="bg-yellow-500 h-2.5 rounded-full"
-                [style.width.%]="training?.progressPercentage"
-              ></div>
-            </div>
-            <span class="text-sm font-medium text-gray-700 whitespace-nowrap">
-              {{ training?.progressPercentage }}%
-            </span>
+        <div class="flex items-center gap-2">
+          <div class="w-full bg-gray-200 rounded-full h-2.5">
+            <div
+              class="bg-yellow-500 h-2.5 rounded-full"
+              [style.width.%]="training?.progressPercentage"
+            ></div>
           </div>
+          <span class="text-sm font-medium text-gray-700 whitespace-nowrap">
+            {{ training?.progressPercentage }}%
+          </span>
+        </div>
         }
       </div>
 
@@ -54,36 +53,40 @@
           {{ "BACK" | translate }}
         </button>
 
-        @if (userData.role == "Skipper") {
-          @if (hasRemainingAttempts) {
-            <div class="flex flex-col items-end">
-              <button
-                class="bg-yellow-400 text-white px-4 py-2 rounded hover:bg-yellow-500 transition"
-                [routerLink]="['/' + userData.role?.toLowerCase(), 'exampreview']"
-                [queryParams]="{ trainingId: training?.id }"
-                routerLinkActive="is-active"
-              >
-                {{ "GO_FOR_CERTIFICATE" | translate }}
-              </button>
-              <p class="text-sm text-gray-600 mt-2">
-                {{ "REMAINING_ATTEMPTS" | translate }}: {{ totalRemainingAttempts }}
-              </p>
-            </div>
-          } @else {
-            <div class="flex items-center gap-3">
-              <span class="text-gray-600 text-sm">
-                {{ "EXAM_PRICE" | translate }}: €{{ training?.examPrice || 0 }}
-              </span>
-              <button
-                class="bg-yellow-400 text-white px-4 py-2 rounded hover:bg-yellow-500 transition"
-                [routerLink]="['/' + userData.role?.toLowerCase(), 'examrequestform']"
-                [queryParams]="{ trainingId: training?.id, examPrice: training?.examPrice }"
-              >
-                {{ "REQUEST_EXAM" | translate }}
-              </button>
-            </div>
-          }
-        }
+        @if (userData.role == "Skipper") { @if (hasRemainingAttempts) {
+        <div class="flex flex-col items-end">
+          <button
+            class="bg-yellow-400 text-white px-4 py-2 rounded hover:bg-yellow-500 transition"
+            [routerLink]="['/' + userData.role?.toLowerCase(), 'exampreview']"
+            [queryParams]="{ trainingId: training?.id }"
+            routerLinkActive="is-active"
+          >
+            {{ "GO_FOR_CERTIFICATE" | translate }}
+          </button>
+          <p class="text-sm text-gray-600 mt-2">
+            {{ "REMAINING_ATTEMPTS" | translate }}: {{ totalRemainingAttempts }}
+          </p>
+        </div>
+        } @else {
+        <div class="flex items-center gap-3">
+          <span class="text-gray-600 text-sm">
+            {{ "EXAM_PRICE" | translate }}: €{{ training?.examPrice || 0 }}
+          </span>
+          <button
+            class="bg-yellow-400 text-white px-4 py-2 rounded hover:bg-yellow-500 transition"
+            [routerLink]="[
+              '/' + userData.role?.toLowerCase(),
+              'examrequestform'
+            ]"
+            [queryParams]="{
+              trainingId: training?.id,
+              examPrice: training?.examPrice
+            }"
+          >
+            {{ "REQUEST_EXAM" | translate }}
+          </button>
+        </div>
+        } }
       </div>
     </div>
   </div>
