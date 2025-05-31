@@ -32,7 +32,7 @@
     class="flex-1 bg-blue-100 rounded-xl p-4 shadow-inner min-h-[300px]"
     (cdkDropListDropped)="onDrop($event, TicketState.NEW)"
   >
-    <h2 class="text-lg font-bold mb-3 text-center">New</h2>
+    <h2 class="text-lg font-bold mb-3 text-center">{{ "NEW" | translate }}</h2>
     @for (ticket of ticketsNew; track $index) {
     <div cdkDrag>
       <app-ticket-card
@@ -51,7 +51,9 @@
     class="flex-1 bg-yellow-100 rounded-xl p-4 shadow-inner min-h-[300px]"
     (cdkDropListDropped)="onDrop($event, TicketState.IN_PROGRESS)"
   >
-    <h2 class="text-lg font-bold mb-3 text-center">In Progress</h2>
+    <h2 class="text-lg font-bold mb-3 text-center">
+      {{ "IN_PROGRESS" | translate }}
+    </h2>
     @for (ticket of ticketsInProgress; track $index) {
     <div cdkDrag>
       <app-ticket-card
@@ -69,7 +71,9 @@
     class="flex-1 bg-green-100 rounded-xl p-4 shadow-inner min-h-[300px]"
     (cdkDropListDropped)="onDrop($event, TicketState.SOLVED)"
   >
-    <h2 class="text-lg font-bold mb-3 text-center">Solved</h2>
+    <h2 class="text-lg font-bold mb-3 text-center">
+      {{ "SOLVED" | translate }}
+    </h2>
     @for (ticket of ticketsSolved; track $index) {
     <div cdkDrag>
       <app-ticket-card

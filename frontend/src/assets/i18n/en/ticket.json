@@ -27,6 +27,9 @@
     "CREATED":"Created",
     "SEND": "Send",
     "TICKET_CHAT":"Ticket chat",
-    "VIEW":"View"
+    "VIEW":"View",
+    "NEW": "New",
+    "IN_PROGRESS": "In progress",
+    "SOLVED": "Solved"
 
 }

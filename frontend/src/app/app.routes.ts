@@ -21,7 +21,6 @@ import { SkipperComponent } from './skipper/skipper-overview.component';
 import { ExampreviewComponent } from './exam/exampreview/exampreview.component';
 import { UploadComponent } from './certificate/upload/upload.component';
 import { MycertificatesComponent } from './certificate/mycertificates/mycertificates.component';
-import { ExamFeedbackComponent } from './exam/examfeedback/examfeedback.component';
 import { SkipperResultsComponent } from './skipper/skipper-result/skipper-result.component';
 import { SkipperassignmentbulkComponent } from './skipper/skipperassignmentbulk/skipperassignmentbulk.component';
 import { ExamRequestFormComponent } from './exam/examrequestform/examrequestform.component';
@@ -100,7 +99,6 @@ export const routes: Routes = [
         {path:"progress", component: ProgresstrainingComponent },
         {path:"exampreview", component: ExampreviewComponent, canDeactivate: [ExamGuard]},
         {path:"mycertificates", component: MycertificatesComponent },
-        {path:"examfeedback", component: ExamFeedbackComponent},
         {path:"examrequestform", component: ExamRequestFormComponent },
         {path:"help", component: PersonalticketoverviewComponent},
         {path:"help/new", component: TicketcreationComponent},
