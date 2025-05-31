@@ -109,33 +109,35 @@ import { SkipperService } from '../../skipper/skipper.service';
     }
 
     getTimeAgo(dateString: string): string {
-      if (!dateString) return "";
-        
-      const time = new Date(dateString).getTime();
-      const now = Date.now();
-      const diffMs = now - time;
-        
-      const seconds = Math.floor(diffMs / 1000);
-      const minutes = Math.floor(seconds / 60);
-      const hours = Math.floor(minutes / 60);
-      const days = Math.floor(hours / 24);
-        
-      let timeAgoText = '';
-        
-      if (days > 0) {
-        const key = days === 1 ? 'TIME_AGO.DAY' : 'TIME_AGO.DAYS';
-        timeAgoText = this.translate.instant(key, { count: days });
-      } else if (hours > 0) {
-        const key = hours === 1 ? 'TIME_AGO.HOUR' : 'TIME_AGO.HOURS';
-        timeAgoText = this.translate.instant(key, { count: hours });
-      } else if (minutes > 0) {
-        const key = minutes === 1 ? 'TIME_AGO.MINUTE' : 'TIME_AGO.MINUTES';
-        timeAgoText = this.translate.instant(key, { count: minutes });
-      } else {
-        timeAgoText = this.translate.instant('TIME_AGO.JUST_NOW');
-      }
+  if (!dateString) return "";
 
-      const lastAccessed = this.translate.instant('LAST_ACCESSED'); 
-      return `${lastAccessed} ${timeAgoText}`;
-    }
+  const SERVER_OFFSET_MS = 2 * 60 * 60 * 1000; 
+  const time = new Date(dateString).getTime() + SERVER_OFFSET_MS; 
+  const now = Date.now();
+  const diffMs = now - time;
+
+  const seconds = Math.floor(diffMs / 1000);
+  const minutes = Math.floor(seconds / 60);
+  const hours = Math.floor(minutes / 60);
+  const days = Math.floor(hours / 24);
+
+  let timeAgoText = '';
+
+  if (days > 0) {
+    const key = days === 1 ? 'TIME_AGO.DAY' : 'TIME_AGO.DAYS';
+    timeAgoText = this.translate.instant(key, { count: days });
+  } else if (hours > 0) {
+    const key = hours === 1 ? 'TIME_AGO.HOUR' : 'TIME_AGO.HOURS';
+    timeAgoText = this.translate.instant(key, { count: hours });
+  } else if (minutes > 0) {
+    const key = minutes === 1 ? 'TIME_AGO.MINUTE' : 'TIME_AGO.MINUTES';
+    timeAgoText = this.translate.instant(key, { count: minutes });
+  } else {
+    timeAgoText = this.translate.instant('TIME_AGO.JUST_NOW');
+  }
+
+  const lastAccessed = this.translate.instant('LAST_ACCESSED');
+  return `${lastAccessed} ${timeAgoText}`;
+}
+
 }

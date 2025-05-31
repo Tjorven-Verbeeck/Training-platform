@@ -138,8 +138,8 @@ export class ModulelistComponent implements OnChanges {
 
   getTimeAgo(dateString: string): string {
     if (!dateString) return "";
-
-    const time = new Date(dateString).getTime();
+const SERVER_OFFSET_MS = 2 * 60 * 60 * 1000; 
+  const time = new Date(dateString).getTime() + SERVER_OFFSET_MS; 
     const now = Date.now();
     const diffMs = now - time;
 
